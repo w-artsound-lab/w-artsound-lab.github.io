@@ -1,0 +1,25 @@
+{
+  "name": "W Stage Talk",
+  "short_name": "W Stage Talk",
+  "description": "공연 중 스태프·FOH 요청과 확인을 초대형 글자와 색으로. 소리 없이 화면 번쩍·진동. 대상 → 동작 → 정도 3탭 전송.",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#050A17",
+  "theme_color": "#050A17",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["productivity", "music", "utilities"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "새 방 만들기", "short_name": "새 방", "url": "./?new=1" },
+    { "name": "W ArtSound Lab", "short_name": "대문", "url": "https://w-artsound-lab.github.io/" }
+  ]
+}
