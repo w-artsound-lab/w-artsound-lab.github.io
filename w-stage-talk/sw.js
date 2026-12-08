@@ -99,8 +99,24 @@ self.addEventListener('push', (event) => {
   if (data.image) options.image = data.image;
 
   event.waitUntil((async () => {
+    // 그 방을 보고 있는 탭이 있으면 OS 알림은 생략하고 화면만 번쩍이게 한다
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const isSameRoom = (u) => {
+        try {
+          const x = new URL(u);
+          return x.pathname.indexOf('/w-stage-talk') >= 0 &&
+            (x.searchParams.get('room') === roomCode || x.hash.indexOf(roomCode) >= 0);
+        } catch (e) { return false; }
+      };
+      const live = roomCode && list.find((c) => c.visibilityState === 'visible' && c.focused && isSameRoom(c.url));
+      if (live) {
+        try { live.postMessage({ type: 'WST_PUSH_FLASH', kind, roomCode, id: data.id || 0 }); } catch (e) {}
+        return;
+      }
+    } catch (e) {}
     await self.registration.showNotification(title, options);
-    // 열려 있는 방 탭에는 "이미 알림이 갔다"고 알려 중복 표시를 막는다
+    // 열려 있는 다른 탭에는 "이미 알림이 갔다"고 알려 중복 표시를 막는다
     try {
       const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       list.forEach((c) => c.postMessage({ type: 'WST_PUSH_SHOWN', id: data.id || 0, kind, roomCode }));

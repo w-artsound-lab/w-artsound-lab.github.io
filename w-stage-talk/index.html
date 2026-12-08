@@ -1540,6 +1540,7 @@ const IS_STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: st
 const PUSH_OK = ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
 let swReg = null, pushOn = !!LS.get('pushOn', false), pushBusy = false;
 let pendingFlash = '';    // 알림/초대 링크로 들어올 때 번짝일 색
+const pushedIds = {};     // 푸시로 이미 번짝인 메시지 id — 폴링 때 또 번짝이지 않게
 const notifiedIds = {};   // 이미 OS 알림으로 보여 준 메시지 id — 푸시·폴링 중복 방지
 
 function kindClassOfMsg(m) {
@@ -1832,8 +1833,10 @@ function handleIncoming(list) {
   });
   if (newest) {
     state.current = newest;
+    const alreadyLit = newest.id && pushedIds[newest.id];
+    if (alreadyLit) delete pushedIds[newest.id];
     if (document.hidden) { renderBig(true); notifyWhileHidden(newest); }
-    else renderBig(false);
+    else renderBig(!!alreadyLit);
   }
   else if (state.msgs.length) { /* 화면 유지 */ }
 }
@@ -2356,7 +2359,10 @@ $('#btnTheme').addEventListener('click', () => { THEME = THEME === 'dark' ? 'lig
     ensureSW().then((r) => { if (r) updateBell(); });
     navigator.serviceWorker.addEventListener('message', (ev) => {
       const d = (ev && ev.data) || {};
-      if (d.type === 'WST_PUSH_FLASH') flashFromSpec(d.kind);
+      if (d.type === 'WST_PUSH_FLASH') {
+        if (d.id) pushedIds[d.id] = Date.now();
+        flashFromSpec(d.kind);
+      }
       if (d.type === 'WST_PUSH_SHOWN' && d.id) notifiedIds[d.id] = Date.now();
       if (d.type === 'WST_PUSH_RESUBSCRIBE' && state.room && ('Notification' in window) && Notification.permission === 'granted') {
         subscribePush(true).catch(() => {});
