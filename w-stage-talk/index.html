@@ -1492,6 +1492,10 @@ $('#btnMenu').addEventListener('click', () => {
     <button class="list-row" id="mStaff" type="button"><span class="av">👥</span><span class="r"><b>${esc(T('staff'))}</b><span>${state.members.length}${LANG === 'ko' ? '명' : ''}</span></span></button>
     <button class="list-row" id="mHist" type="button"><span class="av">🕘</span><span class="r"><b>${esc(T('history'))}</b><span>${state.msgs.length}</span></span></button>
     <button class="list-row" id="mHelp" type="button"><span class="av">❓</span><span class="r"><b>${esc(T('help'))}</b></span></button>
+    <div style="display:flex;gap:7px;margin:2px 0 4px">
+      <button class="list-row" id="mTheme" type="button" style="flex:1"><span class="av">${THEME === 'dark' ? '🌙' : '☀️'}</span><span class="r"><b>${esc(THEME === 'dark' ? T('themeDark') : T('themeLight'))}</b><span>${LANG === 'ko' ? '눌러서 바꾸기' : 'tap to switch'}</span></span></button>
+      <button class="list-row" id="mLang" type="button" style="flex:1"><span class="av">${LANG === 'ko' ? 'KR' : 'EN'}</span><span class="r"><b>${LANG === 'ko' ? '한국어' : 'English'}</b><span>${LANG === 'ko' ? 'KOR / EN' : 'KOR / EN'}</span></span></button>
+    </div>
     <button class="list-row" id="mLeave" type="button" style="border-color:rgba(255,77,77,.35)"><span class="av" style="background:rgba(255,77,77,.14);color:#FF8A8A">🚪</span><span class="r"><b style="color:#FF8A8A">${esc(T('leave'))}</b></span></button>
   `, (b) => {
     $('#mShare', b).addEventListener('click', () => { closeSheet(); openShareSheet(); });
@@ -1499,6 +1503,8 @@ $('#btnMenu').addEventListener('click', () => {
     $('#mStaff', b).addEventListener('click', openStaffSheet);
     $('#mHist', b).addEventListener('click', openHistorySheet);
     $('#mHelp', b).addEventListener('click', () => openSheet(T('help'), `<div class="sheet-note" style="font-size:13px;line-height:1.8">${esc(T('helpBody'))}</div>`));
+    $('#mTheme', b).addEventListener('click', () => { THEME = THEME === 'dark' ? 'light' : 'dark'; applyTheme(); closeSheet(); });
+    $('#mLang', b).addEventListener('click', () => { LANG = LANG === 'ko' ? 'en' : 'ko'; LS.set('lang', LANG); applyLang(); closeSheet(); });
     $('#mLeave', b).addEventListener('click', () => { if (confirm(T('leaveAsk'))) { closeSheet(); leaveRoom(true); } });
   });
 });
