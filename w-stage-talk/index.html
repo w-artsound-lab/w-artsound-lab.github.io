@@ -178,6 +178,36 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
   font-size:16px;font-weight:900;background:color-mix(in srgb,var(--kind-ok) 16%, transparent);color:var(--kind-ok);
   border:1.5px solid color-mix(in srgb,var(--kind-ok) 45%, transparent)}
 
+/* ── 첨부(사진·파일) ─────────────────── */
+.bc-file{flex:none;width:100%;display:flex;justify-content:center;padding:2px 0 4px}
+.bc-thumb{position:relative;max-width:100%;border-radius:16px;overflow:hidden;border:2px solid color-mix(in srgb,var(--kc) 45%,transparent);background:#000;line-height:0;box-shadow:0 14px 30px -18px #000}
+.bc-thumb img{display:block;max-width:100%;max-height:min(36vh,290px);object-fit:contain}
+.bc-thumb .zoom{position:absolute;right:7px;bottom:7px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.66);color:#fff;font-size:10.5px;font-weight:800;line-height:1.5;letter-spacing:.02em}
+.bc-doc{display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);max-width:100%}
+.bc-doc .ico{font-size:22px;line-height:1;flex:none}
+.bc-doc .txt{display:flex;flex-direction:column;min-width:0;text-align:left}
+.bc-doc .nm{font-size:13.5px;font-weight:800;color:var(--text);max-width:min(62vw,240px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-doc .sz{font-size:11px;color:var(--dim);font-weight:700}
+.att-modal{position:fixed;inset:0;z-index:90;background:rgba(2,6,14,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(14px + var(--safe-t)) 14px calc(14px + var(--safe-b))}
+.att-modal img{max-width:100%;max-height:74vh;object-fit:contain;border-radius:12px;background:#000}
+.att-modal .am-name{font-size:12.5px;color:var(--muted);font-weight:700;max-width:88vw;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-modal .am-bar{display:flex;gap:8px;width:100%;max-width:420px}
+.att-modal .am-bar .btn{flex:1;min-height:52px;font-size:15px}
+.att-modal .am-x{position:absolute;top:calc(10px + var(--safe-t));right:12px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;display:grid;place-items:center}
+.hist-thumb{width:52px;height:52px;flex:none;border-radius:9px;overflow:hidden;background:#000;border:1px solid var(--line2);display:block;margin-right:8px}
+.hist-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.hist-doc{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--cyan2);margin-top:2px}
+
+/* ── 백그라운드 알림 ─────────────────── */
+.icon-btn.on{color:var(--gold);border-color:rgba(241,184,70,.42);background:rgba(241,184,70,.12)}
+.icon-btn.ring{animation:bellRing 1.6s ease-in-out 3}
+@keyframes bellRing{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}50%{transform:rotate(0)}}
+.ios-banner{position:relative;z-index:3;display:flex;gap:10px;align-items:flex-start;margin:10px 12px 0;padding:11px 12px;border-radius:14px;
+  background:rgba(241,184,70,.10);border:1px solid rgba(241,184,70,.34);box-shadow:0 10px 24px -18px rgba(241,184,70,.5)}
+.ios-banner .ib-txt{flex:1;min-width:0;font-size:12px;line-height:1.6;font-weight:700;color:var(--muted);word-break:keep-all}
+.ios-banner b{display:block;color:var(--gold2);font-size:12.5px;font-weight:900;margin-bottom:2px}
+.ios-banner .ib-x{flex:none;width:26px;height:26px;border-radius:8px;color:var(--dim);font-size:13px;display:grid;place-items:center}
+
 /* 대기 화면 */
 .idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:10px}
 .idle .big-code{font-family:var(--mono);font-size:clamp(38px,13vw,74px);letter-spacing:.14em;font-weight:900;color:var(--cyan2);line-height:1}
@@ -350,6 +380,12 @@ body.display .exit-display{display:grid}
 <div id="flash"></div>
 <button class="exit-display" id="exitDisplay" aria-label="닫기">✕</button>
 
+<!-- 아이폰(홈 화면 미추가) 백그라운드 알림 안내 -->
+<div class="ios-banner hide" id="iosBanner" role="status">
+  <div class="ib-txt"><b id="iosBannerTitle">아이폰 백그라운드 알림</b><span id="iosBannerBody">하단 공유(□↑) → ‘홈 화면에 추가’로 연 뒤 알림을 켜 주세요.</span></div>
+  <button class="ib-x" id="iosBannerClose" type="button" aria-label="닫기">✕</button>
+</div>
+
 <!-- ══════════ 홈 ══════════ -->
 <div class="wrap" id="scrHome">
   <div class="home">
@@ -404,6 +440,7 @@ body.display .exit-display{display:grid}
       <h2 id="rmName">공연</h2>
       <div class="code"><b id="rmCode">------</b><span class="dot" id="rmDot"></span><span id="rmOnline">1</span></div>
     </div>
+    <button class="icon-btn" id="btnBell" type="button" aria-label="백그라운드 알림" title="백그라운드 알림">🔕</button>
     <button class="icon-btn" id="btnShare" type="button" aria-label="초대">⤴</button>
     <button class="icon-btn" id="btnMenu" type="button" aria-label="메뉴">☰</button>
   </div>
@@ -411,6 +448,7 @@ body.display .exit-display{display:grid}
   <div class="bigzone">
     <div class="bigcard k-note" id="bigcard">
       <div class="bc-top" id="bcTop"></div>
+      <div class="bc-file hide" id="bcFile"></div>
       <div class="bc-fit" id="bcFit">
         <p class="bc-main" id="bcMain">대기 중</p>
         <div class="bc-target" id="bcTarget"></div>
@@ -435,6 +473,7 @@ body.display .exit-display{display:grid}
       <button class="chip scope on" id="btnScope" type="button">전체</button>
       <button class="chip" id="btnVoice" type="button">🎤 받아쓰기</button>
       <button class="chip" id="btnText" type="button">✍️ 직접</button>
+      <button class="chip" id="btnAttach" type="button">📎 사진·파일</button>
       <button class="chip em" id="btnEm" type="button">⚠️ 비상</button>
       <button class="chip" id="btnWake" type="button">💡 화면 유지</button>
       <button class="chip" id="btnDisplay" type="button">⛶ 크게</button>
@@ -463,6 +502,7 @@ body.display .exit-display{display:grid}
 </div>
 
 <div id="toast"></div>
+<input type="file" id="fileInput" class="hide" accept="image/*,.pdf,.txt,.json,.csv,.xlsx,.xls,.doc,.docx,.pptx,.zip" />
 <input type="file" id="plotFile" accept=".json,application/json" class="hide" />
 
 <script>
@@ -564,7 +604,21 @@ const I18N = {
     tagReq: '요청', tagEm: '비상', tagDm: '1:1', tagOk: '확인', tagNote: '메모',
     longPressRemove: '길게 눌러 고정 해제', pickStaff: '누구에게 보낼까요',
     themeDark: '다크', themeLight: '라이트', help: '사용법', helpBody: '① 방을 만들고 코드를 공유합니다. ② 대상·동작·정도를 눌러 보냅니다. 화면이 크게 바뀌면 받는 사람은 ✅ 확인 한 번. ③ 폰을 무대 쪽 시야 모서리에 두고 [⛶ 크게]로 글씨를 최대한 키우세요.',
-    ackDone: '확인을 보냈습니다'
+    ackDone: '확인을 보냈습니다',
+    pushTitle: '백그라운드 알림', pushOnLabel: '알림 켜짐', pushOffLabel: '알림 꺼짐 · 눌러서 켜기',
+    pushBlocked: '브라우저가 알림을 차단했습니다. 주소창 옆 설정에서 허용해 주세요',
+    pushUnsupported: '이 브라우저는 백그라운드 알림을 지원하지 않습니다',
+    pushIos: '아이폰은 홈 화면에 추가한 뒤 열어야 알림을 켤 수 있습니다',
+    pushTurnOn: '🔔 백그라운드 알림 켜기', pushTurnOff: '알림 끄기', pushTest: '🔔 테스트 알림 보내기',
+    pushTestTitle: 'W Stage Talk 테스트 알림', pushTestBody: '백그라운드 알림이 정상 동작합니다.',
+    pushNote: '브라우저·앱을 닫아도 새 메시지가 OS 알림으로 옵니다. 알림을 누르면 그 방이 바로 열립니다.',
+    pushOnMsg: '백그라운드 알림을 켰습니다', pushOffMsg: '백그라운드 알림을 껐습니다',
+    pushDenied: '알림 권한이 허용되지 않았습니다', pushFail: '알림을 켜지 못했습니다',
+    iosTitle: '아이폰 백그라운드 알림', iosBody: '하단 공유(□↑) → ‘홈 화면에 추가’ 후 열어야 백그라운드 알림이 옵니다.',
+    attach: '📎 사진·파일', attachPhoto: '📷 사진', attachFile: '📎 파일', attachUploading: '올리는 중…',
+    attachTooBig: '파일은 2MB까지 보낼 수 있습니다', attachFail: '파일을 올리지 못했습니다',
+    attachSave: '저장', attachView: '탭하면 크게', attachClose: '닫기', attachNew: '사진·파일 보내기',
+    fileNo: '파일을 읽지 못했습니다'
   },
   en: {
     newRoom: '+ New room', join: 'Join',
@@ -620,7 +674,21 @@ const I18N = {
     tagReq: 'Request', tagEm: 'EMERGENCY', tagDm: '1:1', tagOk: 'OK', tagNote: 'Note',
     longPressRemove: 'Long-press to unpin', pickStaff: 'Send to whom?',
     themeDark: 'Dark', themeLight: 'Light', help: 'How to', helpBody: '1) Create a room and share the code. 2) Tap target · action · amount. 3) Put the phone at the edge of your view and use [⛶ Big] for maximum size.',
-    ackDone: 'Acknowledged'
+    ackDone: 'Acknowledged',
+    pushTitle: 'Background alerts', pushOnLabel: 'Alerts on', pushOffLabel: 'Alerts off · tap to turn on',
+    pushBlocked: 'Notifications are blocked. Allow them in the address bar settings.',
+    pushUnsupported: 'This browser cannot show background alerts',
+    pushIos: 'On iPhone, add to Home Screen first, then turn alerts on',
+    pushTurnOn: '🔔 Turn on background alerts', pushTurnOff: 'Turn alerts off', pushTest: '🔔 Send a test alert',
+    pushTestTitle: 'W Stage Talk test alert', pushTestBody: 'Background alerts are working.',
+    pushNote: 'New messages arrive as OS notifications even when the browser is closed. Tap one to open that room.',
+    pushOnMsg: 'Background alerts turned on', pushOffMsg: 'Background alerts turned off',
+    pushDenied: 'Notification permission was not granted', pushFail: 'Could not turn alerts on',
+    iosTitle: 'iPhone background alerts', iosBody: 'Tap Share (□↑) → “Add to Home Screen”, then open it to receive alerts.',
+    attach: '📎 Photo·File', attachPhoto: '📷 Photo', attachFile: '📎 File', attachUploading: 'Uploading…',
+    attachTooBig: 'Files up to 2MB', attachFail: 'Could not upload the file',
+    attachSave: 'Save', attachView: 'Tap to enlarge', attachClose: 'Close', attachNew: 'Send a photo or file',
+    fileNo: 'Could not read the file'
   }
 };
 let LANG = LS.get('lang', (navigator.language || 'ko').toLowerCase().startsWith('ko') ? 'ko' : 'en');
@@ -637,6 +705,10 @@ function applyLang() {
   $('#btnLang').textContent = LANG === 'ko' ? 'KOR' : 'EN';
   $('#btnLang').classList.toggle('on', LANG === 'en');
   $('#btnTheme').textContent = THEME === 'dark' ? '🌙' : '☀️';
+  const ab = $('#iosBannerTitle'); if (ab) ab.textContent = T('iosTitle');
+  const ab2 = $('#iosBannerBody'); if (ab2) ab2.textContent = T('iosBody');
+  const at = $('#btnAttach'); if (at) at.textContent = T('attach');
+  if (typeof updateBell === 'function') updateBell();
   renderRecent();
   if (state.room) { renderQuickbar(); renderDraft(); renderBig(); renderIdle(); }
 }
@@ -770,7 +842,13 @@ function openSheet(title, html, onMount) {
   if (onMount) { try { onMount($('#sheetBody')); } catch (err) { console.warn('sheet mount', err); } }
 }
 function closeSheet() { $('#sheetWrap').hidden = true; $('#sheetBody').innerHTML = ''; }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('display'); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const am = document.getElementById('attModal');
+    if (am) { am.remove(); return; }
+    closeSheet(); document.body.classList.remove('display');
+  }
+});
 
 /* ── 방 만들기 / 입장 ──────────────────── */
 $('#btnNew').addEventListener('click', () => {
@@ -961,6 +1039,9 @@ function enterRoom(room, joined, plot) {
   history.replaceState(null, '', '#/r/' + room.code);
   if (state.wakeOn) requestWake();
   startPolling();
+  updateBell();
+  autoPushSync();
+  if (pendingFlash) { const pf = pendingFlash; pendingFlash = ''; setTimeout(() => flashFromSpec(pf), 260); }
   if (state.plot) toast((LANG === 'ko' ? '플롯 적용: ' : 'Plot loaded: ') + 'OUT ' + (state.plot.outputs || []).length + ' · IN ' + (state.plot.inputs || []).length);
 }
 
@@ -1264,10 +1345,11 @@ async function sendMessage(o) {
     text: o.text || '',
     to: state.scope === 'all' ? '' : state.scope,
     toName: state.scope === 'all' ? '' : state.scopeName,
-    replyTo: o.replyTo || 0
+    replyTo: o.replyTo || 0,
+    fileId: (o.file && o.file.id) || o.fileId || ''
   };
   // 내 화면에도 즉시 표시(낙관적 반영) — 응답이 오면 id 를 맞춘다
-  const optimistic = { id: 0, kind: body.kind, target: body.target, action: body.action, amount: body.amount, text: body.text || [body.target, body.action, body.amount].filter(Boolean).join(' '), from: state.me.name, role: state.me.role, memberId: state.me.id, to: body.to, toName: body.toName, replyTo: body.replyTo, at: new Date().toISOString(), pending: true };
+  const optimistic = { id: 0, kind: body.kind, target: body.target, action: body.action, amount: body.amount, text: body.text || [body.target, body.action, body.amount].filter(Boolean).join(' '), from: state.me.name, role: state.me.role, memberId: state.me.id, to: body.to, toName: body.toName, replyTo: body.replyTo, file: o.file || null, at: new Date().toISOString(), pending: true };
   if (body.kind !== 'dm' || body.to) { state.current = optimistic; renderBig(true); }
   try {
     const r = await api('/api/talk/send', { body });
@@ -1343,6 +1425,7 @@ function renderBig(noFlash) {
     $('#bcSub').style.whiteSpace = 'pre-line';
     $('#btnAck').classList.add('hide');
     $('#bcAcked').classList.add('hide');
+    const bf = $('#bcFile'); if (bf) { bf.classList.add('hide'); bf.innerHTML = ''; }
     fitMain();
     return;
   }
@@ -1352,11 +1435,12 @@ function renderBig(noFlash) {
   const mainText = m.action ? [m.action, m.amount].filter(Boolean).join(' ') : (m.text || '');
   // 문장형 메시지는 앞의 아이콘을 떼고 글자만 크게 (종류는 위 태그가 이미 말한다)
   const cleanText = mainText.replace(/^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]+/u, '').trim() || mainText;
+  // 첨부 메시지는 파일을 위에 크게 보여 주고, 설명 문구는 아래에 작게
+  renderFileInto($('#bcFile'), m);
   // 조합 메시지는 대상/동작/정도를 나눠 크게, 자유 문장은 문장 자체를 크게
   const hasParts = !!(m.action || m.target);
   $('#bcMain').textContent = cleanText;
   $('#bcTarget').textContent = hasParts ? (m.target || '') : '';
-
   const parts = [];
   if (m.from) parts.push(m.from + (m.role ? ' · ' + roleValueLabel(m.role) : '') + ' · ' + clockOf(m.at));
   $('#bcSub').textContent = parts.join('');
@@ -1439,6 +1523,229 @@ function flash(cls) {
 
 $('#btnAck').addEventListener('click', () => sendAck(state.current));
 
+/* ══════ 백그라운드 알림 (Web Push) ══════ */
+const PUSH_PUBLIC_FALLBACK = 'BAGmqEP9W6d6JC_uMNlUjwsP3MaokguxdROMJ_5XZY1MoJaJPNl9eWiiRNZ7HDlk0KHJK2WBljgTyrmthtS0oWU';
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const PUSH_OK = ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
+let swReg = null, pushOn = !!LS.get('pushOn', false), pushBusy = false;
+let pendingFlash = '';    // 알림/초대 링크로 들어올 때 번짝일 색
+const notifiedIds = {};   // 이미 OS 알림으로 보여 준 메시지 id — 푸시·폴링 중복 방지
+
+function kindClassOfMsg(m) {
+  if (!m) return 'k-req';
+  if (m.kind === 'em') return 'k-em';
+  if (m.kind === 'dm') return 'k-dm';
+  if (m.kind === 'ack') return 'k-ok';
+  if (m.kind === 'note') return 'k-note';
+  return 'k-req';
+}
+function flashFromSpec(spec) {
+  const map = { em: 'k-em', 'k-em': 'k-em', dm: 'k-dm', 'k-dm': 'k-dm', ok: 'k-ok', 'k-ok': 'k-ok', ack: 'k-ok', note: 'k-note', 'k-note': 'k-note', req: 'k-req', 'k-req': 'k-req' };
+  const cls = map[String(spec || '').toLowerCase()] || 'k-req';
+  if (state.room) flash(cls);
+}
+
+function b64ToUint8(s) {
+  const pad = '='.repeat((4 - (s.length % 4)) % 4);
+  const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function ensureSW() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    if (!swReg) swReg = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    swReg = await navigator.serviceWorker.getRegistration() || swReg;
+    return swReg;
+  } catch (e) { return null; }
+}
+async function pushPublicKey() {
+  try {
+    const r = await api('/api/talk/push-key', { timeout: 5000 });
+    if (r && r.ok && r.publicKey) return r.publicKey;
+  } catch (e) {}
+  return PUSH_PUBLIC_FALLBACK;
+}
+async function currentPushSub() {
+  const reg = await ensureSW();
+  if (!reg || !reg.pushManager) return null;
+  try { return await reg.pushManager.getSubscription(); } catch (e) { return null; }
+}
+function updateBell() {
+  const b = $('#btnBell');
+  if (!b) return;
+  const on = pushOn && ('Notification' in window) && Notification.permission === 'granted' && PUSH_OK;
+  b.classList.toggle('on', !!on);
+  b.textContent = on ? '🔔' : '🔕';
+  const label = pushStateLabel();
+  b.setAttribute('aria-label', label);
+  b.title = label;
+}
+function pushStateLabel() {
+  if (!PUSH_OK) return (IS_IOS && !IS_STANDALONE) ? T('pushIos') : T('pushUnsupported');
+  if (Notification.permission === 'denied') return T('pushBlocked');
+  if (pushOn && Notification.permission === 'granted') return T('pushOnLabel');
+  return T('pushOffLabel');
+}
+
+/* 같은 기기 구독을 서버에 등록(이미 있으면 갱신) */
+async function subscribePush(silent) {
+  if (!state.room || !state.me) return false;
+  if (!PUSH_OK) { if (!silent) showPushHelp(); return false; }
+  if (Notification.permission === 'denied') { pushOn = false; updateBell(); if (!silent) toast(T('pushBlocked'), true); return false; }
+  if (Notification.permission !== 'granted') {
+    let p = 'denied';
+    try { p = await Notification.requestPermission(); } catch (e) {}
+    if (p !== 'granted') { pushOn = false; updateBell(); if (!silent) toast(T('pushDenied'), true); return false; }
+  }
+  const reg = await ensureSW();
+  if (!reg || !reg.pushManager) { if (!silent) toast(T('pushFail'), true); return false; }
+  const key = await pushPublicKey();
+  let sub = null;
+  try { sub = await reg.pushManager.getSubscription(); } catch (e) {}
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(key) });
+  }
+  const j = (sub.toJSON ? sub.toJSON() : { endpoint: sub.endpoint, keys: {} });
+  const r = await api('/api/talk/push-subscribe', {
+    body: { code: state.room.code, memberId: state.me.id, sub: { endpoint: j.endpoint, keys: j.keys || {} } },
+    timeout: 12000
+  });
+  if (!r.ok) { if (!silent) toast(r.message || T('pushFail'), true); return false; }
+  pushOn = true; LS.set('pushOn', true); updateBell();
+  if (!silent) { toast(T('pushOnMsg')); vibrate(20); }
+  return true;
+}
+async function unsubscribePush() {
+  if (!state.room || !state.me) return;
+  try {
+    const sub = await currentPushSub();
+    if (sub) {
+      try { await api('/api/talk/push-unsubscribe', { body: { code: state.room.code, memberId: state.me.id, endpoint: sub.endpoint }, timeout: 8000 }); } catch (e) {}
+      try { await sub.unsubscribe(); } catch (e) {}
+    } else {
+      try { await api('/api/talk/push-unsubscribe', { body: { code: state.room.code, memberId: state.me.id }, timeout: 8000 }); } catch (e) {}
+    }
+    pushOn = false; LS.set('pushOn', false); updateBell(); toast(T('pushOffMsg'));
+  } catch (e) { toast(T('pushFail'), true); }
+}
+async function sendTestNotification() {
+  const reg = await ensureSW();
+  if (!reg) { toast(T('pushFail'), true); return; }
+  try {
+    await reg.showNotification(T('pushTestTitle'), {
+      body: T('pushTestBody'), icon: 'icon-192.png', badge: 'icon-192.png', tag: 'wst-test', vibrate: [200, 100, 200]
+    });
+    toast(T('pushOnMsg'));
+  } catch (e) { toast(T('pushFail'), true); }
+}
+function showPushHelp() {
+  const body = IS_IOS && !IS_STANDALONE
+    ? T('iosBody')
+    : (!PUSH_OK ? T('pushUnsupported') : T('pushBlocked'));
+  openSheet(T('pushTitle'), `
+    <div class="sheet-note" style="font-size:13px;line-height:1.8">${esc(body)}</div>
+    ${PUSH_OK ? `<button class="btn primary" id="pushTry" type="button">${esc(T('pushTurnOn'))}</button>` : ''}
+    <div class="sheet-note" style="font-size:12px">${esc(T('pushNote'))}</div>
+  `, (b) => {
+    const t = $('#pushTry', b);
+    if (t) t.addEventListener('click', async () => { closeSheet(); try { await subscribePush(false); } catch (e) { toast(T('pushFail'), true); } });
+  });
+}
+function openPushSheet() {
+  const on = pushOn && Notification.permission === 'granted';
+  openSheet(T('pushTitle'), `
+    <div class="sheet-note"><b style="color:var(--gold2)">${esc(on ? '🔔 ' + T('pushOnLabel') : '🔕 ' + pushStateLabel())}</b></div>
+    ${on ? `<button class="btn" id="pushTest" type="button">${esc(T('pushTest'))}</button>
+            <button class="btn danger" id="pushOff" type="button">${esc(T('pushTurnOff'))}</button>`
+        : `<button class="btn primary" id="pushOnBtn" type="button">${esc(T('pushTurnOn'))}</button>`}
+    <div class="sheet-note" style="font-size:12px">${esc(T('pushNote'))}</div>
+  `, (b) => {
+    const t = $('#pushTest', b); if (t) t.addEventListener('click', () => { closeSheet(); sendTestNotification(); });
+    const o = $('#pushOff', b); if (o) o.addEventListener('click', async () => { closeSheet(); await unsubscribePush(); });
+    const n = $('#pushOnBtn', b); if (n) n.addEventListener('click', async () => { closeSheet(); try { await subscribePush(false); } catch (e) { toast(T('pushFail'), true); } });
+  });
+}
+$('#btnBell').addEventListener('click', async () => {
+  if (!state.room) return;
+  if (pushOn && PUSH_OK && Notification.permission === 'granted') { openPushSheet(); return; }
+  if (!PUSH_OK || Notification.permission === 'denied') { showPushHelp(); return; }
+  if (pushBusy) return;
+  pushBusy = true;
+  try { await subscribePush(false); } catch (e) { toast(T('pushFail'), true); } finally { pushBusy = false; }
+});
+function showIosBannerMaybe() {
+  const el = $('#iosBanner');
+  if (!el) return;
+  const need = IS_IOS && !IS_STANDALONE && !PUSH_OK;
+  const off = Number(LS.get('iosBannerOff', 0)) || 0;
+  if (need && (Date.now() - off) > 7 * 86400000) el.classList.remove('hide');
+  else el.classList.add('hide');
+}
+const iosCloseBtn = $('#iosBannerClose');
+if (iosCloseBtn) iosCloseBtn.addEventListener('click', () => { LS.set('iosBannerOff', Date.now()); $('#iosBanner').classList.add('hide'); });
+
+/* 방에 들어오면: 이미 권한이 있으면 조용히 구독/갱신 */
+async function autoPushSync() {
+  if (!state.room) return;
+  if (!PUSH_OK) { pushOn = false; updateBell(); showIosBannerMaybe(); return; }
+  if (Notification.permission === 'granted') {
+    try { await subscribePush(true); } catch (e) { pushOn = false; updateBell(); }
+  } else {
+    pushOn = false; updateBell();
+    if (Notification.permission === 'default' && LS.get('pushOn', false)) {
+      const b = $('#btnBell');
+      if (b) { b.classList.add('ring'); setTimeout(() => b.classList.remove('ring'), 5200); }
+    }
+  }
+}
+
+/* 숨김 탭에서 온 새 메시지 → OS 알림 */
+function notifTitleOf(m) {
+  const who = [m.from, m.role].filter(Boolean).join(' · ');
+  return (m.kind === 'em' ? '⚠️ ' : '') + (who || 'W Stage Talk');
+}
+function notifBodyOf(m) {
+  let body = m.text || [m.target, m.action, m.amount].filter(Boolean).join(' ');
+  if (m.file) {
+    const f = isImg(m.file) ? '📷 ' + T('attachPhoto').replace(/^📷\s*/, '') : '📎 ' + (m.file.name || '');
+    body = f + (body && body !== T('attachPhoto') && body !== T('attachFile') ? ' · ' + body : '');
+  }
+  return body || (m.kind === 'ack' ? T('tagOk') : '');
+}
+async function notifyWhileHidden(m) {
+  if (!document.hidden) return false;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  if (m.id && notifiedIds[m.id]) return true;
+  const reg = swReg || await ensureSW();
+  const kc = kindClassOfMsg(m);
+  const opts = {
+    body: notifBodyOf(m),
+    tag: 'wst-' + (state.room ? state.room.code : 'room'),
+    renotify: true,
+    requireInteraction: kc === 'k-em',
+    vibrate: [200, 100, 200],
+    silent: false,
+    icon: 'icon-192.png', badge: 'icon-192.png',
+    data: {
+      url: location.origin + location.pathname + '?room=' + (state.room ? state.room.code : '') + '&flash=' + kc,
+      roomCode: state.room ? state.room.code : '', kind: kc, id: m.id || 0
+    }
+  };
+  if (m.file && isImg(m.file)) opts.image = fileUrl(m.file);
+  try {
+    if (reg && reg.showNotification) await reg.showNotification(notifTitleOf(m), opts);
+    else new Notification(notifTitleOf(m), opts);
+    if (m.id) notifiedIds[m.id] = Date.now();
+    const keys = Object.keys(notifiedIds);
+    if (keys.length > 120) keys.slice(0, 60).forEach((k) => { delete notifiedIds[k]; });
+    return true;
+  } catch (e) { return false; }
+}
+
 /* ── 대기 화면 ─────────────────────────── */
 function renderIdle() {
   if (!state.current) renderBig(true);
@@ -1512,11 +1819,156 @@ function handleIncoming(list) {
     if (m.kind === 'dm' && m.to !== state.me.id) return;   // 남의 1:1
     newest = m;
   });
-  if (newest) { state.current = newest; renderBig(false); }
+  if (newest) {
+    state.current = newest;
+    if (document.hidden) { renderBig(true); notifyWhileHidden(newest); }
+    else renderBig(false);
+  }
   else if (state.msgs.length) { /* 화면 유지 */ }
 }
 
-/* ── 범위(전체 / 1:1) ──────────────────── */
+/* ══════ 사진 · 파일 주고받기 ══════ */
+const MAX_ATTACH = 2 * 1024 * 1024;   // 2MB
+let attachBusy = false;
+function fileUrl(f) { return API + '/api/talk/file/' + f.id; }
+function isImg(f) { return !!f && /^image\//i.test(f.mime || ''); }
+function fmtSize(n) {
+  n = Number(n) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function docIcon(f) {
+  const n = String((f && f.name) || '').toLowerCase(), m = String((f && f.mime) || '');
+  if (/pdf/.test(m) || /\.pdf$/.test(n)) return '📕';
+  if (/sheet|excel|csv/.test(m) || /\.(xlsx?|csv)$/.test(n)) return '📊';
+  if (/word|document/.test(m) || /\.(docx?)$/.test(n)) return '📄';
+  if (/image/.test(m)) return '🖼️';
+  return '📎';
+}
+function renderFileInto(el, m) {
+  if (!el) return;
+  const f = m && m.file;
+  el.innerHTML = '';
+  if (!f || !f.id) { el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  if (isImg(f)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bc-thumb';
+    b.innerHTML = `<img src="${esc(fileUrl(f))}" alt="${esc(f.name || '')}" />` +
+      `<span class="zoom">${esc(T('attachView'))}</span>`;
+    b.addEventListener('click', () => openAttViewer(f));
+    el.appendChild(b);
+  } else {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bc-doc';
+    b.innerHTML = `<span class="ico">${docIcon(f)}</span><span class="txt"><span class="nm">${esc(fmtSize(f.size))} · ${esc(T('attachSave'))}</span><span class="sz">${esc((f.name || '').split('.').pop().toUpperCase())}</span></span>`;
+    b.addEventListener('click', () => downloadFile(f));
+    el.appendChild(b);
+  }
+}
+function openAttViewer(f) {
+  const old = document.getElementById('attModal');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'att-modal'; el.id = 'attModal';
+  el.innerHTML = `
+    <button class="am-x" id="attX" type="button" aria-label="${esc(T('attachClose'))}">✕</button>
+    <img src="${esc(fileUrl(f))}" alt="${esc(f.name || '')}" />
+    <div class="am-name">${esc(f.name || '')} · ${esc(fmtSize(f.size))}</div>
+    <div class="am-bar">
+      <a class="btn primary" id="attSave" href="${esc(fileUrl(f) + '?dl=1')}" download="${esc(f.name || 'file')}">⬇ ${esc(T('attachSave'))}</a>
+      <button class="btn" id="attClose" type="button">${esc(T('attachClose'))}</button>
+    </div>`;
+  el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+  const x = el.querySelector('#attX'); if (x) x.addEventListener('click', () => el.remove());
+  const c = el.querySelector('#attClose'); if (c) c.addEventListener('click', () => el.remove());
+}
+function downloadFile(f) {
+  if (!f || !f.id) return;
+  const a = document.createElement('a');
+  a.href = fileUrl(f) + '?dl=1';
+  a.download = f.name || 'file';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 1500);
+}
+/* 이미지는 폭 1280px · JPEG 0.8 로 줄여서 빠르게 */
+async function compressImage(file) {
+  if (!/^image\//i.test(file.type) || /gif/i.test(file.type)) return file;
+  try {
+    let bmp = null;
+    if (window.createImageBitmap) bmp = await createImageBitmap(file);
+    if (!bmp) return file;
+    const scale = Math.min(1, 1280 / bmp.width);
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+    cx.drawImage(bmp, 0, 0, w, h);
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.8));
+    if (!blob) return file;
+    const name = String(file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], name, { type: 'image/jpeg' });
+  } catch (e) { return file; }
+}
+function readAsBase64(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const s = String(fr.result || ''); res(s.slice(s.indexOf(',') + 1)); };
+    fr.onerror = () => rej(new Error('read'));
+    fr.readAsDataURL(file);
+  });
+}
+async function sendAttachment(file) {
+  if (!state.room || attachBusy) return;
+  attachBusy = true;
+  const chip = $('#btnAttach');
+  const oldLabel = chip.textContent;
+  chip.textContent = '⏳ ' + T('attachUploading');
+  chip.disabled = true;
+  try {
+    let f = file;
+    if (/^image\//i.test(file.type)) f = await compressImage(file);
+    if (f.size > MAX_ATTACH) { toast(T('attachTooBig'), true); return; }
+    const data = await readAsBase64(f);
+    const up = await api('/api/talk/upload', {
+      body: { code: state.room.code, memberId: state.me.id, name: f.name || 'file', mime: f.type || 'application/octet-stream', data },
+      timeout: 45000
+    });
+    if (!up.ok) { toast(up.error === 'too_big' ? T('attachTooBig') : (up.message || T('attachFail')), true); return; }
+    const inScope = state.scope === 'all';
+    const toId = inScope ? '' : state.scope, toName = inScope ? '' : state.scopeName;
+    const upFile = up.file;
+    const caption = isImg(upFile) ? '' : (upFile.name || '');
+    await sendMessage({ text: caption, kind: scopeKind(), file: upFile });
+    vibrate(18);
+  } catch (e) {
+    toast(T('attachFail'), true);
+  } finally {
+    attachBusy = false;
+    chip.textContent = oldLabel || T('attach');
+    chip.disabled = false;
+  }
+}
+$('#btnAttach').addEventListener('click', () => {
+  if (!state.room) { toast(T('join'), true); return; }
+  const inp = $('#fileInput');
+  inp.value = '';
+  inp.click();
+});
+$('#fileInput').addEventListener('change', async (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!f) return;
+  await sendAttachment(f);
+});
+
+/* ══════ 방 범위(전체/1:1) ══════ */
 function setScope(v, name) {
   state.scope = v; state.scopeName = name || '';
   renderDraft();
@@ -1726,13 +2178,22 @@ function openHistorySheet() {
   openSheet(T('history'), `
     ${list.length ? list.map((m) => {
       const kc = m.ackedBy ? 'var(--kind-ok)' : m.kind === 'em' ? 'var(--kind-em)' : m.kind === 'dm' ? 'var(--kind-dm)' : 'var(--kind-req)';
-      const txt = (m.action ? [m.target, [m.action, m.amount].filter(Boolean).join(' ')].filter(Boolean).join(' · ') : m.text);
+      const txt = (m.action ? [m.target, [m.action, m.amount].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
+        : (m.text || (m.file ? (isImg(m.file) ? T('attachPhoto') : m.file.name || T('attachFile')) : '')));
+      const thumb = (m.file && isImg(m.file)) ? `<button class="hist-thumb" data-hf="${esc(m.file.id)}" type="button"><img src="${esc(fileUrl(m.file))}" alt="" /></button>` : '';
+      const docLine = (m.file && !isImg(m.file)) ? `<span class="hist-doc">${docIcon(m.file)} ${esc(m.file.name || '')} · ${esc(fmtSize(m.file.size))}</span>` : '';
       return `<div class="hist-item" style="--kc:${kc}">
         <span class="ht">${esc(clockOf(m.at))}</span>
-        <span class="hb"><b>${esc(txt)}</b><span>${esc(m.from || '')}${m.role ? ' · ' + esc(roleValueLabel(m.role)) : ''}${m.ackedBy ? ' · ✓ ' + esc(m.ackedBy) : ''}</span></span>
+        ${thumb}
+        <span class="hb"><b>${esc(txt)}</b>${docLine}<span>${esc(m.from || '')}${m.role ? ' · ' + esc(roleValueLabel(m.role)) : ''}${m.ackedBy ? ' · ✓ ' + esc(m.ackedBy) : ''}</span></span>
       </div>`;
     }).join('') : `<div class="sheet-note">${esc(T('nothing'))}</div>`}
-  `);
+  `, (b) => {
+    $$('.hist-thumb', b).forEach((t) => t.addEventListener('click', () => {
+      const f = list.map((m) => m.file).find((x) => x && x.id === t.dataset.hf);
+      if (f) openAttViewer(f);
+    }));
+  });
 }
 $('#btnHist').addEventListener('click', openHistorySheet);
 
@@ -1847,6 +2308,8 @@ $('#btnTheme').addEventListener('click', () => { THEME = THEME === 'dark' ? 'lig
 
   // 초대 링크로 들어온 경우 — ?room=CODE 또는 #/r/CODE
   const qs = new URLSearchParams(location.search || '');
+  const qFlash = String(qs.get('flash') || '').toLowerCase();
+  if (qFlash) pendingFlash = qFlash;
   const qRoom = (qs.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const hm = /#\/r\/([A-Z0-9]{4,8})/i.exec(location.hash || '');
   const inviteCode = qRoom || (hm ? hm[1].toUpperCase() : '');
@@ -1859,11 +2322,23 @@ $('#btnTheme').addEventListener('click', () => { THEME = THEME === 'dark' ? 'lig
   if (qs.get('invite') === '1' && inviteCode) toast(LANG === 'ko' ? '초대 링크로 접속했습니다 — 이름과 역할만 고르세요' : 'Joined via invite link — pick your name and role');
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    ensureSW().then((r) => { if (r) updateBell(); });
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const d = (ev && ev.data) || {};
+      if (d.type === 'WST_PUSH_FLASH') flashFromSpec(d.kind);
+      if (d.type === 'WST_PUSH_SHOWN' && d.id) notifiedIds[d.id] = Date.now();
+      if (d.type === 'WST_PUSH_RESUBSCRIBE' && state.room && ('Notification' in window) && Notification.permission === 'granted') {
+        subscribePush(true).catch(() => {});
+      }
+    });
   }
+  showIosBannerMaybe();
+  updateBell();
   // PWA 설치 안내(안드로이드 크롬)
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.installPrompt = e; });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fitMain(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { fitMain(); updateBell(); }
+  });
 })();
 </script>
 </body>
