@@ -506,13 +506,13 @@ body.display .exit-display{display:grid}
     <div class="sentline off" id="sentenceLine"></div>
     <div class="tools">
       <button class="chip scope on" id="btnScope" type="button">전체</button>
-      <button class="chip" id="btnVoice" type="button">🎤 받아쓰기</button>
-      <button class="chip" id="btnText" type="button">✍️ 직접</button>
+      <button class="chip" id="btnVoice" type="button" data-i18n="voiceChip">🎤 받아쓰기</button>
+      <button class="chip" id="btnText" type="button" data-i18n="textChip">✍️ 직접</button>
       <button class="chip" id="btnAttach" type="button">📎 사진·파일</button>
-      <button class="chip em" id="btnEm" type="button">⚠️ 비상</button>
-      <button class="chip" id="btnWake" type="button">💡 화면 유지</button>
-      <button class="chip" id="btnDisplay" type="button">⛶ 크게</button>
-      <button class="chip" id="btnHist" type="button">🕘 기록</button>
+      <button class="chip em" id="btnEm" type="button" data-i18n="emChip">⚠️ 비상</button>
+      <button class="chip" id="btnWake" type="button" data-i18n="wakeChip">💡 화면 유지</button>
+      <button class="chip" id="btnDisplay" type="button" data-i18n="displayChip">⛶ 크게</button>
+      <button class="chip" id="btnHist" type="button" data-i18n="histChip">🕘 기록</button>
     </div>
   </div>
 </div>
@@ -593,6 +593,7 @@ const I18N = {
     h3t: '<b>받는 쪽은 초대형 글씨</b>로 확인. 소리 없이 화면이 번쩍이고 진동합니다.',
     target: '대상', action: '동작', amount: '정도',
     recent: '최근 방', select: '선택', mute: '뮤트',
+    voiceChip: '🎤 받아쓰기', textChip: '✍️ 직접', emChip: '⚠️ 비상', wakeChip: '💡 화면 유지', displayChip: '⛶ 크게', histChip: '🕘 기록',
     standby: '대기 중', standbySub: '메시지가 오면 여기에 크게 표시됩니다.',
     okBtn: '✅ 확인 (OK)', acked: '확인 완료',
     waitingReply: '전송됨 · 회신 기다리는 중',
@@ -662,6 +663,7 @@ const I18N = {
     h2t: '<b>Target → Action → Amount</b>: three taps and the sentence sends as you say it. Frequent lines are one tap above.',
     h3t: '<b>Receivers see giant text</b>. Screen flashes and vibrates, with no sound.',
     target: 'Target', action: 'Action', amount: 'Amount', mute: 'Mute',
+    voiceChip: '🎤 Dictate', textChip: '✍️ Type', emChip: '⚠️ SOS', wakeChip: '💡 Wake', displayChip: '⛶ Big', histChip: '🕘 Log',
     recent: 'Recent rooms', select: 'Select',
     standby: 'Standing by', standbySub: 'Incoming messages appear here, big.',
     okBtn: '✅ OK', acked: 'Acknowledged',
@@ -812,15 +814,28 @@ const BASE_TARGETS = [
 ];
 /* 동작 — 현장에서 입에 붙는 짧은 말 그대로 */
 const ACTIONS = [
-  { label: '올려', sub: '+', kind: 'up', amounts: ['1dB', '2dB', '3dB', '5dB', '10dB'] },
-  { label: '내려', sub: '−', kind: 'down', amounts: ['1dB', '2dB', '3dB', '5dB', '10dB'] },
-  { label: '뮤트', sub: '콘솔 뮤트', kind: 'mute', direct: true, cls: 'mute' },
-  { label: '켜기', sub: '언뮤트', kind: 'on', direct: true },
-  { label: '교체 필요', sub: '점검', kind: 'bat', direct: true },
-  { label: '배터리 교체', sub: '지금 교체', kind: 'bat', direct: true },
-  { label: '배터리 교체 완료', sub: '교체 끝', kind: 'bat', direct: true },
-  { label: '확인 부탁', sub: 'check', kind: 'ask', direct: true }
+  { label: '올려', en: 'UP', enSub: '+', sub: '+', kind: 'up', amounts: ['1dB', '2dB', '3dB', '5dB', '10dB'] },
+  { label: '내려', en: 'DOWN', enSub: '−', sub: '−', kind: 'down', amounts: ['1dB', '2dB', '3dB', '5dB', '10dB'] },
+  { label: '뮤트', en: 'MUTE', enSub: 'console mute', sub: '콘솔 뮤트', kind: 'mute', direct: true, cls: 'mute' },
+  { label: '켜기', en: 'ON', enSub: 'unmute', sub: '언뮤트', kind: 'on', direct: true },
+  { label: '교체 필요', en: 'NEEDS CHANGE', enSub: 'check', sub: '점검', kind: 'bat', direct: true },
+  { label: '배터리 교체', en: 'BATTERY CHANGE', enSub: 'now', sub: '지금 교체', kind: 'bat', direct: true },
+  { label: '배터리 교체 완료', en: 'BATTERY DONE', enSub: 'changed', sub: '교체 끝', kind: 'bat', direct: true },
+  { label: '확인 부탁', en: 'PLEASE CHECK', enSub: 'check', sub: 'check', kind: 'ask', direct: true }
 ];
+/* 한/영 표기 — 보내는 값(칸)은 한국어로 두고 화면만 바꾼다 */
+const EN_TARGET = {
+  '보컬 모니터': 'Vocal Mon', '베이스 모니터': 'Bass Mon', '드럼 모니터': 'Drum Mon', '건반 모니터': 'Keys Mon',
+  '1번 채널': 'CH 1', '2번 채널': 'CH 2', '3번 채널': 'CH 3',
+  'MIC 1': 'MIC 1', 'MIC 2': 'MIC 2', 'MIC 3': 'MIC 3', '사회자 MIC': 'MC MIC', '전체': 'All'
+};
+const EN_ACTION = {
+  '올려': 'UP', '내려': 'DOWN', '뮤트': 'MUTE', '켜기': 'ON',
+  '교체 필요': 'NEEDS CHANGE', '배터리 교체': 'BATTERY CHANGE', '배터리 교체 완료': 'BATTERY DONE', '확인 부탁': 'PLEASE CHECK'
+};
+const EN_SRC = { '보컬': 'Vocal', '기타': 'Gtr', '베이스': 'Bass', '드럼': 'Drums', '건반': 'Keys', '관악': 'Horn', '전체': 'All' };
+function trMap(map, s) { return LANG === 'en' ? (map[s] || s) : s; }
+function actionLabel(a, lang) { return (lang || LANG) === 'en' ? (a.en || a.label) : a.label; }
 const AMOUNTS_DEFAULT = ['1dB', '3dB', '5dB', '즉시', '완료'];
 /* 올려·내려에서 고르는 소스 (고르지 않아도 됨) */
 const BASE_SOURCES = ['보컬', '기타', '베이스', '드럼', '건반', '관악', '전체'];
@@ -842,9 +857,9 @@ const PHRASES = [
 ];
 /* 기본 1탭 — 자주 쓰는 현장 문장 (길게 누르면 이 기기에서 숨김) */
 const PRESETS = [
-  { id: 'fb', em: true, text: FEEDBACK_TEXT },
-  { id: 'mc', text: '사회자 등장' },
-  { id: 'phantom', text: '팬텀 모두 OFF' },
+  { id: 'fb', em: true, text: FEEDBACK_TEXT, en: 'Stage feedback going on' },
+  { id: 'mc', text: '사회자 등장', en: 'MC on stage' },
+  { id: 'phantom', text: '팬텀 모두 OFF', en: 'Phantom all off' },
   { id: 'mute', act: { action: '뮤트' } },
   { id: 'mute1', act: { target: '1번 채널', action: '뮤트' } },
   { id: 'muteall', act: { target: '전체', action: '뮤트' } },
@@ -1173,38 +1188,46 @@ function composeText(d) {
   const s = String(d.src || '').trim() || sp.src;
   const amt = sp.amount;
   const a = String(d.action || '').trim();
-  if (!a) return String(d.text || '').trim() || t;
+  const en = LANG === 'en';
+  if (!a) return String(d.text || '').trim() || trMap(EN_TARGET, t);
+  const aTxt = en ? (EN_ACTION[a] || a) : a;
   if (isUpDown(a)) {
-    const head = t ? t + particleOf(t) : '';
-    return [head, s, amt, a].filter(Boolean).join(' ');
+    const head = en ? trMap(EN_TARGET, t) : (t ? t + particleOf(t) : '');
+    return [head, en ? trMap(EN_SRC, s) : s, amt, aTxt].filter(Boolean).join(' ');
   }
-  return [t, amt, a].filter(Boolean).join(' ');
+  return [en ? trMap(EN_TARGET, t) : t, amt, aTxt].filter(Boolean).join(' ');
 }
 /* 받은 메시지를 「대상 줄 + 초대형 핵심」 두 덩어리로 나눈다 */
 function partsOf(m) {
   if (!m) return { head: '', main: '' };
   const act = String(m.action || '').trim();
   const tgt = String(m.target || '').trim();
+  const en = LANG === 'en';
   if (!act) return { head: '', main: String(m.text || '') };
   const sp = splitAmount(m.amount);
+  const aTxt = en ? (EN_ACTION[act] || act) : act;
   if (isUpDown(act)) {
-    return { head: tgt ? tgt + particleOf(tgt) : '', main: [sp.src, sp.amount, act].filter(Boolean).join(' ') };
+    return {
+      head: tgt ? (en ? trMap(EN_TARGET, tgt) : tgt + particleOf(tgt)) : '',
+      main: [en ? trMap(EN_SRC, sp.src) : sp.src, sp.amount, aTxt].filter(Boolean).join(' ')
+    };
   }
-  return { head: tgt, main: [act, sp.amount].filter(Boolean).join(' ') };
+  return { head: en ? trMap(EN_TARGET, tgt) : tgt, main: [aTxt, sp.amount].filter(Boolean).join(' ') };
 }
 function isMuteMsg(m) {
   if (!m) return false;
   if (m.kind === 'ack' || m.kind === 'note') return false;
   if (String(m.action || '').trim() === '뮤트') return true;
-  return /뮤트/.test(String(m.text || '')) && !/언뮤트/.test(String(m.text || ''));
+  return /뮤트|mute/i.test(String(m.text || '')) && !/언뮤트|unmute/i.test(String(m.text || ''));
 }
 
 /* ── 3단계 작성 ────────────────────────── */
 function renderDraft() {
   const d = state.draft;
-  $('#svTarget').textContent = d.target || T('select');
-  $('#svAction').textContent = d.action || T('select');
-  $('#svAmount').textContent = d.amount || T('select');
+  const en = LANG === 'en';
+  $('#svTarget').textContent = d.target ? (en ? trMap(EN_TARGET, d.target) : d.target) : T('select');
+  $('#svAction').textContent = d.action ? (en ? (EN_ACTION[d.action] || d.action) : d.action) : T('select');
+  $('#svAmount').textContent = d.amount ? (d.src && en ? trMap(EN_SRC, d.src) + ' ' + d.amount : (d.src ? d.src + ' ' + d.amount : d.amount)) : T('select');
   $('#stTarget').classList.toggle('set', !!d.target);
   $('#stAction').classList.toggle('set', !!d.action);
   $('#stAmount').classList.toggle('go', !!d.amount);
@@ -1239,7 +1262,7 @@ function openTargetSheet() {
     const draw = (q) => {
       grid.innerHTML = filteredTargets(q).map((t, i) => `
         <button class="opt" data-i="${i}" type="button">
-          <b>${esc(t.label)}</b>${t.sub ? `<span>${esc(t.sub)}</span>` : ''}
+          <b>${esc(LANG === 'en' ? trMap(EN_TARGET, t.label) : t.label)}</b>${t.sub ? `<span>${esc(t.sub)}</span>` : ''}
         </button>`).join('');
       $$('.opt', grid).forEach((o) => o.addEventListener('click', () => {
         const t = filteredTargets(q)[Number(o.dataset.i)];
@@ -1258,9 +1281,9 @@ function openActionSheet() {
   const html = `
     <div class="sheet-note">${esc(state.draft.target || (LANG === 'ko' ? '대상 없이' : 'No target'))}</div>
     <div class="opt-grid">
-      ${ACTIONS.map((a, i) => `<button class="opt${a.cls ? ' ' + a.cls : ''}" data-i="${i}" type="button"><b>${esc(a.label)}</b>${a.sub ? `<span>${esc(a.sub)}</span>` : ''}</button>`).join('')}
-      <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? FEEDBACK_TEXT : 'Stage feedback')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
-      <button class="opt wide" data-phrase="1" type="button"><b>💬 큐 · 문장</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · 사회자 등장' : 'Standby · GO · MC on stage'}</span></button>
+      ${ACTIONS.map((a, i) => `<button class="opt${a.cls ? ' ' + a.cls : ''}" data-i="${i}" type="button"><b>${esc(actionLabel(a))}</b>${(a.sub) ? `<span>${esc(LANG === 'en' ? (a.enSub || a.sub) : a.sub)}</span>` : ''}</button>`).join('')}
+      <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? FEEDBACK_TEXT : 'Stage feedback going on')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
+      <button class="opt wide" data-phrase="1" type="button"><b>💬 ${LANG === 'ko' ? '큐 · 문장' : 'Cue · Line'}</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · 사회자 등장' : 'Standby · GO · MC on stage'}</span></button>
     </div>`;
   openSheet(T('pickAction'), html, (b) => {
     $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
@@ -1357,7 +1380,7 @@ function hidePreset(id) {
   toast((LANG === 'ko' ? '1탭에서 뺐습니다: ' : 'Removed: ') + (p ? presetLabel(p) : id));
   vibrate(20);
 }
-function presetLabel(p) { return p.text || composeText(p.act); }
+function presetLabel(p) { return p.text ? (LANG === 'en' ? (p.en || p.text) : p.text) : composeText(p.act); }
 function presetSub(p) {
   if (p.em) return '🚨 ' + T('emergency');
   if (p.act && p.act.action === '뮤트') return T('mute');
@@ -1366,12 +1389,12 @@ function presetSub(p) {
 }
 /* 어떤 형태(문장 · 조합)든 그대로 전송 */
 function sendPreset(p) {
-  if (p.em) { sendMessage({ text: p.text, kind: 'em' }); return; }
-  if (!p.act) { sendMessage({ text: p.text, kind: scopeKind() }); return; }
+  if (p.em) { sendMessage({ text: LANG === 'en' ? (p.en || p.text) : p.text, kind: 'em' }); return; }
+  if (!p.act) { sendMessage({ text: LANG === 'en' ? (p.en || p.text) : p.text, kind: scopeKind() }); return; }
   const d = p.act;
   sendMessage({ target: d.target || '', action: d.action || '', amount: wireAmount(d), text: composeText(d), kind: scopeKind() });
 }
-function sendFeedback() { sendMessage({ text: FEEDBACK_TEXT, kind: 'em' }); }
+function sendFeedback() { sendMessage({ text: LANG === 'en' ? 'Stage feedback going on' : FEEDBACK_TEXT, kind: 'em' }); }
 
 function renderQuickbar() {
   const bar = $('#quickbar');
