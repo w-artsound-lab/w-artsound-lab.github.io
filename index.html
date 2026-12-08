@@ -115,6 +115,7 @@
  .card .row{display:block}
  .card .t{margin:0;font-size:14.6px;font-weight:800;letter-spacing:-.015em;line-height:1.3;display:block}
  .card .s{margin:3px 0 0;font-size:11.7px;line-height:1.5;color:var(--muted);letter-spacing:-.005em;text-wrap:balance;display:block}
+ .card .note{display:block;margin:4px 0 0;font-size:10.5px;line-height:1.4;color:var(--cyan-2);opacity:.72;letter-spacing:-.003em}
  .card .go{flex:none;color:rgba(238,243,255,.34);font-size:15px;transition:transform .22s ease,color .22s ease}
  @media (hover:hover){
   .card:hover{transform:translateY(-2px);border-color:rgba(19,198,214,.5);
@@ -235,6 +236,7 @@
   <footer>
     <div class="foot-mark">W ArtSound Lab</div>
     <div class="copy">© W ArtSound Lab</div>
+    <div class="copy" id="freeHint" style="margin-top:5px;font-size:11px;opacity:.72"></div>
   </footer>
 </main>
 
@@ -256,6 +258,7 @@ const PROJECTS = [
     sub: [ '사운드 시스템 디자인 AI 플래너',
            'AI Sound System Design Planner' ],
     href: 'https://w-artsound-lab.github.io/w-sound-plot/',
+    freeNote: true,
     featured: true
   },
   {
@@ -284,6 +287,17 @@ const PROJECTS = [
 
 function pick(v, lang){ return Array.isArray(v) ? (v[lang === 'en' ? 1 : 0] || v[0]) : v; }
 
+/* 무료 오픈 남은 일수 카운팅 (앱·설명서와 같은 기준일) */
+const FREE_OPEN_UNTIL = '2027-01-08T23:59:59+09:00';
+function freeNote(lang){
+  const end = Date.parse(FREE_OPEN_UNTIL);
+  const now = Date.now();
+  const en = (lang === 'en');
+  if (!(end > 0 && now <= end)) return en ? 'Free open period ended · a license is required' : '무료 오픈 기간 종료 · 정식 라이선스 필요';
+  const d = Math.max(0, Math.ceil((end - now) / 86400000));
+  return en ? d + ' days left in Free Open (~Jan 8, 2027)' : '무료 사용 ' + d + '일 남음 (D-' + d + ' · ~2027.01.08)';
+}
+
 function renderLinks(lang){
   const box = document.getElementById('links');
   box.innerHTML = PROJECTS.map((p, i) => {
@@ -295,6 +309,7 @@ function renderLinks(lang){
       <span class="body">
         <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span>
         <span class="s">${pick(p.sub, lang)}</span>
+        ${p.freeNote ? `<span class="note">${freeNote(lang)}</span>` : ''}
       </span>`;
     return p.soon
       ? `<div class="${cls}" ${style} aria-disabled="true">${inner}<span class="go" aria-hidden="true">·</span></div>`
@@ -321,6 +336,8 @@ function setLang(lang){
     if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
   });
   renderLinks(lang);
+  const fh = document.getElementById('freeHint');
+  if (fh) fh.textContent = freeNote(lang);
   try { localStorage.setItem('wal-hub-lang', lang); } catch (e) {}
 }
 
