@@ -28,6 +28,7 @@
 | 화면 유지 | `navigator.wakeLock` 토글 — 공연 중 화면 꺼짐 방지 |
 | 테마·언어 | 다크(기본)/라이트, KOR/EN |
 | 백그라운드 알림 | 방 상단 🔔 — Web Push(VAPID). 브라우저·앱을 닫아도 OS 알림이 오고, 알림을 누르면 그 방이 바로 열립니다. 탭이 숨어 있을 때(onVisibility hidden)도 폴링 수신 즉시 OS 알림 |
+| 자주 쓰는 문장 목록 | 조작부 맨 앞 **📋 자주 쓰는 문장 n ▾** — 누르면 **내 문구 → 자주 쓴 문장(빈도·최신) → 최근 보낸 문장 → 기본 1탭** 순서로 최대 10개가 한 줄에 하나씩 펼쳐집니다. 문장을 한 번 탭하면 바로 전송되고 목록이 닫힙니다(최근 보낸 문장은 이 기기에만 저장) |
 | 사진·파일 | 📎 버튼 — 사진은 자동 압축(최대 폭 1280px · JPEG 0.8), 파일은 2MB까지. 받는 쪽은 사진 썸네일 탭→전체 화면+저장, 문서는 파일명·용량·저장 버튼 |
 
 ## 초대 링크 (원격지 포함)
@@ -42,7 +43,7 @@ https://w-artsound-lab.github.io/w-stage-talk/?room=ABC123
 
 ```
 index.html   앱 전체 (화면·전송·수신·폴링·알림·첨부)
-manifest.json, sw.js  PWA (홈 화면 추가 · 오프라인 캐시 · Web Push 수신, v4)
+manifest.json, sw.js  PWA (홈 화면 추가 · 오프라인 캐시 · Web Push 수신, 캐시 버전 wst-v6)
 icon.svg / icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon
 ```
 
@@ -95,8 +96,9 @@ target: "1번 채널"      action: "뮤트"   amount: ""          text: "1번 �
 # API
 cd w-stage-talk-api && CF_API_TOKEN=... sh deploy.sh
 
-# 웹 (GitHub Pages)
-git push origin main   # w-artsound-lab/w-stage-talk → Settings 없이 main/root 자동 배포
+# 웹 (GitHub Pages) — 라이브는 w-artsound-lab.github.io 저장소의 w-stage-talk/ 폴더가 서비스
+# 수정은 이 폴더(w-artsound-lab-hub/w-stage-talk/)에서 하고 push 해야 라이브에 반영됩니다
+git push origin main
 ```
 
 © W ArtSound Lab · You & You = W

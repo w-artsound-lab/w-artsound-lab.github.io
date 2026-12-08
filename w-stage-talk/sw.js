@@ -5,8 +5,9 @@
    - API(workers.dev) 요청은 캐시하지 않습니다. (실시간 값)
    - v4: 뮤트 레드 카드 · 현장 문장 표시(대상 줄 + 초대형 핵심)
    - v5: PWA 설치(manifest.webmanifest · PNG 아이콘) 캐시 추가
+   - v6: 자주 쓰는 문장 머리줄 · 최근 10개 목록 · 사진 카드 높이 조정
 */
-const CACHE_VERSION = 'wst-v5';
+const CACHE_VERSION = 'wst-v6';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest',
