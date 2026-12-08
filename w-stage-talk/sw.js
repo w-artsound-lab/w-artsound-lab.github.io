@@ -4,7 +4,7 @@
    - 아이콘·매니페스트는 캐시 우선: 빠르고 오프라인에서도 표시
    - API(workers.dev) 요청은 캐시하지 않습니다. (실시간 값)
 */
-const CACHE_VERSION = 'wst-v1';
+const CACHE_VERSION = 'wst-v2';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 

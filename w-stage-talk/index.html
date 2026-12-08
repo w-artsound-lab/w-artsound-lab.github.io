@@ -195,8 +195,29 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .qb b{font-size:13.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1.25}
 .qb span{font-size:10px;color:var(--dim);font-weight:700;white-space:nowrap;line-height:1.2}
 .qb:active{transform:scale(.97);border-color:var(--cyan)}
-.qb.empty{opacity:.7;border-style:dashed}
+.qb.empty{opacity:.7;border-style:dashed;flex:0 1 auto;min-width:0;overflow:hidden}
+.qb.empty b{overflow:hidden;text-overflow:ellipsis}
 .qb .pin{color:var(--gold);font-size:9px;margin-right:2px}
+
+/* 1탭 바 + 내 문구 */
+.quickrow{display:flex;gap:6px;align-items:stretch;min-width:0}
+.quickrow .quickbar{flex:1;min-width:0}
+.qb.add{flex:none;min-height:46px;align-items:center;justify-content:center;padding:6px 11px;
+  border-style:dashed;border-color:rgba(19,198,214,.45);background:rgba(19,198,214,.07);color:var(--cyan2)}
+[data-theme="light"] .qb.add{color:#0B7C96;border-color:rgba(14,143,171,.45);background:rgba(14,143,171,.06)}
+.qb.add b{font-size:12px;letter-spacing:-.01em}
+.qb.custom{max-width:200px;padding-right:11px}
+.qb.custom>b{max-width:176px;overflow:hidden;text-overflow:ellipsis}
+.qb.custom .qf{display:flex;align-items:center;gap:4px;max-width:176px}
+.qb.custom .qf em{font-style:normal;font-size:10px;color:var(--dim);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qb.custom .qf .x{flex:none;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-size:9px;line-height:1;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.qb.custom.em{border-color:rgba(255,77,77,.5);background:rgba(255,77,77,.12)}
+.qb.custom.em>b{color:#FF9B9B}
+.qb.custom.em .qf em{color:#E88C8C}
+[data-theme="light"] .qb.custom.em>b{color:#B91C1C}
+[data-theme="light"] .qb.custom.em .qf em{color:#B91C1C}
+.opt.role b{font-size:14.5px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
 
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
 .step{position:relative;min-height:60px;min-width:0;border-radius:15px;background:var(--panel);border:1.5px solid var(--line);
@@ -397,7 +418,10 @@ body.display .exit-display{display:grid}
   </div>
 
   <div class="composer">
-    <div class="quickbar" id="quickbar"></div>
+    <div class="quickrow">
+      <div class="quickbar" id="quickbar"></div>
+      <button class="qb add" id="btnAddPhrase" type="button" aria-label="문구 추가"><b>＋ <span data-i18n="addPhrase">문구 추가</span></b></button>
+    </div>
     <div class="trio">
       <button class="step" id="stTarget" type="button"><span class="n">1</span><span class="sl" data-i18n="target">대상</span><span class="sv" id="svTarget">선택</span></button>
       <button class="step" id="stAction" type="button"><span class="n">2</span><span class="sl" data-i18n="action">동작</span><span class="sv" id="svAction">선택</span></button>
@@ -445,7 +469,7 @@ body.display .exit-display{display:grid}
    · 전송은 대상 → 동작 → 정도 3탭 (자주 쓰는 조합은 1탭)
    ══════════════════════════════════════════════════════════════ */
 const API = localStorage.getItem('wst-api') || 'https://w-stage-talk-api.gumiartsound.workers.dev';
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 
 /* ── 작은 도구들 ─────────────────────────── */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -486,7 +510,7 @@ const I18N = {
     newRoom: '＋ 새 방 만들기', join: '입장',
     heroSub: '말 대신 화면 한 번. 공연 중 시선은 무대에 두세요.',
     h1t: '<b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.',
-    h2t: '<b>대상 → 동작 → 정도</b> 세 번만 누르면 전송. 자주 쓰는 건 맨 위에 고정됩니다.',
+    h2t: '<b>대상 → 동작 → 정도</b> 세 번만 누르면 전송. 자주 쓰는 건 1탭, 내 문구는 <b>＋ 문구 추가</b>로 등록.',
     h3t: '<b>받는 쪽은 초대형 글씨</b>로 확인. 소리 없이 화면이 번쩍이고 진동합니다.',
     target: '대상', action: '동작', amount: '정도',
     recent: '최근 방', select: '선택',
@@ -521,6 +545,18 @@ const I18N = {
     linkCopied: '초대 링크를 복사했습니다', copyFail: '복사가 막혔어요. 길게 눌러 복사해 주세요',
     stepHint: '대상 · 동작 · 정도를 차례로 누르면 바로 전송됩니다',
     custom: '직접 입력', quickEmpty: '자주 쓰는 조합이 여기에 1탭으로 고정됩니다',
+    addPhrase: '문구 추가', addPhraseTitle: '자주 쓰는 문구 등록',
+    addPhraseNote: '공연 중 자주 쓰는 말을 한 번만 등록해 두면, 위 1탭 바에서 바로 보낼 수 있습니다.',
+    addPhrasePh: '예) 인터미션 5분 전',
+    msgKind: '메시지 종류', kindReq: '일반 요청', kindReqSub: '시안(파랑)으로 표시',
+    kindEmSub: '레드 · 받는 쪽이 바로 알아챕니다',
+    register: '등록', phraseAdded: '문구를 등록했습니다', phraseEmpty: '문구를 입력해 주세요',
+    phraseDup: '같은 문구가 이미 있습니다', phraseFull: '문구는 최대 8개까지 등록할 수 있습니다',
+    myPhrase: '내 문구', phraseDelete: '문구 삭제', phraseDeleteAsk: '이 문구를 삭제할까요?',
+    phraseDeleted: '삭제했습니다', delete: '삭제',
+    addRole: '역할 추가', rolePh: '예) 하우스매니저', add: '추가',
+    roleAdded: '역할을 추가했습니다', roleDup: '이미 있는 역할입니다', roleEmpty: '역할 이름을 입력해 주세요',
+    roleFull: '역할은 최대 12개까지 추가할 수 있습니다',
     tagReq: '요청', tagEm: '비상', tagDm: '1:1', tagOk: '확인', tagNote: '메모',
     longPressRemove: '길게 눌러 고정 해제', pickStaff: '누구에게 보낼까요',
     themeDark: '다크', themeLight: '라이트', help: '사용법', helpBody: '① 방을 만들고 코드를 공유합니다. ② 대상·동작·정도를 눌러 보냅니다. 화면이 크게 바뀌면 받는 사람은 ✅ 확인 한 번. ③ 폰을 무대 쪽 시야 모서리에 두고 [⛶ 크게]로 글씨를 최대한 키우세요.',
@@ -530,7 +566,7 @@ const I18N = {
     newRoom: '+ New room', join: 'Join',
     heroSub: 'One glance instead of a shout. Keep your eyes on the stage.',
     h1t: '<b>Create a room</b> for a 6-character code. Send it to the crew.',
-    h2t: '<b>Target → Action → Amount</b>: three taps to send. Frequent ones pin to the top.',
+    h2t: '<b>Target → Action → Amount</b>: three taps to send. Frequent ones pin to the top; add your own with <b>+ Phrase</b>.',
     h3t: '<b>Receivers see giant text</b>. Screen flashes and vibrates, with no sound.',
     target: 'Target', action: 'Action', amount: 'Amount',
     recent: 'Recent rooms', select: 'Select',
@@ -565,6 +601,18 @@ const I18N = {
     linkCopied: 'Invite link copied', copyFail: 'Copy blocked — long-press to copy',
     stepHint: 'Target · Action · Amount — tap three times and it sends',
     custom: 'Type', quickEmpty: 'Your top combos pin here for one-tap sending',
+    addPhrase: 'Add phrase', addPhraseTitle: 'Add a quick phrase',
+    addPhraseNote: 'Save the lines you use most during a show once, then send them from the one-tap bar above.',
+    addPhrasePh: 'e.g. Intermission in 5 minutes',
+    msgKind: 'Message type', kindReq: 'Request', kindReqSub: 'Shown in cyan',
+    kindEmSub: 'Red · receivers notice at once',
+    register: 'Save', phraseAdded: 'Phrase saved', phraseEmpty: 'Type a phrase',
+    phraseDup: 'That phrase is already saved', phraseFull: 'You can save up to 8 phrases',
+    myPhrase: 'My phrase', phraseDelete: 'Delete phrase', phraseDeleteAsk: 'Delete this phrase?',
+    phraseDeleted: 'Deleted', delete: 'Delete',
+    addRole: 'Add role', rolePh: 'e.g. House manager', add: 'Add',
+    roleAdded: 'Role added', roleDup: 'That role already exists', roleEmpty: 'Type a role name',
+    roleFull: 'You can add up to 12 roles',
     tagReq: 'Request', tagEm: 'EMERGENCY', tagDm: '1:1', tagOk: 'OK', tagNote: 'Note',
     longPressRemove: 'Long-press to unpin', pickStaff: 'Send to whom?',
     themeDark: 'Dark', themeLight: 'Light', help: 'How to', helpBody: '1) Create a room and share the code. 2) Tap target · action · amount. 3) Put the phone at the edge of your view and use [⛶ Big] for maximum size.',
@@ -580,6 +628,8 @@ function applyLang() {
   $('#heroSub').textContent = T('heroSub');
   $('#recentLbl').textContent = T('recent');
   $('#joinCode').placeholder = 'ABC123';
+  const addPh = $('#btnAddPhrase');
+  if (addPh) addPh.setAttribute('aria-label', T('addPhrase'));
   $('#btnLang').textContent = LANG === 'ko' ? 'KOR' : 'EN';
   $('#btnLang').classList.toggle('on', LANG === 'en');
   $('#btnTheme').textContent = THEME === 'dark' ? '🌙' : '☀️';
@@ -629,6 +679,7 @@ const state = {
   plot: null,          // { inputs, outputs, title, venue, date }
   targets: [],         // [{label, sub, kind}]
   quick: LS.get('quick', []),
+  phrases: LS.get('phrases', []),   // 내가 등록한 1탭 문구 [{text, kind}]
   wakeOn: LS.get('wake', false),
   net: true
 };
@@ -779,27 +830,82 @@ async function prefillJoin(code, name) {
   openJoinSheet(code, roomName, null);
 }
 
-const ROLES = ['FOH', '모니터', '무대감독', '무대', '조명', '영상', '기타'];
-const ROLES_EN = ['FOH', 'Monitors', 'Stage mgr', 'Stage', 'Lighting', 'Video', 'Other'];
+/* 기본 역할 10종 ({ko, en}) + 사용자가 직접 추가한 역할(localStorage 'roles') */
+const ROLES_DEF = [
+  { ko: '연출', en: 'Director' },
+  { ko: '무대감독', en: 'Stage Manager' },
+  { ko: '음향감독', en: 'Sound Director' },
+  { ko: '조명감독', en: 'Lighting Director' },
+  { ko: '영상감독', en: 'Video Director' },
+  { ko: '기계감독', en: 'Rigging / Machinery' },
+  { ko: '무대크루', en: 'Stage Crew' },
+  { ko: '음향크루', en: 'Sound Crew' },
+  { ko: '조명크루', en: 'Lighting Crew' },
+  { ko: '영상크루', en: 'Video Crew' }
+];
+function customRoles() {
+  const v = LS.get('roles', []);
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()).slice(0, 12) : [];
+}
+function roleList() {
+  const base = ROLES_DEF.map((r) => ({ ko: r.ko, en: r.en, value: r.ko }));
+  const seen = {};
+  base.forEach((r) => { seen[r.value] = 1; });
+  const extra = customRoles().filter((v) => !seen[v]).map((v) => ({ ko: v, en: v, value: v, custom: true }));
+  return base.concat(extra);
+}
+function roleLabel(r) { return LANG === 'ko' ? r.ko : r.en; }
+function roleValueLabel(v) {
+  if (!v) return '';
+  const hit = roleList().find((r) => r.value === v);
+  return hit ? roleLabel(hit) : v;
+}
 
 function openJoinSheet(code, roomName, plot) {
-  const last = LS.get('me', { name: '', role: 'FOH' });
-  const roles = LANG === 'ko' ? ROLES : ROLES_EN;
+  const last = LS.get('me', { name: '', role: '' });
+  let role = last.role || ROLES_DEF[0].ko;
+  if (!roleList().some((r) => r.value === role)) role = ROLES_DEF[0].ko;
   openSheet(T('joinTitle') + (roomName ? ' · ' + roomName : ''), `
     <div class="code-big">${esc(code)}</div>
     <div class="sheet-note" style="text-align:center">${esc(T('yourName'))}</div>
     <input class="field" id="jName" maxlength="20" value="${esc(last.name || '')}" placeholder="${esc(T('namePh'))}" />
     <div class="sheet-note" style="margin-top:6px">${esc(T('role'))}</div>
-    <div class="opt-grid" id="roleGrid">
-      ${roles.map((r, i) => `<button class="opt plain ${last.role === ROLES[i] || last.role === ROLES_EN[i] ? 'sel' : ''}" data-role="${esc(ROLES[i])}" type="button"><b>${esc(r)}</b></button>`).join('')}
+    <div class="opt-grid" id="roleGrid"></div>
+    <button class="opt wide plain" id="roleAdd" type="button" style="min-height:46px"><b>＋ ${esc(T('addRole'))}</b></button>
+    <div class="hide" id="roleAddBox" style="display:flex;gap:7px;align-items:stretch">
+      <input class="field" id="roleNew" maxlength="14" placeholder="${esc(T('rolePh'))}" autocomplete="off" />
+      <button class="btn sm" id="roleNewOk" type="button">${esc(T('add'))}</button>
     </div>
     <button class="btn primary" id="doJoin" type="button" style="margin-top:6px">${esc(T('enter'))}</button>
   `, (b) => {
-    let role = last.role || 'FOH';
-    $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
-      $$('.opt', b).forEach((x) => x.classList.remove('sel'));
-      o.classList.add('sel'); role = o.dataset.role;
-    }));
+    const grid = $('#roleGrid', b);
+    const draw = () => {
+      grid.innerHTML = roleList().map((r) => `<button class="opt plain role ${r.value === role ? 'sel' : ''}" data-role="${esc(r.value)}" type="button"><b>${esc(roleLabel(r))}</b>${r.custom ? '<span>내 역할</span>' : ''}</button>`).join('');
+      $$('.opt', grid).forEach((o) => o.addEventListener('click', () => {
+        $$('.opt', grid).forEach((x) => x.classList.remove('sel'));
+        o.classList.add('sel'); role = o.dataset.role;
+      }));
+    };
+    draw();
+    // 역할 직접 추가 — 입력한 이름을 기기에 기억해 다음에도 고를 수 있게
+    const roleBox = $('#roleAddBox', b), roleIn = $('#roleNew', b);
+    $('#roleAdd', b).addEventListener('click', () => {
+      roleBox.classList.toggle('hide');
+      if (!roleBox.classList.contains('hide')) roleIn.focus();
+    });
+    const addRole = () => {
+      const v = (roleIn.value || '').trim().replace(/\s+/g, ' ');
+      if (!v) { toast(T('roleEmpty'), true); roleIn.focus(); return; }
+      const dup = roleList().some((r) => r.value === v || r.ko === v || String(r.en).toLowerCase() === v.toLowerCase());
+      if (dup) { toast(T('roleDup'), true); return; }
+      const list = customRoles();
+      if (list.length >= 12) { toast(T('roleFull'), true); return; }
+      list.push(v); LS.set('roles', list);
+      role = v; roleIn.value = ''; roleBox.classList.add('hide');
+      draw(); toast(T('roleAdded')); vibrate(15);
+    };
+    $('#roleNewOk', b).addEventListener('click', addRole);
+    roleIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addRole(); } });
     const nameEl = $('#jName', b);
     if (!nameEl.value) nameEl.focus();
     const go = async () => {
@@ -1006,25 +1112,55 @@ function bumpQuick(c) {
 function renderQuickbar() {
   const bar = $('#quickbar');
   if (!bar) return;
-  const top = state.quick.slice(0, 6);
-  if (!top.length) {
+  const phrases = Array.isArray(state.phrases) ? state.phrases : [];
+  if (!phrases.length && !state.quick.length) {
     bar.innerHTML = `<button class="qb empty" type="button" id="qbHint"><b>${esc(T('quickEmpty'))}</b></button>`;
-    $('#qbHint').addEventListener('click', () => toast(T('stepHint')));
+    $('#qbHint').addEventListener('click', openAddPhraseSheet);
     return;
   }
-  bar.innerHTML = top.map((c, i) => `
+  // 내가 등록한 문구가 먼저, 그다음 자동 추천 조합
+  const heads = phrases.slice(0, 8).map((p, i) => `
+    <button class="qb custom${p.kind === 'em' ? ' em' : ''}" data-p="${i}" type="button">
+      <b>${esc(p.text)}</b>
+      <span class="qf"><em>${p.kind === 'em' ? '🚨 ' + esc(T('emergency')) : esc(T('myPhrase'))}</em><i class="x" aria-hidden="true">✕</i></span>
+    </button>`).join('');
+  const rest = state.quick.slice(0, Math.max(0, 10 - phrases.length)).map((c, i) => `
     <button class="qb" data-i="${i}" type="button">
       <b><span class="pin">★</span>${esc([c.action, c.amount].filter(Boolean).join(' '))}</b>
       <span>${esc(c.target)}</span>
     </button>`).join('');
-  $$('.qb', bar).forEach((b) => {
+  bar.innerHTML = heads + rest;
+
+  $$('.qb.custom', bar).forEach((b) => {
+    const i = Number(b.dataset.p);
     let timer = 0, long = false;
-    b.addEventListener('pointerdown', () => { long = false; timer = setTimeout(() => { long = true; unpinQuick(Number(b.dataset.i)); }, 650); });
+    b.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.x')) return;
+      long = false;
+      timer = setTimeout(() => { long = true; vibrate(12); setTimeout(() => askDeletePhrase(i), 30); }, 650);
+    });
+    b.addEventListener('pointerup', () => clearTimeout(timer));
+    b.addEventListener('pointerleave', () => { clearTimeout(timer); long = false; });
+    b.addEventListener('pointercancel', () => { clearTimeout(timer); long = false; });
+    b.addEventListener('click', (e) => {
+      if (e.target.closest('.x')) { askDeletePhrase(i); return; }
+      if (long) return;
+      const p = state.phrases[i];
+      if (!p) return;
+      sendMessage({ text: p.text, kind: p.kind === 'em' ? 'em' : scopeKind() });
+    });
+  });
+
+  $$('.qb', bar).forEach((b) => {
+    if (b.classList.contains('custom') || b.dataset.i == null) return;
+    const i = Number(b.dataset.i);
+    let timer = 0, long = false;
+    b.addEventListener('pointerdown', () => { long = false; timer = setTimeout(() => { long = true; unpinQuick(i); }, 650); });
     b.addEventListener('pointerup', () => clearTimeout(timer));
     b.addEventListener('pointerleave', () => clearTimeout(timer));
     b.addEventListener('click', () => {
       if (long) return;
-      const c = state.quick[Number(b.dataset.i)];
+      const c = state.quick[i];
       if (!c) return;
       sendMessage({ target: c.target, action: c.action, amount: c.amount, kind: scopeKind() });
       state.draft = { target: c.target, action: c.action, amount: c.amount };
@@ -1040,6 +1176,59 @@ function unpinQuick(i) {
   renderQuickbar();
   toast((LANG === 'ko' ? '고정 해제: ' : 'Unpinned: ') + [c.target, c.action, c.amount].filter(Boolean).join(' '));
   vibrate(20);
+}
+
+/* ── 내 문구 등록 · 삭제 ───────────────── */
+function confirmSheet(title, msg, okLabel, onOk, danger) {
+  openSheet(title, `
+    <div class="sheet-note" style="font-size:13px;line-height:1.7">${esc(msg)}</div>
+    <div style="display:flex;gap:7px;margin-top:2px">
+      <button class="btn ghost" id="cfNo" type="button">${esc(T('cancel'))}</button>
+      <button class="btn ${danger === false ? 'primary' : 'danger'}" id="cfYes" type="button">${esc(okLabel)}</button>
+    </div>`, (b) => {
+    $('#cfNo', b).addEventListener('click', closeSheet);
+    $('#cfYes', b).addEventListener('click', () => { closeSheet(); onOk(); });
+  });
+}
+function openAddPhraseSheet() {
+  openSheet('＋ ' + T('addPhraseTitle'), `
+    <div class="sheet-note">${esc(T('addPhraseNote'))}</div>
+    <textarea class="field" id="phText" maxlength="60" rows="2" placeholder="${esc(T('addPhrasePh'))}"></textarea>
+    <div class="sheet-note" style="margin-top:2px">${esc(T('msgKind'))}</div>
+    <div class="opt-grid" id="phKindGrid">
+      <button class="opt sel" data-k="req" type="button"><b>${esc(T('kindReq'))}</b><span>${esc(T('kindReqSub'))}</span></button>
+      <button class="opt em" data-k="em" type="button"><b>🚨 ${esc(T('emergency'))}</b><span>${esc(T('kindEmSub'))}</span></button>
+    </div>
+    <button class="btn primary" id="phSave" type="button">${esc(T('register'))}</button>
+  `, (b) => {
+    const ta = $('#phText', b);
+    let kind = 'req';
+    $$('.opt', $('#phKindGrid', b)).forEach((o) => o.addEventListener('click', () => {
+      $$('.opt', $('#phKindGrid', b)).forEach((x) => x.classList.remove('sel'));
+      o.classList.add('sel'); kind = o.dataset.k;
+    }));
+    const save = () => {
+      const text = (ta.value || '').trim().replace(/\s+/g, ' ');
+      if (!text) { toast(T('phraseEmpty'), true); ta.focus(); return; }
+      if (state.phrases.some((p) => p.text === text)) { toast(T('phraseDup'), true); return; }
+      if (state.phrases.length >= 8) { toast(T('phraseFull'), true); return; }
+      state.phrases.unshift({ text, kind });
+      LS.set('phrases', state.phrases);
+      closeSheet(); renderQuickbar(); toast(T('phraseAdded')); vibrate(15);
+    };
+    ta.focus();
+    $('#phSave', b).addEventListener('click', save);
+    ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); } });
+  });
+}
+function askDeletePhrase(i) {
+  const p = state.phrases[i];
+  if (!p) return;
+  confirmSheet(T('phraseDelete'), '“' + p.text + '”\n' + T('phraseDeleteAsk'), T('delete'), () => {
+    state.phrases.splice(i, 1);
+    LS.set('phrases', state.phrases);
+    renderQuickbar(); toast(T('phraseDeleted'));
+  });
 }
 
 /* ── 전송 ──────────────────────────────── */
@@ -1163,7 +1352,7 @@ function renderBig(noFlash) {
   $('#bcTarget').textContent = hasParts ? (m.target || '') : '';
 
   const parts = [];
-  if (m.from) parts.push(m.from + (m.role ? ' · ' + m.role : '') + ' · ' + clockOf(m.at));
+  if (m.from) parts.push(m.from + (m.role ? ' · ' + roleValueLabel(m.role) : '') + ' · ' + clockOf(m.at));
   $('#bcSub').textContent = parts.join('');
 
   $('#bcTop').innerHTML = `<span class="tag">${esc(kindTag(m))}</span>`;
@@ -1334,7 +1523,7 @@ $('#btnScope').addEventListener('click', () => {
     ${others.length ? others.map((m) => `
       <button class="list-row" data-mid="${esc(m.id)}" type="button">
         <span class="av">${esc(initials(m.name))}</span>
-        <span class="r"><b>${esc(m.name)}</b><span>${esc(m.role)}</span></span>
+        <span class="r"><b>${esc(m.name)}</b><span>${esc(roleValueLabel(m.role))}</span></span>
         <span class="on ${m.online ? '' : 'off'}"></span>
       </button>`).join('') : `<div class="sheet-note">${LANG === 'ko' ? '아직 다른 스태프가 없습니다.' : 'No other crew yet.'}</div>`}
   `;
@@ -1348,6 +1537,7 @@ $('#btnScope').addEventListener('click', () => {
 });
 
 /* ── 직접 입력 / 비상 / 음성 ───────────── */
+$('#btnAddPhrase').addEventListener('click', openAddPhraseSheet);
 $('#btnText').addEventListener('click', () => openTextSheet());
 function openTextSheet() {
   openSheet(T('direct'), `
@@ -1519,7 +1709,7 @@ function openStaffSheet() {
     ${state.members.map((m) => `
       <div class="list-row">
         <span class="av">${esc(initials(m.name))}</span>
-        <span class="r"><b>${esc(m.name)}${m.id === me ? ' (나)' : ''}</b><span>${esc(m.role)}</span></span>
+        <span class="r"><b>${esc(m.name)}${m.id === me ? ' (나)' : ''}</b><span>${esc(roleValueLabel(m.role))}</span></span>
         <span class="on ${m.online ? '' : 'off'}"></span>
       </div>`).join('') || `<div class="sheet-note">—</div>`}
   `);
@@ -1533,7 +1723,7 @@ function openHistorySheet() {
       const txt = (m.action ? [m.target, [m.action, m.amount].filter(Boolean).join(' ')].filter(Boolean).join(' · ') : m.text);
       return `<div class="hist-item" style="--kc:${kc}">
         <span class="ht">${esc(clockOf(m.at))}</span>
-        <span class="hb"><b>${esc(txt)}</b><span>${esc(m.from || '')}${m.role ? ' · ' + esc(m.role) : ''}${m.ackedBy ? ' · ✓ ' + esc(m.ackedBy) : ''}</span></span>
+        <span class="hb"><b>${esc(txt)}</b><span>${esc(m.from || '')}${m.role ? ' · ' + esc(roleValueLabel(m.role)) : ''}${m.ackedBy ? ' · ✓ ' + esc(m.ackedBy) : ''}</span></span>
       </div>`;
     }).join('') : `<div class="sheet-note">${esc(T('nothing'))}</div>`}
   `);
@@ -1643,6 +1833,8 @@ $('#btnTheme').addEventListener('click', () => { THEME = THEME === 'dark' ? 'lig
 /* ── 시작 ─────────────────────────────── */
 (function boot() {
   applyTheme();
+  if (!Array.isArray(state.phrases)) state.phrases = [];
+  state.phrases = state.phrases.filter((p) => p && typeof p.text === 'string' && p.text.trim());
   applyLang();
   state.wakeOn = !!LS.get('wake', false);
   if (state.wakeOn) { const b = $('#btnWake'); if (b) b.classList.add('on'); }
