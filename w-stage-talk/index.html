@@ -182,6 +182,8 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .bigcard.fileonly .bc-fit{flex:none;padding:2px 0 0}
 .bigcard.fileonly .bc-file{flex:1;align-items:center;padding:4px 0}
 .bigcard.fileonly .bc-thumb img{max-height:min(54vh,460px)}
+.bigcard.docfile .bc-fit{justify-content:flex-end;padding-bottom:2px}
+.bigcard.docfile .bc-file{padding:0 0 6px}
 .bc-file{flex:none;width:100%;display:flex;justify-content:center;padding:2px 0 4px}
 .bc-thumb{position:relative;max-width:100%;border-radius:16px;overflow:hidden;border:2px solid color-mix(in srgb,var(--kc) 45%,transparent);background:#000;line-height:0;box-shadow:0 14px 30px -18px #000}
 .bc-thumb img{display:block;max-width:100%;max-height:min(36vh,290px);object-fit:contain}
@@ -199,7 +201,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .att-modal .am-x{position:absolute;top:calc(10px + var(--safe-t));right:12px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:18px;display:grid;place-items:center}
 .hist-thumb{width:52px;height:52px;flex:none;border-radius:9px;overflow:hidden;background:#000;border:1px solid var(--line2);display:block;margin-right:8px}
 .hist-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.hist-doc{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--cyan2);margin-top:2px}
+.hist-doc{display:flex;width:fit-content;align-items:center;gap:4px;font-size:11.5px;font-weight:800;color:var(--cyan2);margin:3px 0 2px}
 
 /* ── 백그라운드 알림 ─────────────────── */
 .icon-btn.on{color:var(--gold);border-color:rgba(241,184,70,.42);background:rgba(241,184,70,.12)}
@@ -1433,7 +1435,12 @@ function renderBig(noFlash) {
     return;
   }
   const cls = kindClass(m);
-  card.className = 'bigcard ' + cls + (m.file && !m.action && !(m.text || '') ? ' fileonly' : '');
+  let extraCls = '';
+  if (m.file) {
+    if (isImg(m.file)) extraCls = (m.action || m.text) ? ' imgfile' : ' fileonly';
+    else extraCls = ' docfile';
+  }
+  card.className = 'bigcard ' + cls + extraCls;
 
   const mainText = m.action ? [m.action, m.amount].filter(Boolean).join(' ') : (m.text || '');
   // 문장형 메시지는 앞의 아이콘을 떼고 글자만 크게 (종류는 위 태그가 이미 말한다)
