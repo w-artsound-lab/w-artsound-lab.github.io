@@ -24,6 +24,8 @@
 | W Sound Plot 연동 | W Sound Plot에서 내보낸 공연 `.json`을 불러오면 **출력(모니터)=대상**, **입력(마이크)=`MIC n`** 버튼이 자동 생성. 샘플: [`demo-plot.json`](demo-plot.json) |
 | 화면 유지 | `navigator.wakeLock` 토글 — 공연 중 화면 꺼짐 방지 |
 | 테마·언어 | 다크(기본)/라이트, KOR/EN |
+| 백그라운드 알림 | 방 상단 🔔 — Web Push(VAPID). 브라우저·앱을 닫아도 OS 알림이 오고, 알림을 누르면 그 방이 바로 열립니다. 탭이 숨어 있을 때(onVisibility hidden)도 폴링 수신 즉시 OS 알림 |
+| 사진·파일 | 📎 버튼 — 사진은 자동 압축(최대 폭 1280px · JPEG 0.8), 파일은 2MB까지. 받는 쪽은 사진 썸네일 탭→전체 화면+저장, 문서는 파일명·용량·저장 버튼 |
 
 ## 초대 링크 (원격지 포함)
 
@@ -36,8 +38,8 @@ https://w-artsound-lab.github.io/w-stage-talk/?room=ABC123
 ## 파일
 
 ```
-index.html   앱 전체 (화면·전송·수신·폴링)
-manifest.json, sw.js  PWA (홈 화면 추가 · 오프라인 캐시)
+index.html   앱 전체 (화면·전송·수신·폴링·알림·첨부)
+manifest.json, sw.js  PWA (홈 화면 추가 · 오프라인 캐시 · Web Push 수신, v3)
 icon.svg / icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon
 ```
 
@@ -47,11 +49,24 @@ icon.svg / icon-192 / icon-512 / icon-maskable-512 / apple-touch-icon
 POST /api/talk/create   { name, plot? }            → { code }
 GET  /api/talk/room?code=                          → 방 미리보기
 POST /api/talk/join     { code, name, role }       → { memberId, msgs, members, plot }
-POST /api/talk/send     { code, memberId, kind, target, action, amount, text, to }
+POST /api/talk/send     { code, memberId, kind, target, action, amount, text, to, fileId }
 POST /api/talk/ack      { code, memberId, msgId }
 POST /api/talk/plot     { code, memberId, plot }
 GET  /api/talk/poll     ?code=&since=<lastId>&prev=<plotRev>&m=1&hb=1
+GET  /api/talk/push-key                            → { publicKey } (VAPID 공개키)
+POST /api/talk/push-subscribe   { code, memberId, sub:{endpoint, keys} }
+POST /api/talk/push-unsubscribe { code, memberId, endpoint? }
+POST /api/talk/upload   { code, memberId, name, mime, data(base64) } → { file:{id,…} }
+GET  /api/talk/file/:id[?dl=1]                     → 이미지는 inline, 나머지는 다운로드
 ```
+
+### Web Push (백그라운드 알림)
+
+- 서버가 `ctx.waitUntil()`로 **보낸 본인 기기 제외** 발송. 1:1(DM)은 받는 사람 기기에만, 확인(ACK)은 요청한 사람에게.
+- VAPID `ES256` JWT + RFC 8291 `aes128gcm` 암호화를 **Web Crypto로 직접 구현**(외부 라이브러리 없음).
+- `404`/`410` 응답을 받은 구독은 만료로 보고 D1에서 자동 삭제.
+- 비밀키는 `wrangler secret`(=`VAPID_PRIVATE_KEY`)으로만 두고 저장소에 남기지 않습니다.
+- 아이폰은 iOS 16.4+ 에서 **홈 화면에 추가한 PWA**만 알림을 받을 수 있어, 일반 탭에서는 안내 배너를 띄웁니다.
 
 - 폴링은 **메시지 id 커서** 방식(`id > since`)이라 1.5초 간격에서도 놓치는 메시지가 없습니다.
 - 화면이 꺼져 있거나 백그라운드일 때는 7초로 자동 완화(무료 티어 요청 절약).
