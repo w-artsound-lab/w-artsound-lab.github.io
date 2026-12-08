@@ -303,6 +303,10 @@ body.display .exit-display{display:grid}
 .rec p{font-size:14px;font-weight:800;color:var(--text)}
 .rec .heard{font-size:15px;font-weight:700;color:var(--cyan2);max-width:260px;text-align:center;min-height:22px}
 
+@media (min-width:760px){
+  .composer{max-width:680px;margin:0 auto;width:100%}
+  .rm-top{padding-left:22px;padding-right:22px}
+}
 @media (max-width:340px){
   .hero h1{font-size:29px}
   .step .sv{font-size:12.5px}
@@ -1147,9 +1151,11 @@ function renderBig(noFlash) {
   card.className = 'bigcard ' + cls;
 
   const mainText = m.action ? [m.action, m.amount].filter(Boolean).join(' ') : (m.text || '');
+  // 문장형 메시지는 앞의 아이콘을 떼고 글자만 크게 (종류는 위 태그가 이미 말한다)
+  const cleanText = mainText.replace(/^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]+/u, '').trim() || mainText;
   // 조합 메시지는 대상/동작/정도를 나눠 크게, 자유 문장은 문장 자체를 크게
   const hasParts = !!(m.action || m.target);
-  $('#bcMain').textContent = mainText;
+  $('#bcMain').textContent = cleanText;
   $('#bcTarget').textContent = hasParts ? (m.target || '') : '';
 
   const parts = [];
@@ -1184,7 +1190,11 @@ function fitMain() {
   const used = (tgt && tgt.textContent ? tgt.offsetHeight + 6 : 0) + (sub && sub.textContent ? sub.offsetHeight + 6 : 0);
   const availH = Math.max(40, box.clientHeight - used - 12);
   const availW = box.clientWidth;          // .bc-main 은 폭 100% → 넘치면 scrollWidth 가 커진다
-  let lo = 18, hi = Math.min(220, Math.max(56, availH * 1.8));
+  // 긴 문장은 일부러 작게 — 한 화면에 읽히는 게 우선
+  const n = (el.textContent || '').length;
+  const capByLen = n <= 5 ? 220 : n <= 9 ? 150 : n <= 16 ? 108 : n <= 28 ? 76 : 58;
+  el.style.lineHeight = n > 8 ? '1.06' : '.98';
+  let lo = 18, hi = Math.min(capByLen, Math.max(52, availH * 1.8));
   el.style.fontSize = hi + 'px';
   for (let i = 0; i < 26; i++) {
     const mid = (lo + hi) / 2;
