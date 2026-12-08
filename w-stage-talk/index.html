@@ -165,13 +165,14 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.02em;
   background:color-mix(in srgb, var(--kc) 18%, transparent);color:var(--kc);border:1px solid color-mix(in srgb, var(--kc) 45%, transparent)}
 .bc-from{font-size:12px;color:var(--muted);font-weight:700}
-.bc-fit{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden;padding:8px 0}
+.bc-fit{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;overflow:hidden;padding:6px 0}
 .bc-main{margin:0;text-align:center;font-weight:900;letter-spacing:-.045em;line-height:.98;word-break:keep-all;max-width:100%;font-size:64px}
-.bc-target{flex:none;margin-top:4px;font-size:calc(var(--tgt, 26px));font-weight:800;letter-spacing:-.02em;color:var(--text);opacity:.92;text-align:center;line-height:1.15;word-break:keep-all}
+.bc-target{flex:none;margin-top:6px;font-size:var(--tgt,26px);font-weight:800;letter-spacing:-.02em;color:var(--text);opacity:.92;text-align:center;line-height:1.15;word-break:keep-all}
 .bc-sub{flex:none;margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:700;text-align:center}
 .bc-ok{flex:none;width:100%;margin-top:10px;min-height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:9px;
   font-size:21px;font-weight:900;letter-spacing:-.02em;
-  background:linear-gradient(135deg,var(--kind-ok),#1FA858);color:#03210F;box-shadow:0 16px 34px -18px rgba(47,208,107,.95)}
+  background:linear-gradient(135deg,var(--kc),color-mix(in srgb,var(--kc) 78%,#000));color:#05141C;
+  box-shadow:0 16px 34px -18px var(--kc), inset 0 1px 0 rgba(255,255,255,.35)}
 .bc-ok:active{transform:scale(.985)}
 .bc-acked{flex:none;width:100%;margin-top:10px;min-height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;
   font-size:16px;font-weight:900;background:color-mix(in srgb,var(--kind-ok) 16%, transparent);color:var(--kind-ok);
@@ -376,9 +377,11 @@ body.display .exit-display{display:grid}
   <div class="bigzone">
     <div class="bigcard k-note" id="bigcard">
       <div class="bc-top" id="bcTop"></div>
-      <div class="bc-fit" id="bcFit"><p class="bc-main" id="bcMain">대기 중</p></div>
-      <div class="bc-target" id="bcTarget"></div>
-      <div class="bc-sub" id="bcSub"></div>
+      <div class="bc-fit" id="bcFit">
+        <p class="bc-main" id="bcMain">대기 중</p>
+        <div class="bc-target" id="bcTarget"></div>
+        <div class="bc-sub" id="bcSub"></div>
+      </div>
       <button class="bc-ok hide" id="btnAck" type="button">✅ 확인 (OK)</button>
       <div class="bc-acked hide" id="bcAcked"></div>
     </div>
@@ -1124,7 +1127,19 @@ function kindTag(m) {
 function renderBig(noFlash) {
   const m = state.current;
   const card = $('#bigcard');
-  if (!m) { card.className = 'bigcard k-note'; $('#bcTop').innerHTML = ''; $('#bcMain').textContent = T('standby'); $('#bcTarget').textContent = ''; $('#bcSub').textContent = ''; $('#btnAck').classList.add('hide'); $('#bcAcked').classList.add('hide'); fitMain(); return; }
+  if (!m) {
+    card.className = 'bigcard k-note';
+    $('#bcTop').innerHTML = state.room ? `<span class="tag">${esc(state.room.code)}</span>` : '';
+    $('#bcMain').textContent = T('standby');
+    $('#bcTarget').textContent = '';
+    const who = state.members.map((x) => x.name + ' · ' + x.role).join('   ');
+    $('#bcSub').textContent = T('standbySub') + (who ? '\n' + who : '');
+    $('#bcSub').style.whiteSpace = 'pre-line';
+    $('#btnAck').classList.add('hide');
+    $('#bcAcked').classList.add('hide');
+    fitMain();
+    return;
+  }
   const cls = kindClass(m);
   card.className = 'bigcard ' + cls;
 
@@ -1161,19 +1176,24 @@ function fitMain() {
   const el = $('#bcMain');
   const box = $('#bcFit');
   if (!el || !box) return;
-  const availH = box.clientHeight, availW = box.clientWidth;
-  if (!availH || !availW) return;
-  let lo = 18, hi = Math.min(190, Math.max(48, availH * 1.6));
+  const tgt = $('#bcTarget'), sub = $('#bcSub');
+  const used = (tgt && tgt.textContent ? tgt.offsetHeight + 6 : 0) + (sub && sub.textContent ? sub.offsetHeight + 6 : 0);
+  const availH = Math.max(40, box.clientHeight - used - 12);
+  const availW = Math.max(80, box.clientWidth - 4);
+  let lo = 18, hi = Math.min(220, Math.max(56, availH * 1.8));
   el.style.fontSize = hi + 'px';
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 26; i++) {
     const mid = (lo + hi) / 2;
     el.style.fontSize = mid + 'px';
     if (el.scrollHeight > availH || el.scrollWidth > availW) hi = mid; else lo = mid;
   }
   el.style.fontSize = Math.floor(lo) + 'px';
-  // 대상 줄은 화면 폭에 맞춰 조금 작게
-  const tgt = $('#bcTarget');
-  if (tgt && tgt.textContent) tgt.style.setProperty('--tgt', Math.max(20, Math.min(38, availW / Math.max(6, tgt.textContent.length) * 1.7)) + 'px');
+  // 대상 줄은 화면 폭에 맞춰
+  if (tgt && tgt.textContent) {
+    const n = Math.max(4, tgt.textContent.length);
+    const fit = Math.min(46, Math.max(18, availW / n * 1.65));
+    tgt.style.setProperty('--tgt', Math.floor(fit) + 'px');
+  }
 }
 window.addEventListener('resize', () => { fitMain(); });
 
@@ -1192,9 +1212,7 @@ $('#btnAck').addEventListener('click', () => sendAck(state.current));
 
 /* ── 대기 화면 ─────────────────────────── */
 function renderIdle() {
-  const m = state.current;
-  const card = $('#bigcard');
-  if (m) { card.classList.remove('k-idle'); return; }
+  if (!state.current) renderBig(true);
 }
 
 /* ── 폴링 ──────────────────────────────── */
@@ -1260,7 +1278,7 @@ function handleIncoming(list) {
       }
       return;
     }
-    state.msgs.push(m);
+    if (!state.msgs.some((x) => x.id === m.id)) state.msgs.push(m);
     if (state.msgs.length > 120) state.msgs = state.msgs.slice(-120);
     if (m.memberId === state.me.id) return;               // 내가 보낸 것
     if (m.kind === 'dm' && m.to !== state.me.id) return;   // 남의 1:1
