@@ -903,7 +903,7 @@ function renderDraft() {
   $('#stAction').style.opacity = d.target ? 1 : .5;
   $('#stAmount').style.opacity = d.action ? 1 : .5;
   const sc = $('#btnScope');
-  if (state.scope === 'all') { sc.className = 'chip scope on'; sc.textContent = T('all'); }
+  if (state.scope === 'all') { sc.className = 'chip on'; sc.textContent = T('all'); }
   else { sc.className = 'chip scope on'; sc.textContent = '→ ' + state.scopeName; }
 }
 
