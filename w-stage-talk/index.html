@@ -838,12 +838,18 @@ const EN_ACTION = {
   '교체 필요': 'NEEDS CHANGE', '배터리 교체': 'BATTERY CHANGE', '배터리 교체 완료': 'BATTERY DONE', '확인 부탁': 'PLEASE CHECK'
 };
 const EN_SRC = { '보컬': 'Vocal', '기타': 'Gtr', '베이스': 'Bass', '드럼': 'Drums', '건반': 'Keys', '관악': 'Horn', '전체': 'All' };
+/* 문장으로 쓸 때의 말투 (동작 버튼은 짧게, 문장은 자연스럽게) */
+const ACTION_VERB = {
+  '뮤트': '뮤트해 주세요', '켜기': '켜 주세요',
+  '교체 필요': '교체 필요', '배터리 교체': '배터리 교체', '배터리 교체 완료': '배터리 교체 완료', '확인 부탁': '확인 부탁'
+};
 function trMap(map, s) { return LANG === 'en' ? (map[s] || s) : s; }
 function actionLabel(a, lang) { return (lang || LANG) === 'en' ? (a.en || a.label) : a.label; }
 const AMOUNTS_DEFAULT = ['1dB', '3dB', '5dB', '즉시', '완료'];
 /* 올려·내려에서 고르는 소스 (고르지 않아도 됨) */
 const BASE_SOURCES = ['보컬', '기타', '베이스', '드럼', '건반', '관악', '전체'];
 const FEEDBACK_TEXT = '무대 피드백 돌고 있습니다';
+const PHANTOM_TEXT = '전체 팬텀 빼주세요';
 const PHRASES = [
   { ko: '스탠바이', en: 'Standby' },
   { ko: '큐 12 GO', en: 'Q12 GO' },
@@ -851,7 +857,7 @@ const PHRASES = [
   { ko: '재개 (RESUME)', en: 'RESUME' },
   { ko: '커튼 콜 준비', en: 'Curtain call ready' },
   { ko: '사회자 등장', en: 'MC on stage' },
-  { ko: '팬텀 모두 OFF', en: 'Phantom all off' },
+  { ko: '전체 팬텀 빼주세요', en: 'Phantom off everywhere please' },
   { ko: '확인 부탁드려요', en: 'Please confirm' },
   { ko: '지금 가능하세요?', en: 'Can you now?' },
   { ko: '대기 중입니다', en: 'Standing by' },
@@ -861,15 +867,14 @@ const PHRASES = [
 ];
 /* 기본 1탭 — 자주 쓰는 현장 문장 (길게 누르면 이 기기에서 숨김) */
 const PRESETS = [
-  { id: 'fb', em: true, text: FEEDBACK_TEXT, en: 'Stage feedback going on' },
+  { id: 'phantom', em: true, text: '전체 팬텀 빼주세요', en: 'Phantom off everywhere please' },
   { id: 'mc', text: '사회자 등장', en: 'MC on stage' },
-  { id: 'phantom', text: '팬텀 모두 OFF', en: 'Phantom all off' },
-  { id: 'mute', act: { action: '뮤트' } },
   { id: 'mute1', act: { target: '1번 채널', action: '뮤트' } },
-  { id: 'muteall', act: { target: '전체', action: '뮤트' } },
+  { id: 'gt1', act: { target: '보컬 모니터', src: '기타', action: '올려', amount: '1dB' } },
   { id: 'batdone', act: { target: '1번 채널', action: '배터리 교체 완료' } },
   { id: 'vox3', act: { target: '보컬 모니터', src: '보컬', action: '올려', amount: '3dB' } },
-  { id: 'gt1', act: { target: '보컬 모니터', src: '기타', action: '올려', amount: '1dB' } }
+  { id: 'muteall', act: { target: '전체', action: '뮤트' } },
+  { id: 'fb', em: true, text: FEEDBACK_TEXT, en: 'Stage feedback going on' }
 ];
 
 /* ── 화면 전환 ─────────────────────────── */
@@ -1199,7 +1204,7 @@ function composeText(d) {
     const head = en ? trMap(EN_TARGET, t) : (t ? t + particleOf(t) : '');
     return [head, en ? trMap(EN_SRC, s) : s, amt, aTxt].filter(Boolean).join(' ');
   }
-  return [en ? trMap(EN_TARGET, t) : t, amt, aTxt].filter(Boolean).join(' ');
+  return [en ? trMap(EN_TARGET, t) : t, amt, en ? aTxt : (ACTION_VERB[a] || a)].filter(Boolean).join(' ');
 }
 /* 받은 메시지를 「대상 줄 + 초대형 핵심」 두 덩어리로 나눈다 */
 function partsOf(m) {
@@ -1216,7 +1221,7 @@ function partsOf(m) {
       main: [en ? trMap(EN_SRC, sp.src) : sp.src, sp.amount, aTxt].filter(Boolean).join(' ')
     };
   }
-  return { head: en ? trMap(EN_TARGET, tgt) : tgt, main: [aTxt, sp.amount].filter(Boolean).join(' ') };
+  return { head: en ? trMap(EN_TARGET, tgt) : tgt, main: en ? [aTxt, sp.amount].filter(Boolean).join(' ') : [(ACTION_VERB[act] || act), sp.amount].filter(Boolean).join(' ') };
 }
 function isMuteMsg(m) {
   if (!m) return false;
@@ -1289,7 +1294,7 @@ function openActionSheet() {
     <div class="sheet-note">${esc(state.draft.target ? trMap(EN_TARGET, state.draft.target) : (LANG === 'ko' ? '대상 없이' : 'No target'))}</div>
     <div class="opt-grid">
       ${ACTIONS.map((a, i) => `<button class="opt${a.cls ? ' ' + a.cls : ''}" data-i="${i}" type="button"><b>${esc(actionLabel(a))}</b>${(a.sub) ? `<span>${esc(LANG === 'en' ? (a.enSub || a.sub) : a.sub)}</span>` : ''}</button>`).join('')}
-      <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? FEEDBACK_TEXT : 'Stage feedback going on')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
+      <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? PHANTOM_TEXT : 'Phantom off everywhere please')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
       <button class="opt wide" data-phrase="1" type="button"><b>💬 ${LANG === 'ko' ? '큐 · 문장' : 'Cue · Line'}</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · 사회자 등장' : 'Standby · GO · MC on stage'}</span></button>
     </div>`;
   openSheet(T('pickAction'), html, (b) => {
@@ -1401,7 +1406,7 @@ function sendPreset(p) {
   const d = p.act;
   sendMessage({ target: d.target || '', action: d.action || '', amount: wireAmount(d), text: composeText(d), kind: scopeKind() });
 }
-function sendFeedback() { sendMessage({ text: LANG === 'en' ? 'Stage feedback going on' : FEEDBACK_TEXT, kind: 'em' }); }
+function sendFeedback() { sendMessage({ text: LANG === 'en' ? 'Phantom off everywhere please' : PHANTOM_TEXT, kind: 'em' }); }
 
 function renderQuickbar() {
   const bar = $('#quickbar');
@@ -2279,8 +2284,8 @@ function openTextSheet() {
 
 $('#btnEm').addEventListener('click', () => {
   const items = LANG === 'ko'
-    ? [T('emFeedback'), '사회자 등장', '팬텀 모두 OFF', T('emSound'), T('emStage'), T('emPower')]
-    : [T('emFeedback'), T('emMc'), T('emPhantom'), T('emSound'), T('emStage'), T('emPower')];
+    ? [PHANTOM_TEXT, T('emFeedback'), '사회자 등장', T('emSound'), T('emStage'), T('emPower')]
+    : ['Phantom off everywhere please', T('emFeedback'), T('emMc'), T('emSound'), T('emStage'), T('emPower')];
   openSheet('⚠️ ' + T('emergency'), `
     <div class="sheet-note">${esc(T('emNote'))}</div>
     ${items.map((x, i) => `<button class="opt wide em" data-i="${i}" type="button"><b>${i === 0 ? '🚨 ' : ''}${esc(x)}</b></button>`).join('')}
