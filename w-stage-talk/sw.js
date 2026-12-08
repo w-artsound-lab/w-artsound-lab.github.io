@@ -1,10 +1,11 @@
 /* W Stage Talk · 서비스 워커
-   앱을 수정해 배포할 때마다 CACHE_VERSION 을 올려 주세요. (v1 → v2)
+   앱을 수정해 배포할 때마다 CACHE_VERSION 을 올려 주세요. (v2 → v3)
    - 화면(HTML)은 네트워크 우선: 인터넷이 있으면 항상 최신 화면
    - 아이콘·매니페스트는 캐시 우선: 빠르고 오프라인에서도 표시
    - API(workers.dev) 요청은 캐시하지 않습니다. (실시간 값)
+   - v3: 백그라운드 Web Push 수신 + 알림을 누르면 그 방으로 이동
 */
-const CACHE_VERSION = 'wst-v2';
+const CACHE_VERSION = 'wst-v3';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
@@ -64,4 +65,94 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => caches.match('./index.html'));
     })
   );
+});
+
+/* ── 백그라운드 Web Push ────────────────────────────────
+   서버가 보낸 { title, body, kind, roomCode, roomName, id, url, image }
+   · 태그를 방 단위로 묶어 새 알림이 이전 알림을 교체하되 다시 울린다(renotify)
+   · 무음 정책은 OS 알림 설정을 따른다 (silent:false) */
+const KIND_CLASS = { 'k-em': 'k-em', em: 'k-em', 'k-dm': 'k-dm', dm: 'k-dm', 'k-ok': 'k-ok', ack: 'k-ok', 'k-note': 'k-note', note: 'k-note', 'k-req': 'k-req', req: 'k-req' };
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {
+    try { data = { body: event.data ? event.data.text() : '' }; } catch (e2) { data = {}; }
+  }
+  const kind = KIND_CLASS[data.kind] || 'k-req';
+  const roomCode = data.roomCode || '';
+  const title = data.title || 'W Stage Talk';
+  const body = data.body || '';
+  const tag = 'wst-' + (roomCode || 'room');
+  const options = {
+    body,
+    tag,
+    renotify: true,
+    requireInteraction: kind === 'k-em',
+    vibrate: [200, 100, 200],
+    silent: false,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    lang: /[가-힣]/.test(title + body) ? 'ko' : 'en',
+    timestamp: Date.now(),
+    data: { url: data.url || './', roomCode, kind, id: data.id || 0 }
+  };
+  if (data.image) options.image = data.image;
+
+  event.waitUntil((async () => {
+    await self.registration.showNotification(title, options);
+    // 열려 있는 방 탭에는 "이미 알림이 갔다"고 알려 중복 표시를 막는다
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      list.forEach((c) => c.postMessage({ type: 'WST_PUSH_SHOWN', id: data.id || 0, kind, roomCode }));
+    } catch (e) {}
+  })());
+});
+
+/* ── 알림을 누르면: 그 방 탭이 있으면 포커스 + 번쩍임, 없으면 바로 방 열기 ── */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const d = (event.notification && event.notification.data) || {};
+  const kind = d.kind || 'k-req';
+  const roomCode = d.roomCode || '';
+  const url = d.url || ('./' + (roomCode ? '?room=' + roomCode + '&flash=' + kind : ''));
+
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const sameRoom = list.find((c) => {
+      try {
+        const u = new URL(c.url);
+        return u.pathname.indexOf('/w-stage-talk') >= 0 &&
+          (u.searchParams.get('room') === roomCode || u.hash.indexOf(roomCode) >= 0);
+      } catch (e) { return false; }
+    });
+    if (sameRoom) {
+      try { sameRoom.postMessage({ type: 'WST_PUSH_FLASH', kind, roomCode }); } catch (e) {}
+      try { return await sameRoom.focus(); } catch (e) {}
+    }
+    const anyApp = list.find((c) => { try { return new URL(c.url).pathname.indexOf('/w-stage-talk') >= 0; } catch (e) { return false; } });
+    if (anyApp && roomCode) {
+      // 앱은 열려 있지만 다른 방 — 새 창으로 그 방을 연다
+      try { if (self.clients.openWindow) return await self.clients.openWindow(url); } catch (e) {}
+    }
+    if (anyApp) {
+      try { anyApp.postMessage({ type: 'WST_PUSH_FLASH', kind, roomCode }); } catch (e) {}
+      return anyApp.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  })());
+});
+
+/* 구독이 바뀌면 열려 있는 탭에 다시 구독하라고 알린다 */
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      list.forEach((c) => c.postMessage({ type: 'WST_PUSH_RESUBSCRIBE' }));
+    } catch (e) {}
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  const d = event.data || {};
+  if (d.type === 'SKIP_WAITING') self.skipWaiting();
 });
