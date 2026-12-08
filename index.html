@@ -111,8 +111,8 @@
  .card .ico{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:21px;
   background:rgba(3,12,41,.7);border:1px solid rgba(255,255,255,.09)}
  .card .body{min-width:0;flex:1;display:block}
- .card .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
- .card .t{margin:0;font-size:14.6px;font-weight:800;letter-spacing:-.015em;line-height:1.3;display:inline}
+ .card .row{display:block}
+ .card .t{margin:0;font-size:14.6px;font-weight:800;letter-spacing:-.015em;line-height:1.3;display:block}
  .card .s{margin:3px 0 0;font-size:11.7px;line-height:1.5;color:var(--muted);letter-spacing:-.005em;text-wrap:balance;display:block}
  .card .go{flex:none;color:rgba(238,243,255,.34);font-size:15px;transition:transform .22s ease,color .22s ease}
  @media (hover:hover){
@@ -137,7 +137,7 @@
  .card.soon:hover{transform:none;border-color:var(--line);box-shadow:none}
 
  .badge{display:inline-flex;align-items:center;gap:4px;font-size:9.6px;font-weight:800;letter-spacing:.02em;
-  padding:3px 8px;border-radius:999px;white-space:nowrap;line-height:1.5}
+  padding:3px 8px;border-radius:999px;white-space:normal;line-height:1.5;margin-bottom:5px}
  .badge.free{background:linear-gradient(100deg,var(--gold),var(--gold-2));color:#231603;
   box-shadow:0 4px 14px -6px rgba(241,184,70,.9)}
  .badge.guide{background:rgba(19,198,214,.15);color:var(--cyan-2);border:1px solid rgba(19,198,214,.34)}
@@ -250,7 +250,7 @@ const PROJECTS = [
   {
     icon: '🎛️',
     title: [ 'W Sound Plot', 'W Sound Plot' ],
-    badge: [ '7일 무료 체험', '7-Day Free Beta' ],
+    badge: [ '한 달 무료 오픈 (~1/8 · 유료 전환 예정)', 'Free Beta (Until Jan 8 · Paid Soon)' ],
     badgeStyle: 'free',
     sub: [ '사운드 시스템 디자인 AI 플래너 · 1st Project',
            'Sound system design AI planner · 1st Project' ],
@@ -292,7 +292,7 @@ function renderLinks(lang){
     const inner = `
       <span class="ico" aria-hidden="true">${p.icon}</span>
       <span class="body">
-        <span class="row"><span class="t">${pick(p.title, lang)}</span>${badge}</span>
+        <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span>
         <span class="s">${pick(p.sub, lang)}</span>
       </span>`;
     return p.soon
