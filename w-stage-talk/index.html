@@ -1182,19 +1182,19 @@ function fitMain() {
   const tgt = $('#bcTarget'), sub = $('#bcSub');
   const used = (tgt && tgt.textContent ? tgt.offsetHeight + 6 : 0) + (sub && sub.textContent ? sub.offsetHeight + 6 : 0);
   const availH = Math.max(40, box.clientHeight - used - 12);
-  const availW = Math.max(80, box.clientWidth - 4);
+  const availW = box.clientWidth;          // .bc-main 은 폭 100% → 넘치면 scrollWidth 가 커진다
   let lo = 18, hi = Math.min(220, Math.max(56, availH * 1.8));
   el.style.fontSize = hi + 'px';
   for (let i = 0; i < 26; i++) {
     const mid = (lo + hi) / 2;
     el.style.fontSize = mid + 'px';
-    if (el.scrollHeight > availH || el.scrollWidth > availW) hi = mid; else lo = mid;
+    if (el.scrollHeight > availH + 1 || el.scrollWidth > availW + 1) hi = mid; else lo = mid;
   }
   el.style.fontSize = Math.floor(lo) + 'px';
-  // 대상 줄은 화면 폭에 맞춰
+  // 대상 줄은 화면 폭에 맞추되, 동작 글자보다 작게 유지
   if (tgt && tgt.textContent) {
     const n = Math.max(4, tgt.textContent.length);
-    const fit = Math.min(46, Math.max(18, availW / n * 1.65));
+    const fit = Math.min(52, availW / n * 1.65, Math.max(22, lo * 0.5));
     tgt.style.setProperty('--tgt', Math.floor(fit) + 'px');
   }
 }
