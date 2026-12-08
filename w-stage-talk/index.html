@@ -1714,8 +1714,9 @@ function notifTitleOf(m) {
 function notifBodyOf(m) {
   let body = m.text || [m.target, m.action, m.amount].filter(Boolean).join(' ');
   if (m.file) {
-    const f = isImg(m.file) ? '📷 ' + T('attachPhoto').replace(/^📷\s*/, '') : '📎 ' + (m.file.name || '');
-    body = f + (body && body !== T('attachPhoto') && body !== T('attachFile') ? ' · ' + body : '');
+    const label = isImg(m.file) ? '📷 ' + T('attachPhoto').replace(/^📷\s*/, '') : '📎 ' + (m.file.name || '');
+    const cap = (body && body !== m.file.name && body !== T('attachPhoto') && body !== T('attachFile')) ? body : '';
+    body = label + (cap ? ' · ' + cap : '');
   }
   return body || (m.kind === 'ack' ? T('tagOk') : '');
 }
@@ -1855,7 +1856,10 @@ function renderFileInto(el, m) {
   el.innerHTML = '';
   if (!f || !f.id) { el.classList.add('hide'); return; }
   el.classList.remove('hide');
+  const card = el.closest('.bigcard');
   if (isImg(f)) {
+    const fit = card && card.querySelector('#bcFit');
+    if (fit) card.insertBefore(el, fit);
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'bc-thumb';
     b.innerHTML = `<img src="${esc(fileUrl(f))}" alt="${esc(f.name || '')}" />` +
@@ -1863,6 +1867,9 @@ function renderFileInto(el, m) {
     b.addEventListener('click', () => openAttViewer(f));
     el.appendChild(b);
   } else {
+    // 문서는 파일명을 크게 보여 주고, 저장 버튼은 그 바로 아래에 둔다
+    const ack = card && card.querySelector('#btnAck');
+    if (ack) card.insertBefore(el, ack);
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'bc-doc';
     b.innerHTML = `<span class="ico">${docIcon(f)}</span><span class="txt"><span class="nm">${esc(fmtSize(f.size))} · ${esc(T('attachSave'))}</span><span class="sz">${esc((f.name || '').split('.').pop().toUpperCase())}</span></span>`;
