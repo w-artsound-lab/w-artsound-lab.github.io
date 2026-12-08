@@ -28,6 +28,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 <meta name="apple-mobile-web-app-title" content="W ArtSound Lab" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="application-name" content="W ArtSound Lab" />
 
 <style>
  :root{
@@ -170,6 +173,42 @@
   text-transform:uppercase;margin-bottom:7px}
  .copy{font-size:11.2px;line-height:1.7;color:var(--dim);letter-spacing:-.005em}
 
+ /* ── 앱 설치(홈 화면에 추가) ─────────────── */
+ [hidden]{display:none!important}
+ .install-pill{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:999px;border:1px solid rgba(241,184,70,.45);cursor:pointer;
+  background:rgba(3,12,41,.62);color:#F7E3B4;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:-.01em;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);line-height:1;transition:.18s}
+ .install-pill:hover{border-color:var(--gold);color:#fff}
+ .install-pill .ip-ico{font-size:12px;line-height:1}
+ .install-card{padding:16px 18px 0}
+ .install-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 15px;border-radius:18px;cursor:pointer;
+  text-align:left;color:#F6EEDD;font-family:var(--sans);
+  background:linear-gradient(140deg,rgba(241,184,70,.22),rgba(19,198,214,.10) 72%,rgba(255,255,255,.02));
+  border:1px solid rgba(241,184,70,.42);box-shadow:0 0 0 1px rgba(241,184,70,.07),0 18px 40px -26px rgba(241,184,70,.7);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+ .install-btn:hover{transform:translateY(-2px);border-color:rgba(241,184,70,.72);box-shadow:0 0 0 1px rgba(241,184,70,.14),0 22px 46px -24px rgba(241,184,70,.85)}
+ .install-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+ .install-btn .ib-ico{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:19px;
+  background:rgba(3,12,41,.55);border:1px solid rgba(241,184,70,.3)}
+ .install-btn .ib-body{flex:1;min-width:0;display:block;word-break:keep-all;overflow-wrap:break-word}
+ .install-btn b{display:block;font-size:13.6px;font-weight:800;letter-spacing:-.015em}
+ .install-btn small{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--muted)}
+ .install-btn .go{flex:none;color:rgba(241,184,70,.78);font-size:15px}
+
+ /* 설치 안내 시트 */
+ .inst-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:16px;
+  background:rgba(3,8,26,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .inst-sheet{width:100%;max-width:420px;border-radius:22px;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#081538,#040F2C);border:1px solid rgba(241,184,70,.28);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.9);animation:rise .28s cubic-bezier(.22,.9,.3,1)}
+ .inst-sheet h3{margin:0 0 4px;font-size:15.5px;letter-spacing:-.02em}
+ .inst-sheet .sub{margin:0 0 12px;font-size:11.8px;color:var(--muted);line-height:1.6;word-break:keep-all}
+ .inst-sheet ol{margin:0;padding-left:18px;font-size:12.6px;line-height:1.9;color:#DDE6F8;word-break:keep-all}
+ .inst-sheet ol b{color:var(--gold-2)}
+ .inst-sheet .close{margin-top:16px;width:100%;padding:12px;border-radius:14px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#231603;font-weight:800;font-size:13px;font-family:var(--sans)}
+
  @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
  }
@@ -188,6 +227,10 @@
       <button type="button" data-lang-btn="ko" class="on" aria-pressed="true">KOR</button>
       <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
     </div>
+    <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열면 자동으로 숨깁니다 -->
+    <button class="install-pill" id="installPill" type="button" hidden>
+      <span class="ip-ico" aria-hidden="true">📲</span><span data-ko="앱 설치" data-en="Install app">앱 설치</span>
+    </button>
   </header>
 
   <div class="lockup">
@@ -226,6 +269,18 @@
   <!-- ── 링크 허브 ─────────────────────────── -->
   <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav>
 
+  <!-- ── 앱 설치 (홈 화면에 추가) ───────────── -->
+  <section class="install-card" id="installCard" hidden aria-label="앱 설치">
+    <button class="install-btn" id="installBtn" type="button">
+      <span class="ib-ico" aria-hidden="true">📲</span>
+      <span class="ib-body">
+        <b data-ko="홈 화면에 추가" data-en="Add to Home Screen">홈 화면에 추가</b>
+        <small data-ko="앱처럼 전체 화면으로 열립니다 · Android · iPhone · PC" data-en="Opens full screen like an app · Android · iPhone · PC">앱처럼 전체 화면으로 열립니다 · Android · iPhone · PC</small>
+      </span>
+      <span class="go" aria-hidden="true">＋</span>
+    </button>
+  </section>
+
   <!-- ── SNS ──────────────────────────────── -->
   <div class="social">
     <a class="sbtn" href="https://www.instagram.com/w_artsound_lab/" aria-label="Instagram @w_artsound_lab">
@@ -243,6 +298,16 @@
     <div class="copy">© W ArtSound Lab</div>
   </footer>
 </main>
+
+<!-- 설치 안내 시트 (아이폰·인앱 브라우저·PC 공통) -->
+<div class="inst-modal" id="instModal" hidden>
+  <div class="inst-sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+    <h3 id="instTitle"></h3>
+    <p class="sub" id="instSub"></p>
+    <ol id="instSteps"></ol>
+    <button class="close" id="instClose" type="button">확인</button>
+  </div>
+</div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════
@@ -350,6 +415,107 @@ function setLang(lang){
     b.addEventListener('click', () => setLang(b.dataset.langBtn));
   });
 })();
+
+/* ═══════════════════════════════════════════════════════════
+   앱 설치 (홈 화면에 추가 / 앱으로 설치)
+   · beforeinstallprompt 지원(안드로이드 크롬·삼성 인터넷, PC 크롬·엣지):
+     누르면 OS 설치 팝업이 바로 뜽니다.
+   · iOS 사파리·인앱 브라우저: 공유 버튼 → ‘홈 화면에 추가’ 안내를 보여 줍니다.
+   · 이미 설치돼 standalone으로 실행 중이면 버튼을 숨깁니다.
+   ══════════════════════════════════════════════════════════ */
+(function initInstall(){
+  const pill = document.getElementById('installPill');
+  const card = document.getElementById('installCard');
+  const btn = document.getElementById('installBtn');
+  const modal = document.getElementById('instModal');
+  if (!pill || !card || !btn || !modal) return;
+
+  const ua = navigator.userAgent || '';
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
+  let deferred = null;
+
+  const L = (ko, en) => (document.documentElement.lang === 'en' ? en : ko);
+  const show = (on) => { pill.hidden = !on; card.hidden = !on; };
+  show(!isStandalone());
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    show(true);
+  });
+  window.addEventListener('appinstalled', () => { deferred = null; show(false); });
+  try {
+    const mq = window.matchMedia('(display-mode: standalone)');
+    if (mq.addEventListener) mq.addEventListener('change', (ev) => { if (ev.matches) show(false); });
+  } catch (e) {}
+
+  const guide = () => {
+    if (inApp) return {
+      title: L('앱 안의 브라우저예요', 'You are inside another app’s browser'),
+      sub: L('카카오톡·인스타그램 같은 앱 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside apps like KakaoTalk or Instagram cannot be installed directly.'),
+      steps: [
+        L('오른쪽 위 <b>⋮</b>(또는 공유 버튼)을 누릅니다.', 'Tap <b>⋮</b> (or the share button) at the top right.'),
+        L('<b>‘다른 브라우저로 열기’</b>를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose <b>Open in another browser</b> (Chrome · Samsung Internet · Safari).'),
+        L('열린 브라우저에서 다시 <b>[📲 앱 설치]</b>를 누릅니다.', 'In that browser, tap <b>[📲 Install app]</b> again.')
+      ]
+    };
+    if (isIOS) return {
+      title: L('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad'),
+      sub: L('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button to add it to your Home Screen.'),
+      steps: [
+        L('하단(또는 상단)의 <b>공유 버튼 □↑</b>을 누릅니다.', 'Tap the <b>Share button □↑</b> at the bottom (or top).'),
+        L('목록에서 <b>‘홈 화면에 추가’</b>를 고릅니다.', 'Choose <b>“Add to Home Screen”</b>.'),
+        L('오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 앱이 생깁니다.', 'Tap <b>“Add”</b> and the app appears on your Home Screen.')
+      ]
+    };
+    return {
+      title: L('브라우저에서 설치하기', 'Install from your browser'),
+      sub: L('주소창 오른쪽의 설치 아이콘을 눌러 주세요.', 'Tap the install icon at the right of the address bar.'),
+      steps: [
+        L('주소창 오른쪽의 <b>설치 아이콘 ⊕</b>(또는 모니터 모양)을 누릅니다.', 'Tap the <b>install icon ⊕</b> (or monitor icon) at the right of the address bar.'),
+        L('아이콘이 없으면 브라우저 메뉴 <b>⋮ → ‘앱 설치’ / ‘홈 화면에 추가’</b>.', 'If there is no icon, open the browser menu <b>⋮ → “Install app” / “Add to Home Screen”</b>.'),
+        L('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
+      ]
+    };
+  };
+
+  const openGuide = () => {
+    const g = guide();
+    document.getElementById('instTitle').textContent = g.title;
+    document.getElementById('instSub').textContent = g.sub;
+    document.getElementById('instSteps').innerHTML = g.steps.map((s) => `<li>${s}</li>`).join('');
+    document.getElementById('instClose').textContent = L('확인', 'Got it');
+    modal.hidden = false;
+  };
+  const closeGuide = () => { modal.hidden = true; };
+  document.getElementById('instClose').addEventListener('click', closeGuide);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeGuide(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeGuide(); });
+
+  const onInstall = async () => {
+    if (deferred) {
+      const ev = deferred;
+      deferred = null;
+      try { ev.prompt(); await ev.userChoice; } catch (e) { openGuide(); }
+      return;
+    }
+    openGuide();
+  };
+  pill.addEventListener('click', onInstall);
+  btn.addEventListener('click', onInstall);
+})();
+
+/* 서비스 워커 — 오프라인에서도 대문이 열리도록 */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
 </script>
 
 <script type="application/ld+json">

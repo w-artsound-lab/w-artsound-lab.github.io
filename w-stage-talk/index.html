@@ -14,7 +14,8 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-<link rel="manifest" href="manifest.json" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
 
 <style>
 /* ═══════════════════════════════════════════════════════
@@ -112,6 +113,19 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 [data-theme="light"] .hero .kicker{color:#0B7C96}
 
 .home-actions{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+/* 홈 화면의 앱 설치 버튼 (이미 설치되어 standalone 실행 중이면 숨김) */
+.install-home{display:flex;align-items:center;gap:11px;width:100%;margin-top:10px;padding:12px 14px;border-radius:16px;
+  text-align:left;color:var(--text);cursor:pointer;
+  background:linear-gradient(135deg,rgba(241,184,70,.16),rgba(19,198,214,.10));border:1px solid rgba(241,184,70,.4);
+  box-shadow:0 14px 30px -22px rgba(241,184,70,.85)}
+.install-home:active{transform:scale(.99)}
+.install-home .ih-ico{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:17px;
+  background:rgba(3,12,41,.5);border:1px solid rgba(241,184,70,.3)}
+.install-home .ih-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.install-home .ih-t b{font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.install-home .ih-t span{font-size:11px;color:var(--muted);font-weight:700;line-height:1.35}
+.install-home .ih-go{flex:none;color:var(--gold);font-size:15px}
+[data-theme="light"] .install-home{background:linear-gradient(135deg,rgba(241,184,70,.34),rgba(19,198,214,.14));border-color:rgba(196,140,20,.45)}
 .join-row{display:flex;gap:8px;align-items:stretch}
 .join-row .field{flex:1;text-align:center;font-family:var(--mono);font-size:24px;letter-spacing:.28em;text-transform:uppercase;font-weight:800;padding-left:10px}
 .join-row .btn{width:auto;flex:none;padding:0 22px}
@@ -454,6 +468,16 @@ body.display .exit-display{display:grid}
       </div>
     </div>
 
+    <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열면 자동으로 숨김 -->
+    <button class="install-home" id="btnInstall" type="button">
+      <span class="ih-ico" aria-hidden="true">📲</span>
+      <span class="ih-t">
+        <b data-i18n="installHome">홈 화면에 추가</b>
+        <span data-i18n="installHomeSub">앱처럼 전체 화면으로 열립니다</span>
+      </span>
+      <span class="ih-go" aria-hidden="true">＋</span>
+    </button>
+
     <div class="recent hide" id="recentBox">
       <div class="recent-lbl" id="recentLbl">최근 방</div>
       <div id="recentList" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -587,6 +611,7 @@ function initials(name) {
 const I18N = {
   ko: {
     newRoom: '＋ 새 방 만들기', join: '입장',
+    installHome: '홈 화면에 추가', installHomeSub: '앱처럼 전체 화면으로 열립니다',
     heroSub: '말 대신 화면 한 번. 공연 중 시선은 무대에 두세요.',
     h1t: '<b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.',
     h2t: '<b>대상 → 동작 → 정도</b> 세 번이면 현장 문장 그대로 전송. 자주 쓰는 문장은 <b>1탭 추천</b>(전체 팬텀 빼주세요 · 사회자 등장 · 뮤트해 주세요)으로 바로.',
@@ -658,6 +683,7 @@ const I18N = {
   },
   en: {
     newRoom: '+ New room', join: 'Join',
+    installHome: 'Add to Home Screen', installHomeSub: 'Opens full screen like an app',
     heroSub: 'One glance instead of a shout. Keep your eyes on the stage.',
     h1t: '<b>Create a room</b> for a 6-character code. Send it to the crew.',
     h2t: '<b>Target → Action → Amount</b>: three taps and the sentence sends as you say it. Frequent lines are one tap above.',
@@ -2407,6 +2433,81 @@ function openShareSheet() {
 }
 
 /* ── 메뉴 ──────────────────────────────── */
+/* 앱 설치 (홈 화면에 추가)
+   · beforeinstallprompt 지원(안드로이드 크롬·삼성 인터넷, PC 크롬·엣지): 누르면 OS 설치 팝업
+   · iOS 사파리·인앱 브라우저: 공유 → ‘홈 화면에 추가’ 안내
+   · 이미 설치돼 standalone으로 실행 중이면 버튼을 자동으로 숨긴다 */
+function isStandaloneApp() {
+  try {
+    return window.matchMedia('(display-mode: standalone)').matches
+      || window.matchMedia('(display-mode: minimal-ui)').matches
+      || navigator.standalone === true;
+  } catch (e) { return false; }
+}
+function syncInstallBtns() {
+  const on = !isStandaloneApp();
+  const b = $('#btnInstall');
+  if (b) b.style.display = on ? '' : 'none';
+}
+function installRowHtml() {
+  if (isStandaloneApp()) return '';
+  return `<button class="list-row" id="mInstall" type="button"><span class="av" style="background:rgba(241,184,70,.16);color:var(--gold);border-color:rgba(241,184,70,.34)">📲</span><span class="r"><b>${esc(T('installHome'))}</b><span>${esc(T('installHomeSub'))}</span></span></button>`;
+}
+function installGuide() {
+  const ua = navigator.userAgent || '';
+  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const t = (ko, en) => (LANG === 'en' ? en : ko);
+  let title, sub, items;
+  if (inApp) {
+    title = t('앱 안의 브라우저예요', 'You are inside another app’s browser');
+    sub = t('카카오톡·인스타그램 같은 앱 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside apps like KakaoTalk or Instagram cannot be installed directly.');
+    items = [
+      t('오른쪽 위 ⋮ (또는 공유 버튼)을 누릅니다.', 'Tap ⋮ (or the share button) at the top right.'),
+      t('‘다른 브라우저로 열기’를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose “Open in another browser” (Chrome · Samsung Internet · Safari).'),
+      t('열린 브라우저에서 다시 ☰ 메뉴 → [📲 홈 화면에 추가]를 누릅니다.', 'In that browser, open ☰ menu → [📲 Add to Home Screen] again.')
+    ];
+  } else if (isIOS) {
+    title = t('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad');
+    sub = t('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button to add it to your Home Screen.');
+    items = [
+      t('하단(또는 상단)의 공유 버튼 □↑을 누릅니다.', 'Tap the Share button □↑ at the bottom (or top).'),
+      t('목록에서 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Add to Home Screen”.'),
+      t('오른쪽 위 ‘추가’를 누르면 홈 화면에 앱이 생깁니다.', 'Tap “Add” and the app appears on your Home Screen.')
+    ];
+  } else {
+    title = t('브라우저에서 설치하기', 'Install from your browser');
+    sub = t('주소창 오른쪽의 설치 아이콘을 누르거나, 브라우저 메뉴를 이용하세요.', 'Tap the install icon at the right of the address bar, or use the browser menu.');
+    items = [
+      t('주소창 오른쪽의 설치 아이콘 ⊕ (또는 모니터 모양)을 누릅니다.', 'Tap the install icon ⊕ (or monitor icon) at the right of the address bar.'),
+      t('아이콘이 없으면 브라우저 메뉴 ⋮ → ‘앱 설치’ / ‘홈 화면에 추가’.', 'If there is no icon, open the browser menu ⋮ → “Install app” / “Add to Home Screen”.'),
+      t('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
+    ];
+  }
+  openSheet('📲 ' + title, `
+    <div class="sheet-note" style="margin-bottom:10px">${esc(sub)}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${items.map((s, i) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;background:var(--panel);border:1px solid var(--line2)">
+        <span style="flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:var(--cyan);color:#02202A;margin-top:1px">${i + 1}</span>
+        <div style="font-size:13px;line-height:1.65;color:var(--text);word-break:keep-all">${esc(s)}</div>
+      </div>`).join('')}
+    </div>`);
+}
+async function installApp() {
+  if (state.installPrompt) {
+    const ev = state.installPrompt;
+    state.installPrompt = null;
+    try {
+      ev.prompt();
+      await ev.userChoice;
+      closeSheet();
+    } catch (e) { installGuide(); }
+    return;
+  }
+  installGuide();
+}
+$('#btnInstall').addEventListener('click', installApp);
+
 $('#btnMenu').addEventListener('click', () => {
   openSheet(T('menu'), `
     <button class="list-row" id="mShare" type="button"><span class="av">🔗</span><span class="r"><b>${esc(T('codeTitle'))}</b><span>${esc(state.room.code)}</span></span></button>
@@ -2418,6 +2519,7 @@ $('#btnMenu').addEventListener('click', () => {
       <button class="list-row" id="mTheme" type="button" style="flex:1"><span class="av">${THEME === 'dark' ? '🌙' : '☀️'}</span><span class="r"><b>${esc(THEME === 'dark' ? T('themeDark') : T('themeLight'))}</b><span>${LANG === 'ko' ? '눌러서 바꾸기' : 'tap to switch'}</span></span></button>
       <button class="list-row" id="mLang" type="button" style="flex:1"><span class="av">${LANG === 'ko' ? 'KR' : 'EN'}</span><span class="r"><b>${LANG === 'ko' ? '한국어' : 'English'}</b><span>${LANG === 'ko' ? 'KOR / EN' : 'KOR / EN'}</span></span></button>
     </div>
+    ${installRowHtml()}
     <button class="list-row" id="mLeave" type="button" style="border-color:rgba(255,77,77,.35)"><span class="av" style="background:rgba(255,77,77,.14);color:#FF8A8A">🚪</span><span class="r"><b style="color:#FF8A8A">${esc(T('leave'))}</b></span></button>
   `, (b) => {
     $('#mShare', b).addEventListener('click', () => { closeSheet(); openShareSheet(); });
@@ -2427,6 +2529,7 @@ $('#btnMenu').addEventListener('click', () => {
     $('#mHelp', b).addEventListener('click', () => openSheet(T('help'), `<div class="sheet-note" style="font-size:13px;line-height:1.8">${esc(T('helpBody'))}</div>`));
     $('#mTheme', b).addEventListener('click', () => { THEME = THEME === 'dark' ? 'light' : 'dark'; applyTheme(); closeSheet(); });
     $('#mLang', b).addEventListener('click', () => { LANG = LANG === 'ko' ? 'en' : 'ko'; LS.set('lang', LANG); applyLang(); closeSheet(); });
+    const mInst = $('#mInstall', b); if (mInst) mInst.addEventListener('click', installApp);
     $('#mLeave', b).addEventListener('click', () => { if (confirm(T('leaveAsk'))) { closeSheet(); leaveRoom(true); } });
   });
 });
@@ -2608,8 +2711,14 @@ $('#btnTheme').addEventListener('click', () => { THEME = THEME === 'dark' ? 'lig
   }
   showIosBannerMaybe();
   updateBell();
-  // PWA 설치 안내(안드로이드 크롬)
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.installPrompt = e; });
+  // PWA 설치 안내(안드로이드 크롬·삼성 인터넷, PC 크롬·엣지)
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.installPrompt = e; syncInstallBtns(); });
+  window.addEventListener('appinstalled', () => { state.installPrompt = null; syncInstallBtns(); });
+  try {
+    const mq = window.matchMedia('(display-mode: standalone)');
+    if (mq.addEventListener) mq.addEventListener('change', syncInstallBtns);
+  } catch (e) {}
+  syncInstallBtns();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { fitMain(); updateBell(); }
   });

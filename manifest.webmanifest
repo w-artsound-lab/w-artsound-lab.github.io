@@ -1,0 +1,56 @@
+{
+  "id": "./",
+  "name": "W ArtSound Lab",
+  "short_name": "W ArtSound Lab",
+  "description": "공연을 만드는 사람들을 위한 도구를 만듭니다. W Sound Plot · W Stage Talk · W Com Log — Tools for the people who make live shows happen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#030C29",
+  "theme_color": "#030C29",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["productivity", "music", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "W Sound Plot",
+      "short_name": "Sound Plot",
+      "description": "사운드 시스템 디자인 AI 플래너",
+      "url": "./w-sound-plot/"
+    },
+    {
+      "name": "W Stage Talk",
+      "short_name": "Stage Talk",
+      "description": "무대 · FOH 현장 소통 도구",
+      "url": "./w-stage-talk/"
+    }
+  ]
+}

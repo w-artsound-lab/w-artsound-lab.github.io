@@ -4,10 +4,14 @@
    - 아이콘·매니페스트는 캐시 우선: 빠르고 오프라인에서도 표시
    - API(workers.dev) 요청은 캐시하지 않습니다. (실시간 값)
    - v4: 뮤트 레드 카드 · 현장 문장 표시(대상 줄 + 초대형 핵심)
+   - v5: PWA 설치(manifest.webmanifest · PNG 아이콘) 캐시 추가
 */
-const CACHE_VERSION = 'wst-v4';
+const CACHE_VERSION = 'wst-v5';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
-const PRECACHE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const PRECACHE = [
+  './', './index.html', './manifest.webmanifest',
+  './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
