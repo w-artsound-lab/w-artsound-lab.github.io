@@ -1178,6 +1178,7 @@ function fitMain() {
   const el = $('#bcMain');
   const box = $('#bcFit');
   if (!el || !box) return;
+  if (box.clientHeight < 60 || box.clientWidth < 60) return;   // 레이아웃이 아직 자리 잡기 전
   const tgt = $('#bcTarget'), sub = $('#bcSub');
   const used = (tgt && tgt.textContent ? tgt.offsetHeight + 6 : 0) + (sub && sub.textContent ? sub.offsetHeight + 6 : 0);
   const availH = Math.max(40, box.clientHeight - used - 12);
@@ -1198,6 +1199,18 @@ function fitMain() {
   }
 }
 window.addEventListener('resize', () => { fitMain(); });
+window.addEventListener('load', () => { fitMain(); });
+/* 수신 영역 크기가 바뀌면(회전·창 크기·주소창) 다시 맞춤 */
+(function watchFit() {
+  const box = document.getElementById('bcFit');
+  if (!box || !window.ResizeObserver) return;
+  let raf = 0;
+  const ro = new ResizeObserver(() => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => fitMain());
+  });
+  ro.observe(box);
+})();
 
 const FLASH_COLORS = { 'k-req': '#2DD4F5', 'k-em': '#FF4D4D', 'k-dm': '#B06BFF', 'k-ok': '#2FD06B', 'k-note': '#93A4C4' };
 function flash(cls) {
