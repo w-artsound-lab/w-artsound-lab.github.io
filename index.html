@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>W ArtSound Lab — You &amp; You = W</title>
+<meta name="description" content="공연을 만드는 사람들을 위한 도구를 만듭니다. W ArtSound Lab 프로젝트 대문 — W Sound Plot · 사운드 시스템 디자인 AI 플래너." />
+<meta name="theme-color" content="#030C29" />
+<link rel="canonical" href="https://w-artsound-lab.github.io/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="W ArtSound Lab" />
+<meta property="og:url" content="https://w-artsound-lab.github.io/" />
+<meta property="og:title" content="W ArtSound Lab — You &amp; You = W" />
+<meta property="og:description" content="공연을 만드는 사람들을 위한 도구를 만듭니다. Tools for the people who make live shows happen." />
+<meta property="og:image" content="https://w-artsound-lab.github.io/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="W ArtSound Lab — 딥 네이비 배경 위 금빛·시안 사운드 웨이브와 믹싱 콘솔" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="W ArtSound Lab — You &amp; You = W" />
+<meta name="twitter:description" content="공연을 만드는 사람들을 위한 도구를 만듭니다. Tools for the people who make live shows happen." />
+<meta name="twitter:image" content="https://w-artsound-lab.github.io/og-image.jpg" />
+
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="W ArtSound Lab" />
+
+<style>
+ :root{
+  --navy:#030C29; --navy-2:#061132; --navy-3:#0A1740;
+  --gold:#F1B846; --gold-2:#F7D68A; --cyan:#13C6D6; --cyan-2:#6FE7F2;
+  --text:#EEF3FF; --muted:#8B9CC0; --dim:rgba(139,156,192,.72);
+  --line:rgba(255,255,255,.085);
+  --mono:ui-monospace,"SFMono-Regular",Menlo,"JetBrains Mono",Consolas,monospace;
+  --sans:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+ }
+ *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+ html{-webkit-text-size-adjust:100%}
+ body{
+  margin:0;min-height:100dvh;color:var(--text);font-family:var(--sans);
+  background:
+    radial-gradient(120% 46% at 50% -8%, rgba(19,198,214,.13), transparent 62%),
+    radial-gradient(80% 40% at 8% 4%, rgba(241,184,70,.11), transparent 58%),
+    radial-gradient(70% 40% at 100% 22%, rgba(19,198,214,.07), transparent 60%),
+    var(--navy);
+  background-attachment:fixed;
+ }
+
+ /* ── 카드 셸 ─────────────────────────────── */
+ .shell{max-width:480px;margin:0 auto;position:relative;background:linear-gradient(180deg,#06123A 0%,#04102F 38%,#030C29 100%);overflow:hidden}
+ @media (min-width:560px){
+  body{padding:44px 20px 60px}
+  .shell{border-radius:30px;border:1px solid rgba(241,184,70,.15);
+   box-shadow:0 40px 110px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.03) inset, 0 0 90px -40px rgba(19,198,214,.5)}
+ }
+
+ /* ── 히어로 ─────────────────────────────── */
+ .hero{position:relative;line-height:0}
+ .hero picture,.hero img{display:block;width:100%}
+ .hero img{aspect-ratio:21/9;object-fit:cover;object-position:center 55%}
+ .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,12,41,.30) 0%,rgba(3,12,41,0) 34%,rgba(4,16,47,.72) 82%,#050F30 100%)}
+
+ /* 언어 토글 */
+ .lang{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:2px;padding:3px;
+  border-radius:999px;background:rgba(3,12,41,.55);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);line-height:1}
+ .lang button{border:0;background:transparent;color:rgba(238,243,255,.62);font-family:var(--mono);
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:999px;cursor:pointer;transition:.18s}
+ .lang button.on{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#221503}
+ .lang button:not(.on):hover{color:#fff}
+
+ /* 브랜드 락업 */
+ .lockup{position:relative;z-index:2;display:flex;align-items:center;gap:13px;padding:0 22px;margin-top:-34px}
+ .logo{width:60px;height:60px;flex:none;border-radius:18px;display:grid;place-items:center;
+  background:#030C29;border:1px solid rgba(241,184,70,.28);
+  box-shadow:0 12px 28px -10px rgba(0,0,0,.9), 0 0 26px -8px rgba(241,184,70,.45)}
+ .logo svg{width:46px;height:46px;display:block}
+ .lockup .name{min-width:0;padding-top:16px}
+ .name h1{margin:0;font-size:19.5px;font-weight:800;letter-spacing:-.025em;line-height:1.15;
+  background:linear-gradient(96deg,#FFFFFF 12%,#E8EEFB 62%,#C9D6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+ .name .eyebrow{font-family:var(--mono);font-size:9.8px;letter-spacing:.19em;text-transform:uppercase;
+  color:rgba(241,184,70,.88);margin-top:5px}
+
+ /* ── 슬로건 ─────────────────────────────── */
+ .slogan{text-align:center;padding:26px 24px 4px}
+ .mark{margin:0;font-size:27px;font-weight:800;letter-spacing:-.015em;line-height:1.2;color:#F4F7FF}
+ .mark .w{background:linear-gradient(100deg,var(--gold) 8%,var(--gold-2) 38%,var(--cyan-2) 72%,var(--cyan) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(19,198,214,.35))}
+ .tagline{margin:11px 0 0;font-size:14.6px;font-weight:600;line-height:1.55;color:#DDE7FF;letter-spacing:-.01em;
+  word-break:keep-all}
+ .philosophy{margin:13px auto 0;max-width:372px;font-size:12.2px;line-height:1.82;color:var(--dim);
+  word-break:keep-all;letter-spacing:-.003em}
+
+ .rule{display:flex;align-items:center;gap:10px;margin:24px 24px 0}
+ .rule::before,.rule::after{content:"";height:1px;flex:1;
+  background:linear-gradient(90deg,transparent,rgba(241,184,70,.28),rgba(19,198,214,.28),transparent)}
+ .rule i{width:5px;height:5px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));opacity:.85}
+
+ /* ── 링크 카드 ───────────────────────────── */
+ .links{display:grid;gap:10px;padding:18px 18px 0}
+ .card{position:relative;display:flex;align-items:center;gap:13px;padding:14px 15px;border-radius:18px;
+  text-decoration:none;color:inherit;isolation:isolate;
+  background:linear-gradient(140deg,rgba(255,255,255,.058),rgba(255,255,255,.018));
+  border:1px solid var(--line);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+  animation:rise .55s cubic-bezier(.22,.9,.3,1) backwards}
+ @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+ .card .ico{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:21px;
+  background:rgba(3,12,41,.7);border:1px solid rgba(255,255,255,.09)}
+ .card .body{min-width:0;flex:1;display:block}
+ .card .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .card .t{margin:0;font-size:14.6px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+ .card .s{margin:3px 0 0;font-size:11.7px;line-height:1.5;color:var(--muted);letter-spacing:-.005em}
+ .card .go{flex:none;color:rgba(238,243,255,.34);font-size:15px;transition:transform .22s ease,color .22s ease}
+ @media (hover:hover){
+  .card:hover{transform:translateY(-2px);border-color:rgba(19,198,214,.5);
+   box-shadow:0 16px 34px -20px rgba(19,198,214,.75)}
+  .card:hover .go{transform:translateX(3px);color:var(--cyan-2)}
+ }
+ .card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+ .card.featured{background:linear-gradient(140deg,rgba(241,184,70,.15),rgba(19,198,214,.07) 70%,rgba(255,255,255,.02));
+  border-color:rgba(241,184,70,.42);
+  box-shadow:0 0 0 1px rgba(241,184,70,.07), 0 18px 40px -26px rgba(241,184,70,.7)}
+ .card.featured .ico{background:linear-gradient(150deg,rgba(241,184,70,.22),rgba(19,198,214,.14));
+  border-color:rgba(241,184,70,.34)}
+ @media (hover:hover){
+  .card.featured:hover{border-color:rgba(241,184,70,.7);box-shadow:0 0 0 1px rgba(241,184,70,.12),0 22px 46px -24px rgba(241,184,70,.8)}
+  .card.featured:hover .go{color:var(--gold-2)}
+ }
+
+ .card.soon{opacity:.7;cursor:default;border-style:dashed;background:rgba(255,255,255,.028)}
+ .card.soon .ico{opacity:.75}
+ .card.soon:hover{transform:none;border-color:var(--line);box-shadow:none}
+
+ .badge{display:inline-flex;align-items:center;gap:4px;font-size:9.6px;font-weight:800;letter-spacing:.02em;
+  padding:3px 8px;border-radius:999px;white-space:nowrap;line-height:1.5}
+ .badge.free{background:linear-gradient(100deg,var(--gold),var(--gold-2));color:#231603;
+  box-shadow:0 4px 14px -6px rgba(241,184,70,.9)}
+ .badge.guide{background:rgba(19,198,214,.15);color:var(--cyan-2);border:1px solid rgba(19,198,214,.34)}
+ .badge.soon{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
+ .badge.soon::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.9;
+  animation:pulse 2s ease-in-out infinite}
+ @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+
+ /* ── SNS ────────────────────────────────── */
+ .social{display:flex;gap:9px;padding:14px 18px 0}
+ .sbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 14px;border-radius:16px;
+  text-decoration:none;color:#D9E3F8;font-size:12.6px;font-weight:700;letter-spacing:-.005em;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  transition:border-color .2s ease,background .2s ease,transform .2s ease}
+ .sbtn svg{width:16px;height:16px;flex:none}
+ .sbtn:hover{border-color:rgba(241,184,70,.45);background:rgba(241,184,70,.08);transform:translateY(-1px)}
+ .sbtn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+ /* ── 푸터 ───────────────────────────────── */
+ footer{margin-top:24px;padding:16px 24px 24px;text-align:center;
+  border-top:1px solid rgba(255,255,255,.055)}
+ .foot-mark{font-family:var(--mono);font-size:9.6px;letter-spacing:.2em;color:rgba(241,184,70,.65);
+  text-transform:uppercase;margin-bottom:7px}
+ .copy{font-size:11.2px;line-height:1.7;color:var(--dim);letter-spacing:-.005em}
+ .copy b{font-weight:700;color:rgba(238,243,255,.82)}
+
+ @media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+ }
+</style>
+</head>
+<body>
+<main class="shell">
+
+  <!-- ── 히어로 배너 ───────────────────────── -->
+  <header class="hero">
+    <picture>
+      <source type="image/webp" srcset="hero-banner.webp" />
+      <img src="hero-banner.png" alt="W ArtSound Lab — 무대 조명과 사운드 콘솔, 금빛과 시안빛 사운드 웨이브" width="1600" height="686" fetchpriority="high" />
+    </picture>
+    <div class="lang" role="group" aria-label="Language / 언어">
+      <button type="button" data-lang-btn="ko" class="on" aria-pressed="true">KOR</button>
+      <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <div class="lockup">
+    <span class="logo" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="W ArtSound Lab">
+        <defs>
+          <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0">
+            <stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/>
+            <stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/>
+            <stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/>
+            <stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/>
+            <stop offset="100%" stop-color="#13C6D6"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(76.43 172.74) scale(0.55404)">
+          <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </span>
+    <div class="name">
+      <h1>W ArtSound Lab</h1>
+      <div class="eyebrow" data-ko="LIVE STAGE SOUND STUDIO" data-en="LIVE STAGE SOUND STUDIO">LIVE STAGE SOUND STUDIO</div>
+    </div>
+  </div>
+
+  <!-- ── 브랜드 슬로건 ─────────────────────── -->
+  <section class="slogan">
+    <p class="mark">You &amp; You = <span class="w">W</span></p>
+    <p class="tagline" data-ko="공연을 만드는 사람들을 위한 도구를 만듭니다."
+                    data-en="Tools for the people who make live shows happen.">공연을 만드는 사람들을 위한 도구를 만듭니다.</p>
+    <p class="philosophy" data-ko="나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다."
+                         data-en="Just as two U's (You &amp; You) meet to form a W, W ArtSound Lab is a project dedicated to connecting sound engineers and stage crews more closely and creating a better working environment on stage.">나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다.</p>
+  </section>
+
+  <div class="rule" aria-hidden="true"><i></i></div>
+
+  <!-- ── 링크 허브 ─────────────────────────── -->
+  <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav>
+
+  <!-- ── SNS ──────────────────────────────── -->
+  <div class="social">
+    <a class="sbtn" href="https://www.instagram.com/w_artsound_lab/" target="_blank" rel="noopener" aria-label="Instagram @w_artsound_lab">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5.2"/>
+        <circle cx="12" cy="12" r="4.1"/>
+        <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>@w_artsound_lab</span>
+    </a>
+  </div>
+
+  <footer>
+    <div class="foot-mark">W ArtSound Lab</div>
+    <div class="copy">© W ArtSound Lab · 제작: <b>우성민</b> (Woosungmin)</div>
+  </footer>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   프로젝트 목록 — 새 프로젝트(2탄·3탄)는 아래 배열에 한 줄만
+   추가하면 카드가 자동으로 생깁니다.
+   ─────────────────────────────────────────────────────────
+   { icon, badge:[ko,en], badgeStyle:'free'|'guide'|'soon',
+     title:[ko,en] | '공통 문자열', sub:[ko,en], href,
+     featured:true|false, soon:true|false }
+   ═══════════════════════════════════════════════════════════ */
+const PROJECTS = [
+  {
+    icon: '🎛️',
+    title: [ 'W Sound Plot', 'W Sound Plot' ],
+    badge: [ '7일 무료 체험', '7-Day Free Beta' ],
+    badgeStyle: 'free',
+    sub: [ '사운드 시스템 디자인 AI 플래너 · 1st Project',
+           'Sound system design AI planner · 1st Project' ],
+    href: 'https://w-artsound-lab.github.io/w-sound-plot/',
+    featured: true
+  },
+  {
+    icon: '📖',
+    title: [ 'W Sound Plot 소개 · 사용 설명서', 'W Sound Plot Guide' ],
+    badge: [ 'KOR / EN Guide', 'KOR / EN Guide' ],
+    badgeStyle: 'guide',
+    sub: [ '앱 소개 · 단계별 사용법 · 라이선스 안내',
+           'Overview · step-by-step guide · license' ],
+    href: 'https://w-artsound-lab.github.io/w-sound-plot/guide.html'
+  },
+  {
+    icon: '✨',
+    title: [ 'Coming Soon · Next Project', 'Coming Soon · Next Project' ],
+    badge: [ '준비 중', 'In progress' ],
+    badgeStyle: 'soon',
+    sub: [ '다음 무대 음향 도구를 준비하고 있습니다.',
+           'The next stage sound tool is in the making.' ],
+    soon: true
+  }
+
+  // ▼ 2탄 예시 ─ 아래 한 줄을 지우고 실제 내용으로 바꾸면 바로 카드가 생깁니다.
+  // { icon:'🎚️', title:['W Stage Cue','W Stage Cue'], badge:['New','New'], badgeStyle:'guide',
+  //   sub:['공연 큐시트 · 스태프 콜 도구','Show cue sheet · staff call'], href:'https://w-artsound-lab.github.io/w-stage-cue/' }
+];
+
+function pick(v, lang){ return Array.isArray(v) ? (v[lang === 'en' ? 1 : 0] || v[0]) : v; }
+
+function renderLinks(lang){
+  const box = document.getElementById('links');
+  box.innerHTML = PROJECTS.map((p, i) => {
+    const badge = p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
+    const cls = ['card', p.featured ? 'featured' : '', p.soon ? 'soon' : ''].filter(Boolean).join(' ');
+    const style = `style="animation-delay:${80 + i * 70}ms"`;
+    const inner = `
+      <span class="ico" aria-hidden="true">${p.icon}</span>
+      <span class="body">
+        <span class="row"><span class="t">${pick(p.title, lang)}</span>${badge}</span>
+        <span class="s">${pick(p.sub, lang)}</span>
+      </span>`;
+    return p.soon
+      ? `<div class="${cls}" ${style} aria-disabled="true">${inner}<span class="go" aria-hidden="true">·</span></div>`
+      : `<a class="${cls}" ${style} href="${p.href}"${/^https?:/.test(p.href) ? ' target="_blank" rel="noopener"' : ''}>${inner}<span class="go" aria-hidden="true">→</span></a>`;
+  }).join('');
+}
+
+const TITLE = {
+  ko: 'W ArtSound Lab — You & You = W',
+  en: 'W ArtSound Lab — You & You = W'
+};
+
+function setLang(lang){
+  lang = (lang === 'en') ? 'en' : 'ko';
+  document.documentElement.lang = lang;
+  document.title = TITLE[lang];
+  document.querySelectorAll('[data-lang-btn]').forEach(b => {
+    const on = b.dataset.langBtn === lang;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-ko]').forEach(el => {
+    const v = el.dataset[lang];
+    if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
+  });
+  renderLinks(lang);
+  try { localStorage.setItem('wal-hub-lang', lang); } catch (e) {}
+}
+
+(function initLang(){
+  let saved = null;
+  try { saved = localStorage.getItem('wal-hub-lang'); } catch (e) {}
+  const nav = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
+  const auto = nav.startsWith('ko') ? 'ko' : 'en';
+  setLang(saved || auto);
+  document.querySelectorAll('[data-lang-btn]').forEach(b => {
+    b.addEventListener('click', () => setLang(b.dataset.langBtn));
+  });
+})();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "W ArtSound Lab",
+  "url": "https://w-artsound-lab.github.io/",
+  "logo": "https://w-artsound-lab.github.io/icon-512.png",
+  "slogan": "You & You = W",
+  "description": "공연을 만드는 사람들을 위한 도구를 만듭니다. Tools for the people who make live shows happen.",
+  "sameAs": [ "https://www.instagram.com/w_artsound_lab/" ],
+  "founder": { "@type": "Person", "name": "우성민", "alternateName": "Woosungmin" }
+}
+</script>
+</body>
+</html>
