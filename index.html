@@ -241,7 +241,6 @@
   <footer>
     <div class="foot-mark">W ArtSound Lab</div>
     <div class="copy">© W ArtSound Lab</div>
-    <div class="copy" id="freeHint" style="margin-top:5px;font-size:11px;opacity:.72"></div>
   </footer>
 </main>
 
@@ -339,8 +338,6 @@ function setLang(lang){
     if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
   });
   renderLinks(lang);
-  const fh = document.getElementById('freeHint');
-  if (fh) fh.textContent = freeNote(lang);
   try { localStorage.setItem('wal-hub-lang', lang); } catch (e) {}
 }
 
