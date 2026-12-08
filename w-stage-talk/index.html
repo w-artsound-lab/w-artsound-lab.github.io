@@ -1192,14 +1192,18 @@ function fitMain() {
   const availW = box.clientWidth;          // .bc-main 은 폭 100% → 넘치면 scrollWidth 가 커진다
   // 긴 문장은 일부러 작게 — 한 화면에 읽히는 게 우선
   const n = (el.textContent || '').length;
-  const capByLen = n <= 5 ? 220 : n <= 9 ? 150 : n <= 16 ? 108 : n <= 28 ? 76 : 58;
-  el.style.lineHeight = n > 8 ? '1.06' : '.98';
-  let lo = 18, hi = Math.min(capByLen, Math.max(52, availH * 1.8));
+  const maxLines = n <= 16 ? 2 : n <= 30 ? 3 : 4;
+  const lhF = n > 8 ? 1.06 : 0.98;
+  el.style.wordBreak = n > 8 ? 'normal' : 'keep-all';
+  el.style.lineHeight = String(lhF);
+  const capByLen = n <= 5 ? 220 : n <= 9 ? 150 : n <= 16 ? 104 : n <= 28 ? 74 : 56;
+  let lo = 18, hi = Math.min(capByLen, Math.max(48, availH * 1.8));
   el.style.fontSize = hi + 'px';
   for (let i = 0; i < 26; i++) {
     const mid = (lo + hi) / 2;
     el.style.fontSize = mid + 'px';
-    if (el.scrollHeight > availH + 1 || el.scrollWidth > availW + 1) hi = mid; else lo = mid;
+    const lines = Math.round(el.scrollHeight / (mid * lhF));
+    if (el.scrollHeight > availH + 1 || el.scrollWidth > availW + 1 || lines > maxLines) hi = mid; else lo = mid;
   }
   el.style.fontSize = Math.floor(lo) + 'px';
   // 대상 줄은 화면 폭에 맞추되, 동작 글자보다 작게 유지
