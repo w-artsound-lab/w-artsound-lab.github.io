@@ -740,6 +740,10 @@ function applyLang() {
   const addPh = $('#btnAddPhrase');
   if (addPh) addPh.setAttribute('aria-label', T('addPhrase'));
   $('#btnLang').textContent = LANG === 'ko' ? 'KOR' : 'EN';
+  const sheetX = $('#sheetWrap .sheet-head .x');
+  if (sheetX) sheetX.setAttribute('aria-label', T('close'));
+  const shareBtn = $('#btnShare');
+  if (shareBtn) shareBtn.setAttribute('aria-label', LANG === 'ko' ? '초대' : 'Invite');
   $('#btnLang').classList.toggle('on', LANG === 'en');
   $('#btnTheme').textContent = THEME === 'dark' ? '🌙' : '☀️';
   const ab = $('#iosBannerTitle'); if (ab) ab.textContent = T('iosTitle');
@@ -1260,10 +1264,13 @@ function openTargetSheet() {
   openSheet(T('pickTarget'), html, (b) => {
     const grid = $('#tGrid', b);
     const draw = (q) => {
-      grid.innerHTML = filteredTargets(q).map((t, i) => `
+      grid.innerHTML = filteredTargets(q).map((t, i) => {
+        const sub = LANG === 'en' ? String(t.sub || '').replace('무선', 'WIRELESS') : t.sub;
+        return `
         <button class="opt" data-i="${i}" type="button">
-          <b>${esc(LANG === 'en' ? trMap(EN_TARGET, t.label) : t.label)}</b>${t.sub ? `<span>${esc(t.sub)}</span>` : ''}
-        </button>`).join('');
+          <b>${esc(LANG === 'en' ? trMap(EN_TARGET, t.label) : t.label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}
+        </button>`;
+      }).join('');
       $$('.opt', grid).forEach((o) => o.addEventListener('click', () => {
         const t = filteredTargets(q)[Number(o.dataset.i)];
         state.draft.target = t.label;
@@ -1279,7 +1286,7 @@ function openTargetSheet() {
 
 function openActionSheet() {
   const html = `
-    <div class="sheet-note">${esc(state.draft.target || (LANG === 'ko' ? '대상 없이' : 'No target'))}</div>
+    <div class="sheet-note">${esc(state.draft.target ? trMap(EN_TARGET, state.draft.target) : (LANG === 'ko' ? '대상 없이' : 'No target'))}</div>
     <div class="opt-grid">
       ${ACTIONS.map((a, i) => `<button class="opt${a.cls ? ' ' + a.cls : ''}" data-i="${i}" type="button"><b>${esc(actionLabel(a))}</b>${(a.sub) ? `<span>${esc(LANG === 'en' ? (a.enSub || a.sub) : a.sub)}</span>` : ''}</button>`).join('')}
       <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? FEEDBACK_TEXT : 'Stage feedback going on')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
@@ -1325,7 +1332,7 @@ function openAmountSheet() {
     ${showSrc ? `<div class="sheet-note" style="padding-bottom:0">${LANG === 'ko' ? '무엇을 (안 골라도 됨)' : 'What (optional)'}</div>
       <div class="srcrow" id="srcRow">
         <button class="src${d.src ? '' : ' on'}" data-src="" type="button">${LANG === 'ko' ? '소스 없음' : 'None'}</button>
-        ${srcs.map((s) => `<button class="src${d.src === s ? ' on' : ''}" data-src="${esc(s)}" type="button">${esc(s)}</button>`).join('')}
+        ${srcs.map((s) => `<button class="src${d.src === s ? ' on' : ''}" data-src="${esc(s)}" type="button">${esc(LANG === 'en' ? trMap(EN_SRC, s) : s)}</button>`).join('')}
       </div>` : ''}
     <div class="opt-grid">
       ${amounts.map((x) => `<button class="opt" data-amt="${esc(x)}" type="button"><b>${esc(x)}</b></button>`).join('')}
