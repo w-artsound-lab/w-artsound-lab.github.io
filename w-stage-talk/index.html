@@ -796,8 +796,10 @@ function openJoinSheet(code, roomName, plot) {
     const go = async () => {
       const name = (nameEl.value || '').trim() || (LANG === 'ko' ? '스태프' : 'Crew');
       const btn = $('#doJoin', b); btn.disabled = true; btn.textContent = '…';
+      // 같은 기기에서 전에 들어갔던 방이면 같은 멤버로 복귀 (유령 멤버 방지)
+      const prev = (LS.get('rooms', []).find((r) => r.code === code && r.memberId) || {}).memberId || '';
       try {
-        const r = await api('/api/talk/join', { body: { code, name, role } });
+        const r = await api('/api/talk/join', { body: { code, name, role, memberId: prev } });
         if (!r.ok) throw new Error(r.message || 'join');
         LS.set('me', { name, role });
         closeSheet();
