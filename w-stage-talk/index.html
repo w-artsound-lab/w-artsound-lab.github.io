@@ -700,7 +700,7 @@ function openSheet(title, html, onMount) {
   $('#sheetBody').innerHTML = html;
   $('#sheetWrap').hidden = false;
   $$('[data-close]', $('#sheetWrap')).forEach((b) => b.addEventListener('click', closeSheet));
-  if (onMount) onMount($('#sheetBody'));
+  if (onMount) { try { onMount($('#sheetBody')); } catch (err) { console.warn('sheet mount', err); } }
 }
 function closeSheet() { $('#sheetWrap').hidden = true; $('#sheetBody').innerHTML = ''; }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeSheet(); document.body.classList.remove('display'); } });
@@ -710,7 +710,7 @@ $('#btnNew').addEventListener('click', () => {
   openSheet(T('createTitle'), `
     <div class="sheet-note">${LANG === 'ko' ? '공연 이름을 적으면 바로 6자리 코드가 만들어집니다.' : 'Name the show and a 6-character code is created right away.'}</div>
     <input class="field" id="newName" maxlength="60" placeholder="${esc(T('showNamePh'))}" />
-    <label class="btn ghost" style="justify-content:flex-start;border-style:dashed" for="plotFileCreate">🎛️ ${esc(T('plotLoad'))} <span style="font-size:11px;color:var(--dim)">(${LANG === 'ko' ? '선택' : 'optional'})</span></label>
+    <label class="btn ghost" id="plotFileCreate" style="justify-content:flex-start;border-style:dashed" for="plotFile">🎛️ ${esc(T('plotLoad'))} <span style="font-size:11px;color:var(--dim)">(${LANG === 'ko' ? '선택' : 'optional'})</span></label>
     <div id="plotPickInfo" class="sheet-note hide"></div>
     <button class="btn primary" id="doCreate">${esc(T('make'))}</button>
   `, (b) => {
@@ -746,8 +746,6 @@ $('#btnNew').addEventListener('click', () => {
     });
   });
 });
-
-document.body.addEventListener('change', (e) => {}, false);
 
 $('#btnJoinCode').addEventListener('click', () => {
   const code = ($('#joinCode').value || '').trim().toUpperCase();

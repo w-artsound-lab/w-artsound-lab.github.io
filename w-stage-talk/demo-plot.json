@@ -1,0 +1,39 @@
+{
+  "id": "p_demo_wstage_2026",
+  "title": "2026 송년음악회",
+  "date": "2026-12-20",
+  "venue": "구미문화예술회관 대공연장",
+  "riderName": "샘플 (W Stage Talk 연동 테스트용)",
+  "inputs": [
+    { "ch": 1, "name": "Vocal / MC 1", "mic": "Shure ULXD2/B58", "loc": "RF 1", "wireless": true, "note": "멘트" },
+    { "ch": 2, "name": "Vocal 2", "mic": "Shure ULXD2/B58", "loc": "RF 2", "wireless": true },
+    { "ch": 3, "name": "Violin", "mic": "DPA 4061", "loc": "Stage Left", "wireless": true },
+    { "ch": 4, "name": "Cello", "mic": "DPA 4061", "loc": "Stage Right", "wireless": true },
+    { "ch": 5, "name": "Piano L", "mic": "Neumann KM184", "loc": "Upstage C-L" },
+    { "ch": 6, "name": "Piano R", "mic": "Neumann KM184", "loc": "Upstage C-L" },
+    { "ch": 7, "name": "Guitar", "mic": "Radial DI", "loc": "Stage L" },
+    { "ch": 8, "name": "Bass", "mic": "Radial DI", "loc": "Stage R" },
+    { "ch": 9, "name": "Kick", "mic": "Beta 91A", "loc": "Upstage R" },
+    { "ch": 10, "name": "Snare", "mic": "SM57", "loc": "Upstage R" },
+    { "ch": 11, "name": "Drum OH L", "mic": "KM184", "loc": "Upstage R" },
+    { "ch": 12, "name": "Drum OH R", "mic": "KM184", "loc": "Upstage R" }
+  ],
+  "outputs": [
+    { "ch": 1, "name": "베이스 모니터", "gear": "L-Acoustics X12", "loc": "Stage R", "iem": false },
+    { "ch": 2, "name": "보컬 모니터", "gear": "L-Acoustics X12", "loc": "Stage C", "iem": false },
+    { "ch": 3, "name": "드럼 모니터", "gear": "L-Acoustics X12", "loc": "Upstage R", "iem": false },
+    { "ch": 4, "name": "피아노 모니터", "gear": "L-Acoustics X12", "loc": "Upstage C-L", "iem": false },
+    { "ch": 5, "name": "현악 모니터", "gear": "L-Acoustics X12", "loc": "Stage L", "iem": false },
+    { "ch": 6, "name": "사회자 IEM", "gear": "Sennheiser EW IEM G4", "loc": "RF IEM 1", "iem": true },
+    { "ch": 7, "name": "무대감독 IEM", "gear": "Sennheiser EW IEM G4", "loc": "RF IEM 2", "iem": true }
+  ],
+  "accessories": [
+    { "id": "a1", "name": "마이크 스탠드", "qty": 8 },
+    { "id": "a2", "name": "DI Box", "qty": 2 }
+  ],
+  "checks": [
+    { "id": "c1", "text": "무선 주파수 스캔 및 IEM/마이크 배터리 확인", "done": false },
+    { "id": "c2", "text": "모니터 7라인 게인 스타트 값 세팅", "done": false }
+  ],
+  "notes": []
+}
