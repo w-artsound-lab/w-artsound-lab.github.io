@@ -178,7 +178,10 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
   font-size:16px;font-weight:900;background:color-mix(in srgb,var(--kind-ok) 16%, transparent);color:var(--kind-ok);
   border:1.5px solid color-mix(in srgb,var(--kind-ok) 45%, transparent)}
 
-/* ── 첨부(사진·파일) ─────────────────── */
+/* ── 첨부(사진·파일) ───────────────── */
+.bigcard.fileonly .bc-fit{flex:none;padding:2px 0 0}
+.bigcard.fileonly .bc-file{flex:1;align-items:center;padding:4px 0}
+.bigcard.fileonly .bc-thumb img{max-height:min(54vh,460px)}
 .bc-file{flex:none;width:100%;display:flex;justify-content:center;padding:2px 0 4px}
 .bc-thumb{position:relative;max-width:100%;border-radius:16px;overflow:hidden;border:2px solid color-mix(in srgb,var(--kc) 45%,transparent);background:#000;line-height:0;box-shadow:0 14px 30px -18px #000}
 .bc-thumb img{display:block;max-width:100%;max-height:min(36vh,290px);object-fit:contain}
@@ -1430,7 +1433,7 @@ function renderBig(noFlash) {
     return;
   }
   const cls = kindClass(m);
-  card.className = 'bigcard ' + cls;
+  card.className = 'bigcard ' + cls + (m.file && !m.action && !(m.text || '') ? ' fileonly' : '');
 
   const mainText = m.action ? [m.action, m.amount].filter(Boolean).join(' ') : (m.text || '');
   // 문장형 메시지는 앞의 아이콘을 떼고 글자만 크게 (종류는 위 태그가 이미 말한다)
@@ -1877,23 +1880,37 @@ function openAttViewer(f) {
     <img src="${esc(fileUrl(f))}" alt="${esc(f.name || '')}" />
     <div class="am-name">${esc(f.name || '')} · ${esc(fmtSize(f.size))}</div>
     <div class="am-bar">
-      <a class="btn primary" id="attSave" href="${esc(fileUrl(f) + '?dl=1')}" download="${esc(f.name || 'file')}">⬇ ${esc(T('attachSave'))}</a>
+      <button class="btn primary" id="attSave" type="button">⬇ ${esc(T('attachSave'))}</button>
       <button class="btn" id="attClose" type="button">${esc(T('attachClose'))}</button>
     </div>`;
   el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
   document.body.appendChild(el);
   const x = el.querySelector('#attX'); if (x) x.addEventListener('click', () => el.remove());
   const c = el.querySelector('#attClose'); if (c) c.addEventListener('click', () => el.remove());
+  const sv = el.querySelector('#attSave'); if (sv) sv.addEventListener('click', () => downloadFile(f));
 }
 function downloadFile(f) {
   if (!f || !f.id) return;
-  const a = document.createElement('a');
-  a.href = fileUrl(f) + '?dl=1';
-  a.download = f.name || 'file';
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => a.remove(), 1500);
+  const url = fileUrl(f);
+  // 같은 출처가 아니어도 download 속성이 먹도록 blob 으로 받아 저장한다
+  fetch(url, { cache: 'force-cache' })
+    .then((res) => { if (!res.ok) throw new Error('dl'); return res.blob(); })
+    .then((blob) => {
+      const obj = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = obj;
+      a.download = f.name || 'file';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { URL.revokeObjectURL(obj); } catch (e) {} a.remove(); }, 5000);
+    })
+    .catch(() => {
+      const a = document.createElement('a');
+      a.href = url + '?dl=1';
+      a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => a.remove(), 1500);
+    });
 }
 /* 이미지는 폭 1280px · JPEG 0.8 로 줄여서 빠르게 */
 async function compressImage(file) {
