@@ -3,9 +3,9 @@
    - 화면(HTML)은 네트워크 우선: 인터넷이 있으면 항상 최신 화면
    - 아이콘·매니페스트는 캐시 우선: 빠르고 오프라인에서도 표시
    - API(workers.dev) 요청은 캐시하지 않습니다. (실시간 값)
-   - v3: 백그라운드 Web Push 수신 + 알림을 누르면 그 방으로 이동
+   - v4: 뮤트 레드 카드 · 현장 문장 표시(대상 줄 + 초대형 핵심)
 */
-const CACHE_VERSION = 'wst-v3';
+const CACHE_VERSION = 'wst-v4';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 

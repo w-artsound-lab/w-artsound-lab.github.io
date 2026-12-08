@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
 <title>W Stage Talk — 무대와 FOH, 한 화면으로</title>
-<meta name="description" content="공연 중 스태프와 FOH가 주고받는 요청·확인을 초대형 글자와 색으로. 소리 없이 화면 번쩍·진동. 대상 → 동작 → 정도 3탭 전송." />
+<meta name="description" content="공연 중 스태프와 FOH가 주고받는 요청·확인을 초대형 글자와 색으로. 소리 없이 화면 번쩍·진동. '보컬 모니터에 보컬 3dB 올려'처럼 현장 문장 그대로." />
 <meta name="theme-color" content="#050A17" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,7 +25,7 @@
   --bg:#050A17; --bg2:#0A1224; --panel:#0C1728; --panel2:#101E33;
   --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.055);
   --text:#EEF4FF; --muted:#93A4C4; --dim:#6C7C9C;
-  --kind-req:#2DD4F5; --kind-em:#FF4D4D; --kind-dm:#B06BFF; --kind-ok:#2FD06B; --kind-note:#93A4C4;
+  --kind-req:#2DD4F5; --kind-em:#FF4D4D; --kind-mute:#FF3B30; --kind-dm:#B06BFF; --kind-ok:#2FD06B; --kind-note:#93A4C4;
   --shadow:0 26px 60px -30px rgba(0,0,0,.95);
   --sans:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -36,7 +36,7 @@
   --bg:#EDF1F8; --bg2:#FFFFFF; --panel:#FFFFFF; --panel2:#F5F8FD;
   --line:rgba(10,20,40,.13); --line2:rgba(10,20,40,.07);
   --text:#0A1424; --muted:#54637E; --dim:#7C8AA3;
-  --kind-req:#0E8FAB; --kind-em:#D32020; --kind-dm:#6D28D9; --kind-ok:#12813F; --kind-note:#4A5A75;
+  --kind-req:#0E8FAB; --kind-em:#D32020; --kind-mute:#C81E1E; --kind-dm:#6D28D9; --kind-ok:#12813F; --kind-note:#4A5A75;
   --shadow:0 22px 50px -28px rgba(20,40,80,.45);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -159,7 +159,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
   box-shadow:0 0 0 1px color-mix(in srgb, var(--kc) 20%, transparent), 0 0 46px -22px var(--kc), var(--shadow);
   --kc:var(--kind-note);
 }
-.bigcard.k-req{--kc:var(--kind-req)} .bigcard.k-em{--kc:var(--kind-em)}
+.bigcard.k-req{--kc:var(--kind-req)} .bigcard.k-em{--kc:var(--kind-em)} .bigcard.k-mute{--kc:var(--kind-mute)}
 .bigcard.k-dm{--kc:var(--kind-dm)} .bigcard.k-ok{--kc:var(--kind-ok)} .bigcard.k-note{--kc:var(--kind-note)}
 .bc-top{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:100%;flex:none}
 .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.02em;
@@ -167,7 +167,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .bc-from{font-size:12px;color:var(--muted);font-weight:700}
 .bc-fit{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;max-width:100%;overflow:hidden;padding:6px 0}
 .bc-main{margin:0;width:100%;text-align:center;font-weight:900;letter-spacing:-.045em;line-height:.98;word-break:keep-all;max-width:100%;font-size:64px;overflow:hidden}
-.bc-target{flex:none;margin-top:6px;font-size:var(--tgt,26px);font-weight:800;letter-spacing:-.02em;color:var(--text);opacity:.92;text-align:center;line-height:1.15;word-break:keep-all}
+.bc-target{flex:none;margin:0 0 2px;font-size:var(--tgt,26px);font-weight:800;letter-spacing:-.02em;color:var(--text);opacity:.92;text-align:center;line-height:1.15;word-break:keep-all}
 .bc-sub{flex:none;margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:700;text-align:center}
 .bc-ok{flex:none;width:100%;margin-top:10px;min-height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:9px;
   font-size:21px;font-weight:900;letter-spacing:-.02em;
@@ -233,6 +233,35 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .qb.empty{opacity:.7;border-style:dashed;flex:0 1 auto;min-width:0;overflow:hidden}
 .qb.empty b{overflow:hidden;text-overflow:ellipsis}
 .qb .pin{color:var(--gold);font-size:9px;margin-right:2px}
+/* 기본 1탭 추천 */
+.qb.preset{max-width:none;border-color:rgba(19,198,214,.42);background:rgba(19,198,214,.09)}
+.qb.preset>b{color:var(--cyan2)}
+.qb.preset>span{color:var(--cyan2);opacity:.72}
+.qb.preset.em{border-color:rgba(255,77,77,.55);background:rgba(255,77,77,.14)}
+.qb.preset.em>b{color:#FFB3B3}
+.qb.preset.em>span{color:#E88C8C}
+.qb.preset.mute{border-color:rgba(255,59,48,.5);background:rgba(255,59,48,.12)}
+.qb.preset.mute>b{color:#FF9B9B}
+.qb.preset.mute>span{color:#E88C8C}
+.qb.mute{border-color:rgba(255,59,48,.45);background:rgba(255,59,48,.1)}
+.qb.mute>b{color:#FF9B9B}
+[data-theme="light"] .qb.preset>b{color:#0B7C96}
+[data-theme="light"] .qb.preset.em>b,[data-theme="light"] .qb.preset.mute>b{color:#B91C1C}
+/* 동작 · 뮤트는 콘솔 뮤트처럼 빨갛게 */
+.opt.mute{border-color:rgba(255,59,48,.62);background:rgba(255,59,48,.14)}
+.opt.mute b{color:#FF8A80}
+.opt.mute span{color:#E88C8C}
+[data-theme="light"] .opt.mute{background:rgba(200,30,30,.07);border-color:rgba(200,30,30,.5)}
+[data-theme="light"] .opt.mute b{color:#C81E1E}
+[data-theme="light"] .opt.mute span{color:#B91C1C}
+/* 소스 고르기 · 문장 미리보기 */
+.srcrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 0 3px}
+.srcrow::-webkit-scrollbar{display:none}
+.src{flex:none;min-height:42px;padding:0 14px;border-radius:12px;background:var(--panel);border:1.5px solid var(--line);font-size:14px;font-weight:800;color:var(--muted)}
+.src.on{border-color:var(--cyan);background:rgba(19,198,214,.13);color:var(--cyan2)}
+.src:active{transform:scale(.97)}
+.sentline{font-size:12.5px;font-weight:800;color:var(--cyan2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;padding:0 2px}
+.sentline.off{display:none}
 
 /* 1탭 바 + 내 문구 */
 .quickrow{display:flex;gap:6px;align-items:stretch;min-width:0}
@@ -413,7 +442,7 @@ body.display .exit-display{display:grid}
 
     <div class="howto">
       <div><i>1</i><span id="h1t"><b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.</span></div>
-      <div><i>2</i><span id="h2t"><b>대상 → 동작 → 정도</b> 세 번만 누르면 전송. 자주 쓰는 건 맨 위에 고정됩니다.</span></div>
+      <div><i>2</i><span id="h2t"><b>대상 → 동작 → 정도</b> 세 번이면 현장 문장 그대로 전송. 자주 쓰는 문장은 위 <b>1탭</b>에 바로.</span></div>
       <div><i>3</i><span id="h3t"><b>받는 쪽은 초대형 글씨</b>로 확인. 소리 없이 화면이 번쩍이고 진동합니다.</span></div>
     </div>
 
@@ -455,8 +484,8 @@ body.display .exit-display{display:grid}
       <div class="bc-top" id="bcTop"></div>
       <div class="bc-file hide" id="bcFile"></div>
       <div class="bc-fit" id="bcFit">
-        <p class="bc-main" id="bcMain">대기 중</p>
         <div class="bc-target" id="bcTarget"></div>
+        <p class="bc-main" id="bcMain">대기 중</p>
         <div class="bc-sub" id="bcSub"></div>
       </div>
       <button class="bc-ok hide" id="btnAck" type="button">✅ 확인 (OK)</button>
@@ -474,6 +503,7 @@ body.display .exit-display{display:grid}
       <button class="step" id="stAction" type="button"><span class="n">2</span><span class="sl" data-i18n="action">동작</span><span class="sv" id="svAction">선택</span></button>
       <button class="step" id="stAmount" type="button"><span class="n">3</span><span class="sl" data-i18n="amount">정도</span><span class="sv" id="svAmount">선택</span></button>
     </div>
+    <div class="sentline off" id="sentenceLine"></div>
     <div class="tools">
       <button class="chip scope on" id="btnScope" type="button">전체</button>
       <button class="chip" id="btnVoice" type="button">🎤 받아쓰기</button>
@@ -518,7 +548,7 @@ body.display .exit-display{display:grid}
    · 전송은 대상 → 동작 → 정도 3탭 (자주 쓰는 조합은 1탭)
    ══════════════════════════════════════════════════════════════ */
 const API = localStorage.getItem('wst-api') || 'https://w-stage-talk-api.gumiartsound.workers.dev';
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 
 /* ── 작은 도구들 ─────────────────────────── */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -559,10 +589,10 @@ const I18N = {
     newRoom: '＋ 새 방 만들기', join: '입장',
     heroSub: '말 대신 화면 한 번. 공연 중 시선은 무대에 두세요.',
     h1t: '<b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.',
-    h2t: '<b>대상 → 동작 → 정도</b> 세 번만 누르면 전송. 자주 쓰는 건 1탭, 내 문구는 <b>＋ 문구 추가</b>로 등록.',
+    h2t: '<b>대상 → 동작 → 정도</b> 세 번이면 현장 문장 그대로 전송. 자주 쓰는 문장은 <b>1탭 추천</b>(무대 피드백 · 사회자 등장 · 뮤트)으로 바로.',
     h3t: '<b>받는 쪽은 초대형 글씨</b>로 확인. 소리 없이 화면이 번쩍이고 진동합니다.',
     target: '대상', action: '동작', amount: '정도',
-    recent: '최근 방', select: '선택',
+    recent: '최근 방', select: '선택', mute: '뮤트',
     standby: '대기 중', standbySub: '메시지가 오면 여기에 크게 표시됩니다.',
     okBtn: '✅ 확인 (OK)', acked: '확인 완료',
     waitingReply: '전송됨 · 회신 기다리는 중',
@@ -585,14 +615,14 @@ const I18N = {
     send: '전송', cancel: '취소', close: '닫기',
     direct: '직접 입력', directPh: '짧게 적어 보내세요',
     emergency: '비상', emNote: '빨간색으로 전체에 즉시 표시됩니다',
-    emSound: '음향 장애 — 즉시 필요', emStage: '무대 비상', emPower: '전원 문제', emFeedback: '하울링 · 피드백 위험',
+    emSound: '음향 장애 — 즉시 필요', emStage: '무대 비상', emPower: '전원 문제', emFeedback: '무대 피드백 돌고 있습니다', emMc: '사회자 등장', emPhantom: '팬텀 모두 OFF',
     pickTarget: '무엇을', pickAction: '어떻게', pickAmount: '얼마나',
     from: '보낸 사람', toAll: '전체에게', toSomeone: '1:1 보내기',
     connected: '연결됨', offline: '연결 끊김', reconnecting: '다시 연결 중…',
     roomGone: '방이 닫혔습니다', invalidCode: '6자리 코드를 입력해 주세요',
     notFound: '그 코드의 방이 없습니다', codeCopied: '방 코드를 복사했습니다',
     linkCopied: '초대 링크를 복사했습니다', copyFail: '복사가 막혔어요. 길게 눌러 복사해 주세요',
-    stepHint: '대상 · 동작 · 정도를 차례로 누르면 바로 전송됩니다',
+    stepHint: '대상 · 동작을 누르면 현장 문장 그대로 바로 전송됩니다',
     custom: '직접 입력', quickEmpty: '자주 쓰는 조합이 여기에 1탭으로 고정됩니다',
     addPhrase: '문구 추가', addPhraseTitle: '자주 쓰는 문구 등록',
     addPhraseNote: '공연 중 자주 쓰는 말을 한 번만 등록해 두면, 위 1탭 바에서 바로 보낼 수 있습니다.',
@@ -629,9 +659,9 @@ const I18N = {
     newRoom: '+ New room', join: 'Join',
     heroSub: 'One glance instead of a shout. Keep your eyes on the stage.',
     h1t: '<b>Create a room</b> for a 6-character code. Send it to the crew.',
-    h2t: '<b>Target → Action → Amount</b>: three taps to send. Frequent ones pin to the top; add your own with <b>+ Phrase</b>.',
+    h2t: '<b>Target → Action → Amount</b>: three taps and the sentence sends as you say it. Frequent lines are one tap above.',
     h3t: '<b>Receivers see giant text</b>. Screen flashes and vibrates, with no sound.',
-    target: 'Target', action: 'Action', amount: 'Amount',
+    target: 'Target', action: 'Action', amount: 'Amount', mute: 'Mute',
     recent: 'Recent rooms', select: 'Select',
     standby: 'Standing by', standbySub: 'Incoming messages appear here, big.',
     okBtn: '✅ OK', acked: 'Acknowledged',
@@ -655,7 +685,7 @@ const I18N = {
     send: 'Send', cancel: 'Cancel', close: 'Close',
     direct: 'Type it', directPh: 'Type a short message',
     emergency: 'Emergency', emNote: 'Shown to everyone in red, immediately',
-    emSound: 'Sound failure — need help now', emStage: 'Stage emergency', emPower: 'Power problem', emFeedback: 'Feedback / howling',
+    emSound: 'Sound failure — need help now', emStage: 'Stage emergency', emPower: 'Power problem', emFeedback: 'Stage feedback going on', emMc: 'MC on stage', emPhantom: 'Phantom all off',
     pickTarget: 'What', pickAction: 'How', pickAmount: 'How much',
     from: 'From', toAll: 'To everyone', toSomeone: 'Send 1:1',
     connected: 'Connected', offline: 'Offline', reconnecting: 'Reconnecting…',
@@ -754,7 +784,7 @@ const state = {
   members: [],
   since: 0,
   current: null,       // 대형 표시 중인 메시지
-  draft: { target: '', action: '', amount: '' },
+  draft: { target: '', src: '', action: '', amount: '' },
   scope: 'all',        // 'all' | memberId
   scopeName: '',
   plot: null,          // { inputs, outputs, title, venue, date }
@@ -767,39 +797,60 @@ const state = {
 
 /* ── 기본 프리셋 ───────────────────────── */
 const BASE_TARGETS = [
-  { label: '베이스 모니터', sub: 'MON', kind: 'out' },
   { label: '보컬 모니터', sub: 'MON', kind: 'out' },
+  { label: '베이스 모니터', sub: 'MON', kind: 'out' },
   { label: '드럼 모니터', sub: 'MON', kind: 'out' },
-  { label: '키보드 모니터', sub: 'MON', kind: 'out' },
+  { label: '건반 모니터', sub: 'MON', kind: 'out' },
+  { label: '1번 채널', sub: 'CH 1', kind: 'ch' },
+  { label: '2번 채널', sub: 'CH 2', kind: 'ch' },
+  { label: '3번 채널', sub: 'CH 3', kind: 'ch' },
   { label: 'MIC 1', sub: '무선', kind: 'in' },
   { label: 'MIC 2', sub: '무선', kind: 'in' },
   { label: 'MIC 3', sub: '무선', kind: 'in' },
   { label: '사회자 MIC', sub: 'MC', kind: 'in' },
   { label: '전체', sub: 'ALL', kind: 'all' }
 ];
+/* 동작 — 현장에서 입에 붙는 짧은 말 그대로 */
 const ACTIONS = [
-  { label: '올려', sub: '+', kind: 'up', amounts: ['1dB', '3dB', '5dB', '10dB', '즉시'] },
-  { label: '내려', sub: '−', kind: 'down', amounts: ['1dB', '3dB', '5dB', '10dB', '즉시'] },
-  { label: 'ON', sub: '켜기', kind: 'on', amounts: ['즉시', '큐에'] },
-  { label: 'OFF', sub: '끄기', kind: 'off', amounts: ['즉시', '큐에'] },
-  { label: '배터리 교체', sub: 'urgent', kind: 'bat', amounts: ['즉시', '다음 곡 전'] },
-  { label: '확인 부탁', sub: 'check', kind: 'ask', amounts: ['즉시', '천천히'] },
-  { label: '모니터 ON', sub: '', kind: 'mon', amounts: ['즉시'] },
-  { label: '모니터 OFF', sub: '', kind: 'mon', amounts: ['즉시'] }
+  { label: '올려', sub: '+', kind: 'up', amounts: ['1dB', '2dB', '3dB', '5dB', '10dB'] },
+  { label: '내려', sub: '−', kind: 'down', amounts: ['1dB', '2dB', '3dB', '5dB', '10dB'] },
+  { label: '뮤트', sub: '콘솔 뮤트', kind: 'mute', direct: true, cls: 'mute' },
+  { label: '켜기', sub: '언뮤트', kind: 'on', direct: true },
+  { label: '교체 필요', sub: '점검', kind: 'bat', direct: true },
+  { label: '배터리 교체', sub: '지금 교체', kind: 'bat', direct: true },
+  { label: '배터리 교체 완료', sub: '교체 끝', kind: 'bat', direct: true },
+  { label: '확인 부탁', sub: 'check', kind: 'ask', direct: true }
 ];
 const AMOUNTS_DEFAULT = ['1dB', '3dB', '5dB', '즉시', '완료'];
+/* 올려·내려에서 고르는 소스 (고르지 않아도 됨) */
+const BASE_SOURCES = ['보컬', '기타', '베이스', '드럼', '건반', '관악', '전체'];
+const FEEDBACK_TEXT = '무대 피드백 돌고 있습니다';
 const PHRASES = [
   { ko: '스탠바이', en: 'Standby' },
   { ko: '큐 12 GO', en: 'Q12 GO' },
   { ko: '잠시 정지 (HOLD)', en: 'HOLD' },
   { ko: '재개 (RESUME)', en: 'RESUME' },
   { ko: '커튼 콜 준비', en: 'Curtain call ready' },
+  { ko: '사회자 등장', en: 'MC on stage' },
+  { ko: '팬텀 모두 OFF', en: 'Phantom all off' },
   { ko: '확인 부탁드려요', en: 'Please confirm' },
   { ko: '지금 가능하세요?', en: 'Can you now?' },
   { ko: '대기 중입니다', en: 'Standing by' },
   { ko: '노이즈 있어요', en: 'There is noise' },
   { ko: '하울링 있습니다', en: 'Feedback' },
   { ko: '피드백 위험', en: 'Feedback risk' }
+];
+/* 기본 1탭 — 자주 쓰는 현장 문장 (길게 누르면 이 기기에서 숨김) */
+const PRESETS = [
+  { id: 'fb', em: true, text: FEEDBACK_TEXT },
+  { id: 'mc', text: '사회자 등장' },
+  { id: 'phantom', text: '팬텀 모두 OFF' },
+  { id: 'mute', act: { action: '뮤트' } },
+  { id: 'mute1', act: { target: '1번 채널', action: '뮤트' } },
+  { id: 'muteall', act: { target: '전체', action: '뮤트' } },
+  { id: 'batdone', act: { target: '1번 채널', action: '배터리 교체 완료' } },
+  { id: 'vox3', act: { target: '보컬 모니터', src: '보컬', action: '올려', amount: '3dB' } },
+  { id: 'gt1', act: { target: '보컬 모니터', src: '기타', action: '올려', amount: '1dB' } }
 ];
 
 /* ── 화면 전환 ─────────────────────────── */
@@ -1068,12 +1119,14 @@ function buildTargets() {
       out.push({ label, sub: 'OUT ' + (o.ch != null ? o.ch : '') + (o.iem ? ' · IEM' : ''), kind: 'out' });
     });
   } else {
-    BASE_TARGETS.filter((t) => t.kind === 'out').forEach((t) => out.push(t));
+    BASE_TARGETS.filter((t) => t.kind === 'out' || t.kind === 'ch').forEach((t) => out.push(t));
   }
   if (p && Array.isArray(p.inputs) && p.inputs.length) {
     p.inputs.forEach((i) => {
       const nm = (i.name || i.src || '').trim();
-      out.push({ label: 'MIC ' + (i.ch != null ? i.ch : ''), sub: nm || (i.mic || ''), kind: 'in' });
+      const chTxt = i.ch != null ? i.ch + '번' : '';
+      // 입력 채널도 "1번(보컬)"처럼 문장에 바로 붙는 이름으로
+      out.push({ label: chTxt ? chTxt + (nm ? '(' + nm + ')' : '') : (nm || 'CH'), sub: nm ? 'IN · ' + nm : 'IN', kind: 'in' });
     });
   } else {
     BASE_TARGETS.filter((t) => t.kind === 'in').forEach((t) => out.push(t));
@@ -1089,6 +1142,63 @@ function filteredTargets(filter) {
   return list;
 }
 
+/* ── 현장 문장 조합 ─────────────────────────────
+   대상 · 소스 · 동작 · 정도를 실제 입에 붙는 문장으로 만든다.
+   · 보컬 모니터 + 보컬 + 3dB + 올려  → "보컬 모니터에 보컬 3dB 올려"
+   · 1번 채널 + 뮤트                  → "1번 채널 뮤트"
+   · 뮤트 (대상 없이)                 → "뮤트"
+   · 1번 채널 + 배터리 교체 완료       → "1번 채널 배터리 교체 완료"
+*/
+function isUpDown(a) { return a === '올려' || a === '내려'; }
+/* 콘솔에서 말하듯 "~에"를 붙인다 (이미 조사가 있거나 생략하는 말은 그대로) */
+function particleOf(t) {
+  if (!t) return '';
+  if (/(에|로|으로|께|에서)$/.test(t)) return '';
+  if (/(님|여러분)$/.test(t)) return '';
+  return '에';
+}
+/* 서버의 정도 칸에는 "보컬 3dB"처럼 소스를 함께 실어 보낸다 (칸을 늘리지 않기 위해) */
+function wireAmount(d) {
+  return [(d.src || '').trim(), (d.amount || '').trim()].filter(Boolean).join(' ');
+}
+function splitAmount(a) {
+  const s = String(a || '').trim();
+  const m = s.match(/^(.*?)\s*(즉시|완료|지금|\d+\s*dB)\s*$/i);
+  if (m && m[1]) return { src: m[1].trim(), amount: m[2].trim() };
+  return { src: '', amount: s };
+}
+function composeText(d) {
+  const sp = splitAmount(d.amount);
+  const t = String(d.target || '').trim();
+  const s = String(d.src || '').trim() || sp.src;
+  const amt = sp.amount;
+  const a = String(d.action || '').trim();
+  if (!a) return String(d.text || '').trim() || t;
+  if (isUpDown(a)) {
+    const head = t ? t + particleOf(t) : '';
+    return [head, s, amt, a].filter(Boolean).join(' ');
+  }
+  return [t, amt, a].filter(Boolean).join(' ');
+}
+/* 받은 메시지를 「대상 줄 + 초대형 핵심」 두 덩어리로 나눈다 */
+function partsOf(m) {
+  if (!m) return { head: '', main: '' };
+  const act = String(m.action || '').trim();
+  const tgt = String(m.target || '').trim();
+  if (!act) return { head: '', main: String(m.text || '') };
+  const sp = splitAmount(m.amount);
+  if (isUpDown(act)) {
+    return { head: tgt ? tgt + particleOf(tgt) : '', main: [sp.src, sp.amount, act].filter(Boolean).join(' ') };
+  }
+  return { head: tgt, main: [act, sp.amount].filter(Boolean).join(' ') };
+}
+function isMuteMsg(m) {
+  if (!m) return false;
+  if (m.kind === 'ack' || m.kind === 'note') return false;
+  if (String(m.action || '').trim() === '뮤트') return true;
+  return /뮤트/.test(String(m.text || '')) && !/언뮤트/.test(String(m.text || ''));
+}
+
 /* ── 3단계 작성 ────────────────────────── */
 function renderDraft() {
   const d = state.draft;
@@ -1100,16 +1210,19 @@ function renderDraft() {
   $('#stAmount').classList.toggle('go', !!d.amount);
   $('#stAction').style.opacity = d.target ? 1 : .5;
   $('#stAmount').style.opacity = d.action ? 1 : .5;
+  const line = $('#sentenceLine');
+  if (line) {
+    const sentence = d.action ? composeText(d) : '';
+    line.textContent = sentence ? '➜ ' + sentence : '';
+    line.classList.toggle('off', !sentence);
+  }
   const sc = $('#btnScope');
   if (state.scope === 'all') { sc.className = 'chip on'; sc.textContent = T('all'); }
   else { sc.className = 'chip scope on'; sc.textContent = '→ ' + state.scopeName; }
 }
 
 $('#stTarget').addEventListener('click', () => openTargetSheet());
-$('#stAction').addEventListener('click', () => {
-  if (!state.draft.target) { toast(T('stepHint')); openTargetSheet(); return; }
-  openActionSheet();
-});
+$('#stAction').addEventListener('click', () => { openActionSheet(); });
 $('#stAmount').addEventListener('click', () => {
   if (!state.draft.action) { if (!state.draft.target) openTargetSheet(); else openActionSheet(); return; }
   openAmountSheet();
@@ -1131,7 +1244,7 @@ function openTargetSheet() {
       $$('.opt', grid).forEach((o) => o.addEventListener('click', () => {
         const t = filteredTargets(q)[Number(o.dataset.i)];
         state.draft.target = t.label;
-        state.draft.action = ''; state.draft.amount = '';
+        state.draft.action = ''; state.draft.amount = ''; state.draft.src = '';
         renderDraft(); closeSheet(); openActionSheet();
       }));
     };
@@ -1143,36 +1256,69 @@ function openTargetSheet() {
 
 function openActionSheet() {
   const html = `
-    <div class="sheet-note">${esc(state.draft.target)}</div>
+    <div class="sheet-note">${esc(state.draft.target || (LANG === 'ko' ? '대상 없이' : 'No target'))}</div>
     <div class="opt-grid">
-      ${ACTIONS.map((a, i) => `<button class="opt" data-i="${i}" type="button"><b>${esc(a.label)}</b>${a.sub ? `<span>${esc(a.sub)}</span>` : ''}</button>`).join('')}
-      <button class="opt wide" data-phrase="1" type="button"><b>💬 큐 · 문장</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · HOLD' : 'Standby · GO · HOLD'}</span></button>
+      ${ACTIONS.map((a, i) => `<button class="opt${a.cls ? ' ' + a.cls : ''}" data-i="${i}" type="button"><b>${esc(a.label)}</b>${a.sub ? `<span>${esc(a.sub)}</span>` : ''}</button>`).join('')}
+      <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? FEEDBACK_TEXT : 'Stage feedback')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
+      <button class="opt wide" data-phrase="1" type="button"><b>💬 큐 · 문장</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · 사회자 등장' : 'Standby · GO · MC on stage'}</span></button>
     </div>`;
   openSheet(T('pickAction'), html, (b) => {
     $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
       if (o.dataset.phrase) { openPhraseSheet(); return; }
+      if (o.dataset.em) { closeSheet(); sendFeedback(); return; }
       const a = ACTIONS[Number(o.dataset.i)];
       state.draft.action = a.label;
-      state.draft.amount = '';
-      renderDraft(); closeSheet(); openAmountSheet();
+      state.draft.amount = ''; state.draft.src = '';
+      renderDraft();
+      closeSheet();
+      if (a.direct) { sendDraft(); return; }
+      openAmountSheet();
     }));
   });
 }
 
+/* 올려·내려에서 " 무엇을 " 고르는 소스 목록 (플롯 입력 채널이 있으면 그것도) */
+function sourceList() {
+  const out = [];
+  const p = state.plot;
+  if (p && Array.isArray(p.inputs)) {
+    p.inputs.forEach((i) => {
+      const nm = (i.name || i.src || i.mic || '').trim();
+      if (nm) out.push(nm);
+    });
+  }
+  BASE_SOURCES.forEach((s) => out.push(s));
+  return Array.from(new Set(out.map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean))).slice(0, 14);
+}
+
 function openAmountSheet() {
-  const a = ACTIONS.find((x) => x.label === state.draft.action);
+  const d = state.draft;
+  const a = ACTIONS.find((x) => x.label === d.action);
   const amounts = (a && a.amounts) ? a.amounts : AMOUNTS_DEFAULT;
+  const showSrc = isUpDown(d.action);
+  const srcs = showSrc ? sourceList() : [];
   const html = `
-    <div class="sheet-note">${esc(state.draft.target)} · ${esc(state.draft.action)}</div>
+    <div class="sheet-note">➜ <b id="amPreview" style="color:var(--cyan2);font-weight:900">${esc(composeText(d))}</b></div>
+    ${showSrc ? `<div class="sheet-note" style="padding-bottom:0">${LANG === 'ko' ? '무엇을 (안 골라도 됨)' : 'What (optional)'}</div>
+      <div class="srcrow" id="srcRow">
+        <button class="src${d.src ? '' : ' on'}" data-src="" type="button">${LANG === 'ko' ? '소스 없음' : 'None'}</button>
+        ${srcs.map((s) => `<button class="src${d.src === s ? ' on' : ''}" data-src="${esc(s)}" type="button">${esc(s)}</button>`).join('')}
+      </div>` : ''}
     <div class="opt-grid">
       ${amounts.map((x) => `<button class="opt" data-amt="${esc(x)}" type="button"><b>${esc(x)}</b></button>`).join('')}
-      <button class="opt wide plain" data-amt="" type="button"><b>${LANG === 'ko' ? '정도 없이 바로 보내기' : 'Send as is'}</b></button>
+      <button class="opt wide plain" data-amt="" type="button"><b>${LANG === 'ko' ? '정도 없이 바로' : 'Send as is'}</b></button>
     </div>`;
   openSheet(T('pickAmount'), html, (b) => {
-    $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
+    const prev = $('#amPreview', b);
+    const upd = () => { if (prev) prev.textContent = composeText(state.draft); };
+    $$('#srcRow .src', b).forEach((o) => o.addEventListener('click', () => {
+      state.draft.src = o.dataset.src || '';
+      $$('#srcRow .src', b).forEach((x) => x.classList.toggle('on', x === o));
+      renderDraft(); upd();
+    }));
+    $$('[data-amt]', b).forEach((o) => o.addEventListener('click', () => {
       state.draft.amount = o.dataset.amt || '';
-      renderDraft(); closeSheet();
-      sendDraft();
+      renderDraft(); closeSheet(); sendDraft();
     }));
   });
 }
@@ -1184,12 +1330,12 @@ function openPhraseSheet() {
   openSheet(LANG === 'ko' ? '큐 · 문장' : 'Cue phrases', html, (b) => {
     $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
       closeSheet();
-      sendMessage({ target: '', action: '', amount: '', text: o.dataset.p, kind: 'req' });
+      sendMessage({ target: '', action: '', amount: '', text: o.dataset.p, kind: scopeKind() });
     }));
   });
 }
 
-/* ── 자주 쓰는 조합 (1탭) ──────────────── */
+/* ── 1탭 바: 기본 추천 + 내 문구 + 자주 쓴 조합 ───── */
 function comboKey(c) { return [c.target, c.action, c.amount].join('|'); }
 function bumpQuick(c) {
   const key = comboKey(c);
@@ -1201,27 +1347,76 @@ function bumpQuick(c) {
   LS.set('quick', state.quick);
   renderQuickbar();
 }
+function presetOff() { return LS.get('presetOff', []); }
+function hidePreset(id) {
+  const off = presetOff();
+  if (off.indexOf(id) < 0) off.push(id);
+  LS.set('presetOff', off);
+  renderQuickbar();
+  const p = PRESETS.find((x) => x.id === id);
+  toast((LANG === 'ko' ? '1탭에서 뺐습니다: ' : 'Removed: ') + (p ? presetLabel(p) : id));
+  vibrate(20);
+}
+function presetLabel(p) { return p.text || composeText(p.act); }
+function presetSub(p) {
+  if (p.em) return '🚨 ' + T('emergency');
+  if (p.act && p.act.action === '뮤트') return T('mute');
+  if (p.act && /배터리/.test(p.act.action)) return LANG === 'ko' ? '배터리' : 'Battery';
+  return LANG === 'ko' ? '기본' : 'Preset';
+}
+/* 어떤 형태(문장 · 조합)든 그대로 전송 */
+function sendPreset(p) {
+  if (p.em) { sendMessage({ text: p.text, kind: 'em' }); return; }
+  if (!p.act) { sendMessage({ text: p.text, kind: scopeKind() }); return; }
+  const d = p.act;
+  sendMessage({ target: d.target || '', action: d.action || '', amount: wireAmount(d), text: composeText(d), kind: scopeKind() });
+}
+function sendFeedback() { sendMessage({ text: FEEDBACK_TEXT, kind: 'em' }); }
+
 function renderQuickbar() {
   const bar = $('#quickbar');
   if (!bar) return;
   const phrases = Array.isArray(state.phrases) ? state.phrases : [];
-  if (!phrases.length && !state.quick.length) {
+  const off = presetOff();
+  const presets = PRESETS.filter((p) => off.indexOf(p.id) < 0);
+  if (!presets.length && !phrases.length && !state.quick.length) {
     bar.innerHTML = `<button class="qb empty" type="button" id="qbHint"><b>${esc(T('quickEmpty'))}</b></button>`;
     $('#qbHint').addEventListener('click', openAddPhraseSheet);
     return;
   }
-  // 내가 등록한 문구가 먼저, 그다음 자동 추천 조합
+  // 기본 추천(비상이 맨 앞) → 내 문구 → 자동 추천 조합
+  const presetHtml = presets.map((p) => `
+    <button class="qb preset${p.em ? ' em' : ''}${p.act && p.act.action === '뮤트' ? ' mute' : ''}" data-preset="${esc(p.id)}" type="button">
+      <b>${p.em ? '🚨 ' : ''}${esc(presetLabel(p))}</b>
+      <span>${esc(presetSub(p))}</span>
+    </button>`).join('');
   const heads = phrases.slice(0, 8).map((p, i) => `
     <button class="qb custom${p.kind === 'em' ? ' em' : ''}" data-p="${i}" type="button">
       <b>${esc(p.text)}</b>
       <span class="qf"><em>${p.kind === 'em' ? '🚨 ' + esc(T('emergency')) : esc(T('myPhrase'))}</em><i class="x" aria-hidden="true">✕</i></span>
     </button>`).join('');
-  const rest = state.quick.slice(0, Math.max(0, 10 - phrases.length)).map((c, i) => `
-    <button class="qb" data-i="${i}" type="button">
-      <b><span class="pin">★</span>${esc([c.action, c.amount].filter(Boolean).join(' '))}</b>
-      <span>${esc(c.target)}</span>
-    </button>`).join('');
-  bar.innerHTML = heads + rest;
+  const rest = state.quick.slice(0, 10).map((c, i) => {
+    const pt = partsOf({ target: c.target, action: c.action, amount: c.amount });
+    return `
+    <button class="qb${c.action === '뮤트' ? ' mute' : ''}" data-i="${i}" type="button">
+      <b><span class="pin">★</span>${esc(pt.main || [c.action, c.amount].filter(Boolean).join(' '))}</b>
+      <span>${esc(pt.head || c.target || '')}</span>
+    </button>`;
+  }).join('');
+  bar.innerHTML = presetHtml + heads + rest;
+
+  // 기본 추천: 누르면 바로 전송, 길게 누르면 이 기기에서 숨김
+  $$('.qb.preset', bar).forEach((b) => {
+    const id = b.dataset.preset;
+    const p = PRESETS.find((x) => x.id === id);
+    if (!p) return;
+    let timer = 0, long = false;
+    b.addEventListener('pointerdown', () => { long = false; timer = setTimeout(() => { long = true; vibrate(12); hidePreset(id); }, 700); });
+    b.addEventListener('pointerup', () => clearTimeout(timer));
+    b.addEventListener('pointerleave', () => clearTimeout(timer));
+    b.addEventListener('pointercancel', () => clearTimeout(timer));
+    b.addEventListener('click', () => { if (long) return; sendPreset(p); });
+  });
 
   $$('.qb.custom', bar).forEach((b) => {
     const i = Number(b.dataset.p);
@@ -1244,7 +1439,7 @@ function renderQuickbar() {
   });
 
   $$('.qb', bar).forEach((b) => {
-    if (b.classList.contains('custom') || b.dataset.i == null) return;
+    if (b.classList.contains('custom') || b.classList.contains('preset') || b.dataset.i == null) return;
     const i = Number(b.dataset.i);
     let timer = 0, long = false;
     b.addEventListener('pointerdown', () => { long = false; timer = setTimeout(() => { long = true; unpinQuick(i); }, 650); });
@@ -1254,8 +1449,9 @@ function renderQuickbar() {
       if (long) return;
       const c = state.quick[i];
       if (!c) return;
-      sendMessage({ target: c.target, action: c.action, amount: c.amount, kind: scopeKind() });
-      state.draft = { target: c.target, action: c.action, amount: c.amount };
+      const sp = splitAmount(c.amount);
+      sendMessage({ target: c.target, action: c.action, amount: c.amount, text: composeText({ target: c.target, action: c.action, amount: c.amount }), kind: scopeKind() });
+      state.draft = { target: c.target, src: sp.src, action: c.action, amount: sp.amount };
       renderDraft();
     });
   });
@@ -1330,11 +1526,12 @@ function scopeKind() {
 }
 function sendDraft() {
   const d = state.draft;
-  if (!d.target || !d.action) { toast(T('stepHint')); return; }
-  const text = [d.target, d.action, d.amount].filter(Boolean).join(' ');
-  sendMessage({ target: d.target, action: d.action, amount: d.amount, text, kind: scopeKind() });
-  bumpQuick(d);
-  state.draft = { target: '', action: '', amount: '' };
+  if (!d.action) { toast(T('stepHint')); return; }
+  const text = composeText(d);
+  if (!text) { toast(T('stepHint')); return; }
+  sendMessage({ target: d.target || '', action: d.action, amount: wireAmount(d), text, kind: scopeKind() });
+  bumpQuick({ target: d.target || '', action: d.action, amount: wireAmount(d) });
+  state.draft = { target: '', src: '', action: '', amount: '' };
   renderDraft();
 }
 
@@ -1403,6 +1600,7 @@ function kindClass(m) {
   if (!m) return 'k-note';
   if (m.ackedBy) return 'k-ok';
   if (m.kind === 'em') return 'k-em';
+  if (isMuteMsg(m)) return 'k-mute';
   if (m.kind === 'dm') return 'k-dm';
   if (m.kind === 'ack') return 'k-ok';
   if (m.kind === 'note') return 'k-note';
@@ -1412,6 +1610,7 @@ function kindTag(m) {
   if (!m) return '';
   if (m.ackedBy) return T('tagOk');
   if (m.kind === 'em') return '⚠ ' + T('tagEm');
+  if (isMuteMsg(m)) return '🔇 ' + T('mute');
   if (m.kind === 'dm') return T('tagDm') + ' · ' + (m.toName || '');
   if (m.kind === 'ack') return T('tagOk');
   if (m.kind === 'note') return T('tagNote');
@@ -1442,15 +1641,16 @@ function renderBig(noFlash) {
   }
   card.className = 'bigcard ' + cls + extraCls;
 
-  const mainText = m.action ? [m.action, m.amount].filter(Boolean).join(' ') : (m.text || '');
+  const mainText = m.action ? partsOf(m).main : (m.text || '');
   // 문장형 메시지는 앞의 아이콘을 떼고 글자만 크게 (종류는 위 태그가 이미 말한다)
   const cleanText = mainText.replace(/^[\s\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]+/u, '').trim() || mainText;
+  const headText = m.action ? partsOf(m).head : '';
   // 첨부 메시지는 파일을 위에 크게 보여 주고, 설명 문구는 아래에 작게
   renderFileInto($('#bcFile'), m);
   // 조합 메시지는 대상/동작/정도를 나눠 크게, 자유 문장은 문장 자체를 크게
   const hasParts = !!(m.action || m.target);
   $('#bcMain').textContent = cleanText;
-  $('#bcTarget').textContent = hasParts ? (m.target || '') : '';
+  $('#bcTarget').textContent = hasParts ? headText : '';
   const parts = [];
   if (m.from) parts.push(m.from + (m.role ? ' · ' + roleValueLabel(m.role) : '') + ' · ' + clockOf(m.at));
   $('#bcSub').textContent = parts.join('');
@@ -1487,9 +1687,10 @@ function fitMain() {
   const n = (el.textContent || '').length;
   const maxLines = n <= 16 ? 2 : n <= 30 ? 3 : 4;
   const lhF = n > 8 ? 1.06 : 0.98;
-  el.style.wordBreak = n > 8 ? 'normal' : 'keep-all';
+  el.style.wordBreak = 'keep-all';       // 어절 단위로 끊어 읽히게
+  el.style.overflowWrap = 'normal';
   el.style.lineHeight = String(lhF);
-  const capByLen = n <= 5 ? 220 : n <= 9 ? 150 : n <= 16 ? 104 : n <= 28 ? 74 : 56;
+  const capByLen = n <= 5 ? 230 : n <= 9 ? 160 : n <= 16 ? 112 : n <= 28 ? 78 : 58;
   let lo = 18, hi = Math.min(capByLen, Math.max(48, availH * 1.8));
   el.style.fontSize = hi + 'px';
   for (let i = 0; i < 26; i++) {
@@ -1520,14 +1721,14 @@ window.addEventListener('load', () => { fitMain(); });
   ro.observe(box);
 })();
 
-const FLASH_COLORS = { 'k-req': '#2DD4F5', 'k-em': '#FF4D4D', 'k-dm': '#B06BFF', 'k-ok': '#2FD06B', 'k-note': '#93A4C4' };
+const FLASH_COLORS = { 'k-req': '#2DD4F5', 'k-em': '#FF4D4D', 'k-mute': '#FF3B30', 'k-dm': '#B06BFF', 'k-ok': '#2FD06B', 'k-note': '#93A4C4' };
 function flash(cls) {
   const f = $('#flash');
   f.style.setProperty('--fc', FLASH_COLORS[cls] || '#2DD4F5');
   f.classList.remove('on');
   void f.offsetWidth;
   f.classList.add('on');
-  const strong = cls === 'k-em';
+  const strong = cls === 'k-em' || cls === 'k-mute';
   vibrate(strong ? [110, 70, 110, 70, 180] : [70, 60, 70, 60, 70]);
 }
 
@@ -2048,11 +2249,11 @@ function openTextSheet() {
 
 $('#btnEm').addEventListener('click', () => {
   const items = LANG === 'ko'
-    ? [T('emSound'), T('emStage'), T('emPower'), T('emFeedback')]
-    : [T('emSound'), T('emStage'), T('emPower'), T('emFeedback')];
+    ? [T('emFeedback'), '사회자 등장', '팬텀 모두 OFF', T('emSound'), T('emStage'), T('emPower')]
+    : [T('emFeedback'), T('emMc'), T('emPhantom'), T('emSound'), T('emStage'), T('emPower')];
   openSheet('⚠️ ' + T('emergency'), `
     <div class="sheet-note">${esc(T('emNote'))}</div>
-    ${items.map((x, i) => `<button class="opt wide em" data-i="${i}" type="button"><b>${esc(x)}</b></button>`).join('')}
+    ${items.map((x, i) => `<button class="opt wide em" data-i="${i}" type="button"><b>${i === 0 ? '🚨 ' : ''}${esc(x)}</b></button>`).join('')}
   `, (b) => {
     $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
       closeSheet();
@@ -2211,8 +2412,9 @@ function openHistorySheet() {
   const list = [...state.msgs].slice(-40).reverse();
   openSheet(T('history'), `
     ${list.length ? list.map((m) => {
-      const kc = m.ackedBy ? 'var(--kind-ok)' : m.kind === 'em' ? 'var(--kind-em)' : m.kind === 'dm' ? 'var(--kind-dm)' : 'var(--kind-req)';
-      const txt = (m.action ? [m.target, [m.action, m.amount].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
+      const kc = m.ackedBy ? 'var(--kind-ok)' : m.kind === 'em' ? 'var(--kind-em)' : isMuteMsg(m) ? 'var(--kind-mute)' : m.kind === 'dm' ? 'var(--kind-dm)' : 'var(--kind-req)';
+      const txt = (m.action
+        ? composeText({ target: m.target, action: m.action, amount: m.amount })
         : (m.text || (m.file ? (isImg(m.file) ? T('attachPhoto') : m.file.name || T('attachFile')) : '')));
       const thumb = (m.file && isImg(m.file)) ? `<button class="hist-thumb" data-hf="${esc(m.file.id)}" type="button"><img src="${esc(fileUrl(m.file))}" alt="" /></button>` : '';
       const docLine = (m.file && !isImg(m.file)) ? `<span class="hist-doc">${docIcon(m.file)} ${esc(m.file.name || '')} · ${esc(fmtSize(m.file.size))}</span>` : '';
