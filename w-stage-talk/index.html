@@ -1245,7 +1245,6 @@ async function pollOnce() {
       if (r.roomName && r.roomName !== state.room.name) { state.room.name = r.roomName; renderRoomHeader(); }
       if (Array.isArray(r.members)) { state.members = r.members; renderRoomHeader(); }
       if (r.plot) { state.plot = r.plot; state.room.plotRev = r.plotRev || 0; buildTargets(); toast(T('plotOk')); }
-      else if (typeof r.plotRev === 'number' && r.plotRev > (state.room.plotRev || 0)) { state.room.plotRev = r.plotRev; }
       if (r.msgs && r.msgs.length) handleIncoming(r.msgs);
       if (typeof r.serverRev === 'number' && r.serverRev > state.since) state.since = r.serverRev;
     }
