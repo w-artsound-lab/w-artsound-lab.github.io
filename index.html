@@ -6,9 +6,7 @@
 <title>W ArtSound Lab — You &amp; You = W</title>
 <meta name="description" content="공연을 만드는 사람들을 위한 도구를 만듭니다. W ArtSound Lab 프로젝트 대문 — W Sound Plot · 사운드 시스템 디자인 AI 플래너." />
 <meta name="theme-color" content="#030C29" />
-<link rel="canonical" href="https://w-artsound-lab.github.io/" />
-
-<meta property="og:type" content="website" />
+<link rel="canonical" href="https://w-artsound-lab.github.io/" /> <meta property="og:type" content="website" />
 <meta property="og:site_name" content="W ArtSound Lab" />
 <meta property="og:url" content="https://w-artsound-lab.github.io/" />
 <meta property="og:title" content="W ArtSound Lab — You &amp; You = W" />
@@ -22,9 +20,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="W ArtSound Lab — You &amp; You = W" />
 <meta name="twitter:description" content="공연을 만드는 사람들을 위한 도구를 만듭니다. Tools for the people who make live shows happen." />
-<meta name="twitter:image" content="https://w-artsound-lab.github.io/og-image.jpg" />
-
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=3.2" />
+<meta name="twitter:image" content="https://w-artsound-lab.github.io/og-image.jpg" /> <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.2" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3.2" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3.2" />
 <meta name="apple-mobile-web-app-title" content="W ArtSound Lab" />
@@ -34,10 +30,7 @@
 if (location.pathname === '/') { try { history.replaceState(null, '', '/index.html' + location.search + location.hash); } catch (e) {} }
 </script>
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="application-name" content="W ArtSound Lab" />
-
-<style>
- :root{
+<meta name="application-name" content="W ArtSound Lab" /> <style> :root{
   --navy:#030C29; --navy-2:#061132; --navy-3:#0A1740;
   --gold:#F1B846; --gold-2:#F7D68A; --cyan:#13C6D6; --cyan-2:#6FE7F2;
   --text:#EEF3FF; --muted:#8B9CC0; --dim:rgba(139,156,192,.72);
@@ -48,21 +41,21 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
  html{-webkit-text-size-adjust:100%}
  body{
-  margin:0;min-height:100dvh;color:var(--text);font-family:var(--sans);
-  background:
-    radial-gradient(120% 46% at 50% -8%, rgba(19,198,214,.13), transparent 62%),
-    radial-gradient(80% 40% at 8% 4%, rgba(241,184,70,.11), transparent 58%),
-    radial-gradient(70% 40% at 100% 22%, rgba(19,198,214,.07), transparent 60%),
-    var(--navy);
-  background-attachment:fixed;
+ margin:0;min-height:100dvh;color:var(--text);font-family:var(--sans);
+ background:
+ radial-gradient(120% 46% at 50% -8%, rgba(19,198,214,.13), transparent 62%),
+ radial-gradient(80% 40% at 8% 4%, rgba(241,184,70,.11), transparent 58%),
+ radial-gradient(70% 40% at 100% 22%, rgba(19,198,214,.07), transparent 60%),
+ var(--navy);
+ background-attachment:fixed;
  }
 
  /* ── 카드 셸 ─────────────────────────────── */
  .shell{max-width:480px;margin:0 auto;position:relative;background:linear-gradient(180deg,#06123A 0%,#04102F 38%,#030C29 100%);overflow:hidden}
  @media (min-width:560px){
-  body{padding:44px 20px 60px}
+ body{padding:44px 20px 60px}
   .shell{border-radius:30px;border:1px solid rgba(241,184,70,.15);
-   box-shadow:0 40px 110px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.03) inset, 0 0 90px -40px rgba(19,198,214,.5)}
+ box-shadow:0 40px 110px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.03) inset, 0 0 90px -40px rgba(19,198,214,.5)}
  }
 
  /* ── 히어로 ─────────────────────────────── */
@@ -70,21 +63,21 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  .hero picture,.hero img{display:block;width:100%}
  .hero img{width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;object-position:center 52%}
  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(3,12,41,.30) 0%,rgba(3,12,41,0) 34%,rgba(4,16,47,.72) 82%,#050F30 100%)}
+ background:linear-gradient(180deg,rgba(3,12,41,.30) 0%,rgba(3,12,41,0) 34%,rgba(4,16,47,.72) 82%,#050F30 100%)}
 
  /* 공통 토글 스위치 (BRAND-UI-GUIDE 5장) — 히어로 위에 얹는다 */
  .hdr-tools{position:absolute;top:10px;right:10px;z-index:3;display:flex;align-items:center;gap:4px;
-  padding:3px 5px;border-radius:999px;background:rgba(3,12,41,.55);border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ padding:3px 5px;border-radius:999px;background:rgba(3,12,41,.55);border:1px solid rgba(255,255,255,.14);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
  .wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
-  border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
+ border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
  .wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
-  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);transition:background .18s,border-color .18s}
+ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);transition:background .18s,border-color .18s}
  .wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
-  background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+ background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
  .wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
  .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
-  color:rgba(238,243,255,.62);transition:color .18s}
+ color:rgba(238,243,255,.62);transition:color .18s}
  .wal-switch-ico.on{color:var(--gold)}
 
  /* ── 라이트 테마 ───────────────────────── */
@@ -94,15 +87,15 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
   --line:rgba(10,20,50,.10);
  }
  [data-theme="light"] body{
-  background:
-    radial-gradient(120% 46% at 50% -8%, rgba(19,198,214,.12), transparent 62%),
-    radial-gradient(80% 40% at 8% 4%, rgba(241,184,70,.14), transparent 58%),
+ background:
+ radial-gradient(120% 46% at 50% -8%, rgba(19,198,214,.12), transparent 62%),
+ radial-gradient(80% 40% at 8% 4%, rgba(241,184,70,.14), transparent 58%),
     #F4F7FC;
  }
  [data-theme="light"] .shell{background:linear-gradient(180deg,#FFFFFF 0%,#F8FBFF 38%,#F4F7FC 100%)}
  @media (min-width:560px){
   [data-theme="light"] .shell{border-color:rgba(10,20,50,.10);
-   box-shadow:0 40px 110px -34px rgba(10,20,50,.35), 0 0 0 1px rgba(255,255,255,.8) inset}
+ box-shadow:0 40px 110px -34px rgba(10,20,50,.35), 0 0 0 1px rgba(255,255,255,.8) inset}
  }
  [data-theme="light"] .name h1{background:linear-gradient(96deg,#0A1432 10%,#16274B 60%,#2A3F6B 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -110,13 +103,13 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  [data-theme="light"] .tagline{color:#22314F}
  [data-theme="light"] .hero::after{background:linear-gradient(180deg,rgba(3,12,41,.28) 0%,rgba(3,12,41,0) 34%,rgba(244,247,252,.62) 82%,#FFFFFF 100%)}
  [data-theme="light"] .card{background:linear-gradient(140deg,#FFFFFF,#F7FAFF);border-color:rgba(10,20,50,.10);
-  box-shadow:0 6px 18px -14px rgba(10,20,50,.26)}
+ box-shadow:0 6px 18px -14px rgba(10,20,50,.26)}
  [data-theme="light"] .card .ico{background:#EFF4FC;border-color:rgba(10,20,50,.10)}
  [data-theme="light"] .card .s{color:#5A6B8C}
  [data-theme="light"] .card .note{color:#0B7C96}
  [data-theme="light"] .card .go{color:rgba(10,20,50,.32)}
  [data-theme="light"] .card.featured{background:linear-gradient(140deg,rgba(241,184,70,.20),rgba(19,198,214,.10) 70%,#FFF);
-  border-color:rgba(196,140,20,.42)}
+ border-color:rgba(196,140,20,.42)}
  [data-theme="light"] .card.soon{background:#F7F9FE}
  [data-theme="light"] .badge.soon{background:rgba(10,20,50,.05);color:#5A6B8C;border-color:rgba(10,20,50,.12)}
  [data-theme="light"] .badge.guide{background:rgba(11,124,150,.10);color:#0B7C96;border-color:rgba(11,124,150,.30)}
@@ -129,67 +122,67 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  [data-theme="light"] .foot-mark{color:rgba(166,112,10,.85)}
  [data-theme="light"] .copy{color:rgba(70,90,120,.8)}
  [data-theme="light"] .rule::before,[data-theme="light"] .rule::after{
-  background:linear-gradient(90deg,transparent,rgba(196,140,20,.5),rgba(11,124,150,.5),transparent)}
+ background:linear-gradient(90deg,transparent,rgba(196,140,20,.5),rgba(11,124,150,.5),transparent)}
 
  /* 브랜드 락업 */
  .lockup{position:relative;z-index:2;display:flex;align-items:center;gap:13px;padding:0 22px;margin-top:-34px}
  .logo{width:60px;height:60px;flex:none;border-radius:18px;display:grid;place-items:center;
-  background:#030C29;border:1px solid rgba(241,184,70,.28);
-  box-shadow:0 12px 28px -10px rgba(0,0,0,.9), 0 0 26px -8px rgba(241,184,70,.45)}
+ background:#030C29;border:1px solid rgba(241,184,70,.28);
+ box-shadow:0 12px 28px -10px rgba(0,0,0,.9), 0 0 26px -8px rgba(241,184,70,.45)}
  .logo svg{width:46px;height:46px;display:block}
  .lockup .name{min-width:0}
  .name h1{margin:0;font-size:20.5px;font-weight:800;letter-spacing:-.025em;line-height:1.15;
-  background:linear-gradient(96deg,#FFFFFF 12%,#E8EEFB 62%,#C9D6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+ background:linear-gradient(96deg,#FFFFFF 12%,#E8EEFB 62%,#C9D6F2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
  /* ── 슬로건 ─────────────────────────────── */
  .slogan{text-align:center;padding:26px 24px 4px}
  .mark{margin:0;font-size:27px;font-weight:800;letter-spacing:-.015em;line-height:1.2;color:#F4F7FF}
  .mark .w{background:linear-gradient(100deg,var(--gold) 8%,var(--gold-2) 38%,var(--cyan-2) 72%,var(--cyan) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 18px rgba(19,198,214,.35))}
+ filter:drop-shadow(0 0 18px rgba(19,198,214,.35))}
  .tagline{margin:11px 0 0;font-size:14.6px;font-weight:600;line-height:1.55;color:#DDE7FF;letter-spacing:-.01em;
-  word-break:keep-all;overflow-wrap:break-word}
+ word-break:keep-all;overflow-wrap:break-word}
  .philosophy{margin:13px auto 0;max-width:372px;font-size:12.2px;line-height:1.82;color:var(--dim);
-  word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.003em;text-wrap:pretty}
+ word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.003em;text-wrap:pretty}
 
  .rule{display:flex;align-items:center;gap:10px;margin:24px 24px 0}
  .rule::before,.rule::after{content:"";height:1px;flex:1;
-  background:linear-gradient(90deg,transparent,rgba(241,184,70,.5),rgba(19,198,214,.5),transparent)}
+ background:linear-gradient(90deg,transparent,rgba(241,184,70,.5),rgba(19,198,214,.5),transparent)}
  .rule i{width:5px;height:5px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));opacity:.85}
 
  /* ── 링크 카드 ───────────────────────────── */
  .links{display:grid;gap:10px;padding:18px 18px 0}
  .card{position:relative;display:flex;align-items:center;gap:13px;padding:14px 15px;border-radius:18px;
-  text-decoration:none;color:inherit;isolation:isolate;
-  background:linear-gradient(140deg,rgba(255,255,255,.058),rgba(255,255,255,.018));
-  border:1px solid var(--line);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
-  animation:rise .55s cubic-bezier(.22,.9,.3,1) backwards}
+ text-decoration:none;color:inherit;isolation:isolate;
+ background:linear-gradient(140deg,rgba(255,255,255,.058),rgba(255,255,255,.018));
+ border:1px solid var(--line);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+ animation:rise .55s cubic-bezier(.22,.9,.3,1) backwards}
  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
  .card .ico{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:21px;
-  background:rgba(3,12,41,.7);border:1px solid rgba(255,255,255,.09);overflow:hidden}
+ background:rgba(3,12,41,.7);border:1px solid rgba(255,255,255,.09);overflow:hidden}
  .card .ico svg{display:block;width:100%;height:100%}
  .card .body{min-width:0;flex:1;display:block;word-break:keep-all;overflow-wrap:break-word}
  .card .row{display:block}
  .card .t{margin:0;font-size:14.6px;font-weight:800;letter-spacing:-.015em;line-height:1.3;display:block;
-  word-break:keep-all;overflow-wrap:break-word}
+ word-break:keep-all;overflow-wrap:break-word}
  .card .s{margin:3px 0 0;font-size:11.7px;line-height:1.5;color:var(--muted);letter-spacing:-.005em;text-wrap:balance;display:block;
-  word-break:keep-all;overflow-wrap:break-word}
+ word-break:keep-all;overflow-wrap:break-word}
  .card .note{display:block;margin:4px 0 0;font-size:10.5px;line-height:1.4;color:var(--cyan-2);opacity:.72;letter-spacing:-.003em;
-  word-break:keep-all;overflow-wrap:break-word}
+ word-break:keep-all;overflow-wrap:break-word}
  .card .go{flex:none;color:rgba(238,243,255,.34);font-size:15px;transition:transform .22s ease,color .22s ease}
  .card.soon .go{display:none}
  @media (hover:hover){
   .card:hover{transform:translateY(-2px);border-color:rgba(19,198,214,.5);
-   box-shadow:0 16px 34px -20px rgba(19,198,214,.75)}
+ box-shadow:0 16px 34px -20px rgba(19,198,214,.75)}
   .card:hover .go{transform:translateX(3px);color:var(--cyan-2)}
  }
  .card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 
  .card.featured{background:linear-gradient(140deg,rgba(241,184,70,.15),rgba(19,198,214,.07) 70%,rgba(255,255,255,.02));
-  border-color:rgba(241,184,70,.42);
-  box-shadow:0 0 0 1px rgba(241,184,70,.07), 0 18px 40px -26px rgba(241,184,70,.7)}
+ border-color:rgba(241,184,70,.42);
+ box-shadow:0 0 0 1px rgba(241,184,70,.07), 0 18px 40px -26px rgba(241,184,70,.7)}
  .card.featured .ico{background:linear-gradient(150deg,rgba(241,184,70,.22),rgba(19,198,214,.14));
-  border-color:rgba(241,184,70,.34)}
+ border-color:rgba(241,184,70,.34)}
  @media (hover:hover){
   .card.featured:hover{border-color:rgba(241,184,70,.7);box-shadow:0 0 0 1px rgba(241,184,70,.12),0 22px 46px -24px rgba(241,184,70,.8)}
   .card.featured:hover .go{color:var(--gold-2)}
@@ -200,24 +193,24 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  .card.soon:hover{transform:none;border-color:var(--line);box-shadow:none}
 
  .badge{display:inline-flex;align-items:center;gap:4px;font-size:9.6px;font-weight:800;letter-spacing:.02em;
-  padding:3px 8px;border-radius:999px;white-space:normal;line-height:1.5;margin-bottom:5px;
-  word-break:keep-all;overflow-wrap:break-word}
+ padding:3px 8px;border-radius:999px;white-space:normal;line-height:1.5;margin-bottom:5px;
+ word-break:keep-all;overflow-wrap:break-word}
  .badge.free{background:linear-gradient(100deg,var(--gold),var(--gold-2));color:#231603;
-  box-shadow:0 4px 14px -6px rgba(241,184,70,.9)}
+ box-shadow:0 4px 14px -6px rgba(241,184,70,.9)}
  .badge.guide{background:rgba(19,198,214,.15);color:var(--cyan-2);border:1px solid rgba(19,198,214,.34)}
  .badge.soon{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
  .badge.soon::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.9;
-  animation:pulse 2s ease-in-out infinite}
+ animation:pulse 2s ease-in-out infinite}
  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 
  /* ── And more... (계속 연구 중) ──────────── */
  .andmore{position:relative;margin:11px 18px 0;padding:16px 18px 17px;border-radius:18px;text-align:center;
-  border:1px dashed rgba(255,255,255,.14);
-  background:linear-gradient(150deg,rgba(255,255,255,.032),rgba(255,255,255,.008));
-  animation:rise .55s cubic-bezier(.22,.9,.3,1) .28s backwards}
+ border:1px dashed rgba(255,255,255,.14);
+ background:linear-gradient(150deg,rgba(255,255,255,.032),rgba(255,255,255,.008));
+ animation:rise .55s cubic-bezier(.22,.9,.3,1) .28s backwards}
  .andmore .am-dots{display:inline-flex;align-items:center;gap:4px;margin-bottom:9px}
  .andmore .am-dots i{width:4px;height:4px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));
-  opacity:.45;animation:amBreathe 2.6s ease-in-out infinite}
+ opacity:.45;animation:amBreathe 2.6s ease-in-out infinite}
  .andmore .am-dots i:nth-child(2){animation-delay:.35s}
  .andmore .am-dots i:nth-child(3){animation-delay:.7s}
  @keyframes amBreathe{0%,100%{opacity:.22;transform:scale(.85)}50%{opacity:.9;transform:scale(1.2)}}
@@ -225,65 +218,65 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  .andmore .am-t .am-or{background:linear-gradient(100deg,var(--gold),var(--gold-2) 45%,var(--cyan-2));
   -webkit-background-clip:text;background-clip:text;color:transparent}
  .andmore .am-s{margin:6px auto 0;max-width:326px;font-size:11.4px;line-height:1.65;color:var(--dim);letter-spacing:-.004em;
-  word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+ word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
 
  /* ── SNS ────────────────────────────────── */
  .social{display:flex;gap:9px;padding:14px 18px 0}
  .sbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 14px;border-radius:16px;
-  text-decoration:none;color:#D9E3F8;font-size:12.6px;font-weight:700;letter-spacing:-.005em;
-  background:rgba(255,255,255,.04);border:1px solid var(--line);
-  transition:border-color .2s ease,background .2s ease,transform .2s ease}
+ text-decoration:none;color:#D9E3F8;font-size:12.6px;font-weight:700;letter-spacing:-.005em;
+ background:rgba(255,255,255,.04);border:1px solid var(--line);
+ transition:border-color .2s ease,background .2s ease,transform .2s ease}
  .sbtn svg{width:16px;height:16px;flex:none}
  .sbtn:hover{border-color:rgba(241,184,70,.45);background:rgba(241,184,70,.08);transform:translateY(-1px)}
  .sbtn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 
  /* ── 푸터 ───────────────────────────────── */
  footer{margin-top:24px;padding:16px 24px 24px;text-align:center;
-  border-top:1px solid rgba(255,255,255,.055)}
+ border-top:1px solid rgba(255,255,255,.055)}
  .foot-mark{font-family:var(--mono);font-size:9.6px;letter-spacing:.2em;color:rgba(241,184,70,.65);
-  text-transform:uppercase;margin-bottom:7px}
+ text-transform:uppercase;margin-bottom:7px}
  .copy{font-size:11.2px;line-height:1.7;color:var(--dim);letter-spacing:-.005em}
 
  /* ── 앱 설치(홈 화면에 추가) ─────────────── */
  [hidden]{display:none!important}
  .install-pill{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;
-  padding:7px 11px;border-radius:999px;border:1px solid rgba(241,184,70,.45);cursor:pointer;
-  background:rgba(3,12,41,.62);color:#F7E3B4;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:-.01em;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);line-height:1;transition:.18s}
+ padding:7px 11px;border-radius:999px;border:1px solid rgba(241,184,70,.45);cursor:pointer;
+ background:rgba(3,12,41,.62);color:#F7E3B4;font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:-.01em;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);line-height:1;transition:.18s}
  .install-pill:hover{border-color:var(--gold);color:#fff}
  .install-pill .ip-ico{font-size:12px;line-height:1}
  /* ── 티저 영상(9:16) ───────────────────── */
  .teaser-btn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
-  border:1px solid rgba(19,198,214,.55);background:rgba(19,198,214,.14);color:#BFF6FB;font-family:var(--sans);
-  font-size:11.5px;font-weight:800;cursor:pointer;transition:.16s}
+ border:1px solid rgba(19,198,214,.55);background:rgba(19,198,214,.14);color:#BFF6FB;font-family:var(--sans);
+ font-size:11.5px;font-weight:800;cursor:pointer;transition:.16s}
  .teaser-btn:hover{background:rgba(19,198,214,.26);color:#fff;border-color:var(--cyan)}
  .teaser-modal{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;
-  background:rgba(3,8,26,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ background:rgba(3,8,26,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
  .teaser-modal[hidden]{display:none}
  .teaser-box{position:relative;width:min(92vw,calc(82vh * 9 / 16));aspect-ratio:9 / 16;max-height:82vh;
-  border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(241,184,70,.35);
-  box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+ border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(241,184,70,.35);
+ box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
  .teaser-box video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .teaser-soon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-  padding:24px;text-align:center;background:linear-gradient(180deg,#061537,#030C29);color:#E8EEFA}
+ padding:24px;text-align:center;background:linear-gradient(180deg,#061537,#030C29);color:#E8EEFA}
 .teaser-soon[hidden]{display:none}
 .teaser-soon b{font-size:14px;font-weight:900}
 .teaser-soon span{font-size:11.5px;color:#9FB0CC;line-height:1.6}
  .teaser-x{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;
-  border:1px solid rgba(255,255,255,.35);background:rgba(3,8,26,.62);color:#fff;font-size:15px;cursor:pointer}
+ border:1px solid rgba(255,255,255,.35);background:rgba(3,8,26,.62);color:#fff;font-size:15px;cursor:pointer}
 
  /* 설치 안내 시트 — 화면 정가운데 카드로 */
  .inst-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;
-  background:rgba(3,8,26,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ background:rgba(3,8,26,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
  .inst-sheet{width:100%;max-width:420px;max-height:86dvh;overflow-y:auto;border-radius:22px;padding:20px 18px 18px;
-  background:linear-gradient(180deg,#081538,#040F2C);border:1px solid rgba(241,184,70,.28);
-  box-shadow:0 40px 90px -30px rgba(0,0,0,.9);animation:rise .28s cubic-bezier(.22,.9,.3,1)}
+ background:linear-gradient(180deg,#081538,#040F2C);border:1px solid rgba(241,184,70,.28);
+ box-shadow:0 40px 90px -30px rgba(0,0,0,.9);animation:rise .28s cubic-bezier(.22,.9,.3,1)}
  .inst-sheet h3{margin:0 0 4px;font-size:15.5px;letter-spacing:-.02em}
  .inst-sheet .sub{margin:0 0 12px;font-size:11.8px;color:var(--muted);line-height:1.6;word-break:keep-all}
  .inst-sheet ol{margin:0;padding-left:18px;font-size:12.6px;line-height:1.9;color:#DDE6F8;word-break:keep-all}
  .inst-sheet ol b{color:var(--gold-2)}
  .inst-sheet .close{margin-top:16px;width:100%;padding:12px;border-radius:14px;border:0;cursor:pointer;
-  background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#231603;font-weight:800;font-size:13px;font-family:var(--sans)}
+ background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#231603;font-weight:800;font-size:13px;font-family:var(--sans)}
 
  @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -291,173 +284,65 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
 </style>
 </head>
 <body>
-<main class="shell">
-
-  <!-- ── 히어로 배너 ───────────────────────── -->
-  <header class="hero">
-    <picture>
-      <source type="image/webp" srcset="hero-banner.webp" />
-      <img src="hero-banner.png" alt="W ArtSound Lab — 무대 조명과 사운드 콘솔, 금빛과 시안빛 사운드 웨이브" width="1600" height="686" fetchpriority="high" />
-    </picture>
-    <div class="hdr-tools" role="group" aria-label="Language / Theme">
-      <button class="wal-switch" id="langSwitch" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English">
-        <span class="wal-switch-ico on">KOR</span>
-        <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-        <span class="wal-switch-ico">EN</span>
-      </button>
-      <button class="wal-switch" id="themeSwitch" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
-        <span class="wal-switch-ico">☀️</span>
-        <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-        <span class="wal-switch-ico on">🌙</span>
-      </button>
-    </div>
-    <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열어도 항상 표시 -->
-    <button class="install-pill" id="installPill" type="button">
-      <span class="ip-ico" aria-hidden="true">📲</span><span data-ko="앱 설치" data-en="Install app">앱 설치</span>
-    </button>
-  </header>
-
-  <div class="lockup">
-    <span class="logo" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="W ArtSound Lab">
-        <defs>
-          <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0">
-            <stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/>
-            <stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/>
-            <stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/>
-            <stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/>
-            <stop offset="100%" stop-color="#13C6D6"/>
-          </linearGradient>
-        </defs>
-        <g transform="translate(76.43 172.74) scale(0.55404)">
-          <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-      </svg>
-    </span>
-    <div class="name">
-      <h1>W ArtSound Lab</h1>
-    </div>
-  </div>
-
-  <!-- ── 브랜드 슬로건 ─────────────────────── -->
-  <section class="slogan">
-    <p class="mark">You &amp; You = <span class="w">W</span></p>
-    <p class="tagline" data-ko="공연을 만드는 사람들을 위한 도구를 만듭니다."
-                    data-en="Tools for the people who make live shows happen.">공연을 만드는 사람들을 위한 도구를 만듭니다.</p>
-    <p class="philosophy" data-ko="나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다."
-                         data-en="Just as two U's (You &amp; You) meet to form a W, W ArtSound Lab is a project dedicated to connecting sound engineers and stage crews more closely and creating a better working environment on stage.">나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다.</p>
-  </section>
-
-  <div class="rule" aria-hidden="true"><i></i></div>
-
-  <!-- ── 링크 허브 ─────────────────────────── -->
-  <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav>
-
-  <!-- ── 앱 설치 (홈 화면에 추가)는 히어로 상단 좌측 [📲 앱 설치] 알약만 둔다 (2026-12-09 사용자 요청: 하단 카드 제거) -->
-
-  <!-- ── And more... (계속 연구 중인 도구들) ── -->
-  <section class="andmore" aria-labelledby="andMoreTitle">
-    <span class="am-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <p class="am-t" id="andMoreTitle">And <span class="am-or">more</span>...</p>
-    <p class="am-s" data-ko="현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다."
-                    data-en="More stage &amp; sound tools are continuously being researched and built.">현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다.</p>
-  </section>
-
-  <!-- ── SNS ──────────────────────────────── -->
-  <div class="social">
-    <a class="sbtn" href="https://www.instagram.com/w_artsound_lab/" aria-label="Instagram @w_artsound_lab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="5.2"/>
-        <circle cx="12" cy="12" r="4.1"/>
-        <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/>
-      </svg>
-      <span>@w_artsound_lab</span>
-    </a>
-  </div>
-
-  <footer>
-    <div class="foot-mark">W ArtSound Lab</div>
-    <div class="copy">© W ArtSound Lab</div>
-  </footer>
-</main>
-
-<!-- 티저 영상 (세로 9:16) -->
-<div class="teaser-modal" id="teaserModal" hidden role="dialog" aria-modal="true" aria-label="티저 영상">
-  <div class="teaser-box">
-    <button class="teaser-x" data-teaser-close type="button" aria-label="닫기">✕</button>
-    <video id="teaserVideo" playsinline controls preload="metadata"></video>
-    <div class="teaser-soon" id="teaserSoon" hidden>
-      <b>티저 영상 준비 중</b>
-      <span>곧 이 자리에서 재생됩니다.</span>
-    </div>
-  </div>
-</div>
-
-<!-- 설치 안내 시트 (아이폰·인앱 브라우저·PC 공통) -->
-<div class="inst-modal" id="instModal" hidden>
-  <div class="inst-sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle">
-    <h3 id="instTitle"></h3>
-    <p class="sub" id="instSub"></p>
-    <ol id="instSteps"></ol>
-    <button class="close" id="instClose" type="button">확인</button>
-  </div>
-</div>
-
-<script>
+<main class="shell"> <!-- ── 히어로 배너 ───────────────────────── --> <header class="hero"> <picture> <source type="image/webp" srcset="hero-banner.webp" /> <img src="hero-banner.png" alt="W ArtSound Lab — 무대 조명과 사운드 콘솔, 금빛과 시안빛 사운드 웨이브" width="1600" height="686" fetchpriority="high" /> </picture> <div class="hdr-tools" role="group" aria-label="Language / Theme"> <button class="wal-switch" id="langSwitch" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English"> <span class="wal-switch-ico on">KOR</span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico">EN</span> </button> <button class="wal-switch" id="themeSwitch" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환"> <span class="wal-switch-ico"></span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico on"></span> </button> </div> <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열어도 항상 표시 --> <button class="install-pill" id="installPill" type="button"> <span class="ip-ico" aria-hidden="true"></span><span data-ko="앱 설치" data-en="Install app">앱 설치</span> </button> </header> <div class="lockup"> <span class="logo" aria-hidden="true"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="W ArtSound Lab"> <defs> <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"> <stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/> <stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/> <stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/> <stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/> <stop offset="100%" stop-color="#13C6D6"/> </linearGradient> </defs> <g transform="translate(76.43 172.74) scale(0.55404)"> <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/> </g> </svg> </span> <div class="name"> <h1>W ArtSound Lab</h1> </div> </div> <!-- ── 브랜드 슬로건 ─────────────────────── --> <section class="slogan"> <p class="mark">You &amp; You = <span class="w">W</span></p> <p class="tagline" data-ko="공연을 만드는 사람들을 위한 도구를 만듭니다." data-en="Tools for the people who make live shows happen.">공연을 만드는 사람들을 위한 도구를 만듭니다.</p> <p class="philosophy" data-ko="나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다." data-en="Just as two U's (You &amp; You) meet to form a W, W ArtSound Lab is a project dedicated to connecting sound engineers and stage crews more closely and creating a better working environment on stage.">나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다.</p> </section> <div class="rule" aria-hidden="true"><i></i></div> <!-- ── 링크 허브 ─────────────────────────── --> <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav> <!-- ── 앱 설치 (홈 화면에 추가)는 히어로 상단 좌측 [ 앱 설치] 알약만 둔다 (2026-12-09 사용자 요청: 하단 카드 제거) --> <!-- ── And more... (계속 연구 중인 도구들) ── --> <section class="andmore" aria-labelledby="andMoreTitle"> <span class="am-dots" aria-hidden="true"><i></i><i></i><i></i></span> <p class="am-t" id="andMoreTitle">And <span class="am-or">more</span>...</p> <p class="am-s" data-ko="현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다." data-en="More stage &amp; sound tools are continuously being researched and built.">현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다.</p> </section> <!-- ── SNS ──────────────────────────────── --> <div class="social"> <a class="sbtn" href="https://www.instagram.com/w_artsound_lab/" aria-label="Instagram @w_artsound_lab"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"> <rect x="3" y="3" width="18" height="18" rx="5.2"/> <circle cx="12" cy="12" r="4.1"/> <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/> </svg> <span>@w_artsound_lab</span> </a> </div> <footer> <div class="foot-mark">W ArtSound Lab</div> <div class="copy">© W ArtSound Lab</div> </footer>
+</main> <!-- 티저 영상 (세로 9:16) -->
+<div class="teaser-modal" id="teaserModal" hidden role="dialog" aria-modal="true" aria-label="티저 영상"> <div class="teaser-box"> <button class="teaser-x" data-teaser-close type="button" aria-label="닫기">✕</button> <video id="teaserVideo" playsinline controls preload="metadata"></video> <div class="teaser-soon" id="teaserSoon" hidden> <b>티저 영상 준비 중</b> <span>곧 이 자리에서 재생됩니다.</span> </div> </div>
+</div> <!-- 설치 안내 시트 (아이폰·인앱 브라우저·PC 공통) -->
+<div class="inst-modal" id="instModal" hidden> <div class="inst-sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle"> <h3 id="instTitle"></h3> <p class="sub" id="instSub"></p> <ol id="instSteps"></ol> <button class="close" id="instClose" type="button">확인</button> </div>
+</div> <script>
 /* ═══════════════════════════════════════════════════════════
-   프로젝트 목록 — 새 프로젝트(2탄·3탄)는 아래 배열에 한 줄만
-   추가하면 카드가 자동으로 생깁니다.
+ 프로젝트 목록 — 새 프로젝트(2탄·3탄)는 아래 배열에 한 줄만 추가하면 카드가 자동으로 생깁니다.
    ─────────────────────────────────────────────────────────
    { icon, badge:[ko,en], badgeStyle:'free'|'guide'|'soon',
-     title:[ko,en] | '공통 문자열', sub:[ko,en], href,
-     featured:true|false, soon:true|false }
+ title:[ko,en] | '공통 문자열', sub:[ko,en], href,
+ featured:true|false, soon:true|false }
    ═══════════════════════════════════════════════════════════ */
 const PROJECTS = [
   {
-    icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Sound Plot"><defs><linearGradient id="hubSW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubSB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubSB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubSW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.6 10.2) scale(1.02)"><path d="M -9.6 -6.4 H -3.2 A 1.9 1.9 0 0 1 -1.3 -4.5 V 5.5 A 1.9 1.9 0 0 1 -3.2 7.4 H -9.6 A 1.9 1.9 0 0 1 -11.5 5.5 V -4.5 A 1.9 1.9 0 0 1 -9.6 -6.4 Z" fill="none" stroke="#071126" stroke-width="4.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6.45" cy="0.5" r="2.85" fill="none" stroke="#071126" stroke-width="3.90"/><circle cx="-6.45" cy="0.5" r="1.25" fill="#071126" stroke="#071126" stroke-width="2.20"/><path d="M 0.6 -4.8 A 6.6 6.6 0 0 1 0.6 4.8" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4.2 -7.4 A 10.0 10.0 0 0 1 4.2 7.4" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.6 10.2) scale(1.02)"><path d="M -9.6 -6.4 H -3.2 A 1.9 1.9 0 0 1 -1.3 -4.5 V 5.5 A 1.9 1.9 0 0 1 -3.2 7.4 H -9.6 A 1.9 1.9 0 0 1 -11.5 5.5 V -4.5 A 1.9 1.9 0 0 1 -9.6 -6.4 Z" fill="none" stroke="#13C6D6" stroke-width="1.90" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6.45" cy="0.5" r="2.85" fill="none" stroke="#13C6D6" stroke-width="1.70"/><circle cx="-6.45" cy="0.5" r="1.25" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><path d="M 0.6 -4.8 A 6.6 6.6 0 0 1 0.6 4.8" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4.2 -7.4 A 10.0 10.0 0 0 1 4.2 7.4" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
-    title: [ 'W Sound Plot', 'W Sound Plot' ],
-    sub: [ '사운드 시스템 디자인 AI 플래너',
+ icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Sound Plot"><defs><linearGradient id="hubSW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubSB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubSB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubSW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.6 10.2) scale(1.02)"><path d="M -9.6 -6.4 H -3.2 A 1.9 1.9 0 0 1 -1.3 -4.5 V 5.5 A 1.9 1.9 0 0 1 -3.2 7.4 H -9.6 A 1.9 1.9 0 0 1 -11.5 5.5 V -4.5 A 1.9 1.9 0 0 1 -9.6 -6.4 Z" fill="none" stroke="#071126" stroke-width="4.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6.45" cy="0.5" r="2.85" fill="none" stroke="#071126" stroke-width="3.90"/><circle cx="-6.45" cy="0.5" r="1.25" fill="#071126" stroke="#071126" stroke-width="2.20"/><path d="M 0.6 -4.8 A 6.6 6.6 0 0 1 0.6 4.8" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4.2 -7.4 A 10.0 10.0 0 0 1 4.2 7.4" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(31.6 10.2) scale(1.02)"><path d="M -9.6 -6.4 H -3.2 A 1.9 1.9 0 0 1 -1.3 -4.5 V 5.5 A 1.9 1.9 0 0 1 -3.2 7.4 H -9.6 A 1.9 1.9 0 0 1 -11.5 5.5 V -4.5 A 1.9 1.9 0 0 1 -9.6 -6.4 Z" fill="none" stroke="#13C6D6" stroke-width="1.90" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-6.45" cy="0.5" r="2.85" fill="none" stroke="#13C6D6" stroke-width="1.70"/><circle cx="-6.45" cy="0.5" r="1.25" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><path d="M 0.6 -4.8 A 6.6 6.6 0 0 1 0.6 4.8" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M 4.2 -7.4 A 10.0 10.0 0 0 1 4.2 7.4" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
+ title: [ 'W Sound Plot', 'W Sound Plot' ],
+ sub: [ '사운드 시스템 디자인 AI 플래너',
            'AI Sound System Design Planner' ],
-    href: 'https://w-artsound-lab.github.io/w-sound-plot/',
-    freeNote: true,
-    featured: true
+ href: 'https://w-artsound-lab.github.io/w-sound-plot/',
+ freeNote: true,
+ featured: true
   },
   {
-    icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Talk"><defs><linearGradient id="hubTalW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubTalB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubTalB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubTalW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#071126" stroke="#071126" stroke-width="4.30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/></g></svg>',
-    title: [ 'W Stage Talk', 'W Stage Talk' ],
-    badge: [ '🚧 개발 중 · Coming Soon', '🚧 In development' ],
-    badgeStyle: 'soon',
-    sub: [ '무대 위의 우리 사이를 가장 빠르고 선명하게 이어주는 현장 소통 도구',
+ icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Talk"><defs><linearGradient id="hubTalW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubTalB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubTalB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubTalW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#071126" stroke="#071126" stroke-width="4.30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/></g></svg>',
+ title: [ 'W Stage Talk', 'W Stage Talk' ],
+ badge: [ ' 개발 중 · Coming Soon', ' In development' ],
+ badgeStyle: 'soon',
+ sub: [ '무대 위의 우리 사이를 가장 빠르고 선명하게 이어주는 현장 소통 도구',
            'Keeping us connected on stage — fast, clear, and eyes-on-the-show' ],
-    teaser: 'videos/w-stage-talk-teaser.mp4',
-    soon: true
+ teaser: 'videos/w-stage-talk-teaser.mp4?v=2',
+ soon: true
   },
   {
-    icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Com Log"><defs><linearGradient id="hubCoW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubCoB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubCoB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubCoW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.8) scale(0.95)"><path d="M -7.0 1.6 V -1.6 A 7.0 7.0 0 0 1 7.0 -1.6 V 1.6" fill="none" stroke="#071126" stroke-width="4.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -10.9 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 7.7 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -8.6 3.2 V 5.0 A 2.4 2.4 0 0 0 -6.2 7.4 H -2.4" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M -2.6 5.9 h 2.9 a 1.7 1.7 0 0 1 1.7 1.7 v 0.2 a 1.7 1.7 0 0 1 -1.7 1.7 h -2.9 a 1.7 1.7 0 0 1 -1.7 -1.7 v -0.2 a 1.7 1.7 0 0 1 1.7 -1.7 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.8) scale(0.95)"><path d="M -7.0 1.6 V -1.6 A 7.0 7.0 0 0 1 7.0 -1.6 V 1.6" fill="none" stroke="#13C6D6" stroke-width="2.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -10.9 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/><path d="M 7.7 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/><path d="M -8.6 3.2 V 5.0 A 2.4 2.4 0 0 0 -6.2 7.4 H -2.4" fill="none" stroke="#13C6D6" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -2.6 5.9 h 2.9 a 1.7 1.7 0 0 1 1.7 1.7 v 0.2 a 1.7 1.7 0 0 1 -1.7 1.7 h -2.9 a 1.7 1.7 0 0 1 -1.7 -1.7 v -0.2 a 1.7 1.7 0 0 1 1.7 -1.7 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
-    title: [ 'W Com Log', 'W Com Log' ],
-    badge: [ '🚧 개발 중 · Coming Soon', '🚧 In development' ],
-    badgeStyle: 'soon',
-    sub: [ '인터컴 음성을 실시간 텍스트로 기록·화자 구분',
+ icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Com Log"><defs><linearGradient id="hubCoW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubCoB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubCoB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubCoW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.8) scale(0.95)"><path d="M -7.0 1.6 V -1.6 A 7.0 7.0 0 0 1 7.0 -1.6 V 1.6" fill="none" stroke="#071126" stroke-width="4.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -10.9 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 7.7 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -8.6 3.2 V 5.0 A 2.4 2.4 0 0 0 -6.2 7.4 H -2.4" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M -2.6 5.9 h 2.9 a 1.7 1.7 0 0 1 1.7 1.7 v 0.2 a 1.7 1.7 0 0 1 -1.7 1.7 h -2.9 a 1.7 1.7 0 0 1 -1.7 -1.7 v -0.2 a 1.7 1.7 0 0 1 1.7 -1.7 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.8) scale(0.95)"><path d="M -7.0 1.6 V -1.6 A 7.0 7.0 0 0 1 7.0 -1.6 V 1.6" fill="none" stroke="#13C6D6" stroke-width="2.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -10.9 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/><path d="M 7.7 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/><path d="M -8.6 3.2 V 5.0 A 2.4 2.4 0 0 0 -6.2 7.4 H -2.4" fill="none" stroke="#13C6D6" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -2.6 5.9 h 2.9 a 1.7 1.7 0 0 1 1.7 1.7 v 0.2 a 1.7 1.7 0 0 1 -1.7 1.7 h -2.9 a 1.7 1.7 0 0 1 -1.7 -1.7 v -0.2 a 1.7 1.7 0 0 1 1.7 -1.7 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
+ title: [ 'W Com Log', 'W Com Log' ],
+ badge: [ ' 개발 중 · Coming Soon', ' In development' ],
+ badgeStyle: 'soon',
+ sub: [ '인터컴 음성을 실시간 텍스트로 기록·화자 구분',
            'Real-time intercom speech-to-text with speaker separation' ],
-    teaser: 'videos/w-com-log-teaser.mp4',
-    soon: true
+ teaser: 'videos/w-com-log-teaser.mp4?v=2',
+ soon: true
   },
   {
-    icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Meet"><defs><linearGradient id="hubMeeW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubMeeB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubMeeB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubMeeW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
-    title: [ 'W Stage Meet', 'W Stage Meet' ],
-    badge: [ '🚧 개발 중 · Coming Soon', '🚧 In development' ],
-    badgeStyle: 'soon',
-    sub: [ '가장 합리적인 스태프회의 올인원 툴 — 흩어진 회의 자료, 끝나면 못 찾는 회의록은 이제 그만. 일정·크로스체크·원격 회의·녹음까지 하나로',
+ icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Meet"><defs><linearGradient id="hubMeeW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubMeeB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubMeeB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubMeeW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
+ title: [ 'W Stage Meet', 'W Stage Meet' ],
+ badge: [ ' 개발 중 · Coming Soon', ' In development' ],
+ badgeStyle: 'soon',
+ sub: [ '가장 합리적인 스태프회의 올인원 툴 — 흩어진 회의 자료, 끝나면 못 찾는 회의록은 이제 그만. 일정·크로스체크·원격 회의·녹음까지 하나로',
            'The smartest all-in-one tool for crew meetings — no more scattered notes or lost logs: schedule, crosscheck, remote meeting & archive in one' ],
-    eco: [ '공연예술통합전산망(KOPIS) 연계 — 회차·러닝타임·인터미션 자동 입력 · 회의 결과는 W Sound Plot 으로',
+ eco: [ '공연예술통합전산망(KOPIS) 연계 — 회차·러닝타임·인터미션 자동 입력 · 회의 결과는 W Sound Plot 으로',
            'Linked to KOPIS — runs, runtime and interval fill themselves in · minutes flow into W Sound Plot' ],
-    teaser: 'videos/w-stage-meet-teaser.mp4',
-    soon: true
+ teaser: 'videos/w-stage-meet-teaser.mp4',
+ soon: true
   }
 
   // ▼ 2탄 예시 ─ 아래 한 줄을 지우고 실제 내용으로 바꾸면 바로 카드가 생깁니다.
-  // { icon:'🎚️', title:['W Stage Cue','W Stage Cue'], badge:['New','New'], badgeStyle:'guide',
-  //   sub:['공연 큐시트 · 스태프 콜 도구','Show cue sheet · staff call'], href:'https://w-artsound-lab.github.io/w-stage-cue/' }
+  // { icon:'', title:['W Stage Cue','W Stage Cue'], badge:['New','New'], badgeStyle:'guide',
+  // sub:['공연 큐시트 · 스태프 콜 도구','Show cue sheet · staff call'], href:'https://w-artsound-lab.github.io/w-stage-cue/' }
 ];
 
 function pick(v, lang){ return Array.isArray(v) ? (v[lang === 'en' ? 1 : 0] || v[0]) : v; }
@@ -465,220 +350,214 @@ function pick(v, lang){ return Array.isArray(v) ? (v[lang === 'en' ? 1 : 0] || v
 /* 베타 테스트 기간 안내 (앱·설명서와 같은 기준일) */
 const FREE_OPEN_UNTIL = '2026-12-31T23:59:59+09:00';
 function freeNote(lang){
-  const end = Date.parse(FREE_OPEN_UNTIL);
-  const now = Date.now();
-  const en = (lang === 'en');
-  if (!(end > 0 && now <= end)) return en ? 'Beta test period ended · a license is required' : '베타 테스트 기간 종료 · 정식 라이선스 필요';
-  return en ? 'Beta Test Period: Until Dec 31' : '베타 테스트 기간 12월 31일까지';
+ const end = Date.parse(FREE_OPEN_UNTIL);
+ const now = Date.now();
+ const en = (lang === 'en');
+ if (!(end > 0 && now <= end)) return en ? 'Beta test period ended · a license is required' : '베타 테스트 기간 종료 · 정식 라이선스 필요';
+ return en ? 'Beta Test Period: Until Dec 31' : '베타 테스트 기간 12월 31일까지';
 }
 
 function renderLinks(lang){
-  const box = document.getElementById('links');
-  box.innerHTML = PROJECTS.map((p, i) => {
-    const badge = p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
-    const cls = ['card', p.featured ? 'featured' : '', p.soon ? 'soon' : ''].filter(Boolean).join(' ');
-    const style = `style="animation-delay:${80 + i * 70}ms"`;
-    const inner = `
-      <span class="ico" aria-hidden="true">${p.icon}</span>
-      <span class="body">
-        <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span>
-        <span class="s">${pick(p.sub, lang)}</span>
-        ${p.eco ? `<span class="note">${pick(p.eco, lang)}</span>` : ''}
+ const box = document.getElementById('links');
+ box.innerHTML = PROJECTS.map((p, i) => {
+ const badge = p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
+ const cls = ['card', p.featured ? 'featured' : '', p.soon ? 'soon' : ''].filter(Boolean).join(' ');
+ const style = `style="animation-delay:${80 + i * 70}ms"`;
+ const inner = `
+      <span class="ico" aria-hidden="true">${p.icon}</span> <span class="body"> <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span> <span class="s">${pick(p.sub, lang)}</span> ${p.eco ? `<span class="note">${pick(p.eco, lang)}</span>` : ''}
         ${p.freeNote ? `<span class="note">${freeNote(lang)}</span>` : ''}
         ${p.teaser ? `<button class="teaser-btn" type="button" data-teaser="${p.teaser}">▶ ${lang === 'en' ? 'Teaser' : '티저 영상'}</button>` : ''}
       </span>`;
-    return p.soon
+ return p.soon
       ? `<div class="${cls}" ${style}${p.teaser ? '' : ' aria-disabled="true"'}>${inner}</div>`
-      : `<a class="${cls}" ${style} href="${p.href}">${inner}<span class="go" aria-hidden="true">→</span></a>`;
+      : `<a class="${cls}" ${style} href="${p.href}">${inner}<span class="go" aria-hidden="true"></span></a>`;
   }).join('');
-  box.querySelectorAll('[data-teaser]').forEach(b => {
-    b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openTeaser(b.dataset.teaser); });
+ box.querySelectorAll('[data-teaser]').forEach(b => {
+ b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openTeaser(b.dataset.teaser); });
   });
 }
 
 /* ── 티저 영상 (9:16 세로) 모달 ── */
 function openTeaser(src){
-  const m = document.getElementById('teaserModal');
-  const v = document.getElementById('teaserVideo');
-  const notice = document.getElementById('teaserSoon');
-  if (!m || !v || !src) return;
-  if (notice) notice.hidden = true;
-  if (v.getAttribute('src') !== src) v.setAttribute('src', src);
-  m.hidden = false;
-  try { v.currentTime = 0; } catch (e) {}
-  const pr = v.play();
-  if (pr && pr.catch) pr.catch(() => {});
+ const m = document.getElementById('teaserModal');
+ const v = document.getElementById('teaserVideo');
+ const notice = document.getElementById('teaserSoon');
+ if (!m || !v || !src) return;
+ if (notice) notice.hidden = true;
+ if (v.getAttribute('src') !== src) v.setAttribute('src', src);
+ m.hidden = false;
+ try { v.currentTime = 0; } catch (e) {}
+ const pr = v.play();
+ if (pr && pr.catch) pr.catch(() => {});
 }
 function closeTeaser(){
-  const m = document.getElementById('teaserModal');
-  const v = document.getElementById('teaserVideo');
-  if (v) { try { v.pause(); } catch (e) {} try { v.currentTime = 0; } catch (e) {} }
-  if (m) m.hidden = true;
+ const m = document.getElementById('teaserModal');
+ const v = document.getElementById('teaserVideo');
+ if (v) { try { v.pause(); } catch (e) {} try { v.currentTime = 0; } catch (e) {} }
+ if (m) m.hidden = true;
 }
 (function teaserFallback(){
-  const v = document.getElementById('teaserVideo');
-  const notice = document.getElementById('teaserSoon');
-  if (!v || !notice) return;
-  const show = () => { notice.hidden = false; };
-  v.addEventListener('error', show);
-  v.addEventListener('loadeddata', () => { notice.hidden = true; });
+ const v = document.getElementById('teaserVideo');
+ const notice = document.getElementById('teaserSoon');
+ if (!v || !notice) return;
+ const show = () => { notice.hidden = false; };
+ v.addEventListener('error', show);
+ v.addEventListener('loadeddata', () => { notice.hidden = true; });
 })();
 (function bindTeaser(){
-  const m = document.getElementById('teaserModal');
-  if (!m) return;
-  m.querySelectorAll('[data-teaser-close]').forEach(b => b.addEventListener('click', closeTeaser));
-  m.addEventListener('click', (e) => { if (e.target === m) closeTeaser(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) closeTeaser(); });
+ const m = document.getElementById('teaserModal');
+ if (!m) return;
+ m.querySelectorAll('[data-teaser-close]').forEach(b => b.addEventListener('click', closeTeaser));
+ m.addEventListener('click', (e) => { if (e.target === m) closeTeaser(); });
+ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) closeTeaser(); });
 })();
 
 const TITLE = {
-  ko: 'W ArtSound Lab — You & You = W',
-  en: 'W ArtSound Lab — You & You = W'
+ ko: 'W ArtSound Lab — You & You = W',
+ en: 'W ArtSound Lab — You & You = W'
 };
 
 /* 공통 스위치 상태 — aria-checked 는 '오른쪽(EN / 다크)'이 켜졌을 때 true */
 function paintSwitch(id, rightOn){
-  const btn = document.getElementById(id);
-  if (!btn) return;
-  btn.setAttribute('aria-checked', rightOn ? 'true' : 'false');
-  const icos = btn.querySelectorAll('.wal-switch-ico');
-  if (icos.length >= 2) { icos[0].classList.toggle('on', !rightOn); icos[1].classList.toggle('on', rightOn); }
+ const btn = document.getElementById(id);
+ if (!btn) return;
+ btn.setAttribute('aria-checked', rightOn ? 'true' : 'false');
+ const icos = btn.querySelectorAll('.wal-switch-ico');
+ if (icos.length >= 2) { icos[0].classList.toggle('on', !rightOn); icos[1].classList.toggle('on', rightOn); }
 }
 function setLang(lang){
-  lang = (lang === 'en') ? 'en' : 'ko';
-  document.documentElement.lang = lang;
-  document.title = TITLE[lang];
-  paintSwitch('langSwitch', lang === 'en');
-  document.querySelectorAll('[data-ko]').forEach(el => {
-    const v = el.dataset[lang];
-    if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
+ lang = (lang === 'en') ? 'en' : 'ko';
+ document.documentElement.lang = lang;
+ document.title = TITLE[lang];
+ paintSwitch('langSwitch', lang === 'en');
+ document.querySelectorAll('[data-ko]').forEach(el => {
+ const v = el.dataset[lang];
+ if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
   });
-  renderLinks(lang);
-  try { localStorage.setItem('wal-hub-lang', lang); } catch (e) {}
+ renderLinks(lang);
+ try { localStorage.setItem('wal-hub-lang', lang); } catch (e) {}
 }
 
 (function initLang(){
-  let saved = null;
-  try { saved = localStorage.getItem('wal-hub-lang'); } catch (e) {}
-  const nav = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
-  const auto = nav.startsWith('ko') ? 'ko' : 'en';
-  setLang(saved || auto);
-  const sw = document.getElementById('langSwitch');
-  if (sw) sw.addEventListener('click', () => setLang(document.documentElement.lang === 'en' ? 'ko' : 'en'));
+ let saved = null;
+ try { saved = localStorage.getItem('wal-hub-lang'); } catch (e) {}
+ const nav = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
+ const auto = nav.startsWith('ko') ? 'ko' : 'en';
+ setLang(saved || auto);
+ const sw = document.getElementById('langSwitch');
+ if (sw) sw.addEventListener('click', () => setLang(document.documentElement.lang === 'en' ? 'ko' : 'en'));
 })();
 
-/* ── 배경색(다크 ↔ 라이트) 스위치 ── */
+/* ── 배경색(다크 라이트) 스위치 ── */
 const HUB_THEME_KEY = 'wal-hub-theme';
 function setTheme(t){
-  const theme = (t === 'light') ? 'light' : 'dark';
-  document.documentElement.dataset.theme = theme;
-  paintSwitch('themeSwitch', theme === 'dark');
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#030C29' : '#F4F7FC');
-  try { localStorage.setItem(HUB_THEME_KEY, theme); } catch (e) {}
+ const theme = (t === 'light') ? 'light' : 'dark';
+ document.documentElement.dataset.theme = theme;
+ paintSwitch('themeSwitch', theme === 'dark');
+ const meta = document.querySelector('meta[name="theme-color"]');
+ if (meta) meta.setAttribute('content', theme === 'dark' ? '#030C29' : '#F4F7FC');
+ try { localStorage.setItem(HUB_THEME_KEY, theme); } catch (e) {}
 }
 (function initTheme(){
-  let saved = null;
-  try { saved = localStorage.getItem(HUB_THEME_KEY); } catch (e) {}
+ let saved = null;
+ try { saved = localStorage.getItem(HUB_THEME_KEY); } catch (e) {}
   /* 앱과 같은 키(wal_theme_v1)도 함께 본다 — 한 번 고른 배경이 대문에서도 유지되게 */
-  if (!saved) { try { saved = localStorage.getItem('wal_theme_v1'); } catch (e) {} }
-  setTheme(saved === 'light' ? 'light' : 'dark');
-  const sw = document.getElementById('themeSwitch');
-  if (sw) sw.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+ if (!saved) { try { saved = localStorage.getItem('wal_theme_v1'); } catch (e) {} }
+ setTheme(saved === 'light' ? 'light' : 'dark');
+ const sw = document.getElementById('themeSwitch');
+ if (sw) sw.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
 })();
 
 /* ═══════════════════════════════════════════════════════════
-   앱 설치 (홈 화면에 추가 / 앱으로 설치)
+ 앱 설치 (홈 화면에 추가 / 앱으로 설치)
    · beforeinstallprompt 지원(안드로이드 크롬·삼성 인터넷, PC 크롬·엣지):
-     누르면 OS 설치 팝업이 바로 뜽니다.
-   · iOS 사파리·인앱 브라우저: 공유 버튼 → ‘홈 화면에 추가’ 안내를 보여 줍니다.
+ 누르면 OS 설치 팝업이 바로 뜽니다.
+   · iOS 사파리·인앱 브라우저: 공유 버튼  ‘홈 화면에 추가’ 안내를 보여 줍니다.
    · 이미 설치돼 standalone으로 실행 중이어도 버튼은 항상 보입니다.
      (설치된 앱에서 눌러도 안내 팝업이 정가운데 열립니다.)
    ══════════════════════════════════════════════════════════ */
 (function initInstall(){
-  const pill = document.getElementById('installPill');
-  const modal = document.getElementById('instModal');
-  if (!pill || !modal) return;
+ const pill = document.getElementById('installPill');
+ const modal = document.getElementById('instModal');
+ if (!pill || !modal) return;
 
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
-  let deferred = null;
+ const ua = navigator.userAgent || '';
+ const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+ const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
+ let deferred = null;
 
-  const L = (ko, en) => (document.documentElement.lang === 'en' ? en : ko);
+ const L = (ko, en) => (document.documentElement.lang === 'en' ? en : ko);
   /* 상단 앱 설치 버튼은 어떤 상태(일반 브라우저·설치된 앱)에서도 항상 보입니다. */
-  pill.hidden = false;
+ pill.hidden = false;
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferred = e;
+ window.addEventListener('beforeinstallprompt', (e) => {
+ e.preventDefault();
+ deferred = e;
   });
-  window.addEventListener('appinstalled', () => { deferred = null; });
+ window.addEventListener('appinstalled', () => { deferred = null; });
 
-  const guide = () => {
-    if (inApp) return {
-      title: L('앱 안의 브라우저예요', 'You are inside another app’s browser'),
-      sub: L('카카오톡·인스타그램 같은 앱 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside apps like KakaoTalk or Instagram cannot be installed directly.'),
-      steps: [
-        L('오른쪽 위 <b>⋮</b>(또는 공유 버튼)을 누릅니다.', 'Tap <b>⋮</b> (or the share button) at the top right.'),
-        L('<b>‘다른 브라우저로 열기’</b>를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose <b>Open in another browser</b> (Chrome · Samsung Internet · Safari).'),
-        L('열린 브라우저에서 다시 <b>[📲 앱 설치]</b>를 누릅니다.', 'In that browser, tap <b>[📲 Install app]</b> again.')
+ const guide = () => {
+ if (inApp) return {
+ title: L('앱 안의 브라우저예요', 'You are inside another app’s browser'),
+ sub: L('카카오톡·인스타그램 같은 앱 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside apps like KakaoTalk or Instagram cannot be installed directly.'),
+ steps: [
+ L('오른쪽 위 <b>⋮</b>(또는 공유 버튼)을 누릅니다.', 'Tap <b>⋮</b> (or the share button) at the top right.'),
+ L('<b>‘다른 브라우저로 열기’</b>를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose <b>Open in another browser</b> (Chrome · Samsung Internet · Safari).'),
+ L('열린 브라우저에서 다시 <b>[ 앱 설치]</b>를 누릅니다.', 'In that browser, tap <b>[ Install app]</b> again.')
       ]
     };
-    if (isIOS) return {
-      title: L('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad'),
-      sub: L('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button to add it to your Home Screen.'),
-      steps: [
-        L('하단(또는 상단)의 <b>공유 버튼 □↑</b>을 누릅니다.', 'Tap the <b>Share button □↑</b> at the bottom (or top).'),
-        L('목록에서 <b>‘홈 화면에 추가’</b>를 고릅니다.', 'Choose <b>“Add to Home Screen”</b>.'),
-        L('오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 앱이 생깁니다.', 'Tap <b>“Add”</b> and the app appears on your Home Screen.')
+ if (isIOS) return {
+ title: L('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad'),
+ sub: L('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button to add it to your Home Screen.'),
+ steps: [
+ L('하단(또는 상단)의 <b>공유 버튼 □</b>을 누릅니다.', 'Tap the <b>Share button □</b> at the bottom (or top).'),
+ L('목록에서 <b>‘홈 화면에 추가’</b>를 고릅니다.', 'Choose <b>“Add to Home Screen”</b>.'),
+ L('오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 앱이 생깁니다.', 'Tap <b>“Add”</b> and the app appears on your Home Screen.')
       ]
     };
-    return {
-      title: L('브라우저에서 설치하기', 'Install from your browser'),
-      sub: L('주소창 오른쪽의 설치 아이콘을 눌러 주세요.', 'Tap the install icon at the right of the address bar.'),
-      steps: [
-        L('주소창 오른쪽의 <b>설치 아이콘 ⊕</b>(또는 모니터 모양)을 누릅니다.', 'Tap the <b>install icon ⊕</b> (or monitor icon) at the right of the address bar.'),
-        L('아이콘이 없으면 브라우저 메뉴 <b>⋮ → ‘앱 설치’ / ‘홈 화면에 추가’</b>.', 'If there is no icon, open the browser menu <b>⋮ → “Install app” / “Add to Home Screen”</b>.'),
-        L('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
+ return {
+ title: L('브라우저에서 설치하기', 'Install from your browser'),
+ sub: L('주소창 오른쪽의 설치 아이콘을 눌러 주세요.', 'Tap the install icon at the right of the address bar.'),
+ steps: [
+ L('주소창 오른쪽의 <b>설치 아이콘 ⊕</b>(또는 모니터 모양)을 누릅니다.', 'Tap the <b>install icon ⊕</b> (or monitor icon) at the right of the address bar.'),
+ L('아이콘이 없으면 브라우저 메뉴 <b>⋮  ‘앱 설치’ / ‘홈 화면에 추가’</b>.', 'If there is no icon, open the browser menu <b>⋮  “Install app” / “Add to Home Screen”</b>.'),
+ L('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
       ]
     };
   };
 
-  const openGuide = () => {
-    const g = guide();
-    document.getElementById('instTitle').textContent = g.title;
-    document.getElementById('instSub').textContent = g.sub;
-    document.getElementById('instSteps').innerHTML = g.steps.map((s) => `<li>${s}</li>`).join('');
-    document.getElementById('instClose').textContent = L('확인', 'Got it');
-    modal.hidden = false;
+ const openGuide = () => {
+ const g = guide();
+ document.getElementById('instTitle').textContent = g.title;
+ document.getElementById('instSub').textContent = g.sub;
+ document.getElementById('instSteps').innerHTML = g.steps.map((s) => `<li>${s}</li>`).join('');
+ document.getElementById('instClose').textContent = L('확인', 'Got it');
+ modal.hidden = false;
   };
-  const closeGuide = () => { modal.hidden = true; };
-  document.getElementById('instClose').addEventListener('click', closeGuide);
-  modal.addEventListener('click', (e) => { if (e.target === modal) closeGuide(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeGuide(); });
+ const closeGuide = () => { modal.hidden = true; };
+ document.getElementById('instClose').addEventListener('click', closeGuide);
+ modal.addEventListener('click', (e) => { if (e.target === modal) closeGuide(); });
+ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeGuide(); });
 
-  const onInstall = async () => {
-    if (deferred) {
-      const ev = deferred;
-      deferred = null;
-      try { ev.prompt(); await ev.userChoice; } catch (e) { openGuide(); }
-      return;
+ const onInstall = async () => {
+ if (deferred) {
+ const ev = deferred;
+ deferred = null;
+ try { ev.prompt(); await ev.userChoice; } catch (e) { openGuide(); }
+ return;
     }
-    openGuide();
+ openGuide();
   };
-  pill.addEventListener('click', onInstall);
+ pill.addEventListener('click', onInstall);
 })();
 
 /* 서비스 워커 — 오프라인에서도 대문이 열리도록 */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+ window.addEventListener('load', () => {
+ navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
-</script>
-
-<script type="application/ld+json">
+</script> <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
