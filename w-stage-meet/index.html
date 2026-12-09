@@ -3692,7 +3692,8 @@ function sdSentences(s) {
   PARTS.forEach(p => {
     const pp = (s.parts && s.parts[p.id]) || {};
     FIELDS.forEach(f => (pp[f.k] || []).forEach(x => { if (x && x.text) out.push({ t: x.text, qty: 0, src: p.id }); }));
-    (pp.checks || []).forEach(c => { if (c && c.text && (c.done || numOf(c.qty))) out.push({ t: c.text, qty: numOf(c.qty), src: p.id + '.rental' }); });
+    /* 대여 항목은 [사용]으로 표시한 것만 — 표준 항목을 채워만 두고 쓰지 않은 것은 세지 않는다 */
+    (pp.checks || []).forEach(c => { if (c && c.text && c.done) out.push({ t: c.text, qty: numOf(c.qty), src: p.id + '.rental' }); });
   });
   if (s.meeting && s.meeting.memo) out.push({ t: s.meeting.memo, qty: 0, src: 'memo' });
   if (s.memo) out.push({ t: s.memo, qty: 0, src: 'show' });
@@ -3726,7 +3727,11 @@ function sdExtract(s) {
       }
       const it = acc[h.g][k];
       it.qty += (q || 1);
-      if (!it.note) it.note = sdNote(sn.t, h.i + h.len);
+      if (!it.note) {
+        const nt = sdNote(sn.t, h.i + h.len);
+        /* 장비 이름에 이미 들어 있는 말(예: '무선 마이크 (핸드)')은 비고로 되풀이하지 않는다 */
+        if (nt && it.k.indexOf(nt) < 0) it.note = nt;
+      }
     });
     seen[sn.src] = 1;
   });
