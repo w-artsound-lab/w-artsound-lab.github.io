@@ -4404,6 +4404,8 @@ function viewOffline() {
 function startOffline() {
   const sel = $('#meetShow');
   if (sel && sel.value) UI.meetShow = sel.value;
+  /* 지난 회의의 전사 잔상이 남지 않게 — 새 회의는 빈 상태에서 시작 */
+  if (!REC.running) { REC.lines = []; REC.interim = ''; REC.err = ''; REC.paused = false; REC.acc = 0; REC.segAt = 0; }
   let s = UI.meetShow ? getShow(UI.meetShow) : null;
   if (!s) {
     s = S.shows.filter(x => !x.archived && statusOf(x) !== 'past')
