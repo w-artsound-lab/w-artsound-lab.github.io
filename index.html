@@ -227,8 +227,8 @@
       <button type="button" data-lang-btn="ko" class="on" aria-pressed="true">KOR</button>
       <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
     </div>
-    <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열면 자동으로 숨깁니다 -->
-    <button class="install-pill" id="installPill" type="button" hidden>
+    <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열어도 항상 표시 -->
+    <button class="install-pill" id="installPill" type="button">
       <span class="ip-ico" aria-hidden="true">📲</span><span data-ko="앱 설치" data-en="Install app">앱 설치</span>
     </button>
   </header>
@@ -450,7 +450,8 @@ function setLang(lang){
    · beforeinstallprompt 지원(안드로이드 크롬·삼성 인터넷, PC 크롬·엣지):
      누르면 OS 설치 팝업이 바로 뜽니다.
    · iOS 사파리·인앱 브라우저: 공유 버튼 → ‘홈 화면에 추가’ 안내를 보여 줍니다.
-   · 이미 설치돼 standalone으로 실행 중이면 버튼을 숨깁니다.
+   · 이미 설치돼 standalone으로 실행 중이어도 버튼은 항상 보입니다.
+     (설치된 앱에서 눌러도 안내 팝업이 정가운데 열립니다.)
    ══════════════════════════════════════════════════════════ */
 (function initInstall(){
   const pill = document.getElementById('installPill');
@@ -458,28 +459,19 @@ function setLang(lang){
   if (!pill || !modal) return;
 
   const ua = navigator.userAgent || '';
-  const isStandalone = () =>
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: minimal-ui)').matches ||
-    navigator.standalone === true;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
   let deferred = null;
 
   const L = (ko, en) => (document.documentElement.lang === 'en' ? en : ko);
-  const show = (on) => { pill.hidden = !on; };
-  show(!isStandalone());
+  /* 상단 앱 설치 버튼은 어떤 상태(일반 브라우저·설치된 앱)에서도 항상 보입니다. */
+  pill.hidden = false;
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferred = e;
-    show(true);
   });
-  window.addEventListener('appinstalled', () => { deferred = null; show(false); });
-  try {
-    const mq = window.matchMedia('(display-mode: standalone)');
-    if (mq.addEventListener) mq.addEventListener('change', (ev) => { if (ev.matches) show(false); });
-  } catch (e) {}
+  window.addEventListener('appinstalled', () => { deferred = null; });
 
   const guide = () => {
     if (inApp) return {
