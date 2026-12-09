@@ -324,6 +324,7 @@
     return '<button class="card ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
       '<span class="c-head"><span class="c-name">' + esc(c.name) + '</span>' +
       '<span class="c-role">' + esc(c.role || '') + '</span>' +
+      (c.manual ? '<span class="c-man">' + t('manualTag') + '</span>' : '') +
       '<span class="c-slot">' + esc(c.slot) + '</span></span>' +
       '<span class="c-freq"><b data-f="freq">' + mhz(c.freq) + '</b><span class="u">MHz</span>' +
       '<span class="g" data-f="grp">' + esc((c.group || '—') + ' · ' + (c.ch || '—')) + '</span></span>' +
