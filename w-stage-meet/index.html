@@ -4539,6 +4539,7 @@ function paintArchShare(s, room) {
   if (box && s) box.innerHTML = archShareBoxHTML(s, room);
   const card = document.getElementById('archCard');
   if (card && s) card.outerHTML = archiveCard(s);
+  try { queueStageBox(); } catch (e) {}
 }
 function archiveCard(s) {
   if (!s) return '';
@@ -4585,7 +4586,7 @@ async function probeArchive(room) {
     if (j && j.ok) {
       rememberRoom(room, { archive: { at: Date.now(), expires: j.expires_at, audio: !!(j.audio && j.audio.exists), files: j.files || 0, remote: true } });
       const box = document.getElementById('archRoomCard');
-      if (box) box.innerHTML = roomArchiveCard(room);
+      if (box) { box.innerHTML = roomArchiveCard(room); try { queueStageBox(); } catch (e) {} }
     }
   } catch (e) {}
 }
@@ -4698,8 +4699,11 @@ function recBadgePaint() {
   $$('[data-recst]').forEach(function (box) {
     const room = box.getAttribute('data-recst');
     const html = recBadgeHTML(room);
+    if (box.innerHTML === html && box.hidden === !html) return;
     box.innerHTML = html;
     box.hidden = !html;
+    /* 배지가 생기거나 사라지면 아래 영상 자리가 밀리므로 다시 맞춘다 */
+    try { queueStageBox(); } catch (e) {}
   });
 }
 function applyRecState(room, j) {
