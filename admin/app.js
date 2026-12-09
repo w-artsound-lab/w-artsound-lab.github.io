@@ -874,11 +874,13 @@ async function openLicenseSheet(key) {
 async function loadSystem() {
   const out = await Promise.all([
     api('/api/admin/stats'),
-    api('/api/admin/log?limit=40').catch(function () { return { items: [] }; })
+    api('/api/admin/log?limit=40').catch(function () { return { items: [] }; }),
+    api('/api/admin/users?limit=8').catch(function () { return { items: [] }; })
   ]);
   S.stats = out[0];
   S.catalog = (S.stats && S.stats.catalog) || S.catalog || FALLBACK;
   S.logs = out[1].items || [];
+  S.members = out[2].items || [];
   await loadHealth();
   const sv = $('#sideVersion');
   if (sv) sv.textContent = 'Worker ' + ((S.health && S.health.version) || S.stats.workerVersion || '—');
@@ -893,6 +895,52 @@ const ACT = {
   restore: { label: '다시 사용', cls: 'green', ico: 'check' },
   reset: { label: '기기 초기화', cls: 'gray', ico: 'refresh' }
 };
+
+/* 통합 로그인 회원 · 기기 간 동기화 (2026-12-10) */
+function membersCard(s) {
+  const list = S.members || [];
+  const rows = list.length ? list.map(function (m) {
+    const prov = m.provider === 'google' ? 'Google' : m.provider === 'apple' ? 'Apple' : '이메일';
+    return '<div class="row"><div class="main"><div class="t">' + esc(m.email || m.id) +
+      ' <span class="tag" style="font-weight:700">' + esc(prov) + '</span></div>' +
+      '<div class="s">가입 ' + esc(ago(m.createdAt)) + ' · 최근 로그인 ' + esc(ago(m.lastLoginAt)) +
+      ' · 라이선스 ' + (m.licenses || 0) + ' · 동기화 ' + (m.syncNamespaces || 0) + '종 ' + fmtBytes(m.syncBytes) +
+      '</div></div><div class="end"><span class="small muted">' + (m.loginCount || 0) + '회</span></div></div>';
+  }).join('') : '<div class="empty">' + icon('users') + '<b>아직 가입한 계정이 없습니다</b><span>대문에서 Google · Apple · 이메일로 로그인하면 여기에 쌓입니다.</span></div>';
+  const prov = (s.authByProvider || []).map(function (p) {
+    const n = p.provider === 'google' ? 'Google' : p.provider === 'apple' ? 'Apple' : '이메일';
+    return n + ' ' + p.count;
+  }).join(' · ') || '—';
+  return '<section class="card mt12">' +
+    '<div class="card-h"><h3>회원 · 기기 간 동기화</h3><span class="sub">통합 로그인</span><span class="sp"></span>' +
+      '<button class="btn plain" data-act="refreshSystem">' + icon('refresh') + '새로고침</button></div>' +
+    '<div class="grid2"><div>' +
+      '<div class="statline"><span class="k">가입 계정</span><span class="v num">' + nf.format(s.accounts || 0) + '명</span></div>' +
+      '<div class="statline"><span class="k">이번 주 신규 · 7일 로그인</span><span class="v num">' + nf.format(s.accountsNew7d || 0) + ' · ' + nf.format(s.accountsActive7d || 0) + '</span></div>' +
+      '<div class="statline"><span class="k">로그인 유지(세션)</span><span class="v num">' + nf.format(s.authSessions || 0) + '개</span></div>' +
+      '<div class="statline"><span class="k">로그인 방식</span><span class="v">' + esc(prov) + '</span></div>' +
+    '</div><div>' +
+      '<div class="statline"><span class="k">동기화 사용자</span><span class="v num">' + nf.format(s.syncUsers || 0) + '명</span></div>' +
+      '<div class="statline"><span class="k">동기화 데이터</span><span class="v num">' + nf.format(s.syncRows || 0) + '종 · ' + fmtBytes(s.syncBytes) + '</span></div>' +
+      '<div class="statline"><span class="k">계정에 연결된 시리얼</span><span class="v num">' + nf.format(s.linkedLicenses || 0) + '개</span></div>' +
+      '<div class="statline"><span class="k">최근 가입</span><span class="v">' + esc(list[0] ? ago(list[0].createdAt) : '—') + '</span></div>' +
+    '</div></div>' +
+    '<div class="rows" style="margin-top:8px;padding:0 16px 4px">' + rows + '</div>' +
+    '<div style="padding:10px 16px 16px"><div class="f" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+      '<input id="otpEmail" class="in" type="email" placeholder="이메일 인증코드 확인 (메일 발송 설정 전)" style="flex:1;min-width:220px">' +
+      '<button class="btn small tint" data-act="otpLookup">' + icon('key') + '코드 확인</button>' +
+      '<span id="otpResult" class="small muted"></span></div>' +
+      '<p class="tiny dim" style="margin:8px 0 0">메일 발송 API 키를 넣기 전에는 가입·로그인 테스트용으로 여기서 6자리 코드를 확인할 수 있습니다. 메일 발송이 켜지면 코드는 서버에 남지 않습니다.</p>' +
+    '</div>' +
+  '</section>';
+}
+
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(1) + ' MB';
+}
 
 function renderSystem() {
   const s = S.stats;
@@ -912,7 +960,8 @@ function renderSystem() {
 
   const tableRows = [
     ['licenses', '시리얼'], ['devices', '인증 기기'], ['active_devices', '익명 기기'],
-    ['feedbacks', '피드백'], ['gear_tags', '장비 태그'], ['admin_log', '관리자 기록']
+    ['feedbacks', '피드백'], ['gear_tags', '장비 태그'], ['admin_log', '관리자 기록'],
+    ['users', '계정'], ['auth_sessions', '로그인 세션'], ['sync_blobs', '동기화 데이터']
   ].map(function (pair) {
     return '<div class="statline"><span class="k mono">' + pair[0] + '</span><span class="v num">' + nf.format(t[pair[0]] || 0) + ' <span class="dim" style="font-weight:400">' + pair[1] + '</span></span></div>';
   }).join('');
@@ -952,6 +1001,8 @@ function renderSystem() {
       '<div class="inline mt16"><button class="btn danger" data-act="logout">' + icon('out') + '로그아웃</button>' +
         '<span class="tiny dim">세션이 사라지고 로그인 화면으로 돌아갑니다.</span></div>' +
     '</section>' +
+
+    membersCard(s) +
 
     '<section class="card flush mt12">' +
       '<div class="card-h"><h3>관리자 접속 · 발급 기록</h3><span class="sub">최근 ' + (S.logs || []).length + '건</span><span class="sp"></span>' +
@@ -1087,6 +1138,19 @@ async function handleAction(el) {
     if (act === 'close') { closeSheet(); return; }
     if (act === 'toggle-zero') { S.showZero = !S.showZero; renderOverview(); return; }
     if (act === 'logout') { await doLogout(false); return; }
+    if (act === 'otpLookup') {
+      const inp = $('#otpEmail');
+      const out = $('#otpResult');
+      const email = inp ? inp.value.trim() : '';
+      if (!email) { if (out) out.textContent = '이메일을 적어 주세요.'; return; }
+      const d = await api('/api/admin/auth/otp?email=' + encodeURIComponent(email));
+      if (out) {
+        out.textContent = d.found
+          ? (d.code ? '코드 ' + d.code + ' · ' + (d.active ? '사용 가능' : '만료됨') : '메일로 발송됨 (서버에 남기지 않음)')
+          : '요청된 코드가 없습니다.';
+      }
+      return;
+    }
 
     if (act === 'refresh') {
       $('#view').innerHTML = skeletonPage();
