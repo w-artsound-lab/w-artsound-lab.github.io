@@ -241,7 +241,7 @@ textarea.field{height:auto;padding:10px 12px;line-height:1.6;font-weight:600;res
   font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line);background:var(--panel)}
 .tab.on{color:var(--text);background:var(--panel3);border-color:rgba(19,198,214,.5)}
 [data-theme="light"] .tab.on{color:#0B7C96}
-.venues{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.venues{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
 .venues::-webkit-scrollbar{display:none}
 .months{display:flex;gap:6px;align-items:center;justify-content:center;padding:2px 0 8px}
 .months b{font-family:var(--mono);font-size:13px;font-weight:900;min-width:120px;text-align:center}
@@ -297,7 +297,8 @@ table.tbl th.first{background:var(--panel3);z-index:3}
 
 /* ── 칩·배지 ─────────────────────────────── */
 .chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:999px;
-  border:1px solid var(--line);background:var(--panel2);font-size:10.5px;font-weight:800;color:var(--muted)}
+  border:1px solid var(--line);background:var(--panel2);font-size:10.5px;font-weight:800;color:var(--muted);
+  flex:0 0 auto;width:auto;max-width:100%;white-space:nowrap;word-break:keep-all}
 .chip.on{border-color:rgba(19,198,214,.5);background:rgba(19,198,214,.14);color:var(--cyan2)}
 [data-theme="light"] .chip.on{color:#0B7C96}
 .chip.ok{color:var(--ok);border-color:rgba(47,208,107,.4);background:rgba(47,208,107,.10)}

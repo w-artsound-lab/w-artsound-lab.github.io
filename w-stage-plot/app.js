@@ -918,7 +918,7 @@ function impSplitPast(evs) {
 }
 function impPastBtn(label, show) {
   return '<div style="text-align:center;margin:2px 0 4px">' +
-    '<button class="btn sm ghost" data-act="imp-past" data-v="' + (show ? '1' : '0') + '" style="height:30px;font-size:11.5px;font-weight:600;color:var(--dim)">' + esc(label) + '</button></div>';
+    '<button class="btn sm ghost" data-act="imp-past" data-v="' + (show ? '1' : '0') + '" style="height:30px;font-size:11.5px;font-weight:600;color:var(--dim);white-space:nowrap;word-break:keep-all">' + esc(label) + '</button></div>';
 }
 /* 불러온 결과 알림 — 지난 공연을 숨겼을 때는 숨긴 건수도 말한다 */
 function impLoadToast() {
