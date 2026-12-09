@@ -1726,9 +1726,9 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   });
   gripEl.addEventListener('pointermove', function (e) {
     if (!st || e.pointerId !== st.id) return;
-    var dy = e.clientY - st.y0;
-    if (dy < 0) dy = Math.max(dy * 0.2, -14);
-    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    var raw = e.clientY - st.y0;
+    if (Math.abs(raw) > TAP_PX) st.moved = true;
+    var dy = raw < 0 ? 0 : raw;   /* 위로는 0으로 제한 */
     st.dy = dy;
     sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
   });
@@ -2344,7 +2344,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.5', build: 'wsm-v38', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.5', build: 'wsm-v39', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [

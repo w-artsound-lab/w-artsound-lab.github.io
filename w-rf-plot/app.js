@@ -832,9 +832,9 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   });
   gripEl.addEventListener('pointermove', function (e) {
     if (!st || e.pointerId !== st.id) return;
-    var dy = e.clientY - st.y0;
-    if (dy < 0) dy = Math.max(dy * 0.2, -14);
-    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    var raw = e.clientY - st.y0;
+    if (Math.abs(raw) > TAP_PX) st.moved = true;
+    var dy = raw < 0 ? 0 : raw;   /* 위로는 0으로 제한 */
     st.dy = dy;
     sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
   });

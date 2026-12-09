@@ -23,7 +23,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1', venStock: 'wsp_venstock_v1' };
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
-const VER = { ver: '1.4', build: 'wsp-v7', date: '2026-12-10' };
+const VER = { ver: '1.4', build: 'wsp-v8', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
@@ -129,9 +129,9 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   });
   gripEl.addEventListener('pointermove', function (e) {
     if (!st || e.pointerId !== st.id) return;
-    var dy = e.clientY - st.y0;
-    if (dy < 0) dy = Math.max(dy * 0.2, -14);
-    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    var raw = e.clientY - st.y0;
+    if (Math.abs(raw) > TAP_PX) st.moved = true;
+    var dy = raw < 0 ? 0 : raw;   /* 위로는 0으로 제한 */
     st.dy = dy;
     sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
   });
