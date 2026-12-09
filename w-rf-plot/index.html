@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>W RF Plot · RF 통합 관제</title>
+<meta name="description" content="W RF Plot — 서로 다른 제조사의 무선 수신기를 한 화면에서. 주파수·배터리·RF 세 지표와 DTV 회피·IMD 검사, 공연별 RF 배정표." />
+<meta name="theme-color" content="#000000" />
+<link rel="manifest" href="manifest.webmanifest?v=1" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=1" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="W RF Plot" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<style>
+/* ══════════════════════════════════════════════════════════════
+   W RF Plot — Apple / iOS 네이티브 스타일 (BRAND-UI-GUIDE §0)
+   다크 #000000 / #1C1C1E · 라이트 #F2F2F7 / #FFFFFF · 단일 액센트
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#000000; --group:#1C1C1E; --fill:#2C2C2E; --fill2:#3A3A3C;
+  --label:#FFFFFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30);
+  --sep:rgba(84,84,88,.60); --accent:#0A84FF; --accent-soft:rgba(10,132,255,.16);
+  --ok:#30D158; --warn:#FF9F0A; --danger:#FF453A;
+  --header:rgba(0,0,0,.72);
+  --tile-a:#061537; --tile-b:#030C29;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html[data-theme="light"]{
+  --bg:#F2F2F7; --group:#FFFFFF; --fill:#E5E5EA; --fill2:#D1D1D6;
+  --label:#000000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30);
+  --sep:rgba(60,60,67,.18); --accent:#007AFF; --accent-soft:rgba(0,122,255,.12);
+  --ok:#34C759; --warn:#FF9500; --danger:#FF3B30;
+  --header:rgba(242,242,247,.86);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);
+  font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--label);background:var(--fill);
+  border:0;border-radius:10px;padding:11px 12px;width:100%;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+select{background-image:none}
+a{color:var(--accent);text-decoration:none}
+[hidden]{display:none !important}
+
+/* ── 헤더 (프로스티드, 1줄) ───────────────────────────────── */
+.head{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;
+  height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;
+  background:var(--header);backdrop-filter:saturate(1.6) blur(20px);-webkit-backdrop-filter:saturate(1.6) blur(20px);
+  border-bottom:1px solid var(--sep)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.brand .logo{width:36px;height:36px;border-radius:11px;flex:none;overflow:hidden;display:block}
+.brand .nm{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.brand .nm b{font-size:14.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .nm span{font-size:10.5px;font-weight:700;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-guide{flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--fill);
+  font-size:11px;font-weight:700;color:var(--accent);display:inline-flex;align-items:center;justify-content:center}
+.hbtns{display:flex;align-items:center;gap:6px;flex:none}
+.icon-btn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--label);
+  background:var(--fill)}
+.icon-btn svg{display:block;pointer-events:none}
+
+/* ── 공통 토글 스위치 (BRAND §5, 액센트만 시스템 블루) ───────── */
+.wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+  border-radius:999px;cursor:pointer}
+.wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;
+  background:var(--fill);transition:background .18s ease;flex:none}
+.wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s ease}
+.wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+.wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;color:var(--label3);transition:color .18s ease}
+.wal-switch-ico.on{color:var(--label)}
+.wal-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:430px){
+  .head{gap:4px;padding-left:10px;padding-right:10px}
+  .brand{gap:6px}
+  .brand .logo{width:32px;height:32px;border-radius:9px}
+  .hbtns{gap:4px}
+  .wal-switch{gap:2px;padding:0}
+  .wal-switch-ico{font-size:8.5px;letter-spacing:-.01em}
+  .wal-switch-track{width:30px;height:18px}
+  .wal-switch-thumb{width:12px;height:12px}
+  .wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(12px)}
+  .pill-guide{height:22px;padding:0 6px;font-size:10px}
+  .icon-btn{width:28px;height:28px;border-radius:8px}
+}
+
+/* ── 본문 ─────────────────────────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 0}
+@media(min-width:720px){.wrap{padding:24px 24px 0}}
+.title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 14px}
+h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:0}
+.conn{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--label2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.dot.demo{background:var(--accent)}
+.dot.off{background:var(--danger)}
+.dot.warn{background:var(--warn)}
+
+/* 세그먼트 컨트롤 */
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--label2);
+  display:inline-flex;align-items:center;gap:5px}
+.seg button.on{background:var(--group);color:var(--label);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg .cnt{font-size:11px;font-weight:800;color:var(--danger)}
+.seg button.on .cnt{color:var(--danger)}
+
+.tabs{margin:0 0 16px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.toolbar .left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{height:30px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;color:var(--label)}
+.chip b{font-weight:700}
+.chip:active{background:var(--fill2)}
+
+/* ── 채널 카드 ─────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1320px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{position:relative;background:var(--group);border-radius:14px;padding:13px 14px 12px 18px;
+  text-align:left;display:block;width:100%;overflow:hidden;transition:transform .12s ease}
+.card:active{transform:scale(.992)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+.card.s-warn::before{background:var(--warn)}
+.card.s-danger::before{background:var(--danger)}
+.card.s-offline{opacity:.45}
+.card.s-offline::before{background:var(--label3)}
+.c-head{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
+.c-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-role{font-size:11px;font-weight:600;color:var(--label2);white-space:nowrap}
+.c-slot{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--label2);letter-spacing:.02em;flex:none}
+.c-freq{display:flex;align-items:baseline;gap:6px;margin:1px 0 6px}
+.c-freq b{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.c-freq .u{font-size:10.5px;font-weight:700;color:var(--label2)}
+.c-freq .g{margin-left:auto;font-size:11px;font-weight:600;color:var(--label2)}
+.c-batt{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bbar{display:flex;gap:2px;flex:none}
+.bbar i{display:block;width:7px;height:8px;border-radius:1.5px;background:var(--fill2)}
+.bbar i.f{background:var(--label)}
+.bbar.warn i.f{background:var(--warn)}
+.bbar.danger i.f{background:var(--danger)}
+.c-batt .p{font-size:13px;font-weight:700}
+.c-batt .t{font-size:11.5px;font-weight:600;color:var(--label2)}
+.c-rf{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--label2)}
+.c-rf span{display:inline-flex;align-items:center;gap:4px}
+.c-rf b{font-weight:700;color:var(--label)}
+.c-rf .act{color:var(--accent)}
+.c-rf .q{margin-left:auto;letter-spacing:1px;font-size:11px;font-weight:800}
+.c-warn{margin-top:6px;font-size:11px;font-weight:700;display:flex;gap:8px;flex-wrap:wrap}
+.c-warn .w{color:var(--warn)}
+.c-warn .d{color:var(--danger)}
+.c-warn .o{color:var(--label2)}
+.empty{padding:34px 8px;text-align:center;color:var(--label2);font-size:13.5px}
+
+/* ── 인셋 그룹 리스트 ───────────────────────────────────── */
+.block{background:var(--group);border-radius:12px;overflow:hidden;margin:0 0 20px}
+.block-h{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--label2);margin:0 0 7px 4px;text-transform:uppercase}
+.block-h .hint{font-weight:600;letter-spacing:0;text-transform:none;color:var(--label3)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:46px;border-bottom:1px solid var(--sep);width:100%;text-align:left}
+.row:last-child{border-bottom:0}
+.row .lab{font-size:14.5px;font-weight:600;flex:none}
+.row .val{margin-left:auto;font-size:13px;color:var(--label2);text-align:right}
+.row .val b{color:var(--label);font-weight:700}
+.row.act:active{background:var(--fill)}
+.row .sub{display:block;font-size:11.5px;color:var(--label2);font-weight:600;margin-top:2px}
+.row.col{display:block}
+.row input{background:var(--group);padding:8px 0}
+.row .field{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--sep)}
+.row .field:last-child{border-bottom:0}
+.field label{font-size:13px;font-weight:600;color:var(--label2);width:96px;flex:none}
+.field input{padding:7px 10px;background:var(--fill)}
+
+/* 버튼 */
+.btn{height:44px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:14.5px;font-weight:700;background:var(--fill);color:var(--label)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{background:none;color:var(--accent);height:38px}
+.btn.danger{background:rgba(255,69,58,.14);color:var(--danger)}
+.btn.small{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn:active{opacity:.85}
+.btn:disabled{opacity:.4}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--sep)}
+
+/* ── 주파수 지도 ───────────────────────────────────────── */
+.map-wrap{background:var(--group);border-radius:12px;padding:14px 12px 10px;margin:0 0 20px}
+.map-svg{width:100%;max-width:680px;height:auto;display:block;margin:0 auto;touch-action:manipulation}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--label2);padding:8px 4px 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.dlist{margin:0 0 20px}
+.drow{display:flex;align-items:center;gap:9px;padding:9px 14px;border-bottom:1px solid var(--sep);font-size:13px}
+.drow:last-child{border-bottom:0}
+.drow .nm{font-weight:600;white-space:nowrap}
+.drow .fq{margin-left:auto;font-weight:700;white-space:nowrap;color:var(--label2)}
+.drow .fq em{font-style:normal;color:var(--label)}
+@media(max-width:520px){.drow{gap:6px;font-size:12px;flex-wrap:wrap}.drow .fq{margin-left:0}}
+.drow .tag{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:5px}
+.tag.d{color:var(--danger);background:rgba(255,69,58,.14)}
+.tag.w{color:var(--warn);background:rgba(255,159,10,.14)}
+.tag.ok{color:var(--ok);background:rgba(48,209,88,.14)}
+.tag.n{color:var(--label2);background:var(--fill)}
+
+.note{font-size:11.5px;color:var(--label2);padding:0 4px 12px;line-height:1.5}
+.summary{display:flex;gap:10px;flex-wrap:wrap;padding:12px 14px;align-items:center}
+.summary .s{font-size:12.5px;font-weight:700}
+.summary .s.d{color:var(--danger)} .summary .s.w{color:var(--warn)} .summary .s.ok{color:var(--ok)}
+
+/* 배정표 */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{font-size:10.5px;letter-spacing:.04em;color:var(--label2);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--sep);text-transform:uppercase}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--sep);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .fq{font-weight:700;white-space:nowrap}
+.tbl .rt{color:var(--label2)}
+.tbl .del{color:var(--danger);font-weight:700;font-size:11.5px;padding:2px 6px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ── 모달 · 바텀 시트 ───────────────────────────────────── */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.scrim{align-items:center}}
+.sheet{width:100%;max-width:460px;max-height:88vh;overflow:auto;background:var(--group);
+  border-radius:22px 22px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom));animation:up .22s ease}
+@media(min-width:720px){.sheet{border-radius:20px;padding-bottom:10px;max-height:82vh}}
+@keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.grip{width:36px;height:4px;border-radius:2px;background:var(--fill2);margin:4px auto 8px}
+.sheet-ttl{display:flex;align-items:center;gap:10px;padding:4px 16px 10px}
+.sheet-ttl b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.sheet-ttl .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center}
+.sheet-body{padding:0 16px}
+.det-big{display:flex;gap:16px;align-items:flex-end;padding:2px 0 10px}
+.det-big .k{font-size:11px;font-weight:700;color:var(--label2)}
+.det-big .v{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.det-big .v small{font-size:11px;font-weight:700;color:var(--label2);letter-spacing:0}
+.spark{width:100%;height:64px;display:block;margin:2px 0 8px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--sep);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--label2);font-weight:600}
+.kv .v{font-weight:600;text-align:right}
+.wlist{display:flex;flex-direction:column;gap:6px;padding:6px 0 10px}
+.wlist .wi{font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:8px;background:var(--fill)}
+.wlist .wi.d{color:var(--danger)} .wlist .wi.w{color:var(--warn)} .wlist .wi.o{color:var(--label2)}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
+  background:var(--fill);color:var(--label);font-size:13px;font-weight:700;padding:11px 16px;border-radius:13px;
+  z-index:90;opacity:0;pointer-events:none;transition:.2s ease;max-width:calc(100vw - 40px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+html[data-theme="light"] .toast{background:#1C1C1E;color:#fff}
+
+/* 푸터 */
+footer{margin-top:26px;padding:18px 16px 26px;border-top:1px solid var(--sep);text-align:center;color:var(--label3);font-size:11px}
+footer .mk{font-weight:700;color:var(--label2);font-size:11.5px}
+footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
+
+/* 설치 안내 */
+.inst{padding:12px 14px;border-bottom:1px solid var(--sep)}
+.inst p{margin:0 0 8px;font-size:12.5px;color:var(--label2);line-height:1.5}
+.inst p:last-child{margin:0}
+.inst ol{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--label2)}
+.inst li{margin:3px 0}
+</style>
+</head>
+<body>
+
+<header class="head">
+  <div class="brand">
+    <img class="logo" src="icon.svg?v=1" alt="W RF Plot" />
+    <div class="nm">
+      <b>W RF Plot</b>
+      <span data-i18n="subtitle">RF 통합 관제 · by W ArtSound Lab</span>
+    </div>
+  </div>
+  <a class="pill-guide" href="guide.html" data-i18n="guide">설명서</a>
+  <div class="hbtns">
+    <button class="wal-switch" id="btnLang" type="button" role="switch" aria-checked="false" aria-label="한국어 / English" title="한국어 / English 전환">
+      <span class="wal-switch-ico on">KOR</span>
+      <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+      <span class="wal-switch-ico">EN</span>
+    </button>
+    <button class="wal-switch" id="btnTheme" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
+      <span class="wal-switch-ico">LIGHT</span>
+      <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+      <span class="wal-switch-ico on">DARK</span>
+    </button>
+    <button class="icon-btn" id="btnMenu" type="button" aria-label="메뉴" title="메뉴">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="title-row">
+    <h1 data-i18n="h1">RF 통합 관제</h1>
+    <div class="conn" id="connChip"><span class="dot demo"></span><span id="connText">데모 신호</span></div>
+  </div>
+
+  <div class="tabs">
+    <div class="seg" id="tabSeg" role="tablist">
+      <button type="button" role="tab" data-tab="mon" class="on" data-i18n="tabMonitor">모니터</button>
+      <button type="button" role="tab" data-tab="coord" data-i18n="tabCoord">코디네이션 · 시트</button>
+    </div>
+  </div>
+
+  <!-- ── 모니터 ─────────────────────────────────────────── -->
+  <section id="viewMon">
+    <div class="toolbar">
+      <div class="left">
+        <div class="seg" id="filterSeg">
+          <button type="button" data-filter="all" class="on" data-i18n="fAll">전체</button>
+          <button type="button" data-filter="warn"><span data-i18n="fWarn">경고만</span><span class="cnt" id="warnCnt">0</span></button>
+        </div>
+        <button class="chip" id="brandChip" type="button">
+          <span data-i18n="brand">브랜드</span>: <b id="brandLabel">전체</b>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg>
+        </button>
+      </div>
+      <button class="chip" id="bridgeChip" type="button">
+        <span class="dot" id="bridgeDot" style="background:var(--label3)"></span><span id="bridgeLabel" data-i18n="bridgeOff">브리지 미연결</span>
+      </button>
+    </div>
+
+    <div id="banner" class="note" hidden></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="emptyMsg" hidden data-i18n="emptyWarn">표시할 경고 채널이 없습니다.</div>
+  </section>
+
+  <!-- ── 코디네이션 · 시트 ───────────────────────────────── -->
+  <section id="viewCoord" hidden>
+    <div class="tabs">
+      <div class="seg" id="subSeg">
+        <button type="button" data-sub="map" class="on" data-i18n="subMap">주파수 지도</button>
+        <button type="button" data-sub="sheet" data-i18n="subSheet">배정표</button>
+      </div>
+    </div>
+
+    <div id="subMap">
+      <div class="block-h" data-i18n="mapTitle">주파수 지도 · 470–698 MHz</div>
+      <div class="map-wrap">
+        <svg class="map-svg" id="mapSvg" viewBox="0 0 720 186" preserveAspectRatio="none" role="img" aria-label="주파수 지도"></svg>
+        <div class="legend">
+          <span><i style="background:rgba(255,69,58,.55)"></i><span data-i18n="lgDtv">방송 채널(회피)</span></span>
+          <span><i style="background:var(--accent)"></i><span data-i18n="lgCh">우리 채널</span></span>
+          <span><i style="background:var(--danger)"></i><span data-i18n="lgConflict">충돌</span></span>
+        </div>
+        <div id="conflictList" style="border-top:1px solid var(--sep);margin-top:10px"></div>
+      </div>
+
+      <div class="block">
+        <div class="row" style="min-height:0;padding-top:10px;padding-bottom:10px">
+          <span class="lab" style="font-size:13px" data-i18n="dtvList">회피 방송 채널</span>
+          <span class="val" id="dtvCount"></span>
+        </div>
+        <div id="dtvChips" style="display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px"></div>
+        <div class="btn-row">
+          <button class="btn small" id="dtvAdd" type="button" data-i18n="dtvAdd">채널 추가</button>
+          <button class="btn small" id="dtvPreset" type="button" data-i18n="dtvPreset">예시 목록</button>
+          <button class="btn small" id="dtvClear" type="button" data-i18n="dtvClear">모두 지우기</button>
+        </div>
+      </div>
+      <p class="note" data-i18n="dtvNote">방송 채널 사용은 지역과 시기에 따라 달라집니다. 이 목록은 참고값이며, 최종 판단은 현장 스캔과 담당자 확인으로 합니다.</p>
+
+      <div class="block-h" data-i18n="imdTitle">3차 · 5차 혼변조 검사</div>
+      <div class="block">
+        <div class="summary" id="imdSummary"></div>
+        <div id="imdList"></div>
+      </div>
+      <p class="note" data-i18n="imdNote">계산은 출발점입니다. 실제 간섭은 수신기 선택도·송신 출력·안테나 위치에 따라 달라지므로, 최종 확인은 제조사 그룹/채널과 현장 워크테스트로 합니다.</p>
+    </div>
+
+    <div id="subSheet" hidden>
+      <div class="block-h" data-i18n="sheetTitle">공연별 RF 배정표</div>
+      <div class="block">
+        <div class="field"><label data-i18n="showName">공연명</label><input id="prjTitle" placeholder="공연명" /></div>
+        <div class="field"><label data-i18n="showDate">날짜</label><input id="prjDate" type="date" /></div>
+        <div class="field"><label data-i18n="showVenue">장소</label><input id="prjVenue" placeholder="공연장" /></div>
+      </div>
+      <div class="block" id="sheetBlock"></div>
+      <div class="btn-row" style="background:var(--group);border-radius:12px;border-top:0;margin-bottom:12px">
+        <button class="btn small primary" id="sheetAdd" type="button" data-i18n="addRow">채널 추가</button>
+        <button class="btn small" id="sheetSeed" type="button" data-i18n="seedRow">모니터에서 채우기</button>
+        <button class="btn small" id="csvOut" type="button" data-i18n="csvOut">CSV 내보내기</button>
+        <button class="btn small" id="jsonOut" type="button" data-i18n="jsonOut">JSON 내보내기</button>
+        <button class="btn small" id="fileIn" type="button" data-i18n="importBtn">가져오기</button>
+        <input id="fileInput" type="file" accept=".csv,.json,text/csv,application/json" hidden />
+      </div>
+      <p class="note" data-i18n="sheetNote">JSON은 W Sound Plot 인풋 시트와 같은 공연 데이터 형식(w_artsound_project)을 따릅니다.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="mk">W ArtSound Lab</div>
+    <div>© W ArtSound Lab</div>
+    <div class="ver">W RF Plot v0.1 · prototype</div>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>

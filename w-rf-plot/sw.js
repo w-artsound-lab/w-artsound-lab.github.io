@@ -1,0 +1,75 @@
+/* W RF Plot · 서비스 워커
+   · 화면(HTML)은 '네트워크 우선' — 인터넷이 있으면 항상 최신 화면
+   · 아이콘·매니페스트는 '캐시 우선'
+   · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
+   고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
+       IMD 검사 · 배정표(CSV/JSON) · 설명서 */
+const CACHE_VERSION = 'wrf-v1';
+const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
+const PRECACHE = [
+  './', './index.html', './app.js?v=1', './guide.html',
+  './manifest.webmanifest?v=1',
+  './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
+  './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+function isDocumentRequest(req, url) {
+  if (req.mode === 'navigate') return true;
+  const p = url.pathname;
+  return p.endsWith('/') || p.endsWith('/index.html') || p.endsWith('/guide.html');
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+  // 브리지 API 는 캐시하지 않는다
+  if (url.pathname.indexOf('/api/') >= 0) return;
+
+  if (isDocumentRequest(req, url)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
+});
