@@ -468,6 +468,8 @@ body.display .exit-display{display:grid}
 .list-row .av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;
   background:rgba(19,198,214,.14);color:var(--cyan2);border:1px solid rgba(19,198,214,.28)}
 .list-row .on{width:7px;height:7px;border-radius:50%;background:var(--kind-ok);flex:none}
+.list-row .av:empty{display:none}
+.ih-ico>svg{display:block}
 .list-row .on.off{background:var(--dim)}
 .list-row .r{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .list-row .r b,.list-row .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -569,7 +571,7 @@ body.display .exit-display{display:grid}
 
     <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열면 자동으로 숨김 -->
     <button class="install-home" id="btnInstall" type="button">
-      <span class="ih-ico" aria-hidden="true"></span>
+      <span class="ih-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v9.4"/><path d="M8.2 10.6L12 14.4l3.8-3.8"/><path d="M4.6 16.4v1.6a2 2 0 0 0 2 2h10.8a2 2 0 0 0 2-2v-1.6"/></svg></span>
       <span class="ih-t">
         <b data-i18n="installHome">홈 화면에 추가</b>
         <span data-i18n="installHomeSub">앱처럼 전체 화면으로 열립니다</span>
