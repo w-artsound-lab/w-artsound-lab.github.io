@@ -40,7 +40,7 @@ function blankStage() {
 function blankProject(title) {
   return {
     id: uid('p'), title: title || '', date: '', designer: '',
-    venue: { name: '', region: '', spec: {}, source: {} },
+    venue: { name: '', region: '', hall: '', spec: {}, source: {} },
     kopis: { id: '', detail: '', hall: '' },
     stage: blankStage(),
     reqs: [],
@@ -219,6 +219,7 @@ function render() {
 }
 function paintSteps(view) {
   const p = P();
+  const steps = $('#steps');
   const warn = p ? countIssues().bad : 0;
   const items = [
     { v: 'venue', n: '◎', t: T('공연장 자료', 'Venue data') },
@@ -231,6 +232,8 @@ function paintSteps(view) {
     '<a class="step-pill' + (view === it.v ? ' on' : '') + '" href="#/' + it.v + '">' +
       '<span class="n">' + it.n + '</span>' + esc(it.t) +
       (warn && (it.v === 's3') ? '<span class="warn-dot"></span>' : '') + '</a>').join('');
+  /* 공연장 일정 가져오기는 공연이 정해지기 전 화면 — 단계 막대를 감춘다 */
+  steps.style.display = view === 'import' ? 'none' : '';
 }
 
 /* ── 메뉴 · 이 앱에 대해서 ─────────────────────────────── */
@@ -443,7 +446,7 @@ function venueDetailHTML(v) {
   return '<div class="card gold"><div class="row" style="align-items:flex-start;gap:10px">' +
       '<span class="pdot" style="--c:var(--stage);margin-top:6px"></span>' +
       '<div class="grow"><h3>' + esc(v.name) + '</h3>' +
-        '<p class="hint" style="margin-top:3px">' + esc([v.city, v.source === 'preset' ? T('확인된 목록', 'known list') : v.source === 'kopis' ? 'KOPIS' : T('검색 결과', 'search result')].filter(Boolean).join(' · ')) + '</p></div>' +
+        '<p class="hint" style="margin-top:3px">' + esc([v.city, v.hall, v.source === 'preset' ? T('확인된 목록', 'known list') : v.source === 'kopis' ? 'KOPIS' : T('검색 결과', 'search result')].filter(Boolean).join(' · ')) + '</p></div>' +
       (v.url ? '<a class="btn xs" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + T('홈페이지', 'Site') + '</a>' : '') + '</div>' +
 
     '<div style="border-top:1px solid var(--line2);margin:11px 0"></div>' +
@@ -1047,6 +1050,7 @@ function impCreate(o) {
   p.date = date;
   p.venue.name = venueName;
   p.venue.region = o.region || '';
+  p.venue.hall = o.hall || '';
   p.stage.venuePreset.name = venueName;
   if (o.kopis) p.kopis = o.kopis;
   DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
@@ -1061,17 +1065,27 @@ function impLinkVenue(p, o) {
   const name = String((p && p.venue.name) || o.venueName || '').trim();
   V.venueSpec = {};
   V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null;
-  V.venuePick = name ? { name: name, city: (p && p.venue.region) || o.region || '', url: o.venueUrl || '', source: 'calendar' } : null;
+  V.venuePick = name ? { name: name, city: (p && p.venue.region) || o.region || '', hall: (p && p.venue.hall) || o.hall || '', url: o.venueUrl || '', source: 'calendar' } : null;
   if (name) wacPushRecent(name);
+}
+/* 행사 표기가 '공연장 이름 + 홀'일 때 홀만 따로 — 공연장 제원 조회는 건물 이름으로 해야 한다 */
+function impHallText(eventVenue, venueName) {
+  const ev = String(eventVenue || '').trim(), vn = String(venueName || '').trim();
+  if (!ev || !vn || ev === vn) return '';
+  if (ev.indexOf(vn) === 0) return ev.slice(vn.length).trim();
+  const parts = ev.split(/\s+/).filter(Boolean);
+  return parts.length > 1 ? parts[parts.length - 1] : '';
 }
 function impPickEvent(i) {
   const s = impS();
   const e = (s.events || [])[Number(i)];
   if (!e) return;
   const v = s.venue || {};
+  const venueName = String(v.name || s.q || e.venue || '').trim();
   impCreate({
     title: e.title || '', date: e.date || '',
-    venueName: e.venue || v.name || s.q || '',
+    venueName: venueName,
+    hall: e.hall || impHallText(e.venue, venueName),
     region: v.city || '', venueUrl: v.url || ''
   });
 }
@@ -1081,7 +1095,7 @@ function impPickShow(i) {
   if (!e) return;
   impCreate({
     title: e.title || '', date: e.date || '',
-    venueName: e.venue || '', region: '', venueUrl: '',
+    venueName: e.venue || '', region: '', venueUrl: '', hall: e.hall || '',
     kopis: { id: e.id || '', detail: e.detail || '', hall: e.hall || '' }
   });
 }
@@ -1318,6 +1332,7 @@ function showHead(p) {
         '<input class="field mono" style="height:28px;width:auto;padding:0 8px;font-size:11px;background:var(--panel2)" type="date" value="' + esc(p.date) + '" onchange="pset(\'date\',this.value)" />' +
         '<input class="field" style="height:28px;width:auto;min-width:118px;max-width:210px;padding:0 8px;font-size:11px;background:var(--panel2)" value="' + esc(p.venue.name) + '" placeholder="' + T('공연장 — 전국 목록에서 찾기', 'Venue — search list') + '" data-wac="venue" data-wac-use="venue-meta" autocomplete="off" onchange="pset(\'venue.name\',this.value)" />' +
         (p.venue.name ? '<button class="btn xs" data-act="vopen">' + T('공연장 자료', 'Venue data') + '</button>' : '') +
+        (p.venue.hall ? '<span class="chip">' + esc(p.venue.hall) + '</span>' : '') +
         (kp.id ? '<a class="badge gold" style="height:22px;text-decoration:none" href="' + esc(kp.detail || ('https://kopis.or.kr/mob/db/pblprfrView.do?mt20Id=' + encodeURIComponent(kp.id))) + '" target="_blank" rel="noopener" title="' + T('KOPIS에서 이 공연 보기', 'This show on KOPIS') + '">KOPIS</a>' : '') +
         '<span class="note-line" id="saveFlag" style="opacity:.35;transition:opacity .2s">' + T('자동 저장', 'Auto-save') + '</span></div>' +
       (!p.title ? '<p class="note-line" style="margin-top:6px">' + T('공연명·공연장 이름 일부를 넣으면 KOPIS 공연 DB와 전국 공연장 목록에서 후보가 뜹니다.', 'Type part of a show or venue name to see candidates from the KOPIS show DB and the national venue list.') + '</p>' : '') +
