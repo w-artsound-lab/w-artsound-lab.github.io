@@ -373,6 +373,19 @@ details.fold .fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
 footer{margin-top:auto;padding:22px 14px 10px;text-align:center}
 footer .mk{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:rgba(241,184,70,.6);text-transform:uppercase}
 footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
+/* 라이트 테마 대비 보정 */
+[data-theme="light"] .kpi.ok b{color:#12813F}
+[data-theme="light"] .kpi.bad b{color:#C81E1E}
+[data-theme="light"] .kpi.warn b{color:#A26100}
+[data-theme="light"] .back{color:#0A1424}
+[data-theme="light"] .owner-warn{color:#8A5200;background:rgba(255,176,32,.2);border-color:rgba(190,120,0,.38)}
+[data-theme="light"] .risk-item{background:#FFF8EA}
+[data-theme="light"] .risk-item.bad{background:#FFF0F0}
+[data-theme="light"] .next{background:linear-gradient(145deg,rgba(241,184,70,.28),rgba(19,198,214,.12) 62%,rgba(255,255,255,.5))}
+[data-theme="light"] .next .dday{background:rgba(255,255,255,.8)}
+[data-theme="light"] .mt-chip{background:#fff}
+[data-theme="light"] .meet-idle{background:radial-gradient(80% 60% at 50% 30%,rgba(19,198,214,.12),transparent 70%),#EEF2F9}
+[data-theme="light"] .room-code{color:#A6700A}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1242,7 +1255,7 @@ async function impSearch(name) {
   let r = await apiPost('/api/venue-events', body);
   if (r && r.ok && r.events) {
     UI.impEvents = r.events;
-    UI.impVenue = r.venue || { name: q };
+    UI.impVenue = r.venue || { name: q, url: learned ? learned.url : '', source: learned ? 'preset' : '' };
     UI.impPicked = {};
   } else {
     const s = await apiPost('/api/venue-search', { q: q });
