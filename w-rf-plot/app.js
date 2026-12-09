@@ -318,6 +318,15 @@
     return '';
   }
 
+  /* 장비명에 브랜드가 이미 들어 있으면("Shure ULXD2") 카드에서 두 번 쓰지 않는다 */
+  function spModelOf(brand, gear) {
+    var g = String(gear || '').trim();
+    if (!brand || !g) return g;
+    var bl = String(brand).toLowerCase();
+    if (g.toLowerCase().indexOf(bl) === 0) return g.slice(String(brand).length).replace(/^[\s\-·]+/, '') || g;
+    return g;
+  }
+
   function spBrandShort(b) {
     var s = String(b || '').trim();
     if (!s) return '';
@@ -350,7 +359,7 @@
     if (!nm) nm = (kind === 'IEM' ? 'IEM ' : 'CH ') + (no != null ? no : idx + 1);
     return {
       id: 'sp-' + (p.id || 'p') + '-' + (kind === 'IEM' ? 'o' : 'i') + '-' + (no != null ? no : 'x' + idx),
-      brand: brand, model: gear, kind: kind, no: no, slot: kind,
+      brand: brand, model: spModelOf(brand, gear), kind: kind, no: no, slot: kind,
       name: nm, role: String((c && c.note) || '').trim(),
       freq: 0, group: '', ch: (no != null ? String(no) : ''),
       proto: 'W Sound Plot', ip: '',
