@@ -92,7 +92,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .home-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-logo{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0}
 .home-logo .lg-tx{min-width:0;display:block}
-.home-logo .lg-sub{display:block;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:-.01em;
+.home-logo .lg-sub{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:-.01em;
   margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-logo .mark{
   width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;
@@ -100,15 +100,15 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 }
 .home-logo .mark svg{width:34px;height:34px;display:block}
 .home-logo{min-width:0}
-.home-logo b{font-size:12.5px;letter-spacing:-.01em;color:var(--muted);font-weight:800;
+.home-logo b{font-size:14.5px;letter-spacing:-.01em;color:var(--text);font-weight:900;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-logo .mark{width:36px;height:36px;border-radius:11px}
 .home-logo .mark svg{width:27px;height:27px}
 .toggles{display:flex;gap:5px;flex:none}
 /* 사용 설명서 — W Sound Plot 과 같은 자리(앱명 옆)·같은 모양의 알약 */
-.brand-guide-btn{flex:none;margin-left:2px;padding:1px 7px;border-radius:999px;text-decoration:none;
+.brand-guide-btn{flex:none;margin-left:2px;padding:0 6px;border-radius:999px;text-decoration:none;
   border:1px solid var(--line);background:var(--panel2);color:var(--cyan2);
-  font-size:10px;font-weight:800;line-height:1.35;white-space:nowrap}
+  font-size:9.5px;font-weight:800;line-height:1.4;white-space:nowrap}
 [data-theme="light"] .brand-guide-btn{color:#0B7C96}
 .tgl{display:flex;align-items:center;gap:5px;min-height:30px;padding:0 8px;border-radius:999px;
   background:var(--panel);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--muted);font-family:var(--mono);letter-spacing:.03em}
@@ -529,9 +529,9 @@ body.display .exit-display{display:grid}
           <span class="wal-switch-ico">EN</span>
         </button>
         <button class="wal-switch" id="btnTheme" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
-          <span class="wal-switch-ico">☀️</span>
+          <span class="wal-switch-ico"></span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-          <span class="wal-switch-ico on">🌙</span>
+          <span class="wal-switch-ico on"></span>
         </button>
       </div>
     </div>
@@ -558,7 +558,7 @@ body.display .exit-display{display:grid}
 
     <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열면 자동으로 숨김 -->
     <button class="install-home" id="btnInstall" type="button">
-      <span class="ih-ico" aria-hidden="true">📲</span>
+      <span class="ih-ico" aria-hidden="true"></span>
       <span class="ih-t">
         <b data-i18n="installHome">홈 화면에 추가</b>
         <span data-i18n="installHomeSub">앱처럼 전체 화면으로 열립니다</span>
@@ -573,7 +573,7 @@ body.display .exit-display{display:grid}
 
     <div class="home-foot">
       <p id="footNote">소리를 내지 않습니다 · 화면 번쩍 + 진동만<br/>로그인·비밀번호 없이 방 코드만으로 입장</p>
-      <a href="guide.html" id="footGuide" data-i18n="guideLink">📖 사용 설명서 · 앱 소개</a>
+      <a href="guide.html" id="footGuide" data-i18n="guideLink"> 사용 설명서 · 앱 소개</a>
       <a href="https://w-artsound-lab.github.io/" id="footLink">W ArtSound Lab 프로젝트 대문 →</a>
     </div>
   </div>
@@ -587,7 +587,7 @@ body.display .exit-display{display:grid}
       <h2 id="rmName">공연</h2>
       <div class="code"><b id="rmCode">------</b><span class="dot" id="rmDot"></span><span id="rmOnline">1</span></div>
     </div>
-    <button class="icon-btn" id="btnBell" type="button" aria-label="백그라운드 알림" title="백그라운드 알림">🔕</button>
+    <button class="icon-btn" id="btnBell" type="button" aria-label="백그라운드 알림" title="백그라운드 알림"></button>
     <button class="icon-btn" id="btnShare" type="button" aria-label="초대">⤴</button>
     <button class="icon-btn" id="btnMenu" type="button" aria-label="메뉴">☰</button>
   </div>
@@ -601,7 +601,7 @@ body.display .exit-display{display:grid}
         <p class="bc-main" id="bcMain">대기 중</p>
         <div class="bc-sub" id="bcSub"></div>
       </div>
-      <button class="bc-ok hide" id="btnAck" type="button">✅ 확인 (OK)</button>
+      <button class="bc-ok hide" id="btnAck" type="button"> 확인 (OK)</button>
       <div class="bc-acked hide" id="bcAcked"></div>
     </div>
   </div>
@@ -610,7 +610,7 @@ body.display .exit-display{display:grid}
     <div class="phblock">
       <div class="phhead">
         <button class="ph-btn" id="btnPhraseList" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="phPanel">
-          <span class="ph-ico" aria-hidden="true">📋</span><b data-i18n="phBtn">자주 쓰는 문장</b>
+          <span class="ph-ico" aria-hidden="true"></span><b data-i18n="phBtn">자주 쓰는 문장</b>
           <span class="ph-n" id="phCount">10</span><span class="ph-cv" aria-hidden="true">▾</span>
         </button>
         <button class="ph-add" id="btnAddPhrase" type="button" aria-label="문구 추가">＋ <span data-i18n="addPhrase">문구</span></button>
@@ -620,7 +620,7 @@ body.display .exit-display{display:grid}
       </div>
       <div class="phpanel hide" id="phPanel" role="dialog" aria-label="자주 쓰는 문장 목록">
         <div class="ph-top">
-          <b id="phTitle"><i>📋</i> 자주 쓰는 문장 · 최근 10개</b>
+          <b id="phTitle"><i></i> 자주 쓰는 문장 · 최근 10개</b>
           <button class="ph-x" id="phClose" type="button" aria-label="닫기">✕</button>
         </div>
         <div class="ph-list" id="phList"></div>
@@ -635,13 +635,13 @@ body.display .exit-display{display:grid}
     <div class="sentline off" id="sentenceLine"></div>
     <div class="tools">
       <button class="chip scope on" id="btnScope" type="button">전체</button>
-      <button class="chip" id="btnVoice" type="button" data-i18n="voiceChip">🎤 받아쓰기</button>
-      <button class="chip" id="btnText" type="button" data-i18n="textChip">✍️ 직접</button>
-      <button class="chip" id="btnAttach" type="button">📎 사진·파일</button>
-      <button class="chip em" id="btnEm" type="button" data-i18n="emChip">⚠️ 비상</button>
-      <button class="chip" id="btnWake" type="button" data-i18n="wakeChip">💡 화면 유지</button>
-      <button class="chip" id="btnDisplay" type="button" data-i18n="displayChip">⛶ 크게</button>
-      <button class="chip" id="btnHist" type="button" data-i18n="histChip">🕘 기록</button>
+      <button class="chip" id="btnVoice" type="button" data-i18n="voiceChip"> 받아쓰기</button>
+      <button class="chip" id="btnText" type="button" data-i18n="textChip"> 직접</button>
+      <button class="chip" id="btnAttach" type="button"> 사진·파일</button>
+      <button class="chip em" id="btnEm" type="button" data-i18n="emChip"> 비상</button>
+      <button class="chip" id="btnWake" type="button" data-i18n="wakeChip"> 화면 유지</button>
+      <button class="chip" id="btnDisplay" type="button" data-i18n="displayChip"> 크게</button>
+      <button class="chip" id="btnHist" type="button" data-i18n="histChip"> 기록</button>
     </div>
   </div>
 </div>
@@ -658,7 +658,7 @@ body.display .exit-display{display:grid}
 <!-- 음성 인식 -->
 <div class="rec" id="recBox">
   <div class="box">
-    <div class="mic">🎤</div>
+    <div class="mic"></div>
     <p id="recTitle">듣는 중…</p>
     <div class="heard" id="recHeard"></div>
     <button class="btn sm" id="recStop" type="button">그만</button>
@@ -717,16 +717,16 @@ const I18N = {
   ko: {
     newRoom: '＋ 새 방 만들기', join: '입장',
     installHome: '홈 화면에 추가', installHomeSub: '앱처럼 전체 화면으로 열립니다',
-    guide: '사용 설명서', guideSub: '앱 소개 · 단계별 사용법 · 설치', guideLink: '📖 사용 설명서 · 앱 소개',
+    guide: '사용 설명서', guideSub: '앱 소개 · 단계별 사용법 · 설치', guideLink: ' 사용 설명서 · 앱 소개',
     heroSub: '말 대신 화면 한 번. 공연 중 시선은 무대에 두세요.',
     h1t: '<b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.',
     h2t: '<b>대상 → 동작 → 정도</b> 세 번이면 현장 문장 그대로 전송. 자주 쓰는 문장은 <b>1탭 추천</b>(전체 팬텀 빼주세요 · 사회자 등장 · 뮤트해 주세요)으로 바로.',
     h3t: '<b>받는 쪽은 초대형 글씨</b>로 확인. 소리 없이 화면이 번쩍이고 진동합니다.',
     target: '대상', action: '동작', amount: '정도',
     recent: '최근 방', select: '선택', mute: '뮤트',
-    voiceChip: '🎤 받아쓰기', textChip: '✍️ 직접', emChip: '⚠️ 비상', wakeChip: '💡 화면 유지', displayChip: '⛶ 크게', histChip: '🕘 기록',
+    voiceChip: ' 받아쓰기', textChip: ' 직접', emChip: ' 비상', wakeChip: ' 화면 유지', displayChip: ' 크게', histChip: ' 기록',
     standby: '대기 중', standbySub: '메시지가 오면 여기에 크게 표시됩니다.',
-    okBtn: '✅ 확인 (OK)', acked: '확인 완료',
+    okBtn: ' 확인 (OK)', acked: '확인 완료',
     waitingReply: '전송됨 · 회신 기다리는 중',
     sent: '보냈습니다', sendFail: '전송 실패 — 연결을 확인해 주세요',
     all: '전체', dmTo: '1:1', everyone: '전체 브로드캐스트',
@@ -772,19 +772,19 @@ const I18N = {
     roleFull: '역할은 최대 12개까지 추가할 수 있습니다',
     tagReq: '요청', tagEm: '비상', tagDm: '1:1', tagOk: '확인', tagNote: '메모',
     longPressRemove: '길게 눌러 고정 해제', pickStaff: '누구에게 보낼까요',
-    themeDark: '다크', themeLight: '라이트', help: '사용법', helpBody: '① 방을 만들고 코드를 공유합니다. ② 대상·동작·정도를 눌러 보냅니다. 화면이 크게 바뀌면 받는 사람은 ✅ 확인 한 번. ③ 폰을 무대 쪽 시야 모서리에 두고 [⛶ 크게]로 글씨를 최대한 키우세요.',
+    themeDark: '다크', themeLight: '라이트', help: '사용법', helpBody: '① 방을 만들고 코드를 공유합니다. ② 대상·동작·정도를 눌러 보냅니다. 화면이 크게 바뀌면 받는 사람은  확인 한 번. ③ 폰을 무대 쪽 시야 모서리에 두고 [ 크게]로 글씨를 최대한 키우세요.',
     ackDone: '확인을 보냈습니다',
     pushTitle: '백그라운드 알림', pushOnLabel: '알림 켜짐', pushOffLabel: '알림 꺼짐 · 눌러서 켜기',
     pushBlocked: '브라우저가 알림을 차단했습니다. 주소창 옆 설정에서 허용해 주세요',
     pushUnsupported: '이 브라우저는 백그라운드 알림을 지원하지 않습니다',
     pushIos: '아이폰은 홈 화면에 추가한 뒤 열어야 알림을 켤 수 있습니다',
-    pushTurnOn: '🔔 백그라운드 알림 켜기', pushTurnOff: '알림 끄기', pushTest: '🔔 테스트 알림 보내기',
+    pushTurnOn: ' 백그라운드 알림 켜기', pushTurnOff: '알림 끄기', pushTest: ' 테스트 알림 보내기',
     pushTestTitle: 'W Stage Talk 테스트 알림', pushTestBody: '백그라운드 알림이 정상 동작합니다.',
     pushNote: '브라우저·앱을 닫아도 새 메시지가 OS 알림으로 옵니다. 알림을 누르면 그 방이 바로 열립니다.',
     pushOnMsg: '백그라운드 알림을 켰습니다', pushOffMsg: '백그라운드 알림을 껐습니다',
     pushDenied: '알림 권한이 허용되지 않았습니다', pushFail: '알림을 켜지 못했습니다',
     iosTitle: '아이폰 백그라운드 알림', iosBody: '하단 공유(□↑) → ‘홈 화면에 추가’ 후 열어야 백그라운드 알림이 옵니다.',
-    attach: '📎 사진·파일', attachPhoto: '📷 사진', attachFile: '📎 파일', attachUploading: '올리는 중…',
+    attach: ' 사진·파일', attachPhoto: ' 사진', attachFile: ' 파일', attachUploading: '올리는 중…',
     attachTooBig: '파일은 2MB까지 보낼 수 있습니다', attachFail: '파일을 올리지 못했습니다',
     attachSave: '저장', attachView: '탭하면 크게', attachClose: '닫기', attachNew: '사진·파일 보내기',
     fileNo: '파일을 읽지 못했습니다'
@@ -792,16 +792,16 @@ const I18N = {
   en: {
     newRoom: '+ New room', join: 'Join',
     installHome: 'Add to Home Screen', installHomeSub: 'Opens full screen like an app',
-    guide: 'User guide', guideSub: 'Intro · step by step · install', guideLink: '📖 User guide · app intro',
+    guide: 'User guide', guideSub: 'Intro · step by step · install', guideLink: ' User guide · app intro',
     heroSub: 'One glance instead of a shout. Keep your eyes on the stage.',
     h1t: '<b>Create a room</b> for a 6-character code. Send it to the crew.',
     h2t: '<b>Target → Action → Amount</b>: three taps and the sentence sends as you say it. Frequent lines are one tap above.',
     h3t: '<b>Receivers see giant text</b>. Screen flashes and vibrates, with no sound.',
     target: 'Target', action: 'Action', amount: 'Amount', mute: 'Mute',
-    voiceChip: '🎤 Dictate', textChip: '✍️ Type', emChip: '⚠️ SOS', wakeChip: '💡 Wake', displayChip: '⛶ Big', histChip: '🕘 Log',
+    voiceChip: ' Dictate', textChip: ' Type', emChip: ' SOS', wakeChip: ' Wake', displayChip: ' Big', histChip: ' Log',
     recent: 'Recent rooms', select: 'Select',
     standby: 'Standing by', standbySub: 'Incoming messages appear here, big.',
-    okBtn: '✅ OK', acked: 'Acknowledged',
+    okBtn: ' OK', acked: 'Acknowledged',
     waitingReply: 'Sent · waiting for reply',
     sent: 'Sent', sendFail: 'Send failed — check connection',
     all: 'All', dmTo: '1:1', everyone: 'Broadcast to all',
@@ -847,19 +847,19 @@ const I18N = {
     roleFull: 'You can add up to 12 roles',
     tagReq: 'Request', tagEm: 'EMERGENCY', tagDm: '1:1', tagOk: 'OK', tagNote: 'Note',
     longPressRemove: 'Long-press to unpin', pickStaff: 'Send to whom?',
-    themeDark: 'Dark', themeLight: 'Light', help: 'How to', helpBody: '1) Create a room and share the code. 2) Tap target · action · amount. 3) Put the phone at the edge of your view and use [⛶ Big] for maximum size.',
+    themeDark: 'Dark', themeLight: 'Light', help: 'How to', helpBody: '1) Create a room and share the code. 2) Tap target · action · amount. 3) Put the phone at the edge of your view and use [ Big] for maximum size.',
     ackDone: 'Acknowledged',
     pushTitle: 'Background alerts', pushOnLabel: 'Alerts on', pushOffLabel: 'Alerts off · tap to turn on',
     pushBlocked: 'Notifications are blocked. Allow them in the address bar settings.',
     pushUnsupported: 'This browser cannot show background alerts',
     pushIos: 'On iPhone, add to Home Screen first, then turn alerts on',
-    pushTurnOn: '🔔 Turn on background alerts', pushTurnOff: 'Turn alerts off', pushTest: '🔔 Send a test alert',
+    pushTurnOn: ' Turn on background alerts', pushTurnOff: 'Turn alerts off', pushTest: ' Send a test alert',
     pushTestTitle: 'W Stage Talk test alert', pushTestBody: 'Background alerts are working.',
     pushNote: 'New messages arrive as OS notifications even when the browser is closed. Tap one to open that room.',
     pushOnMsg: 'Background alerts turned on', pushOffMsg: 'Background alerts turned off',
     pushDenied: 'Notification permission was not granted', pushFail: 'Could not turn alerts on',
     iosTitle: 'iPhone background alerts', iosBody: 'Tap Share (□↑) → “Add to Home Screen”, then open it to receive alerts.',
-    attach: '📎 Photo·File', attachPhoto: '📷 Photo', attachFile: '📎 File', attachUploading: 'Uploading…',
+    attach: ' Photo·File', attachPhoto: ' Photo', attachFile: ' File', attachUploading: 'Uploading…',
     attachTooBig: 'Files up to 2MB', attachFail: 'Could not upload the file',
     attachSave: 'Save', attachView: 'Tap to enlarge', attachClose: 'Close', attachNew: 'Send a photo or file',
     fileNo: 'Could not read the file'
@@ -1086,7 +1086,7 @@ $('#btnNew').addEventListener('click', () => {
   openSheet(T('createTitle'), `
     <div class="sheet-note">${LANG === 'ko' ? '공연 이름을 적으면 바로 6자리 코드가 만들어집니다.' : 'Name the show and a 6-character code is created right away.'}</div>
     <input class="field" id="newName" maxlength="60" placeholder="${esc(T('showNamePh'))}" />
-    <label class="btn ghost" id="plotFileCreate" style="justify-content:flex-start;border-style:dashed" for="plotFile">🎛️ ${esc(T('plotLoad'))} <span style="font-size:11px;color:var(--dim)">(${LANG === 'ko' ? '선택' : 'optional'})</span></label>
+    <label class="btn ghost" id="plotFileCreate" style="justify-content:flex-start;border-style:dashed" for="plotFile"> ${esc(T('plotLoad'))} <span style="font-size:11px;color:var(--dim)">(${LANG === 'ko' ? '선택' : 'optional'})</span></label>
     <div id="plotPickInfo" class="sheet-note hide"></div>
     <button class="btn primary" id="doCreate">${esc(T('make'))}</button>
   `, (b) => {
@@ -1396,7 +1396,7 @@ function renderDraft() {
   const line = $('#sentenceLine');
   if (line) {
     const sentence = d.action ? composeText(d) : '';
-    line.textContent = sentence ? '➜ ' + sentence : '';
+    line.textContent = sentence ? ' ' + sentence : '';
     line.classList.toggle('off', !sentence);
   }
   const sc = $('#btnScope');
@@ -1415,7 +1415,7 @@ function openTargetSheet() {
   const html = `
     <input class="field" id="tFilter" placeholder="${LANG === 'ko' ? '대상 검색' : 'Search target'}" autocomplete="off" />
     <div class="opt-grid" id="tGrid"></div>
-    <button class="opt wide plain" id="tCustom" type="button"><b>✍️ ${esc(T('direct'))}</b></button>
+    <button class="opt wide plain" id="tCustom" type="button"><b> ${esc(T('direct'))}</b></button>
   `;
   openSheet(T('pickTarget'), html, (b) => {
     const grid = $('#tGrid', b);
@@ -1445,8 +1445,8 @@ function openActionSheet() {
     <div class="sheet-note">${esc(state.draft.target ? trMap(EN_TARGET, state.draft.target) : (LANG === 'ko' ? '대상 없이' : 'No target'))}</div>
     <div class="opt-grid">
       ${ACTIONS.map((a, i) => `<button class="opt${a.cls ? ' ' + a.cls : ''}" data-i="${i}" type="button"><b>${esc(actionLabel(a))}</b>${(a.sub) ? `<span>${esc(LANG === 'en' ? (a.enSub || a.sub) : a.sub)}</span>` : ''}</button>`).join('')}
-      <button class="opt wide em" data-em="1" type="button"><b>🚨 ${esc(LANG === 'ko' ? PHANTOM_TEXT : 'Phantom off everywhere please')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
-      <button class="opt wide" data-phrase="1" type="button"><b>💬 ${LANG === 'ko' ? '큐 · 문장' : 'Cue · Line'}</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · 사회자 등장' : 'Standby · GO · MC on stage'}</span></button>
+      <button class="opt wide em" data-em="1" type="button"><b> ${esc(LANG === 'ko' ? PHANTOM_TEXT : 'Phantom off everywhere please')}</b><span>${LANG === 'ko' ? '누르면 바로 전체에 빨간 카드' : 'Sends a red alert right away'}</span></button>
+      <button class="opt wide" data-phrase="1" type="button"><b> ${LANG === 'ko' ? '큐 · 문장' : 'Cue · Line'}</b><span>${LANG === 'ko' ? '스탠바이 · 큐 GO · 사회자 등장' : 'Standby · GO · MC on stage'}</span></button>
     </div>`;
   openSheet(T('pickAction'), html, (b) => {
     $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
@@ -1484,7 +1484,7 @@ function openAmountSheet() {
   const showSrc = isUpDown(d.action);
   const srcs = showSrc ? sourceList() : [];
   const html = `
-    <div class="sheet-note">➜ <b id="amPreview" style="color:var(--cyan2);font-weight:900">${esc(composeText(d))}</b></div>
+    <div class="sheet-note"> <b id="amPreview" style="color:var(--cyan2);font-weight:900">${esc(composeText(d))}</b></div>
     ${showSrc ? `<div class="sheet-note" style="padding-bottom:0">${LANG === 'ko' ? '무엇을 (안 골라도 됨)' : 'What (optional)'}</div>
       <div class="srcrow" id="srcRow">
         <button class="src${d.src ? '' : ' on'}" data-src="" type="button">${LANG === 'ko' ? '소스 없음' : 'None'}</button>
@@ -1545,7 +1545,7 @@ function hidePreset(id) {
 }
 function presetLabel(p) { return p.text ? (LANG === 'en' ? (p.en || p.text) : p.text) : composeText(p.act); }
 function presetSub(p) {
-  if (p.em) return '🚨 ' + T('emergency');
+  if (p.em) return ' ' + T('emergency');
   if (p.act && p.act.action === '뮤트') return T('mute');
   if (p.act && /배터리/.test(p.act.action)) return LANG === 'ko' ? '배터리' : 'Battery';
   return LANG === 'ko' ? '기본' : 'Preset';
@@ -1574,19 +1574,19 @@ function renderQuickbar() {
   // 기본 추천(비상이 맨 앞) → 내 문구 → 자동 추천 조합
   const presetHtml = presets.map((p) => `
     <button class="qb preset${p.em ? ' em' : ''}${p.act && p.act.action === '뮤트' ? ' mute' : ''}" data-preset="${esc(p.id)}" type="button">
-      <b>${p.em ? '🚨 ' : ''}${esc(presetLabel(p))}</b>
+      <b>${p.em ? ' ' : ''}${esc(presetLabel(p))}</b>
       <span>${esc(presetSub(p))}</span>
     </button>`).join('');
   const heads = phrases.slice(0, 8).map((p, i) => `
     <button class="qb custom${p.kind === 'em' ? ' em' : ''}" data-p="${i}" type="button">
       <b>${esc(p.text)}</b>
-      <span class="qf"><em>${p.kind === 'em' ? '🚨 ' + esc(T('emergency')) : esc(T('myPhrase'))}</em><i class="x" aria-hidden="true">✕</i></span>
+      <span class="qf"><em>${p.kind === 'em' ? ' ' + esc(T('emergency')) : esc(T('myPhrase'))}</em><i class="x" aria-hidden="true">✕</i></span>
     </button>`).join('');
   const rest = state.quick.slice(0, 10).map((c, i) => {
     const pt = partsOf({ target: c.target, action: c.action, amount: c.amount });
     return `
     <button class="qb${c.action === '뮤트' ? ' mute' : ''}" data-i="${i}" type="button">
-      <b><span class="pin">★</span>${esc(pt.main || [c.action, c.amount].filter(Boolean).join(' '))}</b>
+      <b><span class="pin"></span>${esc(pt.main || [c.action, c.amount].filter(Boolean).join(' '))}</b>
       <span>${esc(pt.head || c.target || '')}</span>
     </button>`;
   }).join('');
@@ -1699,7 +1699,7 @@ function renderPhrasePanel() {
   state.phItems = items;
   $('#phCount').textContent = String(Math.min(10, items.length));
   const title = $('#phTitle');
-  if (title) title.innerHTML = `<i>📋</i> ${esc(T('phTitle'))}`;
+  if (title) title.innerHTML = `<i></i> ${esc(T('phTitle'))}`;
   if (!items.length) {
     list.innerHTML = `<div class="ph-item"><span class="ph-t">${esc(T('phEmpty'))}</span></div>`;
     return;
@@ -1774,7 +1774,7 @@ function openAddPhraseSheet() {
     <div class="sheet-note" style="margin-top:2px">${esc(T('msgKind'))}</div>
     <div class="opt-grid" id="phKindGrid">
       <button class="opt sel" data-k="req" type="button"><b>${esc(T('kindReq'))}</b><span>${esc(T('kindReqSub'))}</span></button>
-      <button class="opt em" data-k="em" type="button"><b>🚨 ${esc(T('emergency'))}</b><span>${esc(T('kindEmSub'))}</span></button>
+      <button class="opt em" data-k="em" type="button"><b> ${esc(T('emergency'))}</b><span>${esc(T('kindEmSub'))}</span></button>
     </div>
     <button class="btn primary" id="phSave" type="button">${esc(T('register'))}</button>
   `, (b) => {
@@ -1899,8 +1899,8 @@ function kindClass(m) {
 function kindTag(m) {
   if (!m) return '';
   if (m.ackedBy) return T('tagOk');
-  if (m.kind === 'em') return '⚠ ' + T('tagEm');
-  if (isMuteMsg(m)) return '🔇 ' + T('mute');
+  if (m.kind === 'em') return ' ' + T('tagEm');
+  if (isMuteMsg(m)) return ' ' + T('mute');
   if (m.kind === 'dm') return T('tagDm') + ' · ' + (m.toName || '');
   if (m.kind === 'ack') return T('tagOk');
   if (m.kind === 'note') return T('tagNote');
@@ -1956,7 +1956,7 @@ function renderBig(noFlash) {
     ackBtn.classList.add('hide');
     acked.classList.remove('hide');
     if (m.ackedBy) acked.textContent = '✓ ' + T('acked') + ' · ' + m.ackedBy + ' ' + clockOf(m.ackedAt);
-    else if (m.memberId === state.me.id) acked.textContent = m.pending ? '…' : (m.failed ? '⚠ ' + T('sendFail') : '✓ ' + T('sent') + ' · ' + T('waitingReply'));
+    else if (m.memberId === state.me.id) acked.textContent = m.pending ? '…' : (m.failed ? ' ' + T('sendFail') : '✓ ' + T('sent') + ' · ' + T('waitingReply'));
     else acked.textContent = '✓ ' + T('sent');
   }
   requestAnimationFrame(fitMain);
@@ -2084,7 +2084,7 @@ function updateBell() {
   if (!b) return;
   const on = pushOn && ('Notification' in window) && Notification.permission === 'granted' && PUSH_OK;
   b.classList.toggle('on', !!on);
-  b.textContent = on ? '🔔' : '🔕';
+  b.textContent = on ? '' : '';
   const label = pushStateLabel();
   b.setAttribute('aria-label', label);
   b.title = label;
@@ -2163,7 +2163,7 @@ function showPushHelp() {
 function openPushSheet() {
   const on = pushOn && Notification.permission === 'granted';
   openSheet(T('pushTitle'), `
-    <div class="sheet-note"><b style="color:var(--gold2)">${esc(on ? '🔔 ' + T('pushOnLabel') : '🔕 ' + pushStateLabel())}</b></div>
+    <div class="sheet-note"><b style="color:var(--gold2)">${esc(on ? ' ' + T('pushOnLabel') : ' ' + pushStateLabel())}</b></div>
     ${on ? `<button class="btn" id="pushTest" type="button">${esc(T('pushTest'))}</button>
             <button class="btn danger" id="pushOff" type="button">${esc(T('pushTurnOff'))}</button>`
         : `<button class="btn primary" id="pushOnBtn" type="button">${esc(T('pushTurnOn'))}</button>`}
@@ -2211,12 +2211,12 @@ async function autoPushSync() {
 /* 숨김 탭에서 온 새 메시지 → OS 알림 */
 function notifTitleOf(m) {
   const who = [m.from, m.role].filter(Boolean).join(' · ');
-  return (m.kind === 'em' ? '⚠️ ' : '') + (who || 'W Stage Talk');
+  return (m.kind === 'em' ? ' ' : '') + (who || 'W Stage Talk');
 }
 function notifBodyOf(m) {
   let body = m.text || [m.target, m.action, m.amount].filter(Boolean).join(' ');
   if (m.file) {
-    const label = isImg(m.file) ? '📷 ' + T('attachPhoto').replace(/^📷\s*/, '') : '📎 ' + (m.file.name || '');
+    const label = isImg(m.file) ? ' ' + T('attachPhoto').replace(/^\s*/, '') : ' ' + (m.file.name || '');
     const cap = (body && body !== m.file.name && body !== T('attachPhoto') && body !== T('attachFile')) ? body : '';
     body = label + (cap ? ' · ' + cap : '');
   }
@@ -2348,11 +2348,11 @@ function fmtSize(n) {
 }
 function docIcon(f) {
   const n = String((f && f.name) || '').toLowerCase(), m = String((f && f.mime) || '');
-  if (/pdf/.test(m) || /\.pdf$/.test(n)) return '📕';
-  if (/sheet|excel|csv/.test(m) || /\.(xlsx?|csv)$/.test(n)) return '📊';
-  if (/word|document/.test(m) || /\.(docx?)$/.test(n)) return '📄';
-  if (/image/.test(m)) return '🖼️';
-  return '📎';
+  if (/pdf/.test(m) || /\.pdf$/.test(n)) return '';
+  if (/sheet|excel|csv/.test(m) || /\.(xlsx?|csv)$/.test(n)) return '';
+  if (/word|document/.test(m) || /\.(docx?)$/.test(n)) return '';
+  if (/image/.test(m)) return '';
+  return '';
 }
 function renderFileInto(el, m) {
   if (!el) return;
@@ -2391,7 +2391,7 @@ function openAttViewer(f) {
     <img src="${esc(fileUrl(f))}" alt="${esc(f.name || '')}" />
     <div class="am-name">${esc(f.name || '')} · ${esc(fmtSize(f.size))}</div>
     <div class="am-bar">
-      <button class="btn primary" id="attSave" type="button">⬇ ${esc(T('attachSave'))}</button>
+      <button class="btn primary" id="attSave" type="button"> ${esc(T('attachSave'))}</button>
       <button class="btn" id="attClose" type="button">${esc(T('attachClose'))}</button>
     </div>`;
   el.addEventListener('click', (e) => { if (e.target === el) el.remove(); });
@@ -2504,7 +2504,7 @@ function setScope(v, name) {
 $('#btnScope').addEventListener('click', () => {
   const others = state.members.filter((m) => m.id !== state.me.id);
   const html = `
-    <button class="opt wide gray" id="scAll" type="button"><b>📢 ${esc(T('everyone'))}</b><span>${LANG === 'ko' ? '스태프 전원이 봅니다 (기본)' : 'Everyone sees it (default)'}</span></button>
+    <button class="opt wide gray" id="scAll" type="button"><b> ${esc(T('everyone'))}</b><span>${LANG === 'ko' ? '스태프 전원이 봅니다 (기본)' : 'Everyone sees it (default)'}</span></button>
     <div class="sheet-note" style="margin-top:6px">${esc(T('pickStaff'))}</div>
     ${others.length ? others.map((m) => `
       <button class="list-row" data-mid="${esc(m.id)}" type="button">
@@ -2546,9 +2546,9 @@ $('#btnEm').addEventListener('click', () => {
   const items = LANG === 'ko'
     ? [PHANTOM_TEXT, T('emFeedback'), '사회자 등장', T('emSound'), T('emStage'), T('emPower')]
     : ['Phantom off everywhere please', T('emFeedback'), T('emMc'), T('emSound'), T('emStage'), T('emPower')];
-  openSheet('⚠️ ' + T('emergency'), `
+  openSheet(' ' + T('emergency'), `
     <div class="sheet-note">${esc(T('emNote'))}</div>
-    ${items.map((x, i) => `<button class="opt wide em" data-i="${i}" type="button"><b>${i === 0 ? '🚨 ' : ''}${esc(x)}</b></button>`).join('')}
+    ${items.map((x, i) => `<button class="opt wide em" data-i="${i}" type="button"><b>${i === 0 ? ' ' : ''}${esc(x)}</b></button>`).join('')}
   `, (b) => {
     $$('.opt', b).forEach((o) => o.addEventListener('click', () => {
       closeSheet();
@@ -2685,7 +2685,7 @@ function syncInstallBtns() {
 }
 function installRowHtml() {
   if (isStandaloneApp()) return '';
-  return `<button class="list-row" id="mInstall" type="button"><span class="av" style="background:rgba(241,184,70,.16);color:var(--gold);border-color:rgba(241,184,70,.34)">📲</span><span class="r"><b>${esc(T('installHome'))}</b><span>${esc(T('installHomeSub'))}</span></span></button>`;
+  return `<button class="list-row" id="mInstall" type="button"><span class="av" style="background:rgba(241,184,70,.16);color:var(--gold);border-color:rgba(241,184,70,.34)"></span><span class="r"><b>${esc(T('installHome'))}</b><span>${esc(T('installHomeSub'))}</span></span></button>`;
 }
 function installGuide() {
   const ua = navigator.userAgent || '';
@@ -2699,7 +2699,7 @@ function installGuide() {
     items = [
       t('오른쪽 위 ⋮ (또는 공유 버튼)을 누릅니다.', 'Tap ⋮ (or the share button) at the top right.'),
       t('‘다른 브라우저로 열기’를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose “Open in another browser” (Chrome · Samsung Internet · Safari).'),
-      t('열린 브라우저에서 다시 ☰ 메뉴 → [📲 홈 화면에 추가]를 누릅니다.', 'In that browser, open ☰ menu → [📲 Add to Home Screen] again.')
+      t('열린 브라우저에서 다시 ☰ 메뉴 → [ 홈 화면에 추가]를 누릅니다.', 'In that browser, open ☰ menu → [ Add to Home Screen] again.')
     ];
   } else if (isIOS) {
     title = t('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad');
@@ -2718,7 +2718,7 @@ function installGuide() {
       t('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
     ];
   }
-  openSheet('📲 ' + title, `
+  openSheet(' ' + title, `
     <div class="sheet-note" style="margin-bottom:10px">${esc(sub)}</div>
     <div style="display:flex;flex-direction:column;gap:8px">
       ${items.map((s, i) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:13px;background:var(--panel);border:1px solid var(--line2)">
@@ -2744,18 +2744,18 @@ $('#btnInstall').addEventListener('click', installApp);
 
 $('#btnMenu').addEventListener('click', () => {
   openSheet(T('menu'), `
-    <button class="list-row" id="mShare" type="button"><span class="av">🔗</span><span class="r"><b>${esc(T('codeTitle'))}</b><span>${esc(state.room.code)}</span></span></button>
-    <button class="list-row" id="mPlot" type="button"><span class="av">🎛️</span><span class="r"><b>${esc(T('plotLoad'))}</b><span>${esc(T('plotNote'))}</span></span></button>
-    <button class="list-row" id="mStaff" type="button"><span class="av">👥</span><span class="r"><b>${esc(T('staff'))}</b><span>${state.members.length}${LANG === 'ko' ? '명' : ''}</span></span></button>
-    <button class="list-row" id="mHist" type="button"><span class="av">🕘</span><span class="r"><b>${esc(T('history'))}</b><span>${state.msgs.length}</span></span></button>
-    <button class="list-row" id="mHelp" type="button"><span class="av">❓</span><span class="r"><b>${esc(T('help'))}</b></span></button>
+    <button class="list-row" id="mShare" type="button"><span class="av"></span><span class="r"><b>${esc(T('codeTitle'))}</b><span>${esc(state.room.code)}</span></span></button>
+    <button class="list-row" id="mPlot" type="button"><span class="av"></span><span class="r"><b>${esc(T('plotLoad'))}</b><span>${esc(T('plotNote'))}</span></span></button>
+    <button class="list-row" id="mStaff" type="button"><span class="av"></span><span class="r"><b>${esc(T('staff'))}</b><span>${state.members.length}${LANG === 'ko' ? '명' : ''}</span></span></button>
+    <button class="list-row" id="mHist" type="button"><span class="av"></span><span class="r"><b>${esc(T('history'))}</b><span>${state.msgs.length}</span></span></button>
+    <button class="list-row" id="mHelp" type="button"><span class="av"></span><span class="r"><b>${esc(T('help'))}</b></span></button>
     <div style="display:flex;gap:7px;margin:2px 0 4px">
-      <button class="list-row" id="mTheme" type="button" style="flex:1"><span class="av">${THEME === 'dark' ? '🌙' : '☀️'}</span><span class="r"><b>${esc(THEME === 'dark' ? T('themeDark') : T('themeLight'))}</b><span>${LANG === 'ko' ? '눌러서 바꾸기' : 'tap to switch'}</span></span></button>
+      <button class="list-row" id="mTheme" type="button" style="flex:1"><span class="av">${THEME === 'dark' ? '' : ''}</span><span class="r"><b>${esc(THEME === 'dark' ? T('themeDark') : T('themeLight'))}</b><span>${LANG === 'ko' ? '눌러서 바꾸기' : 'tap to switch'}</span></span></button>
       <button class="list-row" id="mLang" type="button" style="flex:1"><span class="av">${LANG === 'ko' ? 'KR' : 'EN'}</span><span class="r"><b>${LANG === 'ko' ? '한국어' : 'English'}</b><span>${LANG === 'ko' ? 'KOR / EN' : 'KOR / EN'}</span></span></button>
     </div>
-    <a class="list-row" id="mGuide" href="guide.html" style="text-decoration:none;color:inherit"><span class="av">📖</span><span class="r"><b>${esc(T('guide'))}</b><span>${esc(T('guideSub'))}</span></span></a>
+    <a class="list-row" id="mGuide" href="guide.html" style="text-decoration:none;color:inherit"><span class="av"></span><span class="r"><b>${esc(T('guide'))}</b><span>${esc(T('guideSub'))}</span></span></a>
     ${installRowHtml()}
-    <button class="list-row" id="mLeave" type="button" style="border-color:rgba(255,77,77,.35)"><span class="av" style="background:rgba(255,77,77,.14);color:#FF8A8A">🚪</span><span class="r"><b style="color:#FF8A8A">${esc(T('leave'))}</b></span></button>
+    <button class="list-row" id="mLeave" type="button" style="border-color:rgba(255,77,77,.35)"><span class="av" style="background:rgba(255,77,77,.14);color:#FF8A8A"></span><span class="r"><b style="color:#FF8A8A">${esc(T('leave'))}</b></span></button>
   `, (b) => {
     $('#mShare', b).addEventListener('click', () => { closeSheet(); openShareSheet(); });
     $('#mPlot', b).addEventListener('click', openPlotSheet);
@@ -2810,7 +2810,7 @@ $('#btnHist').addEventListener('click', openHistorySheet);
 function openPlotSheet() {
   openSheet(T('plotLoad'), `
     <div class="sheet-note">${esc(T('plotNote'))}</div>
-    <button class="btn" id="pickFile" type="button">📂 ${esc(T('plotFile'))}</button>
+    <button class="btn" id="pickFile" type="button"> ${esc(T('plotFile'))}</button>
     <div class="link-box"><input id="plotUrlIn" placeholder="https://…/show.json" /><button class="btn sm" id="loadUrl" type="button">URL</button></div>
     <div class="sheet-note" id="plotStatus"></div>
   `, (b) => {

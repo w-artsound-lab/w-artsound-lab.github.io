@@ -73,12 +73,21 @@ h1,h2,h3,h4,p{margin:0}
 .top .ttl{flex:1;min-width:0}
 .top .ttl .tl{display:flex;align-items:center;gap:6px;min-width:0}
 .top .ttl .sl{display:flex;align-items:center;gap:5px;min-width:0;margin-top:1px}
-.top .ttl .sl .sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px}
+.top .ttl .sl .sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700;color:var(--dim)}
 .top .ttl .sl .brand-guide-btn{padding:0 6px;font-size:9.5px}
 @media (max-width:430px){
   .top{gap:7px;padding-left:10px;padding-right:10px}
-  .top .ttl b{font-size:13px}
+  .top .ttl b{font-size:14px}
   .top .bar-btn{min-width:32px;padding:0 8px}
+}
+/* PC(≥768px) — W Sound Plot 처럼 상단 메뉴·액션 바를 펼친다 */
+.desk-bar{display:none}
+@media (min-width:768px){
+  .top{flex-wrap:wrap;row-gap:8px}
+  .top .ttl{flex:1 1 auto}
+  .top .bar-btn[data-act="menu"]{display:none}
+  .desk-bar{display:flex;align-items:center;gap:6px;flex:1 0 100%;overflow-x:auto;padding:2px 0 0}
+  .desk-bar .btn{flex:0 0 auto;white-space:nowrap;min-height:34px;font-size:12.5px;width:auto;padding:0 12px}
 }
 .top .ttl .tl b{flex:0 1 auto;min-width:0}
 .top .ttl b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
@@ -96,6 +105,10 @@ h1,h2,h3,h4,p{margin:0}
 .bar-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
 .back{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
   background:var(--panel);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+
+/* ── 이모지 대신 쓰는 파트 컬러 도트 (프로 미니멀) ── */
+.pdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,var(--cyan));
+  margin-right:6px;vertical-align:1px;flex:none}
 
 /* ── 공통 토글 스위치 (W ArtSound Lab 규격 · BRAND-UI-GUIDE 5장) ── */
 .wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
@@ -564,11 +577,11 @@ const SKEY = 'wsm_state_v1';
 const SP_URL = 'https://w-artsound-lab.github.io/w-sound-plot/';
 
 const PARTS = [
-  { id:'stage', ko:'무대', en:'Stage', ic:'🎭', v:'--stage' },
-  { id:'sound', ko:'음향', en:'Sound', ic:'🔊', v:'--sound' },
-  { id:'light', ko:'조명', en:'Light', ic:'💡', v:'--light' },
-  { id:'video', ko:'영상', en:'Video', ic:'🎬', v:'--video' },
-  { id:'house', ko:'하우스/운영', en:'House', ic:'🏛️', v:'--house' }
+  { id:'stage', ko:'무대', en:'Stage', ic:'<i class="pdot" style="--c:var(--stage)"></i>', v:'--stage' },
+  { id:'sound', ko:'음향', en:'Sound', ic:'<i class="pdot" style="--c:var(--sound)"></i>', v:'--sound' },
+  { id:'light', ko:'조명', en:'Light', ic:'<i class="pdot" style="--c:var(--light)"></i>', v:'--light' },
+  { id:'video', ko:'영상', en:'Video', ic:'<i class="pdot" style="--c:var(--video)"></i>', v:'--video' },
+  { id:'house', ko:'하우스/운영', en:'House', ic:'<i class="pdot" style="--c:var(--house)"></i>', v:'--house' }
 ];
 const FIELDS = [
   { k:'req',      ko:'요청사항', en:'Requests' },
@@ -891,7 +904,7 @@ function afterRender(r) {
       UI.gating = roomToOpen;
       $('#app').innerHTML = topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: roomToOpen }) +
         '<div class="page"><div class="card flat" style="text-align:center;padding:26px 16px">' +
-        '<div style="font-size:24px;line-height:1">🔒</div>' +
+        '<div style="font-size:24px;line-height:1"></div>' +
         '<b style="display:block;margin-top:8px;font-size:13.5px;font-weight:900">' + T('참석 인증을 확인하고 있어요', 'Checking access') + '</b>' +
         '<p class="note-line" style="margin-top:6px">' + T('잠시만 기다려 주세요.', 'One moment.') + '</p>' +
         '</div></div>';
@@ -909,16 +922,25 @@ function topBar(o) {
   o = o || {};
   const lang = document.documentElement.lang || 'ko';
   const theme = document.documentElement.dataset.theme || 'dark';
-  /* 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — [아이콘][앱명/부제] [KOR|EN] [☀️|🌙] [☰] */
+  /* 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — [아이콘][앱명/부제] [KOR|EN] [|] [☰] */
   const left = o.back
     ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
     : '<a class="logo app-ico" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=3" width="36" height="36" alt="" /></a>';
   return '<div class="top">' + left +
     '<div class="ttl"><span class="tl"><b>' + esc(o.title || 'W Stage Meet') + '</b></span>' +
       '<span class="sl"><a class="brand-guide-btn" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a>' +
-      '<span class="sub">' + esc(o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab') + '</span></span></div>' +
+      '<span class="sub">' + esc((o.sub && o.sub.indexOf('by W ArtSound Lab') >= 0) ? o.sub : (o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab')) + '</span></span></div>' +
     walSwitch('lang', lang) + walSwitch('theme', theme) +
     '<button class="bar-btn" data-act="menu" aria-label="' + T('메뉴', 'Menu') + '" aria-haspopup="true">☰</button>' +
+    '<div class="desk-bar">' +
+      '<button class="btn primary" data-act="imp-venue">' + T('공연장 일정에서', 'Venue calendar') + '</button>' +
+      '<button class="btn" data-act="imp-show">' + T('공연명으로', 'Show name') + '</button>' +
+      '<button class="btn" data-act="new-show">' + T('새 공연', 'New show') + '</button>' +
+      '<button class="btn" data-act="go" data-v="#/meet">' + T('원격 회의', 'Remote') + '</button>' +
+      '<button class="btn" data-act="go" data-v="#/shows">' + T('공연 아카이브', 'Archive') + '</button>' +
+      '<button class="btn" data-act="profile">' + T('내 프로필', 'My profile') + '</button>' +
+      '<button class="btn" data-act="go" data-v="#/settings">' + T('설정 · 백업', 'Settings') + '</button>' +
+    '</div>' +
   '</div>';
 }
 
@@ -930,12 +952,12 @@ function topBar(o) {
    회의록 진행자, 파트 앱 전송의 보낸 사람으로 그대로 쓰인다.
    ═══════════════════════════════════════════════════════════════ */
 const ROLES = [
-  { id: 'stage', ko: '무대감독', en: 'Stage manager', ic: '🎭', part: 'stage' },
-  { id: 'sound', ko: '음향감독', en: 'Sound director', ic: '🔊', part: 'sound' },
-  { id: 'light', ko: '조명감독', en: 'Lighting director', ic: '💡', part: 'light' },
-  { id: 'video', ko: '영상감독', en: 'Video director', ic: '🎬', part: 'video' },
-  { id: 'house', ko: '하우스매니저', en: 'House manager', ic: '🏛️', part: 'house' },
-  { id: 'plan', ko: '기획/연출', en: 'Production', ic: '📋', part: '' }
+  { id: 'stage', ko: '무대감독', en: 'Stage manager', ic: '', part: 'stage' },
+  { id: 'sound', ko: '음향감독', en: 'Sound director', ic: '', part: 'sound' },
+  { id: 'light', ko: '조명감독', en: 'Lighting director', ic: '', part: 'light' },
+  { id: 'video', ko: '영상감독', en: 'Video director', ic: '', part: 'video' },
+  { id: 'house', ko: '하우스매니저', en: 'House manager', ic: '', part: 'house' },
+  { id: 'plan', ko: '기획/연출', en: 'Production', ic: '', part: '' }
 ];
 function myProfile() {
   if (!S.profile) S.profile = { name: S.myName || '', roles: [], host: false };
@@ -1016,7 +1038,7 @@ function meetDdayChip(s, withDetail) {
   const w = meetWhen(s);
   if (!w) return '';
   const label = String(w.label).indexOf('D+') === 0 ? T('회의 ', 'Meeting ') + w.label : w.label;
-  return '<span class="dd' + (w.hot ? ' hot' : '') + '">🕒 ' + esc(label) +
+  return '<span class="dd' + (w.hot ? ' hot' : '') + '"> ' + esc(label) +
     (withDetail ? '<span class="dt">· ' + esc(w.detail) + '</span>' : '') + '</span>';
 }
 
@@ -1086,9 +1108,9 @@ window.addEventListener('pagehide', function () { try { presStop(); } catch (e) 
    에 넣어 두고, W Sound Plot 이 열릴 때 그대로 가져간다(자동 전송).
    ═══════════════════════════════════════════════════════════════ */
 const PART_APPS = [
-  { part: 'sound', ko: '음향', en: 'Sound', ic: '🎚', app: 'W Sound Plot', url: SP_URL, ready: true },
-  { part: 'stage', ko: '무대', en: 'Stage', ic: '🎭', app: 'W Stage Plot', url: '', ready: false },
-  { part: 'light', ko: '조명', en: 'Light', ic: '💡', app: 'W Light Plot', url: '', ready: false }
+  { part: 'sound', ko: '음향', en: 'Sound', ic: '', app: 'W Sound Plot', url: SP_URL, ready: true },
+  { part: 'stage', ko: '무대', en: 'Stage', ic: '', app: 'W Stage Plot', url: '', ready: false },
+  { part: 'light', ko: '조명', en: 'Light', ic: '', app: 'W Light Plot', url: '', ready: false }
 ];
 const MEET_INBOX_KEY = 'wal_meet_inbox_v1';
 function hasPartContent(s, pid) {
@@ -1166,7 +1188,7 @@ function partSendCard(s) {
       '<div class="row" style="margin-top:6px">' +
         '<button class="btn xs" data-act="toggle-autosend" aria-pressed="' + (S.sendAuto ? 'true' : 'false') + '">' + (S.sendAuto ? '✓ ' : '') + T('자동 전송', 'Auto-send') + '</button>' +
         '<span class="grow"></span>' +
-        '<a class="btn xs" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none">🎚 ' + T('플롯 앱 열기', 'Open Plot') + '</a>' +
+        '<a class="btn xs" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none"> ' + T('플롯 앱 열기', 'Open Plot') + '</a>' +
       '</div>' +
     '</div>';
 }
@@ -1186,21 +1208,21 @@ function walSwitch(kind, value) {
   const dark = value !== 'light';
   return '<button class="wal-switch" type="button" role="switch" aria-checked="' + (dark ? 'true' : 'false') +
     '" data-act="theme" aria-label="' + T('라이트 / 다크', 'Light / Dark') + '" title="' + T('라이트 / 다크', 'Light / Dark') + '">' +
-    '<span class="wal-switch-ico' + (dark ? '' : ' on') + '">☀️</span>' +
+    '<span class="wal-switch-ico' + (dark ? '' : ' on') + '"></span>' +
     '<span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>' +
-    '<span class="wal-switch-ico' + (dark ? ' on' : '') + '">🌙</span></button>';
+    '<span class="wal-switch-ico' + (dark ? ' on' : '') + '"></span></button>';
 }
 function openMenuSheet() {
   const chip = profileChip();
   openSheet('<div class="grip"></div><h3>' + T('메뉴', 'Menu') + '</h3>' +
     '<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">' +
-      '<button class="btn" data-act="profile" style="justify-content:flex-start;text-align:left">👤 ' +
+      '<button class="btn" data-act="profile" style="justify-content:flex-start;text-align:left"> ' +
         T('내 직책 · 이름', 'My role & name') + (chip ? ' · ' + esc(chip) : '') + '</button>' +
-      '<a class="btn" href="guide.html" style="text-decoration:none;justify-content:flex-start">📖 ' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</a>' +
-      '<button class="btn" data-act="go" data-v="#/settings" style="justify-content:flex-start">⚙️ ' + T('설정 · 백업', 'Settings · backup') + '</button>' +
-      '<button class="btn" data-act="install" style="justify-content:flex-start">📲 ' + T('앱 설치', 'Install app') + '</button>' +
-      '<a class="btn" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start">🎚 W Sound Plot — ' + T('사운드 디자인', 'Sound design') + '</a>' +
-      '<a class="btn" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start">🏠 W ArtSound Lab</a>' +
+      '<a class="btn" href="guide.html" style="text-decoration:none;justify-content:flex-start"> ' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</a>' +
+      '<button class="btn" data-act="go" data-v="#/settings" style="justify-content:flex-start"> ' + T('설정 · 백업', 'Settings · backup') + '</button>' +
+      '<button class="btn" data-act="install" style="justify-content:flex-start"> ' + T('앱 설치', 'Install app') + '</button>' +
+      '<a class="btn" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start"> W Sound Plot — ' + T('사운드 디자인', 'Sound design') + '</a>' +
+      '<a class="btn" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start"> W ArtSound Lab</a>' +
     '</div>' +
     '<button class="close" data-act="close-sheet" style="margin-top:12px">' + T('닫기', 'Close') + '</button>');
 }
@@ -1247,7 +1269,7 @@ function openProfileSheet(opts) {
    · 방을 처음 여는 사람 = 주최자. 4자리 PIN 이 자동으로 생긴다.
    · 초대 링크(?pin=)로 들어오거나 PIN 을 넣으면 이 기기가 참석자로 기록되고,
      다음부터는 PIN 없이 들어온다.
-   · 주최자가 [🔒 신규 입장 마감]을 켜면 참석자였던 기기만 다시 들어온다.
+   · 주최자가 [ 신규 입장 마감]을 켜면 참석자였던 기기만 다시 들어온다.
    ═══════════════════════════════════════════════════════════════ */
 function apiJSON(path, body) {
   return fetch(API + path, {
@@ -1280,7 +1302,7 @@ async function gateRoom(room, pinFromLink) {
 }
 function openPinModal(code, prefill) {
   const pin = roomPin(code);
-  openModal('<h3>🔒 ' + T('회의실 참석 인증', 'Room access') + '</h3>' +
+  openModal('<h3> ' + T('회의실 참석 인증', 'Room access') + '</h3>' +
     '<p class="sub">' + T('참석했던 사람만 들어올 수 있는 방입니다. 주최자에게 받은 4자리 PIN 을 넣어 주세요. 한 번 들어오면 이 기기에서는 다시 묻지 않습니다.', 'This room is for people who were invited. Enter the 4-digit PIN from the host — this device remembers it.') + '</p>' +
     '<div class="room-code" style="margin:2px 0 12px">' + esc(code) + '</div>' +
     '<label class="lbl">' + T('4자리 PIN', '4-digit PIN') + '</label>' +
@@ -1291,7 +1313,7 @@ function openPinModal(code, prefill) {
   setTimeout(function () { const el = document.getElementById('pinIn'); if (el) { try { el.focus(); } catch (e) {} } }, 140);
 }
 function openLockedModal(code) {
-  openModal('<h3>🔒 ' + T('신규 입장이 마감됐어요', 'Closed to new arrivals') + '</h3>' +
+  openModal('<h3> ' + T('신규 입장이 마감됐어요', 'Closed to new arrivals') + '</h3>' +
     '<p class="sub">' + T('주최자가 이 방의 신규 입장을 마감했습니다. 이미 참석했던 기기만 다시 들어올 수 있습니다. 다시 들어와야 하면 주최자에게 열어 달라고 해 주세요.', 'The host has closed this room to new arrivals. Only devices that already attended can rejoin — ask the host to open it again.') + '</p>' +
     '<div class="room-code" style="margin:2px 0 4px">' + esc(code) + '</div>' +
     '<div class="foot"><button class="btn sm" data-act="close-modal">' + T('닫기', 'Close') + '</button></div>');
@@ -1348,11 +1370,11 @@ async function roomGatePaint(room) {
     return;
   }
   box.innerHTML = '<div class="card flat" style="border-color:rgba(255,176,32,.34)">' +
-    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + (j.locked ? '🔒 ' + T('신규 입장 마감', 'Closed to new arrivals') : '🔒 ' + T('참석 인증이 필요합니다', 'Attendance check required')) + '</b></div>' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + (j.locked ? ' ' + T('신규 입장 마감', 'Closed to new arrivals') : ' ' + T('참석 인증이 필요합니다', 'Attendance check required')) + '</b></div>' +
     '<p class="note-line" style="margin-top:5px">' + (j.locked
       ? T('주최자가 신규 입장을 마감했습니다. 참석했던 기기에서만 들어올 수 있습니다.', 'The host closed this room — only devices that already attended can rejoin.')
       : T('이 방은 참석했던 사람만 들어올 수 있습니다. 4자리 PIN 으로 인증해 주세요.', 'Only people who attended can enter. Verify with the 4-digit PIN.')) + '</p>' +
-    (j.locked ? '' : '<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(room) + '">🔑 ' + T('PIN 으로 입장', 'Enter with PIN') + '</button></div>') +
+    (j.locked ? '' : '<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(room) + '"> ' + T('PIN 으로 입장', 'Enter with PIN') + '</button></div>') +
     '</div>';
 }
 /* 주최자 회의실 잠금 카드 */
@@ -1360,9 +1382,9 @@ function hostRoomCard(room) {
   if (!isRoomHost(room)) return '';
   const r = S.rooms[room] || {};
   return '<div class="card flat">' +
-    '<div class="row"><b style="font-size:12.5px;font-weight:900">🔒 ' + T('회의실 잠금', 'Room access') + '</b><span class="grow"></span>' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900"> ' + T('회의실 잠금', 'Room access') + '</b><span class="grow"></span>' +
       '<button class="btn xs ' + (r.locked ? 'danger' : '') + '" data-act="room-lock" data-v="' + esc(room) + '" aria-pressed="' + (r.locked ? 'true' : 'false') + '">' +
-        (r.locked ? '🔒 ' + T('신규 입장 마감', 'Closed to new') : '🔓 ' + T('신규 입장 열림', 'Open to new')) + '</button></div>' +
+        (r.locked ? ' ' + T('신규 입장 마감', 'Closed to new') : ' ' + T('신규 입장 열림', 'Open to new')) + '</button></div>' +
     '<div class="row" style="margin-top:9px"><span class="lbl" style="margin:0">PIN</span>' +
       '<span class="room-code" style="font-size:16px;letter-spacing:.3em">' + esc(r.pin || '····') + '</span><span class="grow"></span>' +
       '<button class="btn xs" data-act="room-pin" data-v="' + esc(room) + '">' + T('PIN 새로', 'New PIN') + '</button></div>' +
@@ -1387,18 +1409,18 @@ function viewHome() {
       '<p>' + T('공연장 일정을 불러와 공연별 회의록을 만들고, 무대·음향·조명·영상·하우스가 함께 확인하는 당일 크로스체크까지 한곳에서.', 'Pull the venue calendar in, keep one meeting record per show, and let stage · sound · light · video · house check the day together.') + '</p>' +
     '</section>' +
     '<button class="me" data-act="profile">' +
-      '<span class="av">👤</span>' +
+      '<span class="av"></span>' +
       '<span class="tx"><b>' + (profileName() ? esc(profileName()) + (isHost() ? '<span class="host">' + T('주최자', 'HOST') + '</span>' : '') : T('내 직책 · 이름을 넣어 주세요', 'Add your role and name')) + '</b>' +
         '<span>' + esc(profileRoleText()) + '</span></span>' +
       '<span class="go">›</span>' +
     '</button>' +
     '<div class="acts">' +
       /* 두 가지 불러오기 — 같은 크기·같은 비중으로 나란히 (공연장 / 공연명) */
-      '<button class="btn primary" data-act="imp-venue" style="min-height:64px"><span class="ic">📅</span><span class="wrap2"><span>' + T('공연장 일정에서', 'From venue calendar') + '</span><span class="sub">' + T('공연장 이름만 넣으면', 'Just the venue name') + '</span></span></button>' +
-      '<button class="btn primary" data-act="imp-show" style="min-height:64px"><span class="ic">🎭</span><span class="wrap2"><span>' + T('공연명으로', 'By show name') + '</span><span class="sub">' + T('KOPIS 제목으로 찾기', 'Search KOPIS titles') + '</span></span></button>' +
-      '<button class="btn" data-act="new-show"><span class="ic">✚</span>' + T('새 공연', 'New show') + '</button>' +
-      '<button class="btn" data-act="go" data-v="#/meet"><span class="ic">🎧</span>' + T('원격 회의', 'Remote meeting') + '</button>' +
-      '<a class="btn span2" href="guide.html" style="text-decoration:none;justify-content:center"><span class="ic">📖</span><span class="wrap2"><span style="text-align:center">' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</span><span class="sub" style="font-size:10.5px;font-weight:700;opacity:.72;margin-top:3px">' + T('일정 → 회의 → 크로스체크 → 아카이브, 단계별로', 'Calendar → meeting → crosscheck → archive, step by step') + '</span></span></a>' +
+      '<button class="btn primary" data-act="imp-venue" style="min-height:64px"><span class="ic"></span><span class="wrap2"><span>' + T('공연장 일정에서', 'From venue calendar') + '</span><span class="sub">' + T('공연장 이름만 넣으면', 'Just the venue name') + '</span></span></button>' +
+      '<button class="btn primary" data-act="imp-show" style="min-height:64px"><span class="ic"></span><span class="wrap2"><span>' + T('공연명으로', 'By show name') + '</span><span class="sub">' + T('KOPIS 제목으로 찾기', 'Search KOPIS titles') + '</span></span></button>' +
+      '<button class="btn" data-act="new-show"><span class="ic"></span>' + T('새 공연', 'New show') + '</button>' +
+      '<button class="btn" data-act="go" data-v="#/meet"><span class="ic"></span>' + T('원격 회의', 'Remote meeting') + '</button>' +
+      '<a class="btn span2" href="guide.html" style="text-decoration:none;justify-content:center"><span class="ic"></span><span class="wrap2"><span style="text-align:center">' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</span><span class="sub" style="font-size:10.5px;font-weight:700;opacity:.72;margin-top:3px">' + T('일정 → 회의 → 크로스체크 → 아카이브, 단계별로', 'Calendar → meeting → crosscheck → archive, step by step') + '</span></span></a>' +
     '</div>' +
     (upcoming
       ? '<button class="next" data-act="go" data-v="#/show/' + encodeURIComponent(upcoming.id) + '">' +
@@ -1442,7 +1464,7 @@ function showCard(s) {
   }).join('');
   return '<div class="show-card" data-act="go" data-v="#/show/' + encodeURIComponent(s.id) + '">' +
     '<div class="h"><b>' + esc(s.title || T('(제목 없음)', '(untitled)')) + '</b>' +
-      (isHost() ? '<button class="del" type="button" data-act="del-show" data-id="' + s.id + '" aria-label="' + T('이 일정 삭제', 'Delete this show') + '" title="' + T('주최자 · 일정 삭제', 'Host · delete') + '">🗑</button>' : '') +
+      (isHost() ? '<button class="del" type="button" data-act="del-show" data-id="' + s.id + '" aria-label="' + T('이 일정 삭제', 'Delete this show') + '" title="' + T('주최자 · 일정 삭제', 'Host · delete') + '"></button>' : '') +
     '</div>' +
     '<div class="m">' + esc(fmtDate(s.date, true)) + '<span class="sep">·</span>' + esc(s.time || T('시간 확인 필요', 'time TBC')) + (s.venue ? '<span class="sep">·</span>' + esc(s.venue) : '') + '</div>' +
     '<div class="m">' + statusBadge(s) +
@@ -1477,7 +1499,7 @@ function viewShows() {
   return topBar({ back: true, title: T('공연 아카이브', 'Show archive'), sub: T('회의록 · 크로스체크 · 자료', 'Minutes · crosscheck · files') }) +
   '<div class="page">' +
     '<div class="search-box"><input class="field" id="q" placeholder="' + T('공연명 · 공연장 검색', 'Search show or venue') + '" value="' + esc(UI.q) + '" data-act="q" />' +
-      '<button class="btn primary" data-act="new-show">✚</button></div>' +
+      '<button class="btn primary" data-act="new-show"></button></div>' +
     '<div class="venues">' + chips.map(c => '<button class="chip ' + (UI.filter === c[0] ? 'on' : '') + '" data-act="filter" data-v="' + c[0] + '">' + c[1] + ' <span class="n">' + c[2] + '</span></button>').join('') + '</div>' +
     (list.length ? list.map(showCard).join('') : '<div class="empty"><b>' + T('해당하는 공연이 없어요', 'Nothing here') + '</b>' + T('일정에서 가져오거나 새 공연을 만들어 보세요.', 'Import from a calendar or create a show.') + '</div>') +
   '</div>' +
@@ -1520,21 +1542,21 @@ function viewShow(id, tab) {
         '</div>' : '') +
   '</div>' +
   '<div class="show-tools">' +
-    '<button class="btn sm primary" data-act="meet-open" data-id="' + s.id + '">🎧 ' + T('원격 회의', 'Remote') + '</button>' +
-    '<button class="btn sm" data-act="edit-show" data-id="' + s.id + '">🖊 ' + T('공연 정보', 'Details') + '</button>' +
+    '<button class="btn sm primary" data-act="meet-open" data-id="' + s.id + '"> ' + T('원격 회의', 'Remote') + '</button>' +
+    '<button class="btn sm" data-act="edit-show" data-id="' + s.id + '"> ' + T('공연 정보', 'Details') + '</button>' +
     (locked ? '' : '<button class="btn sm" data-act="export-menu" data-id="' + s.id + '">⤓ ' + T('내보내기', 'Export') + '</button>') +
-    '<button class="btn sm" data-act="to-plot" data-id="' + s.id + '">🎚 W Sound Plot</button>' +
-    '<button class="btn sm" data-act="toggle-archive" data-id="' + s.id + '">' + (s.archived ? '↩ ' + T('아카이브 해제', 'Unarchive') : '🗄 ' + T('아카이브', 'Archive')) + '</button>' +
+    '<button class="btn sm" data-act="to-plot" data-id="' + s.id + '"> W Sound Plot</button>' +
+    '<button class="btn sm" data-act="toggle-archive" data-id="' + s.id + '">' + (s.archived ? '↩ ' + T('아카이브 해제', 'Unarchive') : ' ' + T('아카이브', 'Archive')) + '</button>' +
   '</div>' +
   (locked || checking
     ? '<div class="page" style="padding-top:14px"><div class="card" style="text-align:center;padding:24px 16px">' +
-        '<div style="font-size:26px;line-height:1">🔒</div>' +
+        '<div style="font-size:26px;line-height:1"></div>' +
         '<b style="display:block;margin-top:8px;font-size:14px;font-weight:900">' +
           (checking ? T('참석 인증을 확인하고 있어요', 'Checking attendance') : T('이 회의록은 참석한 사람만 볼 수 있어요', 'Only attendees can open these minutes')) + '</b>' +
         '<p class="note-line" style="margin-top:6px">' +
           (checking ? T('잠시만 기다려 주세요.', 'One moment.')
                     : T('요청·반입·주의·결정, 크로스체크, 녹음과 전사 파일은 이 회의에 참석 인증한 기기에서만 열립니다. 4자리 PIN 으로 인증해 주세요.', 'Requests, gear, risks, decisions, the crosscheck and the recording & transcript open only on devices verified for this meeting. Enter the 4-digit PIN.')) + '</p>' +
-        (locked ? '<div class="row" style="margin-top:12px;justify-content:center"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(s.room) + '">🔑 ' + T('PIN 으로 인증하고 열기', 'Verify with PIN') + '</button></div>' : '') +
+        (locked ? '<div class="row" style="margin-top:12px;justify-content:center"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(s.room) + '"> ' + T('PIN 으로 인증하고 열기', 'Verify with PIN') + '</button></div>' : '') +
       '</div></div>'
     : '') +
   '<div class="tabs"' + (locked || checking ? ' style="display:none"' : '') + '>' + tabs.map(t => '<button class="tab ' + (tab === t.id ? 'on' : '') + '" data-act="tab" data-v="' + t.id + '" data-id="' + s.id + '">' +
@@ -1543,8 +1565,8 @@ function viewShow(id, tab) {
     (tab === 'all' ? viewAllParts(s) : viewPart(s, tab)) +
     '<div class="row" style="margin-top:4px">' +
       (isHost()
-        ? '<button class="btn sm ghost" data-act="del-show" data-id="' + s.id + '" style="color:var(--dim)">🗑 ' + T('이 공연 삭제', 'Delete show') + '</button>'
-        : '<span class="note-line" style="font-size:10.5px">🔒 ' + T('일정 삭제는 주최자만 할 수 있습니다', 'Only the host can delete a show') + '</span>') +
+        ? '<button class="btn sm ghost" data-act="del-show" data-id="' + s.id + '" style="color:var(--dim)"> ' + T('이 공연 삭제', 'Delete show') + '</button>'
+        : '<span class="note-line" style="font-size:10.5px"> ' + T('일정 삭제는 주최자만 할 수 있습니다', 'Only the host can delete a show') + '</span>') +
       '<span class="grow"></span>' +
       '<span style="font-family:var(--mono);font-size:10px;color:var(--dim)">' + T('수정 ', 'edited ') + new Date(s.updatedAt || Date.now()).toLocaleDateString('ko-KR') + '</span>' +
     '</div>' +
@@ -1600,7 +1622,7 @@ function viewAllParts(s) {
         '</div>').join('') + '</div>'
     : (st.t ? '<div class="card flat" style="text-align:center;color:#7CE3A4;font-size:12.5px;font-weight:800">✓ ' + T('모든 크로스체크 항목이 확인됐습니다', 'Every crosscheck item is checked') + '</div>'
             : '<div class="empty">' + T('아직 크로스체크 항목이 없어요. 파트 탭에서 표준 템플릿을 불러와 보세요.', 'No crosscheck items yet — load the standard template in a part tab.') + '</div>')) +
-  (emptyParts.length ? '<div class="card flat" style="border-color:rgba(255,176,32,.3);color:#FFC861;font-size:11.5px;line-height:1.6;font-weight:700">⚠ ' +
+  (emptyParts.length ? '<div class="card flat" style="border-color:rgba(255,176,32,.3);color:#FFC861;font-size:11.5px;line-height:1.6;font-weight:700"> ' +
     T('크로스체크가 비어 있는 파트: ', 'Parts with no checks: ') + emptyParts.map(p => (EN() ? p.en : p.ko)).join(' · ') + '</div>' : '') +
   '<div class="sec-t"><h2>' + T('파트 요약', 'PART SUMMARY') + '</h2><span class="line"></span></div>' +
   PARTS.map(p => {
@@ -1619,8 +1641,8 @@ function viewAllParts(s) {
       ) + '</div></div>';
   }).join('') +
   '<div class="row" style="margin-top:2px">' +
-    '<button class="btn sm" data-act="template-all" data-id="' + s.id + '">✚ ' + T('표준 체크리스트 채우기', 'Fill standard checklist') + '</button>' +
-    '<button class="btn sm" data-act="copy-text" data-id="' + s.id + '">📋 ' + T('텍스트 복사', 'Copy text') + '</button>' +
+    '<button class="btn sm" data-act="template-all" data-id="' + s.id + '"> ' + T('표준 체크리스트 채우기', 'Fill standard checklist') + '</button>' +
+    '<button class="btn sm" data-act="copy-text" data-id="' + s.id + '"> ' + T('텍스트 복사', 'Copy text') + '</button>' +
   '</div>';
 }
 
@@ -1639,7 +1661,7 @@ function viewPart(s, pid) {
     FIELDS.map(f => fieldBlock(s, pid, f)).join('') +
     checkBlock(s, pid, p) +
     '<div class="row" style="margin-top:2px">' +
-      '<button class="btn sm" data-act="sound-plot-part" data-id="' + s.id + '" data-v="' + pid + '">🎚 ' + T('이 파트를 플롯으로', 'Send this part to Plot') + '</button>' +
+      '<button class="btn sm" data-act="sound-plot-part" data-id="' + s.id + '" data-v="' + pid + '"> ' + T('이 파트를 플롯으로', 'Send this part to Plot') + '</button>' +
     '</div>';
 }
 function fieldBlock(s, pid, f) {
@@ -1684,7 +1706,7 @@ function checkBlock(s, pid, p) {
     }).join('') + '</div>' +
     '<div class="bb"><div class="add-row"><input data-addchk="1" data-p="' + pid + '" placeholder="＋ ' + T('확인 항목 추가', 'add a check') + '" />' +
       '<button class="btn xs" data-act="add-chk" data-p="' + pid + '">' + T('추가', 'Add') + '</button></div></div>' +
-    (arr.length ? '' : '<div class="bb"><button class="btn xs" data-act="template" data-p="' + pid + '">✚ ' + T('표준 항목 불러오기', 'Load standard items') + '</button></div>') +
+    (arr.length ? '' : '<div class="bb"><button class="btn xs" data-act="template" data-p="' + pid + '"> ' + T('표준 항목 불러오기', 'Load standard items') + '</button></div>') +
   '</div>';
 }
 
@@ -1815,7 +1837,7 @@ function showText(s) {
     });
     if (pp.checks.length) {
       L.push('· ' + T('당일 크로스체크', 'Day-of crosscheck'));
-      pp.checks.forEach(c => L.push('   ' + (c.done ? '☑' : '☐') + ' ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
+      pp.checks.forEach(c => L.push('   ' + (c.done ? '' : '') + ' ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
     }
   });
   const st = showStats(s);
@@ -1859,13 +1881,13 @@ function exportMenu(s) {
     '<div class="grip"></div><h3>' + T('내보내기', 'Export') + '</h3>' +
     '<p class="sub">' + esc(s.title || '') + '</p>' +
     '<div style="display:flex;flex-direction:column;gap:8px">' +
-      '<button class="btn" data-act="copy-text" data-id="' + s.id + '">📋 ' + T('회의록 텍스트 복사', 'Copy minutes as text') + '</button>' +
+      '<button class="btn" data-act="copy-text" data-id="' + s.id + '"> ' + T('회의록 텍스트 복사', 'Copy minutes as text') + '</button>' +
       '<button class="btn" data-act="dl-text" data-id="' + s.id + '">⤓ ' + T('텍스트 파일(.txt) 저장', 'Save as .txt') + '</button>' +
-      (recOf(s) ? '<button class="btn" data-act="rec-dl-orig" data-id="' + s.id + '">🎙 ' + T('전사 원본(.txt)', 'Transcript (.txt)') + '</button>' +
-        '<button class="btn" data-act="rec-dl-sum" data-id="' + s.id + '">📝 ' + T('회의 요약본(.txt)', 'Meeting summary (.txt)') + '</button>' +
-        (recOf(s).key ? '<button class="btn" data-act="rec-dl-audio" data-id="' + s.id + '">🎧 ' + T('회의 오디오 저장', 'Save meeting audio') + '</button>' : '') : '') +
+      (recOf(s) ? '<button class="btn" data-act="rec-dl-orig" data-id="' + s.id + '"> ' + T('전사 원본(.txt)', 'Transcript (.txt)') + '</button>' +
+        '<button class="btn" data-act="rec-dl-sum" data-id="' + s.id + '"> ' + T('회의 요약본(.txt)', 'Meeting summary (.txt)') + '</button>' +
+        (recOf(s).key ? '<button class="btn" data-act="rec-dl-audio" data-id="' + s.id + '"> ' + T('회의 오디오 저장', 'Save meeting audio') + '</button>' : '') : '') +
       '<button class="btn" data-act="dl-json" data-id="' + s.id + '">⤓ ' + T('이 공연 JSON 저장', 'Save this show as JSON') + '</button>' +
-      '<button class="btn" data-act="dl-all" data-id="' + s.id + '">🗄 ' + T('전체 백업 (모든 공연 JSON)', 'Full backup (all shows)') + '</button>' +
+      '<button class="btn" data-act="dl-all" data-id="' + s.id + '"> ' + T('전체 백업 (모든 공연 JSON)', 'Full backup (all shows)') + '</button>' +
     '</div>' +
     '<div style="margin-top:14px"><b style="font-size:12.5px;font-weight:900">' + T('파트 앱으로', 'To part apps') + '</b>' +
       PART_APPS.map(a => '<div class="app-row"><span class="ic">' + a.ic + '</span><span class="tx"><b>' + esc(T(a.ko, a.en)) + ' → ' + a.app + '</b>' +
@@ -1925,7 +1947,7 @@ function toPlot(s, onlyPart) {
       '<li>' + T('플롯 앱에서 <b>공연 불러오기(JSON)</b>를 고릅니다.', 'In Plot, choose <b>import project (JSON)</b>.') + '</li>' +
       '<li>' + T('방금 저장된 <b>' + esc(yymmdd() + '_' + safeName(s.title) + '_플롯.json') + '</b>을 고르면 공연명·날짜·장소와 음향 메모·체크가 그대로 들어갑니다.', 'Pick the saved <b>' + esc(yymmdd() + '_' + safeName(s.title) + '_플롯.json') + '</b> — title, date, venue, sound notes and checks come in.') + '</li>' +
     '</ol>' +
-    '<div class="foot"><button class="btn primary" data-act="open-plot">🎚 ' + T('플롯 앱 열기', 'Open Plot') + '</button>' +
+    '<div class="foot"><button class="btn primary" data-act="open-plot"> ' + T('플롯 앱 열기', 'Open Plot') + '</button>' +
       '<button class="btn sm" data-act="close-modal">' + T('닫기', 'Close') + '</button></div>');
 }
 </script>
@@ -1955,22 +1977,22 @@ function viewImport() {
         ? T('KOPIS 공연 DB에서 공연을 찾고, 시작 시간·러닝타임·관람연령까지 함께 가져옵니다.', 'Searches the KOPIS performance DB and brings the start time, runtime and age limit with it.')
         : T('공연장 공식 공연일정 페이지를 찾아 공연 목록을 가져옵니다. 주소를 몰라도 됩니다.', 'It finds the venue’s official calendar for you — no address needed.')) + '</p></section>' +
     '<div class="tabs" style="margin-bottom:10px">' +
-      '<button class="tab ' + (mode === 'venue' ? 'on' : '') + '" data-act="imp-mode" data-v="venue">🏛️ ' + T('공연장 이름으로', 'By venue') + '</button>' +
-      '<button class="tab ' + (mode === 'show' ? 'on' : '') + '" data-act="imp-mode" data-v="show">🎭 ' + T('공연명으로', 'By show name') + '</button>' +
+      '<button class="tab ' + (mode === 'venue' ? 'on' : '') + '" data-act="imp-mode" data-v="venue"> ' + T('공연장 이름으로', 'By venue') + '</button>' +
+      '<button class="tab ' + (mode === 'show' ? 'on' : '') + '" data-act="imp-mode" data-v="show"> ' + T('공연명으로', 'By show name') + '</button>' +
     '</div>' +
     (mode === 'venue' ? impVenuePane(ym, picked) : impShowPane()) +
     '<div class="sec-t"><h2>' + T('다른 방법', 'OTHER WAYS') + '</h2><span class="line"></span></div>' +
-    '<details class="fold"><summary>🔗 ' + T('공연일정 주소를 직접 넣기', 'Paste the calendar address') + '</summary><div class="fb">' +
+    '<details class="fold"><summary> ' + T('공연일정 주소를 직접 넣기', 'Paste the calendar address') + '</summary><div class="fb">' +
       '<p class="note-line">' + T('공연장 이름으로 찾지 못했을 때만 쓰세요. 여기서 연결한 공연장은 다음부터 이름으로 바로 불러옵니다.', 'Use this only when the name search fails. A venue you link here is remembered by name.') + '</p>' +
       '<input class="field" id="impUrl" placeholder="https://…/calendar.do" />' +
       '<button class="btn sm" data-act="imp-url">' + T('이 주소로 불러오기', 'Load this address') + '</button>' +
     '</div></details>' +
-    '<details class="fold"><summary>📆 ' + T('구글 캘린더(.ics)에서', 'From Google Calendar (.ics)') + '</summary><div class="fb">' +
+    '<details class="fold"><summary> ' + T('구글 캘린더(.ics)에서', 'From Google Calendar (.ics)') + '</summary><div class="fb">' +
       '<p class="note-line">' + T('구글 캘린더 → 설정 → 내 캘린더 → 캘린더 통합 → [iCal 형식의 비공개 주소]를 복사해 넣으세요.', 'Google Calendar → Settings → calendar → Integrate calendar → copy the secret iCal address.') + '</p>' +
       '<input class="field" id="impIcs" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" />' +
       '<button class="btn sm" data-act="imp-ics">' + T('일정 불러오기', 'Load events') + '</button>' +
     '</div></details>' +
-    '<details class="fold"><summary>✚ ' + T('직접 만들기', 'Create manually') + '</summary><div class="fb">' +
+    '<details class="fold"><summary> ' + T('직접 만들기', 'Create manually') + '</summary><div class="fb">' +
       '<input class="field" id="mTitle" placeholder="' + T('공연명', 'Show title') + '" />' +
       '<div class="row"><input class="field" id="mDate" type="date" /><input class="field" id="mTime" type="time" /></div>' +
       '<input class="field" id="mVenue" placeholder="' + T('공연장', 'Venue') + '" />' +
@@ -1992,11 +2014,11 @@ function impVenuePane(ym, picked) {
     '</div>' +
     '<div class="venues">' +
       PRESET_VENUES.map(v => '<button class="chip ' + (UI.impQ === v ? 'on' : '') + '" data-act="imp-chip" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('') +
-      S.venues.map(v => '<button class="chip" data-act="imp-chip" data-v="' + esc(v.name) + '">⭐ ' + esc(v.name) + '</button>').join('') +
+      S.venues.map(v => '<button class="chip" data-act="imp-chip" data-v="' + esc(v.name) + '"> ' + esc(v.name) + '</button>').join('') +
     '</div>' +
     (UI.impLoading ? '<div class="loading"><span class="spin"></span>' + T('공연 일정을 찾는 중…', 'Looking for shows…') + '</div>' : '') +
     (UI.impVenue ? '<div class="card flat" style="display:flex;align-items:center;gap:9px">' +
-        '<span style="font-size:15px">🏛️</span><div class="grow" style="min-width:0">' +
+        '<span style="font-size:15px"></span><div class="grow" style="min-width:0">' +
           '<b style="font-size:13px;font-weight:900">' + esc(UI.impVenue.name || UI.impQ) + '</b>' +
           '<div style="font-size:10.5px;color:var(--dim);margin-top:2px;word-break:break-all">' + esc(UI.impVenue.url || '') + '</div></div>' +
         '<span class="badge ' + (UI.impVenue.source === 'preset' || UI.impVenue.source === 'manual' ? 'done' : 'up') + '">' + (UI.impVenue.source === 'preset' ? T('확인된 공연장', 'known venue') : UI.impVenue.source === 'manual' ? T('직접 연결', 'linked') : T('자동 탐색', 'auto-found')) + '</span>' +
@@ -2042,8 +2064,8 @@ function impShowPane() {
     (res && !shows.length ? '<div class="card flat" style="border-color:rgba(255,176,32,.35)">' +
       '<b style="font-size:13px;font-weight:900;color:#FFC861">' + T('공연을 찾지 못했어요', 'No show found') + '</b>' +
       '<p class="note-line" style="margin-top:6px">' + T('공연명을 조금 줄여 다시 찾거나, 공연장 이름으로 찾아보세요. KOPIS·NOL에서 직접 확인할 수도 있습니다.', 'Try a shorter title, search by venue, or check KOPIS / NOL directly.') + '</p>' +
-      (res.kopisUrl ? '<div class="row" style="margin-top:8px"><a class="btn sm" style="text-decoration:none" href="' + esc(res.kopisUrl) + '" target="_blank" rel="noopener">🔎 KOPIS</a>' +
-        '<a class="btn sm" style="text-decoration:none" href="' + esc(res.nolUrl) + '" target="_blank" rel="noopener">🎫 NOL 티켓</a></div>' : '') +
+      (res.kopisUrl ? '<div class="row" style="margin-top:8px"><a class="btn sm" style="text-decoration:none" href="' + esc(res.kopisUrl) + '" target="_blank" rel="noopener"> KOPIS</a>' +
+        '<a class="btn sm" style="text-decoration:none" href="' + esc(res.nolUrl) + '" target="_blank" rel="noopener"> NOL 티켓</a></div>' : '') +
       '</div>' + impReportRow(true) : '');
 }
 function impWhen(e) {
@@ -2058,7 +2080,7 @@ function impPlace(e) {
 function impReportRow(showMode) {
   const label = showMode ? T('검색 결과가 틀렸나요? 오류 제보', 'Wrong result? Report it') : T('공연장 일정 오류 제보', 'Report a venue calendar problem');
   return '<div style="margin-top:10px;text-align:right">' +
-    '<button class="btn xs ghost" data-act="imp-report" style="color:var(--dim)">⚑ ' + label + '</button></div>';
+    '<button class="btn xs ghost" data-act="imp-report" style="color:var(--dim)"> ' + label + '</button></div>';
 }
 
 /* 출처 표기 — 공식 / KOPIS / NOL */
@@ -2092,11 +2114,11 @@ function impNotFound() {
     '<b style="font-size:13px;font-weight:900;color:#FFC861">' + T('공연일정 페이지를 자동으로 찾지 못했어요', 'Could not find the calendar automatically') + '</b>' +
     '<p class="note-line" style="margin-top:6px">' + T('다른 후보를 눌러 보거나, 공식 공연일정 주소를 한 번만 넣어 주세요. 그 공연장은 다음부터 이름으로 바로 불러옵니다.', 'Try another candidate, or link the official calendar address once — next time the name alone works.') + '</p>' +
     ((UI.impCands && UI.impCands.length) ? '<div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">' +
-      UI.impCands.slice(0, 8).map(u => '<button class="btn sm" style="justify-content:flex-start;overflow:hidden" data-act="imp-cand" data-v="' + esc(u) + '">🔗 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">' + esc(String(u).replace(/^https?:\/\//, '').slice(0, 52)) + '</span></button>').join('') +
+      UI.impCands.slice(0, 8).map(u => '<button class="btn sm" style="justify-content:flex-start;overflow:hidden" data-act="imp-cand" data-v="' + esc(u) + '"> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">' + esc(String(u).replace(/^https?:\/\//, '').slice(0, 52)) + '</span></button>').join('') +
       '</div>' : '') +
     '<div class="row" style="margin-top:9px">' +
       '<button class="btn sm primary" data-act="imp-more">↻ ' + T('다른 후보로 다시 찾기', 'Try other candidates') + (hasMore ? ' (' + UI.impRemaining + ')' : '') + '</button>' +
-      '<button class="btn sm" data-act="imp-report">⚑ ' + T('오류 제보', 'Report') + '</button>' +
+      '<button class="btn sm" data-act="imp-report"> ' + T('오류 제보', 'Report') + '</button>' +
     '</div>' +
   '</div>';
 }
@@ -2303,12 +2325,12 @@ function currentInviteCode() {
 function inviteBox(code) {
   const pin = roomPin(code);
   return '<div class="invite">' +
-    '<div class="lb">🔗 ' + T('회의실 초대', 'Invite to the room') +
+    '<div class="lb"> ' + T('회의실 초대', 'Invite to the room') +
       (pin ? '<span class="badge up" style="margin-left:auto">PIN ' + esc(pin) + '</span>' : '') +
       '<span class="badge mute" id="meetCodeChip" style="' + (pin ? '' : 'margin-left:auto') + '">' + esc(code) + '</span></div>' +
     '<span class="lk" id="meetLinkText">' + esc(meetLink(code, pin)) + '</span>' +
     '<div class="acts2" style="grid-template-columns:1fr">' +
-      '<button class="btn primary" data-act="meet-share">📤 ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
+      '<button class="btn primary" data-act="meet-share"> ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
     '</div>' +
   '</div>';
 }
@@ -2342,12 +2364,12 @@ function previousRoomCard(code, linkedShow) {
 /* 늘 같은 코드로 쓰는 테스트 방 — 회의 전 연결 확인용 */
 function testRoomCard() {
   return '<div class="card flat">' +
-    '<div class="row"><b style="font-size:12.5px;font-weight:900">🧪 ' + T('테스트 방', 'Test room') + '</b>' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900"> ' + T('테스트 방', 'Test room') + '</b>' +
       '<span class="grow"></span><span class="badge mute">WArtSound-TEST09</span></div>' +
     '<p class="note-line" style="margin-top:5px">' + T('회의 전에 스태프와 연결만 미리 맞춰 보는 방입니다. 코드가 늘 같아서 링크를 한 번만 보내 두면 됩니다.', 'A room for a quick sound-and-video check before the real meeting. The code never changes — send the link once.') + '</p>' +
     '<div class="row wrap-r" style="margin-top:8px">' +
       '<button class="btn sm primary" data-act="meet-join" data-v="WArtSound-TEST09">' + T('테스트 방 열기', 'Open test room') + '</button>' +
-      '<button class="btn sm" data-act="meet-share" data-v="WArtSound-TEST09">📤 ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
+      '<button class="btn sm" data-act="meet-share" data-v="WArtSound-TEST09"> ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
     '</div>' +
   '</div>';
 }
@@ -2369,13 +2391,13 @@ function selfTestCard() {
   const open = !!UI.stOpen;
   return '<div class="card st-card' + (open ? ' open' : '') + '" id="selfTest" style="margin-top:10px">' +
     '<button class="st-top" data-act="st-toggle" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-      '<span class="st-title">🔧 ' + T('장비·연결 테스트', 'Gear & connection test') + '</span>' +
+      '<span class="st-title"> ' + T('장비·연결 테스트', 'Gear & connection test') + '</span>' +
       '<span class="st-hint">' + (open ? T('접기', 'Close') : T('눌러서 열기', 'Tap to open')) + '</span>' +
       '<span class="st-chev">' + (open ? '▴' : '▾') + '</span>' +
     '</button>' +
     (open ? '<div class="st-bd">' +
     '<p class="note-line">' + T('회의에 들어가기 전에 마이크·카메라·스피커를 한 번에 확인하세요. 접으면 장치는 바로 놓아 줍니다.', 'Check mic, camera and speaker before you join. Closing this releases the devices.') + '</p>' +
-    '<div class="st-row"><span class="st-ic">🎙</span><div class="st-body">' +
+    '<div class="st-row"><span class="st-ic"></span><div class="st-body">' +
       '<div class="st-h">' + T('마이크', 'Microphone') + '<span class="badge mute" id="stMicState">' + T('대기', 'Idle') + '</span></div>' +
       '<div class="st-meter"><i id="stMicBar"></i></div>' +
       '<div class="row wrap-r" style="margin-top:8px">' +
@@ -2383,7 +2405,7 @@ function selfTestCard() {
         '<button class="btn xs" data-act="st-rec">' + T('4초 녹음', 'Record 4s') + '</button>' +
         '<button class="btn xs" data-act="st-play" disabled>' + T('다시 듣기', 'Play back') + '</button>' +
       '</div></div></div>' +
-    '<div class="st-row"><span class="st-ic">🎥</span><div class="st-body">' +
+    '<div class="st-row"><span class="st-ic"></span><div class="st-body">' +
       '<div class="st-h">' + T('카메라', 'Camera') + '<span class="badge mute" id="stCamState">' + T('대기', 'Idle') + '</span></div>' +
       '<video id="stCam" class="st-cam" muted playsinline></video>' +
       '<div class="row wrap-r" style="margin-top:8px">' +
@@ -2391,7 +2413,7 @@ function selfTestCard() {
         '<button class="btn xs" data-act="st-mirror">' + T('거울 모드', 'Mirror') + '</button>' +
         '<span class="note-line" id="stCamInfo" style="align-self:center"></span>' +
       '</div></div></div>' +
-    '<div class="st-row"><span class="st-ic">🔈</span><div class="st-body">' +
+    '<div class="st-row"><span class="st-ic"></span><div class="st-body">' +
       '<div class="st-h">' + T('스피커', 'Speaker') + '<span class="badge mute" id="stSpkState">' + T('대기', 'Idle') + '</span></div>' +
       '<div class="row wrap-r">' +
         '<button class="btn xs" data-act="st-tone" data-v="1000">' + T('1kHz 삐', '1 kHz beep') + '</button>' +
@@ -2432,8 +2454,8 @@ function viewMeet(showId) {
             '<button class="field" type="button" data-act="profile" style="text-align:left;justify-content:flex-start;display:flex;align-items:center;gap:8px">' +
               '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
                 esc(profileChip() || T('내 프로필에서 직책과 이름을 넣어 주세요', 'Set your role and name in My profile')) + '</span>' +
-              '<span style="color:var(--dim);font-size:12px">✎</span></button></div>' +
-          '<button class="btn primary" style="margin-top:12px" data-act="meet-start">🎧 ' + T('회의 시작', 'Start meeting') + '</button>' +
+              '<span style="color:var(--dim);font-size:12px"></span></button></div>' +
+          '<button class="btn primary" style="margin-top:12px" data-act="meet-start"> ' + T('회의 시작', 'Start meeting') + '</button>' +
           '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>' +
         '</div>' +
         (prev ? previousRoomCard(prev, prevShow) : '') +
@@ -2451,7 +2473,7 @@ function viewMeet(showId) {
               '<div class="room-code">' + esc(room) + '</div>' +
             '</div></div></div>'
         : '<div class="card" style="text-align:center;padding:22px 16px">' +
-            '<div style="font-size:26px;line-height:1">🎧</div>' +
+            '<div style="font-size:26px;line-height:1"></div>' +
             '<b style="display:block;margin-top:8px;font-size:14px;font-weight:900">' + T('회의가 새 창에서 열립니다', 'The meeting opens in its own window') + '</b>' +
             '<p class="note-line" style="margin-top:6px">' + T('창을 옆에 두고 이 앱에서 기록하세요.', 'Keep the window beside this app and take notes here.') + '</p>' +
             '<div class="room-code" style="margin:12px 0">' + esc(room) + '</div>' +
@@ -2465,8 +2487,8 @@ function viewMeet(showId) {
           '<span class="mt-chip" id="chipPeople"><i></i>' + T('참가자 ', 'People ') + '<span id="peopleN">1</span></span>' +
         '</div>' +
         '<div class="row wrap-r">' +
-          '<button class="btn sm" data-act="meet-mic">🎙 ' + T('마이크 켜기/끄기', 'Mic on/off') + '</button>' +
-          '<button class="btn sm" data-act="meet-cam">🎥 ' + T('카메라', 'Camera') + '</button>' +
+          '<button class="btn sm" data-act="meet-mic"> ' + T('마이크 켜기/끄기', 'Mic on/off') + '</button>' +
+          '<button class="btn sm" data-act="meet-cam"> ' + T('카메라', 'Camera') + '</button>' +
           '<button class="btn sm" data-act="meet-window">↗ ' + T('새 창', 'New window') + '</button>' +
           '<button class="btn sm danger" data-act="meet-end">✕ ' + T('나가기', 'Leave') + '</button>' +
         '</div>' +
@@ -2633,7 +2655,7 @@ function recLinesHtml() {
 /* 화면 한 장 조각 — 공연 상세와 원격 회의 양쪽에 같은 카드로 들어간다 */
 function recCard(showId) {
   return '<div class="card flat rec-card" id="recCard" data-id="' + esc(showId || '') + '">' +
-    '<div class="row"><b style="font-size:12.5px;font-weight:900">🎙 ' + T('회의 녹음 · 전사', 'Record & transcribe') + '</b>' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900"> ' + T('회의 녹음 · 전사', 'Record & transcribe') + '</b>' +
       '<span class="grow"></span><span class="badge mute">' + T('원본 · 요약본', 'Transcript · summary') + '</span></div>' +
     '<div id="recCardBody" style="margin-top:7px">' + recCardBody(showId) + '</div>' +
   '</div>';
@@ -2666,11 +2688,11 @@ function recCardBody(showId) {
         '<button class="btn xs" data-act="rec-dl-sum" data-id="' + esc(s.id) + '">⤓ ' + T('요약본', 'Summary .txt') + '</button>' +
       '</div>' +
       '<div class="row wrap-r" style="margin-top:6px">' +
-        '<button class="btn xs" data-act="rec-copy-orig" data-id="' + esc(s.id) + '">📋 ' + T('원본 복사', 'Copy transcript') + '</button>' +
-        '<button class="btn xs" data-act="rec-copy-sum" data-id="' + esc(s.id) + '">📋 ' + T('요약 복사', 'Copy summary') + '</button>' +
+        '<button class="btn xs" data-act="rec-copy-orig" data-id="' + esc(s.id) + '"> ' + T('원본 복사', 'Copy transcript') + '</button>' +
+        '<button class="btn xs" data-act="rec-copy-sum" data-id="' + esc(s.id) + '"> ' + T('요약 복사', 'Copy summary') + '</button>' +
       '</div>' +
-      '<button class="btn sm" style="margin-top:8px" data-act="rec-start" data-id="' + esc(s.id) + '">🎙 ' + T('다시 녹음 · 전사', 'Record again') + '</button>' +
-      '<details class="fold" style="margin-top:8px"><summary>✍ ' + T('전사 직접 보완 · 메모', 'Fix or add transcript text') + '</summary>' +
+      '<button class="btn sm" style="margin-top:8px" data-act="rec-start" data-id="' + esc(s.id) + '"> ' + T('다시 녹음 · 전사', 'Record again') + '</button>' +
+      '<details class="fold" style="margin-top:8px"><summary> ' + T('전사 직접 보완 · 메모', 'Fix or add transcript text') + '</summary>' +
         '<div class="fb"><textarea class="field" id="recManual" data-id="' + esc(s.id) + '" placeholder="' + T('음성인식이 놀친 말이나 정리한 내용을 적어 두세요. 원본·요약에 함께 들어갑니다.', 'Type what the recognizer missed — it goes into both files.') + '">' + esc(rec.manual || '') + '</textarea></div></details>';
   }
   const sttOk = !!recSttCtor();
@@ -2678,8 +2700,8 @@ function recCardBody(showId) {
     '<b>' + T('전사 원본', 'the transcript') + '</b>' + T('과 ', ' and ') + '<b>' + T('회의 요약본', 'the summary') + '</b>' + T('.txt 두 가지로 정리됩니다.', ' as two .txt files.') + '</p>' +
     (recAudioOk() ? '' : '<p class="rec-kv" style="color:#FFC861">' + T('이 브라우저는 녹음을 지원하지 않습니다. 아래 직접 보완에 적어 주세요.', 'This browser cannot record — type into the box below.') + '</p>') +
     (sttOk ? '' : '<p class="rec-kv" style="color:#FFC861">' + T('실시간 전사는 지원되지 않는 브라우저입니다. 녹음만 하고 전사는 직접 보완해 주세요.', 'This browser has no live transcription — record and type the text yourself.') + '</p>') +
-    '<button class="btn primary" style="margin-top:9px" data-act="rec-start" data-id="' + esc(s.id) + '">🎙 ' + T('녹음 · 전사 시작', 'Start recording') + '</button>' +
-    '<details class="fold" style="margin-top:8px"><summary>✍ ' + T('전사 직접 보완 · 메모', 'Type transcript by hand') + '</summary>' +
+    '<button class="btn primary" style="margin-top:9px" data-act="rec-start" data-id="' + esc(s.id) + '"> ' + T('녹음 · 전사 시작', 'Start recording') + '</button>' +
+    '<details class="fold" style="margin-top:8px"><summary> ' + T('전사 직접 보완 · 메모', 'Type transcript by hand') + '</summary>' +
       '<div class="fb"><textarea class="field" id="recManual" data-id="' + esc(s.id) + '" placeholder="' + T('음성인식이 놀친 말이나 정리한 내용을 적어 두세요.', 'Type what was missed here.') + '"></textarea></div></details>';
 }
 function recRefresh() {
@@ -2858,7 +2880,7 @@ function summaryText(s) {
     if (cks.length) {
       const open = cks.filter(c => !c.done);
       L.push('· ' + T('크로스체크 ', 'Crosscheck ') + (cks.length - open.length) + '/' + cks.length + (open.length ? ' · ' + T('미확인 ', 'open ') + open.length : ''));
-      open.slice(0, 6).forEach(c => L.push('   ☐ ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
+      open.slice(0, 6).forEach(c => L.push('    ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
     }
   });
   L.push('');
@@ -3111,13 +3133,13 @@ function viewSettings() {
       '<div class="set-row"><div class="t"><b>' + T('테마', 'Theme') + '</b><span>' + T('공연장 어두운 환경에 맞춘 다크가 기본', 'Dark by default for dark venues') + '</span></div>' +
         walSwitch('theme', theme) + '</div>' +
       '<div class="set-row"><div class="t"><b>' + T('회의실 잠금', 'Room access') + '</b><span>' + T('방마다 4자리 PIN · 주최자는 신규 입장 마감', '4-digit PIN per room · hosts can close new arrivals') + '</span></div>' +
-        '<span class="badge mute">🔒 PIN</span></div>' +
+        '<span class="badge mute"> PIN</span></div>' +
       '<div class="set-row"><div class="t"><b>' + T('내 직책 · 이름', 'My role & name') + '</b><span>' + esc(profileChip() || T('직책과 이름을 넣으면 회의·ON AIR·회의록에 그대로 쓰입니다', 'Used for meetings, ON AIR and minutes')) + '</span></div>' +
-        '<button class="btn xs" data-act="profile">✎ ' + T('수정', 'Edit') + '</button></div>' +
+        '<button class="btn xs" data-act="profile"> ' + T('수정', 'Edit') + '</button></div>' +
       '<div class="set-row"><div class="t"><b>' + T('홈 화면에 추가', 'Add to Home Screen') + '</b><span>' + T('앱처럼 전체 화면으로 열립니다', 'Opens full screen like an app') + '</span></div>' +
-        '<button class="btn xs" data-act="install">📲 ' + T('설치', 'Install') + '</button></div>' +
+        '<button class="btn xs" data-act="install"> ' + T('설치', 'Install') + '</button></div>' +
       '<div class="set-row"><div class="t"><b>' + T('사용 설명서', 'User guide') + '</b><span>' + T('앱 소개 · 단계별 사용법 · 설치', 'Intro · step by step · install') + '</span></div>' +
-        '<a class="btn xs" href="guide.html" style="text-decoration:none">📖 ' + T('열기', 'Open') + '</a></div>' +
+        '<a class="btn xs" href="guide.html" style="text-decoration:none"> ' + T('열기', 'Open') + '</a></div>' +
     '</div>' +
     '<div class="sec-t"><h2>' + T('백업', 'BACKUP') + '</h2><span class="line"></span></div>' +
     '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
@@ -3132,10 +3154,10 @@ function viewSettings() {
         '<button class="btn xs danger" data-act="del-venue" data-v="' + i + '">' + T('삭제', 'Remove') + '</button></div>').join('') + '</div>' : '') +
     '<div class="sec-t"><h2>' + T('함께 쓰는 앱', 'SERIES') + '</h2><span class="line"></span></div>' +
     '<div class="card" style="display:flex;flex-direction:column;gap:7px">' +
-      '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">🏠 W ArtSound Lab 대문</a>' +
-      '<a class="btn sm" style="justify-content:flex-start" href="' + SP_URL + '" target="_blank" rel="noopener">🎚 W Sound Plot — 사운드 시스템 디자인</a>' +
-      '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/w-stage-talk/" target="_blank" rel="noopener">📣 W Stage Talk — 무대 소통</a>' +
-      '<a class="btn sm" style="justify-content:flex-start" href="guide.html">📖 W Stage Meet — 사용 설명서</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener"> W ArtSound Lab 대문</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="' + SP_URL + '" target="_blank" rel="noopener"> W Sound Plot — 사운드 시스템 디자인</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/w-stage-talk/" target="_blank" rel="noopener"> W Stage Talk — 무대 소통</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="guide.html"> W Stage Meet — 사용 설명서</a>' +
     '</div>' +
     '<div class="sec-t"><h2>' + T('데이터', 'DATA') + '</h2><span class="line"></span></div>' +
     '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
@@ -3445,8 +3467,8 @@ document.addEventListener('click', function (ev) {
         if (!j || !j.ok) { toast(T('주최자만 바꿀 수 있어요', 'Only the host can change this')); return; }
         rememberRoom(room, { locked: !!j.locked, host: true });
         render();
-        toast(j.locked ? T('🔒 신규 입장을 마감했어요. 참석자만 다시 들어올 수 있습니다.', '🔒 Closed to new arrivals — only past attendees can rejoin.')
-                       : T('🔓 신규 입장을 다시 열었어요.', '🔓 Open to new arrivals again.'));
+        toast(j.locked ? T(' 신규 입장을 마감했어요. 참석자만 다시 들어올 수 있습니다.', ' Closed to new arrivals — only past attendees can rejoin.')
+                       : T(' 신규 입장을 다시 열었어요.', ' Open to new arrivals again.'));
       });
       return;
     }
@@ -3647,7 +3669,7 @@ function installApp() {
     sub = T('카카오톡·인스타그램 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside KakaoTalk or Instagram cannot be installed directly.');
     steps = [T('오른쪽 위 <b>⋮</b>(또는 공유 버튼)을 누릅니다.', 'Tap <b>⋮</b> (or share) at the top right.'),
              T('<b>‘다른 브라우저로 열기’</b>를 고릅니다. (Chrome · Safari)', 'Choose <b>Open in another browser</b>.'),
-             T('열린 브라우저에서 다시 <b>[📲]</b>를 누릅니다.', 'Tap <b>[📲]</b> again in that browser.')];
+             T('열린 브라우저에서 다시 <b>[]</b>를 누릅니다.', 'Tap <b>[]</b> again in that browser.')];
   } else if (isIOS) {
     title = T('iPhone · iPad에서 추가하기', 'Add to Home Screen');
     sub = T('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button.');
