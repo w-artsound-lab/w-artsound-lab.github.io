@@ -320,6 +320,8 @@
     '#pmRoot{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--bg);color:var(--text);',
     '  font-family:var(--sans,-apple-system,system-ui,sans-serif);-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}',
     '#pmRoot[hidden]{display:none!important}',
+    '#pmRoot{overflow:hidden}',
+    '.pm-head,.pm-stage,.pm-panel,.pm-row{min-width:0}',
     '#pmRoot *{box-sizing:border-box}',
     '.pm-head{display:flex;align-items:center;gap:8px;padding:calc(7px + env(safe-area-inset-top)) 11px 7px;border-bottom:1px solid var(--line2);flex:none}',
     '.pm-x{width:34px;height:34px;flex:none;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:15px;font-weight:800;line-height:1}',
