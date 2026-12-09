@@ -72,6 +72,14 @@ h1,h2,h3,h4,p{margin:0}
 .top .logo.app-ico img{width:36px;height:36px;border-radius:11px;display:block}
 .top .ttl{flex:1;min-width:0}
 .top .ttl .tl{display:flex;align-items:center;gap:6px;min-width:0}
+.top .ttl .sl{display:flex;align-items:center;gap:5px;min-width:0;margin-top:1px}
+.top .ttl .sl .sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px}
+.top .ttl .sl .brand-guide-btn{padding:0 6px;font-size:9.5px}
+@media (max-width:430px){
+  .top{gap:7px;padding-left:10px;padding-right:10px}
+  .top .ttl b{font-size:13px}
+  .top .bar-btn{min-width:32px;padding:0 8px}
+}
 .top .ttl .tl b{flex:0 1 auto;min-width:0}
 .top .ttl b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -80,8 +88,7 @@ h1,h2,h3,h4,p{margin:0}
   border:1px solid var(--line);background:var(--panel2);color:var(--cyan2);
   font-size:10px;font-weight:800;line-height:1.4;white-space:nowrap}
 [data-theme="light"] .top .brand-guide-btn{color:#0B7C96}
-.top .ttl span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:.02em;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl span{font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:.02em}
 .bar-btn{flex:none;height:34px;min-width:34px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
   background:var(--panel);border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--muted);font-family:var(--mono)}
 .bar-btn:active{transform:scale(.96)}
@@ -907,9 +914,9 @@ function topBar(o) {
     ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
     : '<a class="logo app-ico" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=3" width="36" height="36" alt="" /></a>';
   return '<div class="top">' + left +
-    '<div class="ttl"><span class="tl"><b>' + esc(o.title || 'W Stage Meet') + '</b>' +
-      '<a class="brand-guide-btn" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a>' +
-      '</span><span>' + esc(o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab') + '</span></div>' +
+    '<div class="ttl"><span class="tl"><b>' + esc(o.title || 'W Stage Meet') + '</b></span>' +
+      '<span class="sl"><a class="brand-guide-btn" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a>' +
+      '<span class="sub">' + esc(o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab') + '</span></span></div>' +
     walSwitch('lang', lang) + walSwitch('theme', theme) +
     '<button class="bar-btn" data-act="menu" aria-label="' + T('메뉴', 'Menu') + '" aria-haspopup="true">☰</button>' +
   '</div>';
@@ -1372,7 +1379,7 @@ function viewHome() {
     .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0];
   const recent = shows.slice(0, 4);
   const st = upcoming ? showStats(upcoming) : null;
-  return topBar({ title: 'W Stage Meet', sub: T('스태프 회의 · 크로스체크 · 아카이브', 'Staff meeting · crosscheck · archive') }) +
+  return topBar({ title: 'W Stage Meet', sub: T('가장 합리적인 스태프회의 올인원 툴 · by W ArtSound Lab', 'The smartest all-in-one crew meeting tool · by W ArtSound Lab') }) +
   '<div class="page">' +
     '<section class="hero">' +
       '<span class="kicker">MEET · CHECK · ARCHIVE</span>' +
@@ -1386,7 +1393,9 @@ function viewHome() {
       '<span class="go">›</span>' +
     '</button>' +
     '<div class="acts">' +
-      '<button class="btn primary span2" data-act="go" data-v="#/import"><span class="ic">📅</span><span class="wrap2"><span>' + T('공연장 일정에서 가져오기', 'Import from venue calendar') + '</span><span class="sub">' + T('이름만 넣으면 일정을 찾아 옵니다', 'Type the venue name — the shows come in') + '</span></span></button>' +
+      /* 두 가지 불러오기 — 같은 크기·같은 비중으로 나란히 (공연장 / 공연명) */
+      '<button class="btn primary" data-act="imp-venue" style="min-height:64px"><span class="ic">📅</span><span class="wrap2"><span>' + T('공연장 일정에서', 'From venue calendar') + '</span><span class="sub">' + T('공연장 이름만 넣으면', 'Just the venue name') + '</span></span></button>' +
+      '<button class="btn primary" data-act="imp-show" style="min-height:64px"><span class="ic">🎭</span><span class="wrap2"><span>' + T('공연명으로', 'By show name') + '</span><span class="sub">' + T('KOPIS 제목으로 찾기', 'Search KOPIS titles') + '</span></span></button>' +
       '<button class="btn" data-act="new-show"><span class="ic">✚</span>' + T('새 공연', 'New show') + '</button>' +
       '<button class="btn" data-act="go" data-v="#/meet"><span class="ic">🎧</span>' + T('원격 회의', 'Remote meeting') + '</button>' +
       '<a class="btn span2" href="guide.html" style="text-decoration:none;justify-content:center"><span class="ic">📖</span><span class="wrap2"><span style="text-align:center">' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</span><span class="sub" style="font-size:10.5px;font-weight:700;opacity:.72;margin-top:3px">' + T('일정 → 회의 → 크로스체크 → 아카이브, 단계별로', 'Calendar → meeting → crosscheck → archive, step by step') + '</span></span></a>' +
@@ -3189,6 +3198,8 @@ document.addEventListener('click', function (ev) {
       document.documentElement.dataset.theme = v; S.theme = v; applyThemeMeta(); save(); render(); return;
     }
     case 'install': installApp(); return;
+    case 'imp-venue': UI.impMode = 'venue'; if (location.hash === '#/import') render(); else go('#/import'); return;
+    case 'imp-show': UI.impMode = 'show'; if (location.hash === '#/import') render(); else go('#/import'); return;
     case 'menu': openMenuSheet(); return;
     case 'profile': openProfileSheet({}); return;
     case 'close-sheet': closeSheet(); return;
