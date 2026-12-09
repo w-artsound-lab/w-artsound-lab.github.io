@@ -460,7 +460,7 @@ function newShow(o) {
   };
 }
 function defaultState() {
-  return { v: 1, lang: 'ko', theme: 'dark', server: 'meet.ffmuc.net', myName: '', shows: [], venues: [], lastRoom: '', seen: {} };
+  return { v: 1, lang: 'ko', theme: 'dark', server: 'meet.jit.si', myName: '', shows: [], venues: [], lastRoom: '', seen: {} };
 }
 function loadState() {
   try {
@@ -1309,13 +1309,18 @@ async function impAdd() {
    원격 회의 (Jitsi — 무료 · 설치 없음)
    ═══════════════════════════════════════════════════════════════ */
 const MEET_SERVERS = [
-  { host: 'meet.ffmuc.net', short: 'Freifunk', ko: '로그인 없이 바로 되는 공개 서버(독일). 음성·화상 모두 되고 설치가 필요 없습니다.', en: 'Public server with no sign-in (Germany). Voice and video, nothing to install.' },
-  { host: 'meet.jit.si', short: 'Jit.si', ko: '방을 처음 여는 사람이 구글·깃허브 로그인을 해야 합니다. 이미 로그인돼 있다면 이쪽이 가깝습니다.', en: 'The first person to open the room must sign in with Google or GitHub.' }
+  { host: 'meet.jit.si', short: 'Jit.si', embed: true,
+    ko: '앱 안에서 바로 열립니다. 방을 처음 여는 사람 한 명만 구글·깃허브로 로그인하면 되고, 스태프는 로그인 없이 링크로 들어옵니다.',
+    en: 'Opens right inside the app. Only the first person in signs in once with Google or GitHub; staff join by link.' },
+  { host: 'meet.ffmuc.net', short: '로그인 불필요', embed: false,
+    ko: '로그인이 전혀 필요 없는 공개 서버입니다. 앱 안에는 넣을 수 없어 새 창으로 열리고, 기록은 이 앱에서 이어서 합니다.',
+    en: 'No sign-in at all. It opens in a separate window (cannot be embedded); keep taking notes here.' }
 ];
 function meetHost() {
   const h = S && S.server;
-  return (h === 'meet.jit.si') ? 'meet.jit.si' : 'meet.ffmuc.net';
+  return (h === 'meet.ffmuc.net') ? 'meet.ffmuc.net' : 'meet.jit.si';
 }
+function meetEmbeddable() { return meetHost() === 'meet.jit.si'; }
 function meetServerNote() {
   const srv = MEET_SERVERS.find(x => x.host === meetHost()) || MEET_SERVERS[0];
   return esc(EN() ? srv.en : srv.ko);
@@ -1361,12 +1366,20 @@ function viewMeet(showId) {
         '<div class="card flat"><b style="font-size:12.5px;font-weight:900">' + T('이미 있는 방에 들어가기', 'Join an existing room') + '</b>' +
           '<div class="row" style="margin-top:8px"><input class="field" id="joinRoom" placeholder="WArtSound-XXXXXX" value="' + esc(UI.roomJoin) + '" />' +
           '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div></div>'
-      : '<div class="meet-stage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
-          '<div class="meet-idle" id="meetIdle"><div>' +
-            '<b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
-            '<p>' + T('마이크·카메라를 허용해 주세요. 잠시 뒤 영상이 뜨지 않으면 아래 [새 창에서 열기]를 눌러 주세요.', 'Allow mic and camera. If nothing appears, use [Open in a new window] below.') + '</p>' +
-            '<div class="room-code">' + esc(room) + '</div>' +
-          '</div></div></div>' +
+      : (meetEmbeddable()
+        ? '<div class="meet-stage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
+            '<div class="meet-idle" id="meetIdle"><div>' +
+              '<b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
+              '<p>' + T('마이크·카메라를 허용해 주세요. 방을 처음 연 사람이라면 [내가 호스트]에서 한 번만 로그인하면 됩니다.', 'Allow mic and camera. If you are the first one here, sign in once behind [I am the host].') + '</p>' +
+              '<div class="room-code">' + esc(room) + '</div>' +
+            '</div></div></div>'
+        : '<div class="card" style="text-align:center;padding:22px 16px">' +
+            '<div style="font-size:26px;line-height:1">🎧</div>' +
+            '<b style="display:block;margin-top:8px;font-size:14px;font-weight:900">' + T('회의가 새 창에서 열립니다', 'The meeting opens in its own window') + '</b>' +
+            '<p class="note-line" style="margin-top:6px">' + T('로그인 없는 공개 서버(Freifunk)는 앱 안에 넣을 수 없습니다. 창을 옆에 두고 이 앱에서 기록하세요.', 'The no-sign-in server cannot be embedded. Keep its window beside this app and take notes here.') + '</p>' +
+            '<div class="room-code" style="margin:12px 0">' + esc(room) + '</div>' +
+            '<button class="btn primary" data-act="meet-window">↗ ' + T('회의 창 열기', 'Open the meeting window') + '</button>' +
+          '</div>') +
         '<div class="mt-chips">' +
           '<span class="mt-chip on" id="chipServer"><i></i>' + esc(meetHost()) + '</span>' +
           '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
@@ -1391,7 +1404,8 @@ function viewMeet(showId) {
 function mountMeet() {
   if (!UI.room) return;
   const host = $('#jitsiHost');
-  if (!host) return;
+  if (!host) return;                                  /* 임베드하지 않는 서버면 여기서 끝 */
+  if (!meetEmbeddable()) return;
   const idle = $('#meetIdle');
   const start = () => {
     try {
