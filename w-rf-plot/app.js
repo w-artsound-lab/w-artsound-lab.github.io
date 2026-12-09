@@ -11,7 +11,7 @@
   var K = {
     lang: 'wal_lang_v1', theme: 'wal_theme_v1',
     bridge: 'wrf_bridge_v1', sheet: 'wrf_sheet_v1', dtv: 'wrf_dtv_v1',
-    demo: 'wrf_demo_v1', project: 'wrf_project_v1'
+    demo: 'wrf_demo_v1', project: 'wrf_project_v1', view: 'wrf_view_v1'
   };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -24,6 +24,7 @@
       guide: '설명서', h1: 'RF 통합 관제',
       tabMonitor: '모니터', tabCoord: '코디네이션 · 시트',
       fAll: '전체', fWarn: '경고만', brand: '브랜드', allBrand: '전체',
+      viewCards: '카드', viewStrip: '스트립',
       bridgeOff: '브리지 미연결', bridgeOn: '브리지 연결',
       connDemo: '데모 신호', connLive: '브리지 연결', connOff: '연결 끊김',
       emptyWarn: '표시할 경고 채널이 없습니다.',
@@ -79,6 +80,7 @@
       guide: 'Guide', h1: 'RF Monitor',
       tabMonitor: 'Monitor', tabCoord: 'Coordination · Sheet',
       fAll: 'All', fWarn: 'Warnings', brand: 'Brand', allBrand: 'All',
+      viewCards: 'Cards', viewStrip: 'Strip',
       bridgeOff: 'Bridge offline', bridgeOn: 'Bridge online',
       connDemo: 'Demo signal', connLive: 'Bridge online', connOff: 'Disconnected',
       emptyWarn: 'No channel needs attention.',
@@ -137,6 +139,7 @@
     lang: lsGet(K.lang, 'ko') === 'en' ? 'en' : 'ko',
     theme: lsGet(K.theme, 'dark') === 'light' ? 'light' : 'dark',
     tab: 'mon', sub: 'map', filter: 'all', brand: 'all',
+    view: lsGet(K.view, 'cards') === 'strip' ? 'strip' : 'cards',
     demo: lsGet(K.demo, '1') !== '0',
     bridge: lsJSON(K.bridge, { ws: '', http: '' }),
     bridgeState: 'demo',
@@ -286,8 +289,12 @@
       }
       if (dips >= 3) { w.push({ l: 'w', t: t('warnDrop') }); level = Math.max(level, 1); }
     }
+    /* 정상(녹색): 경고가 하나도 없고, RF를 실제로 수신하며, 배터리도 확인된 채널.
+       RF를 받지 않는 수동 채널과 배터리를 알 수 없는 채널은 판단할 근거가 없으므로
+       색 띠 없이 둡니다. */
+    var healthy = level === 0 && c.link === 'ok' && b != null && c.batt && c.batt.known;
     return {
-      cls: level === 2 ? 's-danger' : (level === 1 ? 's-warn' : ''),
+      cls: level === 2 ? 's-danger' : (level === 1 ? 's-warn' : (healthy ? 's-ok' : '')),
       level: level, items: w, rank: level
     };
   }
@@ -308,7 +315,7 @@
   function battBars(c, st) {
     if (!c.batt || !c.batt.known) return '<span class="bbar">' + '<i></i><i></i><i></i><i></i><i></i>' + '</span>';
     var n = Math.max(0, Math.min(5, Math.ceil(c.batt.pct / 20)));
-    var cls = 'bbar' + (c.batt.pct <= 10 ? ' danger' : (c.batt.pct <= 20 ? ' warn' : ''));
+    var cls = 'bbar' + (c.batt.pct <= 10 ? ' danger' : (c.batt.pct <= 20 ? ' warn' : (st && st.cls === 's-ok' ? ' ok' : '')));
     var out = '<span class="' + cls + '">';
     for (var i = 0; i < 5; i++) out += '<i' + (i < n ? ' class="f"' : '') + '></i>';
     return out + '</span>';
@@ -338,10 +345,49 @@
       '<span class="c-warn" data-f="warn">' + warn + '</span></button>';
   }
 
+  /* ── 스트립 (WWB · WSM 스타일 컴팩트 뷰) ─────────────────
+     한 칸에 상태 색 띠 · 채널명 · RF · 배터리 시간만 남깁니다.
+     주파수 · 그룹 · 브랜드 · IP는 상세 시트에서 봅니다. */
+  function rfPct(c) {
+    var b = bestRf(c);
+    if (b == null) return null;
+    return Math.max(0, Math.min(100, Math.round((100 + b) * 2)));
+  }
+
+  function stripHTML(c) {
+    var st = statusOf(c), b = bestRf(c), p = rfPct(c);
+    return '<button class="strip ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
+      '<span class="s-name">' + esc(c.name) + '</span>' +
+      '<span class="s-rf"><span class="rfbar"><i style="width:' + (p == null ? 0 : p) + '%"></i></span>' +
+      '<b data-f="rf">' + dbm(b) + '</b></span>' +
+      '<span class="s-bt">' + battBars(c, st) +
+      '<b data-f="time">' + (c.batt && c.batt.known ? mins(c.batt.min) : '—') + '</b></span></button>';
+  }
+
+  function updateStrip(el, c) {
+    var st = statusOf(c), b = bestRf(c), p = rfPct(c);
+    el.className = 'strip ' + st.cls;
+    var fill = el.querySelector('.rfbar i');
+    if (fill) fill.style.width = (p == null ? 0 : p) + '%';
+    var rf = el.querySelector('[data-f="rf"]');
+    if (rf) rf.textContent = dbm(b);
+    var tm = el.querySelector('[data-f="time"]');
+    if (tm) tm.textContent = (c.batt && c.batt.known ? mins(c.batt.min) : '—');
+    var bt = el.querySelector('.s-bt');
+    if (bt) {
+      var tmp = document.createElement('span');
+      tmp.innerHTML = battBars(c, st);
+      var old = bt.querySelector('.bbar');
+      if (old && tmp.firstChild) bt.replaceChild(tmp.firstChild, old);
+    }
+  }
+
   function renderMonitor() {
     var grid = document.getElementById('grid');
     var list = filtered();
-    grid.innerHTML = list.map(cardHTML).join('');
+    var strip = S.view === 'strip';
+    grid.className = 'grid' + (strip ? ' strip-mode' : '');
+    grid.innerHTML = list.map(strip ? stripHTML : cardHTML).join('');
     var warnN = S.channels.filter(function (c) { return statusOf(c).level > 0; }).length;
     document.getElementById('warnCnt').textContent = warnN;
     document.getElementById('emptyMsg').hidden = list.length > 0;
@@ -360,6 +406,7 @@
       var el = grid.querySelector('[data-id="' + c.id + '"]');
       if (!el) return;
       var st = statusOf(c);
+      if (S.view === 'strip') { updateStrip(el, c); return; }
       el.className = 'card ' + st.cls;
       var f = el.querySelector('[data-f="freq"]'); if (f) f.textContent = mhz(c.freq);
       var g = el.querySelector('[data-f="grp"]'); if (g) g.textContent = (c.group || '—') + ' · ' + (c.ch || '—');
@@ -1012,6 +1059,14 @@
     });
     renderMonitor();
   }
+  function setView(v) {
+    S.view = v === 'strip' ? 'strip' : 'cards';
+    lsSet(K.view, S.view);
+    Array.prototype.forEach.call(document.querySelectorAll('#viewSeg button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-view') === S.view);
+    });
+    renderMonitor();
+  }
   function openBrand() {
     var brands = ['all'];
     S.channels.forEach(function (c) { var k = brandKey(c.brand); if (brands.indexOf(k) < 0) brands.push(k); });
@@ -1090,9 +1145,13 @@
       var b = e.target.closest('button[data-filter]');
       if (b) setFilter(b.getAttribute('data-filter'));
     });
+    document.getElementById('viewSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-view]');
+      if (b) setView(b.getAttribute('data-view'));
+    });
 
     document.getElementById('grid').addEventListener('click', function (e) {
-      var card = e.target.closest('.card');
+      var card = e.target.closest('.card, .strip');
       if (card) openDetail(card.getAttribute('data-id'));
     });
 
@@ -1248,6 +1307,8 @@
       document.removeEventListener('pointerdown', once);
       if ('wakeLock' in navigator) { navigator.wakeLock.request('screen').catch(function () {}); }
     }, { once: true });
+
+    setView(S.view);
   }
 
   function seedSheet() {

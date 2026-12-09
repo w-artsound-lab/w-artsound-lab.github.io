@@ -3,6 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v7: 정상 채널 녹색 상태 띠 · 카드 | 스트립 보기 전환(WWB/WSM 스타일 컴팩트 스트립)
    v6: 상세 시트를 새로 그려도 스크롤 위치를 유지
    v5: 수동 입력 채널 카드에 [수동] 표시
    v4: 연결 칩 시각 숫자 고정폭
@@ -10,10 +11,10 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v6';
+const CACHE_VERSION = 'wrf-v7';
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './app.js?v=6', './guide.html',
+  './', './index.html', './app.js?v=7', './guide.html',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
   './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'

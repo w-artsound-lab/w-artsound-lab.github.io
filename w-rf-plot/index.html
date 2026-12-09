@@ -129,6 +129,7 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
   text-align:left;display:block;width:100%;overflow:hidden;transition:transform .12s ease}
 .card:active{transform:scale(.992)}
 .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+.card.s-ok::before{background:var(--ok)}
 .card.s-warn::before{background:var(--warn)}
 .card.s-danger::before{background:var(--danger)}
 .card.s-offline{opacity:.45}
@@ -146,6 +147,7 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .bbar{display:flex;gap:2px;flex:none}
 .bbar i{display:block;width:7px;height:8px;border-radius:1.5px;background:var(--fill2)}
 .bbar i.f{background:var(--label)}
+.bbar.ok i.f{background:var(--ok)}
 .bbar.warn i.f{background:var(--warn)}
 .bbar.danger i.f{background:var(--danger)}
 .c-batt .p{font-size:13px;font-weight:700}
@@ -159,6 +161,43 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .c-warn .w{color:var(--warn)}
 .c-warn .d{color:var(--danger)}
 .c-warn .o{color:var(--label2)}
+
+/* ── 스트립 (WWB · WSM 스타일 컴팩트 뷰) ────────────────── */
+.grid.strip-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
+@media(min-width:620px){.grid.strip-mode{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}}
+@media(min-width:1000px){.grid.strip-mode{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:1320px){.grid.strip-mode{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.strip{position:relative;background:var(--group);border-radius:10px;padding:11px 8px 8px;
+  text-align:left;display:flex;flex-direction:column;gap:5px;overflow:hidden;
+  transition:transform .12s ease;min-width:0}
+.strip:active{transform:scale(.985)}
+.strip::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:transparent}
+.strip.s-ok::before{background:var(--ok)}
+.strip.s-warn::before{background:var(--warn)}
+.strip.s-danger::before{background:var(--danger)}
+.strip.s-offline{opacity:.45}
+.strip.s-offline::before{background:var(--label3)}
+.s-name{font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-rf{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--label2);min-width:0}
+.s-rf b{font-weight:700;font-variant-numeric:tabular-nums;flex:none;margin-left:auto}
+.rfbar{flex:1 1 auto;min-width:9px;height:5px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.rfbar i{display:block;height:100%;border-radius:3px;background:var(--label3);transition:width .35s ease}
+.strip.s-ok .rfbar i{background:var(--ok)}
+.strip.s-warn .rfbar i{background:var(--warn)}
+.strip.s-danger .rfbar i{background:var(--danger)}
+.s-bt{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--label2)}
+.s-bt .bbar i{width:6px}
+.s-bt b{font-weight:700;color:var(--label);font-variant-numeric:tabular-nums;flex:none;margin-left:auto}
+@media(max-width:430px){
+  .toolbar{gap:8px 6px}
+  .toolbar .left{gap:6px}
+  .toolbar .seg button{padding:0 9px;font-size:12.5px}
+  .toolbar .chip{padding:0 10px;font-size:12px}
+  .grid.strip-mode{gap:5px}
+  .strip{padding:10px 7px 7px;gap:4px;border-radius:9px}
+  .s-name{font-size:10.5px}
+  .s-rf,.s-bt{font-size:9.5px;gap:4px}
+}
 .empty{padding:34px 8px;text-align:center;color:var(--label2);font-size:13.5px}
 
 /* ── 인셋 그룹 리스트 ───────────────────────────────────── */
@@ -320,6 +359,10 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
           <button type="button" data-filter="all" class="on" data-i18n="fAll">전체</button>
           <button type="button" data-filter="warn"><span data-i18n="fWarn">경고만</span><span class="cnt" id="warnCnt">0</span></button>
         </div>
+        <div class="seg" id="viewSeg">
+          <button type="button" data-view="cards" class="on" data-i18n="viewCards">카드</button>
+          <button type="button" data-view="strip" data-i18n="viewStrip">스트립</button>
+        </div>
         <button class="chip" id="brandChip" type="button">
           <span data-i18n="brand">브랜드</span>: <b id="brandLabel">전체</b>
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5L12 15l5.5-5.5"/></svg>
@@ -408,6 +451,6 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
