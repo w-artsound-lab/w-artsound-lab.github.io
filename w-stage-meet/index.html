@@ -736,6 +736,13 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .brf-in.g{flex:1 1 auto}
 .brf-row{display:flex;gap:5px;align-items:center;margin-top:5px}
 .brf-row.tl{gap:4px}
+@media (max-width:560px){
+  .brf-row.tl{flex-wrap:wrap}
+  .brf-row.tl .brf-in.t{flex:1 1 62px}
+  .brf-row.tl .brf-in.g{flex:1 1 100%;order:3}
+  .brf-row.tl .brf-in.p{flex:1 1 100%;order:4}
+  .brf-row.tl .brf-x{order:2;margin-left:auto}
+}
 .brf-x{flex:0 0 24px;height:26px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--dim);
   font-size:11px;font-weight:900;line-height:1}
 .brf-part{margin-top:7px;padding:8px 10px;border:1px solid var(--line2);border-radius:11px;background:var(--panel2)}
@@ -5331,7 +5338,7 @@ function briefNormalize(text, src, show) {
   b.crew = cr.slice(0, 40);
   b.notes = nt.slice(0, 60);
   b.raw = lines.join('\n').slice(0, BRF_RAW_MAX);
-  if (!b.meta.date && srcShow.date) b.meta.date = srcShow.date;
+  if (!b.meta.date && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(srcShow.date || ''))) b.meta.date = srcShow.date;
   return b;
 }
 function briefMerge(base, add) {
@@ -5529,7 +5536,7 @@ function brfSheetHTML(s) {
   h += (b.timeline || []).map(function (r, i) {
     return '<div class="brf-row tl">' +
       '<input class="brf-in t" data-brf="timeline.' + i + '.time" value="' + esc(r.time || '') + '" placeholder="14:00" />' +
-      '<input class="brf-in t" data-brf="timeline.' + i + '.end" value="' + esc(r.end || '') + '" placeholder="' + esc(T('끝', 'End')) + '" />' +
+      '<input class="brf-in t" data-brf="timeline.' + i + '.end" value="' + esc(r.end || '') + '" placeholder="—" />' +
       '<input class="brf-in g" data-brf="timeline.' + i + '.label" value="' + esc(r.label || '') + '" placeholder="' + esc(T('리허설 · 하우스 오픈 · 공연', 'Rehearsal · doors · show')) + '" />' +
       '<select class="brf-in p" data-brf="timeline.' + i + '.part"><option value="">—</option>' + brfOpts(r.part || '') + '</select>' +
       '<button class="brf-x" data-act="brf-del" data-v="timeline.' + i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button>' +
