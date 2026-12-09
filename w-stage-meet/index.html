@@ -991,6 +991,35 @@ details.brf-sec>pre{margin-top:6px}
 .exp-pick select{width:100%;padding:10px 11px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px;font-weight:700;color:inherit;font-family:inherit}
 .exp-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 
+/* ── 구조화 데이터 (음향·조명·무대) — 항목·수량·비고 확인·수정 ── */
+.sd-card{padding:12px 12px 10px}
+.sd-note{font-size:11px;line-height:1.6;color:var(--dim);font-weight:700;margin:0 0 8px}
+.sd-empty{font-size:10.5px;line-height:1.55;color:var(--dim);font-weight:700;padding:2px}
+.sd-blk{margin-top:11px}
+.sd-h{display:flex;align-items:center;gap:6px;margin:0 2px 5px}
+.sd-h b{font-size:10.5px;font-weight:900;letter-spacing:.05em;color:var(--muted);font-family:var(--mono)}
+.sd-h .n{font-family:var(--mono);font-size:10px;color:var(--dim)}
+.sd-rows{display:flex;flex-direction:column;gap:5px}
+.sd-row{display:grid;grid-template-columns:minmax(0,1.5fr) 42px 18px minmax(0,1fr) 22px;gap:4px;align-items:center;
+  padding:5px 6px;border-radius:9px;background:var(--panel2);border:1px solid var(--line2)}
+.sd-row.io{grid-template-columns:minmax(0,1.3fr) 38px 16px minmax(0,.9fr) 40px 22px}
+.sd-row input{width:100%;min-width:0;padding:6px 7px;border-radius:7px;border:1px solid var(--line);
+  background:var(--panel);font-size:11.5px;font-weight:700;color:inherit;font-family:inherit;outline:none}
+.sd-row input:focus{border-color:var(--cyan)}
+.sd-row .sd-qty{text-align:center;font-family:var(--mono)}
+.sd-row .sd-un{font-size:9.5px;font-weight:900;color:var(--dim);text-align:center}
+.sd-row .sd-x{width:22px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--dim);font-size:11.5px}
+.sd-row .sd-x:hover{background:rgba(255,90,90,.14);color:#FF9A9A}
+.sd-flag{min-height:26px;padding:0 4px;border-radius:7px;border:1px solid var(--line);background:var(--panel);
+  font-size:9.5px;font-weight:900;color:var(--dim);letter-spacing:.02em}
+.sd-flag.on{border-color:rgba(19,198,214,.5);background:rgba(19,198,214,.14);color:var(--cyan2)}
+.sd-add{display:flex;gap:5px;margin-top:5px}
+.sd-add input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);font-size:11.5px;font-weight:700;color:inherit;font-family:inherit;outline:none}
+.sd-sum{font-size:10.5px;line-height:1.65;font-weight:800;color:var(--muted);margin-top:10px;padding:7px 9px;
+  border-radius:9px;background:rgba(19,198,214,.07);border:1px solid rgba(19,198,214,.22)}
+@media(max-width:430px){.sd-row{grid-template-columns:minmax(0,1.2fr) 34px 14px minmax(0,.8fr) 20px}
+  .sd-row.io{grid-template-columns:minmax(0,1.1fr) 30px 12px minmax(0,.7fr) 32px 20px}}
 /* 기능 아이콘 — 단색 라인 SVG(stroke=currentColor, 1.8px). 텍스트가 있는 버튼에는 넣지 않는다 */
 .btn>svg{display:block;pointer-events:none;flex:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -1210,7 +1239,10 @@ function newShow(o) {
     createdAt: Date.now(), updatedAt: Date.now(),
     meeting: { date: '', place: '', host: '', attendees: '', memo: '' },
     room: o.room || '', sentAt: o.sentAt || 0,
-    parts: emptyParts()
+    parts: emptyParts(),
+    /* 회의 저장과 함께 남는 구조화 데이터 (음향·조명·무대) */
+    structuredSound: { v: 1, at: 0, inputs: [], outputs: [], summaryText: '' },
+    structuredStage: [], structuredLight: [], sdSkip: {}
   };
 }
 function defaultState() {
@@ -1549,7 +1581,8 @@ function loadState() {
             if (c.note == null) c.note = '';
             c.price = numOf(c.price);
           });
-        }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
+        }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' };
+          if (typeof sdEnsure === 'function') sdEnsure(s); });
         /* 예전 기본 서버(Jit.si 로그인 필요·새 창 서버)는 로그인 없는 서버로 한 번만 옮긴다 */
         if (!d.meetMigrated) {
           if (!d.server || d.server === 'meet.jit.si' || d.server === 'meet.ffmuc.net') d.server = 'jitsi.private.coffee';
@@ -1569,6 +1602,8 @@ function touch(show, opts) {
   if (!show) return;
   show.updatedAt = Date.now();
   save();
+  /* 회의록·전사·대여 항목이 바뀌면 구조화 데이터(음향·조명·무대)를 다시 뽑는다 */
+  if (!(opts && opts.noSd) && typeof sdAutoSoon === 'function') sdAutoSoon(show);
   /* 회의록이 바뀔 때마다 음향 파트 결과를 받은편지함에 넣어 둔다 (파트 앱 자동 전송) */
   if (!(opts && opts.noSend) && typeof queueAutoSend === 'function') queueAutoSend(show);
   /* 회의 일정·출처가 있는 공연은 서버(D1)에도 남겨 두어 회의 전날 밤 변경을 감지한다 */
@@ -2418,10 +2453,13 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.5', build: 'wsm-v43', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.6', build: 'wsm-v46', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
+    '회의를 저장할 때마다 음향·조명·무대 항목을 구조화된 데이터로 함께 남깁니다 — 회의록·대여 항목·전사에서 무엇을 몇 개 쓰는지(예: 사회자 무선 마이크 1대 · 유선 마이크 4대 · 모니터 스피커 2통)를 자동으로 뽑아 항목·수량·비고로 정리합니다.',
+    '구조화 데이터는 공연 화면의 [구조화 데이터 — 음향·조명·무대] 카드에서 확인·수정합니다. 여기서 고치거나 더한 값이 그대로 넘어가고, 이미 고친 항목은 다시 뽑아도 지워지지 않습니다.',
+    'W Sound Plot 은 음향 구조를 INPUT/OUTPUT 패치(채널·장비·무선·IEM·48V)로 그대로 받고, W Stage Plot · W Light Plot 은 각자 파트(무대 비품 · 조명 장비)만 꺼내 씁니다. 이 공연 JSON 내보내기와 전체 백업에도 함께 담깁니다.',
     '체크리스트를 공연장 부대설비·비품 사용 신청 내역서 형식으로 바꿨습니다 — 항목마다 사용 여부 + 수량 + 단위 + 단가 + 비고를 적고, 항목은 직접 추가·수정·삭제합니다.',
     '표준 항목은 주요 공연장의 대관 부속설비 사용료 표와 기술회의 제출서류를 참고해 파트별로 다시 구성했습니다(음향반사판·그랜드 피아노·무선/유선 마이크 대수·무빙 라이트·팔로우 스팟 등). 단가는 참고값이며 항목마다 고칠 수 있습니다.',
     '체크된 항목의 (단가 × 수량) 합에 사용 일수·회차를 곱해 부대설비 사용료를 실시간으로 계산하고, 파트별 소계와 전체 합계를 함께 보여 줍니다.',
@@ -2431,6 +2469,9 @@ function openAboutSheet() {
     '공연장별 요금표를 저장합니다 — 단가를 한 번 맞춰 [이 공연장 요금표로 저장]을 누르면 같은 공연장 공연에서 그 단가가 자동으로 따라오고, 서버 요금표(GET /api/venue-rental)가 준비되면 그것을 먼저 씁니다. 출처(공연장 요금표·내 저장 단가·참고 평균)를 카드에 표시합니다.',
     '[내 기본 포맷으로 저장]에 항목·수량·단가와 함께 그 공연장의 대관 단가·할증률도 저장되어, 다음 공연을 만들 때 그대로 시작합니다.'
   ] : [
+    'Every save now also keeps sound, light and stage items as structured data — the minutes, rental list and transcript are scanned for what and how many (e.g. 1 host wireless mic · 4 wired mics · 2 monitor wedges) and kept as item · qty · note.',
+    'The [Structured data — sound · light · stage] card on the show screen lets you check and fix it. Edits and additions carry over, and a row you have already edited is never overwritten by re-extraction.',
+    'W Sound Plot takes the sound part straight as its INPUT/OUTPUT patch (channel · gear · RF · IEM · 48V); W Stage Plot and W Light Plot take their own part (stage props, light fixtures). It also travels in this show’s JSON export and the full backup.',
     'The checklist now follows a venue facilities-and-equipment request sheet: use, quantity, unit, unit price and note per item, with items you can add, edit and delete yourself.',
     'Standard items are rebuilt per part from the equipment rate cards and technical-meeting documents of major Korean venues — acoustic shell, grand piano, wireless and wired mic counts, moving lights, follow spots and more. Prices are references you can change per item.',
     'Checked items are multiplied out (price × quantity × days/sessions) into a live equipment fee, with a per-part subtotal and a grand total.',
@@ -2909,6 +2950,7 @@ function viewAllParts(s) {
   '</div>' +
   '<div class="sec-t"><h2>' + T('대관 · 부대설비 사용료 (예상)', 'HALL & EQUIPMENT FEE') + '</h2><span class="line"></span></div>' +
   feeCard(s) +
+  sdCard(s, '') +
   '<div class="sec-t"><h2>' + T('회의 정보', 'MEETING') + '</h2><span class="line"></span></div>' +
   '<div class="card flat" style="display:flex;flex-direction:column;gap:9px">' +
     '<div class="row"><div class="grow"><label class="lbl">' + T('회의 일시', 'Meeting time') + '</label>' +
@@ -2981,6 +3023,7 @@ function viewPart(s, pid) {
     '</div>' +
     FIELDS.map(f => fieldBlock(s, pid, f)).join('') +
     checkBlock(s, pid, p) +
+    ((pid === 'sound' || pid === 'light' || pid === 'stage') ? sdCard(s, pid) : '') +
     '<div class="row" style="margin-top:2px">' +
       '<button class="btn sm" data-act="sound-plot-part" data-id="' + s.id + '" data-v="' + pid + '"> ' + T('이 파트를 플롯으로', 'Send this part to Plot') + '</button>' +
     '</div>';
@@ -3243,6 +3286,26 @@ function bindShowInputs() {
       if (ev.key === 'Enter') { ev.preventDefault(); addCheck(s, el.dataset.p, el.value, el); }
     });
   });
+  /* 구조화 데이터 (음향·조명·무대) — 항목·수량·비고 확인·수정 */
+  $$('[data-sd]').forEach(el => {
+    const g = el.dataset.g, f = el.dataset.sd, sid = el.dataset.i;
+    el.addEventListener('input', () => {
+      const it = sdFind(s, g, sid);
+      if (!it) return;
+      if (f === 'qty') it.qty = Math.max(0, Math.round(numOf(el.value)));
+      else if (f === 'label') { it.label = el.value; it.labelEn = el.value; }
+      else it.note = el.value;
+      it.lock = true;
+      touch(s);
+    });
+    if (f === 'qty') el.addEventListener('blur', () => {
+      const it = sdFind(s, g, sid);
+      if (it) el.value = it.qty == null ? '' : it.qty;
+    });
+  });
+  $$('[data-sdadd]').forEach(el => {
+    el.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); sdAdd(s, el.dataset.sdadd, el.value, el); } });
+  });
   const q = $('#q');
   if (q) q.addEventListener('input', () => { UI.q = q.value; });
 }
@@ -3417,6 +3480,8 @@ function showText(s) {
       if (sub) L.push('   ' + T('소계 ', 'Subtotal ') + won(sub));
     }
   });
+  const sdText = sdStructuredText(s);
+  if (sdText) { L.push(''); L.push('── ' + T('구조화 (음향·조명·무대)', 'STRUCTURED (SOUND · LIGHT · STAGE)') + ' ──'); L.push(sdText); }
   const st = showStats(s);
   const fi = facilityInfo(s);
   const eq = equipTotal(s);
@@ -3486,6 +3551,423 @@ function exportMenu(s) {
     '<button class="close" data-act="close-sheet" style="margin-top:12px">' + T('닫기', 'Close') + '</button>');
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   구조화 데이터 (음향 · 조명 · 무대) — 회의 저장과 함께 자동 추출
+   ---------------------------------------------------------------
+   회의록(요청·반입·주의·결정) · 대여 항목 · 회의 메모 · 전사 원본 ·
+   요약 메모에서 '무엇을 몇 개' 쓰는지를 뽑아 구조화된 배열로 남긴다.
+     · structuredSound : { inputs:[{label,equipment,qty,wireless,note}], outputs:[...], summaryText }
+     · structuredStage : [{label,item,qty,note}]
+     · structuredLight : [{label,fixture,qty,note}]
+   W Sound Plot 은 structuredSound 를 INPUT/OUTPUT 패치로 그대로 받고,
+   W Stage Plot · W Light Plot 은 각자 배열만 꺼내 쓴다.
+   ═══════════════════════════════════════════════════════════════ */
+const SD_VER = 1;
+/* 수량 단위 — 숫자 뒤에 이 단위가 붙어야 수량으로 본다 ("2번 채널" 같은 번호와 구분) */
+const SD_UNIT = '(?:개|대|통|조|식|회|매|부|개소|대수|채널|세트|벌|장|점|곳|군데|CH|ch)';
+const SD_NUMW = '한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|하나|둘|셋|넷';
+const SD_NUMV = { '한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'하나':1,'둘':2,'셋':3,'넷':4 };
+/* 역할·연주자 낱말이 장비 앞에 붙으면 라벨로 함께 남긴다 (사회자 마이크 · 보컬 마이크) */
+const SD_ROLES = ['사회자','진행자','아나운서','보컬','코러스','성악','기타','베이스','드럼','퍼커션','피아노',
+  '바이올린','비올라','첼로','플루트','클라리넷','색소폰','트럼펫','트롬본','오보에','바순','호른','타악기',
+  '악기','연주자','합창','합창단','지휘자','게스트','패널','강사','해설','인터뷰','배우','단원','학생','어린이','시니어'];
+/* 요청 낱말 — 수량이 없어도 '필요하다'고 했으면 1개로 잡는다 */
+const SD_REQ = /필요|요청|준비|대여|빌려|빌림|주세요|세팅|설치|추가|지원|사용|마련|확보|셋팅/;
+const SD_REQEN = /\bneed|request|prepare|rent|hire|set ?up|add|provide\b/i;
+
+/* 장비 사전 — 긴 이름이 먼저 잡히도록 겹치면 긴 쪽을 남긴다 */
+const SD_CAT = {
+  soundIn: [
+    { k:'무선 마이크 (핀)', en:'Wireless lavalier mic', re:'(?:핀\\s*마이크|라발리에|라벨리에|lavalier|lapel\\s*mic|lav\\s*mic)', w:true },
+    { k:'무선 마이크 (헤드셋)', en:'Wireless headset mic', re:'(?:헤드셋\\s*(?:마이크|마이크로폰|mic)?|head\\s*set|headset)', w:true },
+    { k:'무선 마이크 (핸드)', en:'Wireless handheld mic', re:'(?:무선\\s*(?:마이크|마이크로폰|mic)|핸드\\s*(?:마이크|마이크로폰|mic)|핸드헬드|와이어리스|wireless\\s*(?:handheld\\s*)?mic)', w:true },
+    { k:'유선 마이크 (다이나믹)', en:'Wired dynamic mic', re:'(?:유선\\s*(?:마이크|마이크로폰|mic)|다이나믹\\s*(?:마이크|마이크로폰|mic)?|dynamic\\s*mic)' },
+    { k:'콘덴서 마이크', en:'Condenser mic', re:'(?:콘덴서\\s*(?:마이크|마이크로폰|mic)?|condenser\\s*mic)', p48:true },
+    { k:'샷건 마이크', en:'Shotgun mic', re:'(?:샷건\\s*(?:마이크|마이크로폰|mic)?|shotgun\\s*mic)' },
+    { k:'클립 마이크', en:'Clip mic', re:'(?:클립\\s*(?:마이크|마이크로폰|mic)|clip\\s*mic)' },
+    { k:'DI 박스', en:'DI box', re:'(?:DI\\s*(?:박스|box)?)', unit:'개' },
+    { k:'모니터 콘솔', en:'Monitor console', re:'(?:모니터\\s*콘솔|monitor\\s*console)' },
+    { k:'메인 콘솔 (FOH)', en:'House console (FOH)', re:'(?:(?:메인|하우스|FOH)\\s*콘솔|FOH\\s*믹서|house\\s*console)' },
+    { k:'인터컴 벨트팩', en:'Intercom beltpack', re:'(?:인터컴|intercom)', unit:'조' },
+    { k:'마이크', en:'Microphone', re:'(?:마이크|마이크로폰|\\bmic\\b)' }
+  ],
+  soundOut: [
+    { k:'모니터 스피커 · 웨지', en:'Monitor speaker / wedge', re:'(?:모니터\\s*(?:스피커|웨지|speaker)?|웨지|wedge|monitor\\s*speaker)' },
+    { k:'인이어 (IEM)', en:'In-ear monitor (IEM)', re:'(?:인이어|\\bIEM\\b|in-?ear)', iem:true },
+    { k:'사이드 필', en:'Side fill', re:'(?:사이드\\s*필|side\\s*fill)' },
+    { k:'프론트 필', en:'Front fill', re:'(?:프론트\\s*필|객석\\s*(?:보조\\s*)?스피커|front\\s*fill)' },
+    { k:'서브우퍼', en:'Subwoofer', re:'(?:서브\\s*우퍼|서브우퍼|sub\\s*woofer|subwoofer)' },
+    { k:'메인 PA', en:'Main PA', re:'(?:메인\\s*(?:PA|스피커|시스템)|\\bPA\\b|main\\s*(?:\'?PA|speaker))' },
+    { k:'스피커', en:'Speaker', re:'(?:스피커|speaker)' }
+  ],
+  stage: [
+    { k:'덧마루', en:'Stage extension', re:'(?:덧\\s*마루|확장\\s*무대|stage\\s*extension)' },
+    { k:'음향반사판', en:'Acoustic shell', re:'(?:음향\\s*반사판|반사판|acoustic\\s*shell)' },
+    { k:'그랜드 피아노', en:'Grand piano', re:'(?:그랜드\\s*피아노|grand\\s*piano)' },
+    { k:'피아노', en:'Piano', re:'(?:피아노|piano)' },
+    { k:'보면대', en:'Music stand', re:'(?:보면대|music\\s*stand)' },
+    { k:'연주자 의자', en:'Player chair', re:'(?:연주자\\s*의자|player\\s*chair)' },
+    { k:'합창단 계단', en:'Choir riser', re:'(?:합창\\s*계단|합창단\\s*계단|choir\\s*riser|riser)' },
+    { k:'지휘자 단상', en:'Conductor podium', re:'(?:지휘자?\\s*단상|conductor\\s*podium|podium)' },
+    { k:'댄스플로어', en:'Dance floor', re:'(?:댄스\\s*플로어|dance\\s*floor)' },
+    { k:'배경막 · 호리존', en:'Backdrop', re:'(?:배경막|back\\s*drop|backdrop)' },
+    { k:'호리존', en:'Horizon', re:'(?:호리존|horizon)' },
+    { k:'바텐 (칸막이 커튼)', en:'Borders / masking', re:'(?:바텐|칸막이|커튼|masking)' },
+    { k:'전면 스크린', en:'Projection screen', re:'(?:(?:전면|프로젝션|대형|빔)\\s*스크린|screen)' },
+    { k:'테이블', en:'Table / desk', re:'(?:테이블|책상|table|desk)' },
+    { k:'의자', en:'Chair', re:'(?:의자|chair)' },
+    { k:'소품 · 세트', en:'Props / set', re:'(?:소품|세트|props?)' }
+  ],
+  light: [
+    { k:'팔로우 스팟', en:'Follow spot', re:'(?:팔로우\\s*(?:스팟|핀|spot)?|follow\\s*spot|follow\\s*pin)' },
+    { k:'무빙 라이트', en:'Moving light', re:'(?:무빙\\s*(?:라이트|라이트\\s*헤드|light|헤드)|moving\\s*(?:light|head))' },
+    { k:'컬러 워시', en:'Colour wash', re:'(?:(?:컬러|칼라|화이트|기본)\\s*워시|colou?r\\s*wash)' },
+    { k:'포그 · 헤이저', en:'Fog / hazer', re:'(?:포그|헤이저|스모그|연무|fog|hazer|smoke)' },
+    { k:'LED 바', en:'LED bar', re:'(?:LED\\s*바|LED\\s*bar)' },
+    { k:'보면대 조명', en:'Music stand light', re:'(?:보면대\\s*조명|stand\\s*light)' },
+    { k:'젤 · 고보', en:'Gel / gobo', re:'(?:젤\\s*\\/?\\s*고보|젤|고보|gel|gobo)' },
+    { k:'스트로브', en:'Strobe', re:'(?:스트로브|strobe)' },
+    { k:'레이저', en:'Laser', re:'(?:레이저|laser)' },
+    { k:'블랙라이트', en:'Black light', re:'(?:블랙\\s*라이트|black\\s*light)' },
+    { k:'특수 조명', en:'Special effect light', re:'(?:특수\\s*조명|special\\s*(?:effect|fx))' },
+    { k:'워시 라이트', en:'Wash light', re:'(?:워시|wash)' },
+    { k:'스팟 라이트', en:'Spot light', re:'(?:스팟|spot)' },
+    { k:'빔 라이트', en:'Beam light', re:'(?:빔\\s*(?:라이트|light)?|beam)' },
+    { k:'조명', en:'Lighting', re:'(?:조명|lighting)' }
+  ]
+};
+const SD_GROUPS = ['soundIn','soundOut','stage','light'];
+
+function sdNum(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (/^\d+$/.test(s)) return Math.max(0, parseInt(s, 10));
+  return SD_NUMV[s] || 0;
+}
+/* 장비 낱말에서 가장 가까운 수량 — 뒤쪽을 먼저 보고(유선 마이크 4개), 없으면 앞쪽(4개의 유선 마이크) */
+function sdQty(txt, idx, end) {
+  const after = String(txt.slice(end, end + 16)).split(/[,·、;\/\n]/)[0];
+  let m = new RegExp('(\\d{1,3}|' + SD_NUMW + ')\\s*' + SD_UNIT).exec(after);
+  if (m) return sdNum(m[1]);
+  m = /[x×*]\s*(\d{1,3})/.exec(after);
+  if (m) return sdNum(m[1]);
+  const before = String(txt.slice(Math.max(0, idx - 16), idx)).split(/[,·、;\/\n]/).pop();
+  m = new RegExp('(\\d{1,3}|' + SD_NUMW + ')\\s*' + SD_UNIT + '\\s*(?:의|짜리)?\\s*$').exec(before);
+  if (m) return sdNum(m[1]);
+  return 0;
+}
+function sdRole(txt, idx) {
+  const pre = String(txt.slice(Math.max(0, idx - 10), idx)).replace(/[\s,·\/]+$/, '');
+  for (let i = 0; i < SD_ROLES.length; i++) if (pre.endsWith(SD_ROLES[i])) return SD_ROLES[i];
+  return '';
+}
+function sdNote(txt, end) {
+  const m = /^\s*[\(\[]([^\)\]]{1,26})[\)\]]/.exec(String(txt.slice(end, end + 34)));
+  return m ? m[1].trim() : '';
+}
+/* 한 문장에서 장비 낱말을 찾고, 겹치면 더 긴(구체적인) 것만 남긴다 */
+function sdScanText(txt) {
+  const src = String(txt || '');
+  if (!src) return [];
+  const all = [];
+  SD_GROUPS.forEach(g => {
+    (SD_CAT[g] || []).forEach(e => {
+      const re = new RegExp(e.re, 'gi');
+      let m;
+      while ((m = re.exec(src))) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        all.push({ g: g, e: e, i: m.index, len: m[0].length });
+      }
+    });
+  });
+  all.sort((a, b) => a.i - b.i || b.len - a.len);
+  const kept = [];
+  all.forEach(x => {
+    if (kept.some(k => x.i < k.i + k.len && k.i < x.i + x.len)) return;
+    kept.push(x);
+  });
+  return kept;
+}
+function sdSentences(s) {
+  const out = [];
+  PARTS.forEach(p => {
+    const pp = (s.parts && s.parts[p.id]) || {};
+    FIELDS.forEach(f => (pp[f.k] || []).forEach(x => { if (x && x.text) out.push({ t: x.text, qty: 0, src: p.id }); }));
+    (pp.checks || []).forEach(c => { if (c && c.text && (c.done || numOf(c.qty))) out.push({ t: c.text, qty: numOf(c.qty), src: p.id + '.rental' }); });
+  });
+  if (s.meeting && s.meeting.memo) out.push({ t: s.meeting.memo, qty: 0, src: 'memo' });
+  if (s.memo) out.push({ t: s.memo, qty: 0, src: 'show' });
+  const r = typeof recOf === 'function' ? recOf(s) : null;
+  if (r) {
+    (r.lines || []).forEach(l => { if (l && l.t) out.push({ t: l.t, qty: 0, src: 'transcript' }); });
+    if (r.manual) out.push({ t: r.manual, qty: 0, src: 'transcript' });
+  }
+  return out;
+}
+function sdKey(x) {
+  if (!x) return '';
+  const eq = x.equipment || x.item || x.fixture || '';
+  if (!eq) return 'manual|' + (x.id || '');
+  return eq + '|' + (x.role || '');
+}
+function sdExtract(s) {
+  const acc = { soundIn: {}, soundOut: {}, stage: {}, light: {} };
+  const seen = {};
+  sdSentences(s).forEach(sn => {
+    const hits = sdScanText(sn.t);
+    hits.forEach(h => {
+      const q = sn.qty || sdQty(sn.t, h.i, h.i + h.len);
+      const req = SD_REQ.test(sn.t) || SD_REQEN.test(sn.t);
+      if (!q && !req) return;
+      const role = sdRole(sn.t, h.i);
+      const k = h.e.k + '|' + role;
+      if (!acc[h.g][k]) {
+        acc[h.g][k] = { k: h.e.k, en: h.e.en, role: role, qty: 0, unit: h.e.unit || '개', note: '',
+          wireless: !!h.e.w, iem: !!h.e.iem, p48: !!h.e.p48 };
+      }
+      const it = acc[h.g][k];
+      it.qty += (q || 1);
+      if (!it.note) it.note = sdNote(sn.t, h.i + h.len);
+    });
+    seen[sn.src] = 1;
+  });
+  const mk = (g) => Object.keys(acc[g]).map(k => {
+    const it = acc[g][k];
+    const base = { id: uid('sd'), label: (it.role ? it.role + ' ' : '') + it.k,
+      labelEn: (it.role ? it.role + ' ' : '') + it.en, role: it.role || '',
+      qty: it.qty, unit: it.unit, note: it.note, src: 'auto' };
+    if (g === 'soundIn') return Object.assign(base, { equipment: it.k, equipmentEn: it.en, wireless: !!it.wireless, p48: !!it.p48 });
+    if (g === 'soundOut') return Object.assign(base, { equipment: it.k, equipmentEn: it.en, iem: !!it.iem });
+    if (g === 'stage') return Object.assign(base, { item: it.k, itemEn: it.en });
+    return Object.assign(base, { fixture: it.k, fixtureEn: it.en });
+  });
+  return { inputs: mk('soundIn'), outputs: mk('soundOut'), stage: mk('stage'), light: mk('light') };
+}
+/* 이미 고친 항목(lock)과 직접 넣은 항목은 그대로 두고, 자동 항목만 새 추출값으로 맞춘다 */
+function sdMerge(prev, next, skip) {
+  const byKey = {};
+  (prev || []).forEach(x => { const k = sdKey(x); if (k) byKey[k] = x; });
+  const out = [];
+  (next || []).forEach(n => {
+    const k = sdKey(n);
+    if (skip && skip[k]) return;
+    const p = byKey[k];
+    if (p) {
+      delete byKey[k];
+      out.push(p.lock ? p : Object.assign({}, n, { id: p.id }));
+    } else out.push(n);
+  });
+  Object.keys(byKey).forEach(k => {
+    const p = byKey[k];
+    if (p && (p.src === 'manual' || p.lock)) out.push(p);
+  });
+  return out;
+}
+
+/* ── 상태 보정 · 목록 ───────────────── */
+function sdEnsure(s) {
+  if (!s) return null;
+  if (!s.structuredSound || typeof s.structuredSound !== 'object' || Array.isArray(s.structuredSound)) {
+    s.structuredSound = { v: SD_VER, at: 0, inputs: [], outputs: [], summaryText: '' };
+  }
+  const sd = s.structuredSound;
+  if (!Array.isArray(sd.inputs)) sd.inputs = [];
+  if (!Array.isArray(sd.outputs)) sd.outputs = [];
+  if (typeof sd.summaryText !== 'string') sd.summaryText = '';
+  if (!Array.isArray(s.structuredStage)) s.structuredStage = [];
+  if (!Array.isArray(s.structuredLight)) s.structuredLight = [];
+  if (!s.sdSkip || typeof s.sdSkip !== 'object') s.sdSkip = {};
+  return sd;
+}
+function sdList(s, g) {
+  const sd = sdEnsure(s);
+  if (g === 'soundIn') return sd.inputs;
+  if (g === 'soundOut') return sd.outputs;
+  if (g === 'stage') return s.structuredStage;
+  return s.structuredLight;
+}
+function sdEq(it) {
+  if (!it) return '';
+  const eq = it.equipment || it.item || it.fixture || '';
+  return eq || it.label || '';
+}
+function sdLabel(it) {
+  if (!it) return '';
+  return EN() ? (it.labelEn || it.label || sdEq(it)) : (it.label || it.labelEn || sdEq(it));
+}
+function sdSkipOf(s, g) {
+  const o = {};
+  const sk = (s && s.sdSkip) || {};
+  const head = g + '::';
+  Object.keys(sk).forEach(k => { if (k.indexOf(head) === 0) o[k.slice(head.length)] = 1; });
+  return o;
+}
+function sdSummaryText(s) {
+  const sd = sdEnsure(s);
+  const q = (x) => (x.qty ? ' ' + x.qty + (x.unit || '개') : '');
+  const line = (arr) => (arr || []).map(x => sdLabel(x) + q(x)).join(' · ');
+  const bits = [];
+  if (sd.inputs.length) bits.push('INPUT ' + line(sd.inputs));
+  if (sd.outputs.length) bits.push('OUTPUT ' + line(sd.outputs));
+  return bits.length
+    ? (EN() ? 'Sound ' + (sd.inputs.length + sd.outputs.length) + ' items — ' : '음향 ' + (sd.inputs.length + sd.outputs.length) + '항목 — ') + bits.join(' / ')
+    : '';
+}
+/* 지금 회의록·전사에서 다시 뽑아 합친다 (저장은 부르는 쪽에서) */
+function sdAuto(s) {
+  if (!s) return null;
+  const sd = sdEnsure(s);
+  const ex = sdExtract(s);
+  sd.inputs = sdMerge(sd.inputs, ex.inputs, sdSkipOf(s, 'soundIn'));
+  sd.outputs = sdMerge(sd.outputs, ex.outputs, sdSkipOf(s, 'soundOut'));
+  s.structuredStage = sdMerge(s.structuredStage, ex.stage, sdSkipOf(s, 'stage'));
+  s.structuredLight = sdMerge(s.structuredLight, ex.light, sdSkipOf(s, 'light'));
+  sd.v = SD_VER;
+  sd.at = Date.now();
+  s.structuredAt = sd.at;
+  sd.summaryText = sdSummaryText(s);
+  return sd;
+}
+/* 글자를 칠 때마다 돌리지 않는다 — 잠깐 멈추면 한 번 (전사가 길어도 끊기지 않게) */
+let sdTimer = 0, sdPending = '';
+function sdAutoSoon(s) {
+  if (!s) return;
+  sdPending = s.id;
+  clearTimeout(sdTimer);
+  sdTimer = setTimeout(function () {
+    const t = getShow(sdPending);
+    if (!t) return;
+    sdAuto(t);
+    save();
+  }, 700);
+}
+/* W Sound Plot 패치 — 항목 수량만큼 채널을 만들어 그대로 꽂는다 */
+function sdPlotInputs(sd) {
+  const rows = [];
+  let ch = 1;
+  ((sd && sd.inputs) || []).forEach(it => {
+    const n = Math.max(1, Math.min(32, Math.round(numOf(it.qty) || 1)));
+    for (let i = 0; i < n; i++) {
+      const eq = sdEq(it) + (n > 1 ? ' #' + (i + 1) : '');
+      rows.push({
+        ch: ch++,
+        name: sdLabel(it) + (n > 1 ? ' ' + (i + 1) : ''),
+        brand: '', mic: eq, gear: eq, loc: '', patch: '',
+        p48: !!it.p48, phantom: !!it.p48, wireless: !!it.wireless,
+        note: [it.note || '', n > 1 ? T('총 ' + n + (it.unit || '개'), n + ' total') : ''].filter(Boolean).join(' · ')
+      });
+    }
+  });
+  return rows;
+}
+function sdPlotOutputs(sd) {
+  const rows = [];
+  let ch = 1;
+  ((sd && sd.outputs) || []).forEach(it => {
+    const n = Math.max(1, Math.min(32, Math.round(numOf(it.qty) || 1)));
+    for (let i = 0; i < n; i++) {
+      const eq = sdEq(it) + (n > 1 ? ' #' + (i + 1) : '');
+      rows.push({
+        ch: ch++,
+        name: sdLabel(it) + (n > 1 ? ' ' + (i + 1) : ''),
+        gear: eq, loc: '', iem: !!it.iem,
+        note: [it.note || '', n > 1 ? T('총 ' + n + (it.unit || '개'), n + ' total') : ''].filter(Boolean).join(' · ')
+      });
+    }
+  });
+  return rows;
+}
+/* ── 화면 — 확인 · 수정 ───────────────── */
+function sdGroupTitle(g) {
+  if (g === 'soundIn') return T('음향 INPUT', 'SOUND INPUT');
+  if (g === 'soundOut') return T('음향 OUTPUT', 'SOUND OUTPUT');
+  if (g === 'light') return T('조명', 'LIGHT');
+  return T('무대 비품', 'STAGE');
+}
+function sdUnitDef(g) { return g === 'soundOut' ? '통' : '개'; }
+function sdRow(s, g, it) {
+  const io = (g === 'soundIn' || g === 'soundOut');
+  let flag = '';
+  if (g === 'soundIn') {
+    flag = '<button type="button" class="sd-flag' + (it.wireless ? ' on' : '') + '" data-act="sd-flag" data-g="' + g + '" data-i="' + it.id + '" data-id="' + s.id + '">' + (it.wireless ? T('무선', 'RF') : T('유선', 'Wired')) + '</button>';
+  } else if (g === 'soundOut') {
+    flag = '<button type="button" class="sd-flag' + (it.iem ? ' on' : '') + '" data-act="sd-flag" data-g="' + g + '" data-i="' + it.id + '" data-id="' + s.id + '">IEM</button>';
+  }
+  return '<div class="sd-row' + (io ? ' io' : '') + '">' +
+    '<input data-sd="label" data-g="' + g + '" data-i="' + it.id + '" value="' + esc(sdLabel(it)) + '" aria-label="' + T('항목', 'Item') + '" />' +
+    '<input class="sd-qty" data-sd="qty" data-g="' + g + '" data-i="' + it.id + '" inputmode="numeric" value="' + esc(it.qty == null ? '' : it.qty) + '" aria-label="' + T('수량', 'Qty') + '" />' +
+    '<span class="sd-un">' + esc(it.unit || sdUnitDef(g)) + '</span>' +
+    '<input data-sd="note" data-g="' + g + '" data-i="' + it.id + '" value="' + esc(it.note || '') + '" placeholder="' + T('비고', 'Note') + '" />' +
+    flag +
+    '<button type="button" class="sd-x" data-act="sd-del" data-g="' + g + '" data-i="' + it.id + '" data-id="' + s.id + '" aria-label="' + T('삭제', 'Delete') + '">✕</button>' +
+    '</div>';
+}
+function sdGroup(s, g) {
+  const arr = sdList(s, g);
+  return '<div class="sd-blk">' +
+    '<div class="sd-h"><b>' + esc(sdGroupTitle(g)) + '</b><span class="n">' + arr.length + '</span></div>' +
+    '<div class="sd-rows">' + (arr.length ? arr.map(it => sdRow(s, g, it)).join('')
+      : '<div class="sd-empty">' + T('아직 없습니다 — 회의록에 적으면 자동으로 뽑힙니다.', 'Nothing yet — write it in the minutes and it appears here.') + '</div>') + '</div>' +
+    '<div class="sd-add"><input data-sdadd="' + g + '" data-id="' + s.id + '" placeholder="＋ ' + esc(sdGroupTitle(g)) + ' ' + T('직접 추가', 'add') + '" />' +
+      '<button type="button" class="btn xs" data-act="sd-add" data-g="' + g + '" data-id="' + s.id + '">' + T('추가', 'Add') + '</button></div>' +
+    '</div>';
+}
+function sdCard(s, pid) {
+  const sd = sdEnsure(s);
+  const only = (pid === 'sound' || pid === 'stage' || pid === 'light') ? pid : '';
+  const groups = only === 'sound' ? ['soundIn', 'soundOut'] : (only ? [only] : ['soundIn', 'soundOut', 'light', 'stage']);
+  const total = sd.inputs.length + sd.outputs.length + s.structuredStage.length + s.structuredLight.length;
+  return '<div class="sec-t"><h2>' + T('구조화 데이터 — 음향 · 조명 · 무대', 'STRUCTURED DATA — SOUND · LIGHT · STAGE') + '</h2><span class="line"></span>' +
+    '<button type="button" data-act="sd-refresh" data-id="' + s.id + '">' + T('다시 추출', 'Re-extract') + '</button>' +
+    '<button type="button" data-act="sd-clear" data-id="' + s.id + '">' + T('비우고 다시', 'Reset') + '</button></div>' +
+    '<div class="card sd-card">' +
+      '<p class="sd-note">' + T('회의록 · 대여 항목 · 전사에서 무엇을 몇 개 쓰는지 뽑아 둡니다. W Sound Plot 은 INPUT/OUTPUT 패치로 그대로 받고, W Stage Plot · W Light Plot 은 각자 파트만 꺼내 씁니다. 여기서 고친 값이 그대로 넘어갑니다.',
+        'Pulls what and how many out of the minutes, rental list and transcript. W Sound Plot takes it straight as its INPUT/OUTPUT patch; W Stage Plot and W Light Plot take their own part. Edits here carry over.') + '</p>' +
+      groups.map(g => sdGroup(s, g)).join('') +
+      '<div class="sd-sum">' + (total
+        ? esc(T('음향 INPUT ' + sd.inputs.length + ' · OUTPUT ' + sd.outputs.length + ' · 조명 ' + s.structuredLight.length + ' · 무대 ' + s.structuredStage.length,
+            'Sound INPUT ' + sd.inputs.length + ' · OUTPUT ' + sd.outputs.length + ' · Light ' + s.structuredLight.length + ' · Stage ' + s.structuredStage.length)) +
+          (sd.summaryText ? '<br>' + esc(sd.summaryText) : '')
+        : T('아직 뽑은 항목이 없습니다.', 'Nothing extracted yet.')) + '</div>' +
+    '</div>';
+}
+function sdAdd(s, g, val, inputEl) {
+  const v = String(val || '').trim();
+  if (inputEl) inputEl.value = '';
+  if (!v) { if (inputEl) inputEl.focus(); return; }
+  const base = { id: uid('sd'), label: v, labelEn: v, role: '', qty: 1, unit: sdUnitDef(g), note: '', src: 'manual', lock: true };
+  if (g === 'soundIn') { base.equipment = ''; base.wireless = false; }
+  else if (g === 'soundOut') { base.equipment = ''; base.iem = false; }
+  else if (g === 'stage') base.item = '';
+  else base.fixture = '';
+  sdList(s, g).push(base);
+  touch(s);
+  render();
+}
+function sdFind(s, g, id) { return sdList(s, g).find(x => x.id === id) || null; }
+function sdRepaint(s) {
+  const card = document.querySelector('.sd-card');
+  if (!card || !s) return;
+  const wrap = card.parentNode;
+  if (!wrap) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = sdCard(s, (parseRoute().v === 'show' ? parseRoute().tab : ''));
+  const fresh = tmp.querySelector('.sd-card');
+  if (fresh) card.innerHTML = fresh.innerHTML;
+}
+
+function sdStructuredText(s) {
+  const sd = sdEnsure(s);
+  const NL = String.fromCharCode(10);
+  const q = (x) => (x.qty ? ' ' + x.qty + (x.unit || '개') : '');
+  const line = (arr) => (arr || []).map(x => sdLabel(x) + q(x)).join(' · ');
+  const L = [];
+  if (sd.inputs.length) L.push('· INPUT: ' + line(sd.inputs));
+  if (sd.outputs.length) L.push('· OUTPUT: ' + line(sd.outputs));
+  if (s.structuredLight.length) L.push('· ' + T('조명', 'LIGHT') + ': ' + line(s.structuredLight));
+  if (s.structuredStage.length) L.push('· ' + T('무대', 'STAGE') + ': ' + line(s.structuredStage));
+  return L.join(NL);
+}
+
 /* ── W Sound Plot 으로 ─────────────────── */
 function plotProject(s, onlyPart) {
   const parts = onlyPart ? [onlyPart] : ['sound'];
@@ -3508,16 +3990,22 @@ function plotProject(s, onlyPart) {
       checks.push({ id: uid('c'), text: c.text + (bits.length ? ' (' + bits.join(' · ') + ')' : ''), done: !!c.done });
     });
   });
+  const sd = sdAuto(s) || sdEnsure(s);
+  const snd = { inputs: sd.inputs, outputs: sd.outputs, summaryText: sd.summaryText };
   return {
     type: 'w_artsound_project',
     savedAt: new Date().toISOString(),
     app: 'w-stage-meet',
+    structured: { sound: snd, stage: s.structuredStage || [], light: s.structuredLight || [] },
     project: {
+      structuredSound: snd,
+      structuredStage: s.structuredStage || [],
+      structuredLight: s.structuredLight || [],
       id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       title: s.title || 'W Stage Meet 공연',
       date: s.date || '', time: s.time || '', venue: s.venue || '',
       designer: '', staff: [], riderName: 'W Stage Meet',
-      instruments: [], inputs: [], outputs: [], plot: [], plotPages: [], activePlotIdx: 0,
+      instruments: [], inputs: sdPlotInputs(sd), outputs: sdPlotOutputs(sd), plot: [], plotPages: [], activePlotIdx: 0,
       plotBg: { show: true, opacity: 0.35 },
       accessories: [],
       checks: checks,
@@ -5258,6 +5746,8 @@ function summaryText(s) {
   });
   L.push('');
   L.push('── ' + T('대여 · 사용료 현황', 'Rental & fee status') + ' ──');
+  const sdSumLine = sdEnsure(s).summaryText;
+  if (sdSumLine) L.push('· ' + sdSumLine);
   L.push('· ' + T('확인 ' + st.done + '/' + st.t + ' · 미확인 ' + st.open + ' · 담당자 없음 ' + st.noOwner, st.done + '/' + st.t + ' checked · ' + st.open + ' open · ' + st.noOwner + ' without an owner'));
   L.push('');
   L.push(T('※ 요약의 핵심 논의는 전사 문장에서 요청·결정·주의가 담긴 문장을 골라 자동으로 정리한 것입니다.', 'Key points are picked automatically from the transcript — sentences about requests, decisions and cautions.'));
@@ -8184,9 +8674,56 @@ document.addEventListener('click', function (ev) {
       checkShowNow(s3, true);
       return;
     }
+    /* ── 구조화 데이터 (음향·조명·무대) ── */
+    case 'sd-refresh': {
+      if (!show) return;
+      sdAuto(show); touch(show, { noSd: true }); render();
+      toast(T('회의록·전사에서 음향·조명·무대 항목을 다시 뽑았어요', 'Re-extracted sound, light and stage items'));
+      return;
+    }
+    case 'sd-clear': {
+      if (!show) return;
+      const sdC = sdEnsure(show);
+      sdC.inputs = []; sdC.outputs = []; show.structuredStage = []; show.structuredLight = []; show.sdSkip = {};
+      sdAuto(show); touch(show, { noSd: true }); render();
+      toast(T('비우고 다시 뽑았어요', 'Reset and extracted again'));
+      return;
+    }
+    case 'sd-del': {
+      if (!show) return;
+      const gD = el.dataset.g;
+      const arrD = sdList(show, gD);
+      const ixD = arrD.findIndex(x => x.id === el.dataset.i);
+      if (ixD < 0) return;
+      const itD = arrD[ixD];
+      const kD = sdKey(itD);
+      if (itD.src !== 'manual' && kD) { show.sdSkip = show.sdSkip || {}; show.sdSkip[gD + '::' + kD] = 1; }
+      arrD.splice(ixD, 1);
+      touch(show); render();
+      return;
+    }
+    case 'sd-add': {
+      if (!show) return;
+      const gA = el.dataset.g;
+      const inA = document.querySelector('[data-sdadd="' + gA + '"]');
+      sdAdd(show, gA, inA ? inA.value : '', inA);
+      return;
+    }
+    case 'sd-flag': {
+      if (!show) return;
+      const gF = el.dataset.g;
+      const itF = sdFind(show, gF, el.dataset.i);
+      if (!itF) return;
+      if (gF === 'soundIn') itF.wireless = !itF.wireless;
+      else if (gF === 'soundOut') itF.iem = !itF.iem;
+      itF.lock = true;
+      touch(show); render();
+      return;
+    }
     case 'notify': askNotify(); return;
     case 'dl-show-json': {
       const s4 = getShow(el.dataset.id); if (!s4) return;
+      sdAuto(s4); save();
       download(yymmdd() + '_' + safeName(s4.title) + '_W_Stage_Meet.json', JSON.stringify({ v: 1, app: 'w-stage-meet', exportedAt: new Date().toISOString(), shows: [s4] }, null, 2), 'application/json');
       toast(T('이 공연 JSON을 저장했어요', 'Saved this show as JSON')); return;
     }
@@ -8198,6 +8735,7 @@ document.addEventListener('click', function (ev) {
     case 'dl-pick-json': {
       const s6 = getShow(($('#expShow') || {}).value);
       if (!s6) { toast(T('저장할 공연을 골라 주세요', 'Pick a show to save')); return; }
+      sdAuto(s6); save();
       download(yymmdd() + '_' + safeName(s6.title) + '_W_Stage_Meet.json', JSON.stringify({ v: 1, app: 'w-stage-meet', exportedAt: new Date().toISOString(), shows: [s6] }, null, 2), 'application/json');
       toast(T('선택한 공연 JSON을 저장했어요', 'Saved the selected show as JSON')); return;
     }
@@ -8286,14 +8824,17 @@ document.addEventListener('click', function (ev) {
     }
     case 'dl-json': {
       const s = getShow(el.dataset.id);
+      sdAuto(s); save();
       download(yymmdd() + '_' + safeName(s.title) + '.json', JSON.stringify({ v: 1, app: 'w-stage-meet', show: s }, null, 2), 'application/json');
       closeSheet(); toast(T('JSON을 저장했어요', 'Saved JSON')); return;
     }
     case 'dl-all': {
+      S.shows.forEach(sdAuto); save();
       download(yymmdd() + '_W_Stage_Meet_백업.json', allBackup(), 'application/json');
       closeSheet(); toast(T('모든 공연을 저장했어요', 'All shows saved')); return;
     }
     case 'dl-alltxt': {
+      S.shows.forEach(sdAuto); save();
       const txt = S.shows.map(showText).join('\n\n' + '─'.repeat(40) + '\n\n');
       download(yymmdd() + '_W_Stage_Meet_전체회의록.txt', txt || T('기록이 없습니다', 'No records'));
       toast(T('전체 회의록을 저장했어요', 'All minutes saved')); return;
@@ -8778,7 +9319,7 @@ document.addEventListener('input', function (ev) {
   }
   if (t.id === 'recManual') {
     const s = getShow(t.dataset.id);
-    if (s && s.meeting) { s.meeting.rec = s.meeting.rec || { ts: Date.now(), sec: 0, mime: '', key: '', lines: [], manual: '' }; s.meeting.rec.manual = t.value; save(); }
+    if (s && s.meeting) { s.meeting.rec = s.meeting.rec || { ts: Date.now(), sec: 0, mime: '', key: '', lines: [], manual: '' }; s.meeting.rec.manual = t.value; if (typeof sdAuto === 'function') sdAuto(s); save(); }
   }
 });
 document.addEventListener('change', function (ev) {
