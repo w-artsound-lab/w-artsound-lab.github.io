@@ -68,6 +68,8 @@ h1,h2,h3,h4,p{margin:0}
 .top .logo{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;
   background:#030C29;border:1px solid rgba(241,184,70,.3);box-shadow:0 8px 20px -12px rgba(241,184,70,.7)}
 .top .logo svg{width:27px;height:27px;display:block}
+.top .logo.app-ico{background:none;border:0;box-shadow:none;overflow:hidden}
+.top .logo.app-ico img{width:36px;height:36px;border-radius:11px;display:block}
 .top .ttl{flex:1;min-width:0}
 .top .ttl b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -386,6 +388,26 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 [data-theme="light"] .mt-chip{background:#fff}
 [data-theme="light"] .meet-idle{background:radial-gradient(80% 60% at 50% 30%,rgba(19,198,214,.12),transparent 70%),#EEF2F9}
 [data-theme="light"] .room-code{color:#A6700A}
+/* 원격 회의 — 혼자 하는 장비·연결 테스트 */
+.st-row{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.st-row:first-of-type{border-top:0;padding-top:2px}
+.st-ic{font-size:16px;line-height:1.3;width:20px;text-align:center}
+.st-body{flex:1;min-width:0}
+.st-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:var(--text)}
+.st-meter{height:8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.st-meter i{display:block;height:100%;width:0%;border-radius:5px;background:linear-gradient(90deg,var(--sound),var(--ok));transition:width .08s linear}
+.st-cam{display:none;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:10px;background:#000;border:1px solid var(--line);margin-top:8px;object-fit:cover}
+.st-cam.on{display:block}
+/* 확보된 기본 정보 (일정에서 옮겨온 값) */
+.basic-info{margin-top:9px;padding:10px 12px;border-radius:12px;border:1px solid rgba(47,208,107,.34);background:rgba(47,208,107,.09)}
+.basic-info .bi-h{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:900;color:#7CE3A4;flex-wrap:wrap}
+.basic-info .bi-h span{font-weight:700;color:var(--dim);font-size:10.5px}
+.bi-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bi-chip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:11px;font-weight:800}
+.bi-chip b{font-size:9.5px;font-weight:900;color:var(--dim);letter-spacing:.05em}
+[data-theme="light"] .basic-info{background:rgba(18,129,63,.07)}
+[data-theme="light"] .basic-info .bi-h{color:#12813F}
+.auto-line{margin-top:4px;font-size:10px;font-weight:800;color:var(--cyan2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -479,7 +501,7 @@ let UI = {
   impVenue: null, impPicked: {}, impCands: null, impNote: '', impTab: 'venue',
   impMode: 'venue', impSkip: [], impRemaining: 0,
   showQ: '', showRes: null, showLoading: false, showErr: '',
-  room: '', roomJoin: '', meetShow: ''
+  room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false
 };
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -509,7 +531,7 @@ function newShow(o) {
   };
 }
 function defaultState() {
-  return { v: 1, lang: 'ko', theme: 'dark', server: 'meet.jit.si', myName: '', shows: [], venues: [], lastRoom: '', seen: {} };
+  return { v: 1, lang: 'ko', theme: 'dark', server: 'jitsi.private.coffee', myName: '', shows: [], venues: [], lastRoom: '', seen: {} };
 }
 function loadState() {
   try {
@@ -518,6 +540,11 @@ function loadState() {
       const d = JSON.parse(raw);
       if (d && Array.isArray(d.shows)) {
         d.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
+        /* 예전 기본 서버(Jit.si 로그인 필요·새 창 서버)는 로그인 없는 서버로 한 번만 옮긴다 */
+        if (!d.meetMigrated) {
+          if (!d.server || d.server === 'meet.jit.si' || d.server === 'meet.ffmuc.net') d.server = 'jitsi.private.coffee';
+          d.meetMigrated = true;
+        }
         return d;
       }
     }
@@ -579,17 +606,40 @@ function timeText(s) {
 }
 
 /* ── 크로스체크 집계 ───────────────────── */
-function partStats(p) {
+/* 일정에서 이미 가져온 기본 정보 — 회의에서 다시 묻지 않는다 */
+function knownBasics(s) {
+  if (!s) return [];
+  const out = [];
+  if (s.sessions && s.sessions.length > 1) out.push({ k: T('회차', 'Sessions'), v: s.sessions.join(' / ') });
+  if (s.runtime) out.push({ k: T('러닝타임', 'Runtime'), v: s.runtime });
+  if (s.intermission) out.push({ k: T('인터미션', 'Interval'), v: s.intermission });
+  if (s.doorsOpen) out.push({ k: T('입장', 'Doors'), v: s.doorsOpen });
+  if (s.ageLimit) out.push({ k: T('관람연령', 'Age'), v: s.ageLimit });
+  if (s.hall) out.push({ k: T('홀', 'Hall'), v: s.hall });
+  return out;
+}
+const AUTO_HOUSE_RE = /객석\s*오픈|러닝타임|인터미션/;
+function autoCheckInfo(s, c) {
+  if (!s || !c) return null;
+  if (!AUTO_HOUSE_RE.test(String(c.text || ''))) return null;
+  const vals = [];
+  if (s.doorsOpen) vals.push(T('입장 ' + s.doorsOpen, 'doors ' + s.doorsOpen));
+  if (s.runtime) vals.push(T('러닝 ' + s.runtime, 'runtime ' + s.runtime));
+  if (s.intermission) vals.push(T('인터미션 ' + s.intermission, 'interval ' + s.intermission));
+  return vals.length ? vals.join(' · ') : null;
+}
+function partStats(p, s) {
   p = p || newPart();
   const t = p.checks.length;
-  const open = p.checks.filter(c => !c.done).length;
-  const noOwner = p.checks.filter(c => !c.done && !String(c.owner || '').trim()).length;
+  const isDone = c => !!c.done || !!autoCheckInfo(s, c);
+  const open = p.checks.filter(c => !isDone(c)).length;
+  const noOwner = p.checks.filter(c => !isDone(c) && !String(c.owner || '').trim()).length;
   return { t: t, open: open, noOwner: noOwner, done: t - open };
 }
 function showStats(s) {
   let t = 0, open = 0, noOwner = 0, empty = 0;
   PARTS.forEach(pt => {
-    const st = partStats(s.parts[pt.id]);
+    const st = partStats(s.parts[pt.id], s);
     t += st.t; open += st.open; noOwner += st.noOwner;
     if (st.t === 0) empty++;
   });
@@ -652,6 +702,7 @@ function parseRoute() {
   return { v: 'home' };
 }
 function render() {
+  try { stopSelfTest(); } catch (e) {}
   const r = parseRoute();
   const app = $('#app');
   if (r.v === 'home') app.innerHTML = viewHome();
@@ -673,6 +724,7 @@ function afterRender(r) {
       render(); return;
     }
     mountMeet();
+    mountSelfTest();
   }
 }
 
@@ -683,7 +735,7 @@ function topBar(o) {
   const theme = document.documentElement.dataset.theme || 'dark';
   const left = o.back
     ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
-    : '<span class="logo">' + wLogo() + '</span>';
+    : '<span class="logo app-ico"><img src="icon.svg?v=3" width="36" height="36" alt="" /></span>';
   return '<div class="top">' + left +
     '<div class="ttl"><b>' + esc(o.title || 'W Stage Meet') + '</b><span>' + esc(o.sub || '') + '</span></div>' +
     '<div class="seg cyan" role="group" aria-label="Language">' +
@@ -752,7 +804,7 @@ function showCard(s) {
   const st = showStats(s);
   const lvl = riskLevel(s);
   const bars = PARTS.map(p => {
-    const ps = partStats(s.parts[p.id]);
+    const ps = partStats(s.parts[p.id], s);
     const cls = ps.t === 0 ? '' : (ps.open === 0 ? 'ok' : (ps.noOwner ? 'bad' : 'warn'));
     return '<i class="' + cls + '"></i>';
   }).join('');
@@ -808,7 +860,7 @@ function viewShow(id, tab) {
   if (!s) return topBar({ back: true, title: T('공연을 찾을 수 없어요', 'Show not found') }) + '<div class="page"><div class="empty">' + T('삭제되었거나 주소가 잘못되었습니다.', 'It was deleted or the link is wrong.') + '</div></div>';
   const st = showStats(s);
   const tabs = [{ id: 'all', t: T('통합', 'All') }].concat(PARTS.map(p => ({
-    id: p.id, t: (EN() ? p.en : p.ko), n: partStats(s.parts[p.id]).open, ic: p.ic
+    id: p.id, t: (EN() ? p.en : p.ko), n: partStats(s.parts[p.id], s).open, ic: p.ic
   })));
   return topBar({ back: true, title: s.title || T('(제목 없음)', '(untitled)'), sub: fmtDate(s.date, true) + (s.venue ? ' · ' + s.venue : '') }) +
   '<div class="show-head">' +
@@ -819,14 +871,12 @@ function viewShow(id, tab) {
       (s.venue ? '<span class="k">' + esc(s.venue) + '</span>' : '') +
       (s.date ? '<span class="badge mute">' + dday(s.date) + '</span>' : '') +
     '</div>' +
-    (s.runtime || s.ageLimit || s.intermission || s.doorsOpen || (s.sessions && s.sessions.length > 1)
-      ? '<div class="meta" style="margin-top:6px;font-size:11px;color:var(--dim);gap:6px;flex-wrap:wrap">' +
-        (s.runtime ? '<span class="badge mute">⏱ ' + esc(T('러닝 ' + s.runtime, s.runtime)) + '</span>' : '') +
-        (s.intermission ? '<span class="badge mute">⏸ ' + esc(T('인터미션 ' + s.intermission, 'intermission ' + s.intermission)) + '</span>' : '') +
-        (s.doorsOpen ? '<span class="badge mute">🚪 ' + esc(T('입장 ' + s.doorsOpen, 'doors ' + s.doorsOpen)) + '</span>' : '') +
-        (s.ageLimit ? '<span class="badge mute">👤 ' + esc(s.ageLimit) + '</span>' : '') +
-        (s.sessions && s.sessions.length > 1 ? '<span class="badge mute">🎟 ' + esc(s.sessions.join(' / ')) + '</span>' : '') +
-      '</div>' : '') +
+    (knownBasics(s).length
+      ? '<div class="basic-info">' +
+          '<div class="bi-h">✓ ' + T('확보된 기본 정보', 'ALREADY KNOWN') +
+            '<span>' + T('공연 일정에서 자동 입력 · 회의에서 다시 묻지 마세요', 'Pulled from the listing — no need to ask again') + '</span></div>' +
+          '<div class="bi-grid">' + knownBasics(s).map(b => '<span class="bi-chip"><b>' + esc(b.k) + '</b>' + esc(b.v) + '</span>').join('') + '</div>' +
+        '</div>' : '') +
   '</div>' +
   '<div class="show-tools">' +
     '<button class="btn sm primary" data-act="meet-open" data-id="' + s.id + '">🎧 ' + T('원격 회의', 'Remote') + '</button>' +
@@ -854,14 +904,14 @@ function viewAllParts(s) {
   const lvl = riskLevel(s);
   const risks = [];
   PARTS.forEach(p => {
-    const ps = partStats(s.parts[p.id]);
+    const ps = partStats(s.parts[p.id], s);
     s.parts[p.id].checks.forEach(c => {
-      if (c.done) return;
+      if (c.done || autoCheckInfo(s, c)) return;
       risks.push({ part: p, text: c.text, owner: c.owner, noOwner: !String(c.owner || '').trim() });
     });
   });
   risks.sort((a, b) => (b.noOwner ? 1 : 0) - (a.noOwner ? 1 : 0));
-  const emptyParts = PARTS.filter(p => partStats(s.parts[p.id]).t === 0);
+  const emptyParts = PARTS.filter(p => partStats(s.parts[p.id], s).t === 0);
   return '' +
   '<div class="kpis">' +
     '<div class="kpi ok"><b>' + st.done + '/' + st.t + '</b><span>' + T('확인 완료', 'CHECKED') + '</span></div>' +
@@ -897,7 +947,7 @@ function viewAllParts(s) {
     T('크로스체크가 비어 있는 파트: ', 'Parts with no checks: ') + emptyParts.map(p => (EN() ? p.en : p.ko)).join(' · ') + '</div>' : '') +
   '<div class="sec-t"><h2>' + T('파트 요약', 'PART SUMMARY') + '</h2><span class="line"></span></div>' +
   PARTS.map(p => {
-    const ps = partStats(s.parts[p.id]);
+    const ps = partStats(s.parts[p.id], s);
     const pp = s.parts[p.id];
     return '<div class="partmini">' +
       '<div class="ph"><span>' + p.ic + '</span><b style="color:var(--' + p.v.replace('--', '') + ')">' + esc(EN() ? p.en : p.ko) + '</b>' +
@@ -922,7 +972,7 @@ function viewPart(s, pid) {
   const p = PARTS.find(x => x.id === pid);
   if (!p) return viewAllParts(s);
   const pp = s.parts[pid] || newPart();
-  const ps = partStats(pp);
+  const ps = partStats(pp, s);
   const color = 'var(' + p.v + ')';
   return '<div class="part-h">' +
       '<span class="pi" style="color:' + color + '">' + p.ic + '</span>' +
@@ -952,7 +1002,7 @@ function fieldBlock(s, pid, f) {
 function checkBlock(s, pid, p) {
   const pp = s.parts[pid] || newPart();
   const arr = pp.checks || [];
-  const ps = partStats(pp);
+  const ps = partStats(pp, s);
   return '<div class="blk" style="border-color:' + (ps.open ? 'rgba(255,176,32,.35)' : 'var(--line)') + '">' +
     '<div class="bh"><b>' + T('당일 크로스체크', 'Day-of crosscheck') + '</b>' +
       '<span class="n">' + (arr.length ? ps.done + '/' + arr.length : '') + '</span>' +
@@ -960,12 +1010,16 @@ function checkBlock(s, pid, p) {
       (ps.noOwner ? '<span class="badge warn" style="margin-left:4px">' + T('담당자 없음 ', 'no owner ') + ps.noOwner + '</span>' : '') +
     '</div>' +
     '<div class="bb">' + arr.map(c => {
-      const risk = !c.done && !String(c.owner || '').trim();
-      return '<div class="chk ' + (c.done ? 'done' : '') + ' ' + (risk ? 'risk' : '') + '">' +
+      const auto = autoCheckInfo(s, c);
+      const done = !!c.done || !!auto;
+      const risk = !done && !String(c.owner || '').trim();
+      return '<div class="chk ' + (done ? 'done' : '') + ' ' + (risk ? 'risk' : '') + '">' +
         '<button class="box" data-act="tog" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('확인', 'Check') + '">✓</button>' +
         '<div class="cm">' +
           '<input class="tx" data-f="chk" data-c="text" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.text) + '" placeholder="' + T('확인할 항목', 'What to check') + '" />' +
+          (auto ? '<div class="auto-line">✓ ' + T('일정에서 가져옴 · ', 'from the listing · ') + esc(auto) + '</div>' : '') +
           '<div class="who"><input class="ow" data-f="chk" data-c="owner" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당자', 'Owner') + '" />' +
+            (auto ? '<span class="badge up" style="margin-left:6px">' + T('자동 채움', 'auto') + '</span>' : '') +
             (risk ? '<span class="owner-warn">' + T('누락 위험', 'at risk') + '</span>' : '') + '</div>' +
         '</div>' +
         '<button class="x" data-act="del-chk" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('삭제', 'Delete') + '">✕</button>' +
@@ -1569,18 +1623,18 @@ async function sendReport(mode) {
    원격 회의 (Jitsi — 무료 · 설치 없음)
    ═══════════════════════════════════════════════════════════════ */
 const MEET_SERVERS = [
+  { host: 'jitsi.private.coffee', short: '로그인 없이', embed: true,
+    ko: '로그인이 전혀 없습니다. 방을 처음 여는 사람도, 들어오는 스태프도 계정 없이 앱 안에서 바로 회의가 열립니다.',
+    en: 'No sign-in at all — the host and every staff member join inside the app with no account.' },
   { host: 'meet.jit.si', short: 'Jit.si', embed: true,
-    ko: '앱 안에서 바로 열립니다. 방을 처음 여는 사람 한 명만 구글·깃허브로 로그인하면 되고, 스태프는 로그인 없이 링크로 들어옵니다.',
-    en: 'Opens right inside the app. Only the first person in signs in once with Google or GitHub; staff join by link.' },
-  { host: 'meet.ffmuc.net', short: '로그인 불필요', embed: false,
-    ko: '로그인이 전혀 필요 없는 공개 서버입니다. 앱 안에는 넣을 수 없어 새 창으로 열리고, 기록은 이 앱에서 이어서 합니다.',
-    en: 'No sign-in at all. It opens in a separate window (cannot be embedded); keep taking notes here.' }
+    ko: '공개 Jitsi 기본 서버입니다. 방을 처음 여는 사람 한 명만 구글·깃허브 로그인이 필요합니다.',
+    en: 'The main public Jitsi server. The first person in signs in once with Google or GitHub.' }
 ];
 function meetHost() {
   const h = S && S.server;
-  return (h === 'meet.ffmuc.net') ? 'meet.ffmuc.net' : 'meet.jit.si';
+  return (h === 'meet.jit.si') ? 'meet.jit.si' : 'jitsi.private.coffee';
 }
-function meetEmbeddable() { return meetHost() === 'meet.jit.si'; }
+function meetEmbeddable() { return true; }
 function meetServerNote() {
   const srv = MEET_SERVERS.find(x => x.host === meetHost()) || MEET_SERVERS[0];
   return esc(EN() ? srv.en : srv.ko);
@@ -1594,6 +1648,42 @@ function roomCode() {
 function meetLink(room) {
   const base = location.origin + location.pathname;
   return base + '#/meet/' + encodeURIComponent(room);
+}
+/* 혼자서도 바로 점검하는 장비·연결 테스트 */
+function selfTestCard() {
+  return '<div class="card" id="selfTest" style="margin-top:10px">' +
+    '<div class="row"><b style="font-size:13px;font-weight:900">🔧 ' + T('장비·연결 테스트', 'Gear & connection test') + '</b>' +
+      '<span class="grow"></span><span class="badge mute">' + T('혼자 점검', 'Solo check') + '</span></div>' +
+    '<p class="note-line" style="margin-top:6px">' + T('회의에 들어가기 전에 마이크·카메라·스피커·서버를 한 번에 확인하세요. 테스트가 끝나면 장치는 자동으로 놓아 줍니다.', 'Check mic, camera, speaker and server before you join. Devices are released when the test ends.') + '</p>' +
+    '<div class="st-row"><span class="st-ic">🎙</span><div class="st-body">' +
+      '<div class="st-h">' + T('마이크', 'Microphone') + '<span class="badge mute" id="stMicState">' + T('대기', 'Idle') + '</span></div>' +
+      '<div class="st-meter"><i id="stMicBar"></i></div>' +
+      '<div class="row wrap-r" style="margin-top:8px">' +
+        '<button class="btn xs" data-act="st-mic">' + T('레벨 보기', 'Show level') + '</button>' +
+        '<button class="btn xs" data-act="st-rec">' + T('4초 녹음', 'Record 4s') + '</button>' +
+        '<button class="btn xs" data-act="st-play" disabled>' + T('다시 듣기', 'Play back') + '</button>' +
+      '</div></div></div>' +
+    '<div class="st-row"><span class="st-ic">🎥</span><div class="st-body">' +
+      '<div class="st-h">' + T('카메라', 'Camera') + '<span class="badge mute" id="stCamState">' + T('대기', 'Idle') + '</span></div>' +
+      '<video id="stCam" class="st-cam" muted playsinline></video>' +
+      '<div class="row wrap-r" style="margin-top:8px">' +
+        '<button class="btn xs" data-act="st-cam">' + T('미리보기', 'Preview') + '</button>' +
+        '<button class="btn xs" data-act="st-mirror">' + T('거울 모드', 'Mirror') + '</button>' +
+        '<span class="note-line" id="stCamInfo" style="align-self:center"></span>' +
+      '</div></div></div>' +
+    '<div class="st-row"><span class="st-ic">🔈</span><div class="st-body">' +
+      '<div class="st-h">' + T('스피커', 'Speaker') + '<span class="badge mute" id="stSpkState">' + T('대기', 'Idle') + '</span></div>' +
+      '<div class="row wrap-r">' +
+        '<button class="btn xs" data-act="st-tone" data-v="1000">' + T('1kHz 삐', '1 kHz beep') + '</button>' +
+        '<button class="btn xs" data-act="st-tone" data-v="440">' + T('440Hz 차임', '440 Hz chime') + '</button>' +
+        '<button class="btn xs" data-act="st-stop">' + T('테스트 끝내기', 'Stop test') + '</button>' +
+      '</div></div></div>' +
+    '<div class="st-row"><span class="st-ic">🌐</span><div class="st-body">' +
+      '<div class="st-h">' + T('회의 서버', 'Meeting server') + '<span class="badge mute" id="stSrvState">' + esc(meetHost()) + '</span></div>' +
+      '<div class="row wrap-r" style="margin-top:6px"><button class="btn xs" data-act="st-srv">' + T('연결 확인', 'Check connection') + '</button>' +
+      '<span class="note-line" id="stSrvInfo" style="align-self:center">' + T('회의를 열기 전에 서버 응답을 확인합니다.', 'Checks the server replies before you join.') + '</span></div>' +
+    '</div></div>' +
+  '</div>';
 }
 function viewMeet(showId) {
   const s = showId ? getShow(showId) : null;
@@ -1630,7 +1720,7 @@ function viewMeet(showId) {
         ? '<div class="meet-stage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
             '<div class="meet-idle" id="meetIdle"><div>' +
               '<b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
-              '<p>' + T('마이크·카메라를 허용해 주세요. 방을 처음 연 사람이라면 [내가 호스트]에서 한 번만 로그인하면 됩니다.', 'Allow mic and camera. If you are the first one here, sign in once behind [I am the host].') + '</p>' +
+              '<p>' + T('마이크·카메라를 허용해 주세요. 방을 처음 여는 사람도 로그인 없이 바로 회의가 열립니다.', 'Allow mic and camera. The room opens without any sign-in, even for the first person.') + '</p>' +
               '<div class="room-code">' + esc(room) + '</div>' +
             '</div></div></div>'
         : '<div class="card" style="text-align:center;padding:22px 16px">' +
@@ -1640,6 +1730,7 @@ function viewMeet(showId) {
             '<div class="room-code" style="margin:12px 0">' + esc(room) + '</div>' +
             '<button class="btn primary" data-act="meet-window">↗ ' + T('회의 창 열기', 'Open the meeting window') + '</button>' +
           '</div>') +
+        selfTestCard() +
         '<div class="mt-chips">' +
           '<span class="mt-chip on" id="chipServer"><i></i>' + esc(meetHost()) + '</span>' +
           '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
@@ -1735,6 +1826,192 @@ function leaveMeet() {
   UI.room = '';
   if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
   render();
+}
+/* ── 원격 회의 — 혼자 하는 장비·연결 테스트 ─────────────── */
+const ST = { mic: null, cam: null, ac: null, an: null, src: null, raf: 0, rec: null, chunks: [], url: '', audio: null };
+function stState(id, cls, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'badge ' + (cls || 'mute');
+  el.textContent = text;
+}
+function stopSelfTest() {
+  if (ST.raf) { try { cancelAnimationFrame(ST.raf); } catch (e) {} }
+  ST.raf = 0;
+  ['mic', 'cam'].forEach(k => {
+    const s = ST[k];
+    if (s) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} }
+    ST[k] = null;
+  });
+  try { if (ST.src) ST.src.disconnect(); } catch (e) {}
+  ST.src = null; ST.an = null;
+  try { if (ST.rec && ST.rec.state !== 'inactive') ST.rec.stop(); } catch (e) {}
+  ST.rec = null;
+  try { if (ST.audio) { ST.audio.pause(); ST.audio = null; } } catch (e) {}
+  if (ST.url) { try { URL.revokeObjectURL(ST.url); } catch (e) {} ST.url = ''; }
+  ST.chunks = [];
+  const v = document.getElementById('stCam');
+  if (v) { try { v.srcObject = null; } catch (e) {} v.classList.remove('on'); }
+}
+function mountSelfTest() {
+  if (!document.getElementById('selfTest')) return;
+  if (UI.stCamOn && ST.cam) stAttachCam();
+  if (UI.stMicOn && ST.mic) stMeter();
+}
+function stNoMedia() { return !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+async function stStartMic() {
+  if (stNoMedia()) { stState('stMicState', 'warn', T('이 브라우저에서는 지원하지 않아요', 'Not supported here')); return; }
+  try {
+    if (!ST.mic) {
+      stState('stMicState', 'mute', T('권한 요청 중…', 'Asking permission…'));
+      ST.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    }
+    UI.stMicOn = true;
+    stState('stMicState', 'done', T('연결됨 · 말해 보세요', 'Live — say something'));
+    stMeter();
+  } catch (e) {
+    UI.stMicOn = false;
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    stState('stMicState', 'warn', denied ? T('권한이 거부됨', 'Permission denied') : T('마이크를 찾지 못함', 'No mic found'));
+    toast(denied ? T('주소창의 마이크 권한을 허용한 뒤 다시 눌러 주세요', 'Allow the mic in the address bar, then try again')
+      : T('마이크를 사용할 수 없어요', 'The mic is not available'));
+  }
+}
+function stMeter() {
+  if (!ST.mic) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { stState('stMicState', 'warn', T('레벨 표시를 지원하지 않아요', 'Level meter not supported')); return; }
+  if (!ST.ac) { try { ST.ac = new AC(); } catch (e) { return; } }
+  if (ST.ac.state === 'suspended') { try { ST.ac.resume(); } catch (e) {} }
+  try {
+    if (ST.src) { ST.src.disconnect(); ST.src = null; }
+    ST.an = ST.ac.createAnalyser();
+    ST.an.fftSize = 1024;
+    ST.src = ST.ac.createMediaStreamSource(ST.mic);
+    ST.src.connect(ST.an);
+  } catch (e) { return; }
+  const buf = new Uint8Array(ST.an.fftSize);
+  if (ST.raf) { try { cancelAnimationFrame(ST.raf); } catch (e) {} }
+  const tick = () => {
+    const bar = document.getElementById('stMicBar');
+    if (!bar || !ST.an) { ST.raf = 0; return; }
+    ST.an.getByteTimeDomainData(buf);
+    let peak = 0;
+    for (let i = 0; i < buf.length; i++) { const d = Math.abs(buf[i] - 128) / 128; if (d > peak) peak = d; }
+    bar.style.width = Math.min(100, Math.round(peak * 140)) + '%';
+    ST.raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+async function stRecord() {
+  if (!ST.mic) await stStartMic();
+  if (!ST.mic) return;
+  if (!window.MediaRecorder) { toast(T('이 브라우저는 녹음을 지원하지 않아요', 'Recording is not supported here')); return; }
+  try {
+    if (ST.rec && ST.rec.state !== 'inactive') ST.rec.stop();
+    ST.chunks = [];
+    const mr = new MediaRecorder(ST.mic);
+    ST.rec = mr;
+    mr.ondataavailable = e => { if (e.data && e.data.size) ST.chunks.push(e.data); };
+    mr.onstop = () => {
+      if (!ST.chunks.length) return;
+      if (ST.url) { try { URL.revokeObjectURL(ST.url); } catch (e) {} }
+      ST.url = URL.createObjectURL(new Blob(ST.chunks, { type: ST.chunks[0].type || 'audio/webm' }));
+      const b = document.querySelector('[data-act="st-play"]');
+      if (b) b.removeAttribute('disabled');
+      stState('stMicState', 'done', T('녹음 끝 · [다시 듣기]', 'Recorded — play it back'));
+    };
+    mr.start();
+    let left = 4;
+    stState('stMicState', 'live', T('녹음 중 ' + left + '초', 'Recording ' + left + 's'));
+    const iv = setInterval(() => {
+      left--;
+      if (left <= 0) { clearInterval(iv); try { mr.stop(); } catch (e) {} return; }
+      stState('stMicState', 'live', T('녹음 중 ' + left + '초', 'Recording ' + left + 's'));
+    }, 1000);
+  } catch (e) {
+    toast(T('녹음을 시작하지 못했어요', 'Could not start recording'));
+  }
+}
+function stPlay() {
+  if (!ST.url) return;
+  try {
+    if (ST.audio) { ST.audio.pause(); ST.audio = null; }
+    const a = new Audio(ST.url);
+    ST.audio = a;
+    a.onended = () => { stState('stMicState', 'done', T('연결됨 · 말해 보세요', 'Live — say something')); };
+    stState('stMicState', 'live', T('다시 듣는 중', 'Playing back'));
+    a.play().catch(() => toast(T('소리를 재생하지 못했어요', 'Could not play the sound')));
+  } catch (e) {}
+}
+function stAttachCam() {
+  const v = document.getElementById('stCam');
+  if (!v || !ST.cam) return;
+  v.srcObject = ST.cam;
+  v.classList.add('on');
+  v.play().catch(() => {});
+}
+async function stStartCam() {
+  if (stNoMedia()) { stState('stCamState', 'warn', T('이 브라우저에서는 지원하지 않아요', 'Not supported here')); return; }
+  try {
+    if (!ST.cam) {
+      stState('stCamState', 'mute', T('권한 요청 중…', 'Asking permission…'));
+      ST.cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+    }
+    UI.stCamOn = true;
+    stAttachCam();
+    const t = ST.cam.getVideoTracks()[0];
+    const set = (t && t.getSettings) ? t.getSettings() : {};
+    stState('stCamState', 'done', T('연결됨', 'Live'));
+    const info = document.getElementById('stCamInfo');
+    if (info) info.textContent = (set.width || '?') + '×' + (set.height || '?') + ((t && t.label) ? ' · ' + t.label : '');
+  } catch (e) {
+    UI.stCamOn = false;
+    const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+    stState('stCamState', 'warn', denied ? T('권한이 거부됨', 'Permission denied') : T('카메라를 찾지 못함', 'No camera found'));
+    toast(denied ? T('주소창의 카메라 권한을 허용한 뒤 다시 눌러 주세요', 'Allow the camera in the address bar, then try again')
+      : T('카메라를 사용할 수 없어요', 'The camera is not available'));
+  }
+}
+function stTone(freq) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { toast(T('이 브라우저는 소리 테스트를 지원하지 않아요', 'Sound test is not supported here')); return; }
+  try {
+    const ac = new AC();
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.22, ac.currentTime + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.85);
+    o.connect(g); g.connect(ac.destination);
+    o.start();
+    o.stop(ac.currentTime + 0.9);
+    o.onended = () => { try { ac.close(); } catch (e) {} };
+    stState('stSpkState', 'live', T('재생 중', 'Playing'));
+    setTimeout(() => stState('stSpkState', 'mute', T('소리가 들렸나요?', 'Did you hear it?')), 1100);
+  } catch (e) {
+    toast(T('소리를 재생하지 못했어요', 'Could not play the sound'));
+  }
+}
+async function stCheckServer() {
+  const host = meetHost();
+  stState('stSrvState', 'mute', T('확인 중…', 'Checking…'));
+  const info = document.getElementById('stSrvInfo');
+  if (info) info.textContent = T('응답을 기다리는 중…', 'Waiting for a reply…');
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const to = setTimeout(() => { if (ctl) ctl.abort(); }, 7000);
+  try {
+    await fetch('https://' + host + '/external_api.js?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+    clearTimeout(to);
+    stState('stSrvState', 'done', host + ' · ' + T('응답 있음', 'reachable'));
+    if (info) info.textContent = T('회의 서버가 응답합니다. 이제 회의를 시작해도 됩니다.', 'The server answers — you can start the meeting.');
+  } catch (e) {
+    clearTimeout(to);
+    stState('stSrvState', 'warn', host + ' · ' + T('응답 없음', 'no reply'));
+    if (info) info.textContent = T('서버에 닿지 않았습니다. 네트워크를 확인하거나 다른 서버로 바꿔 보세요.', 'No answer from the server. Check the network or switch servers.');
+  }
 }
 function startMeet() {
   const sel = $('#meetShow');
@@ -2093,9 +2370,21 @@ document.addEventListener('click', function (ev) {
     }
     case 'meet-window': window.open('https://' + meetHost() + '/' + encodeURIComponent(UI.room) + '#config.prejoinPageEnabled=false', '_blank', 'noopener'); return;
     case 'meet-server': {
-      S.server = el.dataset.v === 'meet.jit.si' ? 'meet.jit.si' : 'meet.ffmuc.net';
+      S.server = el.dataset.v === 'meet.jit.si' ? 'meet.jit.si' : 'jitsi.private.coffee';
       save(); render(); return;
     }
+    case 'st-mic': stStartMic(); return;
+    case 'st-rec': stRecord(); return;
+    case 'st-play': stPlay(); return;
+    case 'st-cam': stStartCam(); return;
+    case 'st-mirror': {
+      const v = document.getElementById('stCam');
+      if (v) v.style.transform = (v.style.transform === 'scaleX(-1)') ? 'none' : 'scaleX(-1)';
+      return;
+    }
+    case 'st-tone': stTone(parseFloat(el.dataset.v) || 1000); return;
+    case 'st-srv': stCheckServer(); return;
+    case 'st-stop': { UI.stMicOn = false; UI.stCamOn = false; stopSelfTest(); render(); toast(T('장치를 놓아 주었어요', 'Devices released')); return; }
     case 'meet-end': leaveMeet(); return;
     case 'meet-record': reRecordSheet(el.dataset.id); return;
     case 'rec-add': recAdd(el.dataset.p, el.dataset.k); return;
