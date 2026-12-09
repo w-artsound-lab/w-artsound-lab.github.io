@@ -542,6 +542,8 @@ details.fold .fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
 .qr-code{text-align:center;font-family:var(--mono);font-size:12.5px;font-weight:900;letter-spacing:.05em;color:var(--gold2);margin-bottom:4px;word-break:break-all}
 [data-theme="light"] .qr-code{color:#A6700A}
 @media (max-width:520px){ .off-bar{top:calc(48px + var(--safe-t));gap:6px;padding:8px 9px} .off-time{font-size:15px} }
+@media (min-width:768px){ .off-bar{top:calc(103px + var(--safe-t))} }
+.off-check .mp-list{max-height:min(62vh,560px)}
 .mode-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
   border:1px solid var(--line);background:var(--panel2);font-size:11px;font-weight:900;color:var(--muted)}
 .mode-chip svg{width:13px;height:13px}
@@ -4394,7 +4396,7 @@ function viewOffline() {
       '<button class="btn sm" data-act="export-menu" data-id="' + esc(s.id) + '">⤓ ' + T('내보내기', 'Export') + '</button>' +
       '<button class="btn sm" data-act="off-archive" data-id="' + esc(s.id) + '">' + T('아카이브', 'Archive') + '</button>' +
     '</div>' +
-    '<div class="check-pane" id="meetPanel">' + meetPanelBody() + '</div>' +
+    '<div class="check-pane off-check" id="meetPanel">' + meetPanelBody() + '</div>' +
     '<p class="note-line">' + T('체크 ' + st.done + '/' + st.t + ' · 미확인 ' + st.open + ' — 체크·담당자·메모는 그 자리에서 이 공연의 회의록에 저장됩니다. 다른 화면으로 이동해도 녹음은 계속됩니다.', 'Checked ' + st.done + '/' + st.t + ' · open ' + st.open + ' — ticks, owners and the memo save to this show’s minutes as you go, and recording keeps running when you move screens.') + '</p>' +
   '</div>' +
   '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
