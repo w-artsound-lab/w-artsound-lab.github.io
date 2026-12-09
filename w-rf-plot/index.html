@@ -173,11 +173,11 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 @media(min-width:1500px){.grid.strip-mode{grid-template-columns:repeat(16,minmax(0,1fr))}}
 .strip{position:relative;background:var(--group);border-radius:8px;padding:7px 3px 4px;
   text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden;
-  transition:transform .12s ease;min-width:0;--sth:66px}
-@media(min-width:430px){.strip{--sth:74px;padding:8px 3px 4px}}
-@media(min-width:620px){.strip{--sth:84px}}
-@media(min-width:900px){.strip{--sth:94px;padding:9px 4px 5px}}
-@media(min-width:1180px){.strip{--sth:100px}}
+  transition:transform .12s ease;min-width:0;--sth:76px}
+@media(min-width:430px){.strip{--sth:80px;padding:8px 3px 4px}}
+@media(min-width:620px){.strip{--sth:88px}}
+@media(min-width:900px){.strip{--sth:98px;padding:9px 4px 5px}}
+@media(min-width:1180px){.strip{--sth:108px}}
 .strip:active{transform:scale(.985)}
 .strip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:transparent}
 .strip.s-ok::before{background:var(--ok)}
@@ -191,19 +191,19 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 @media(min-width:900px){.s-name{font-size:10.5px}}
 .s-meters{display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--sth);margin:0}
 .mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
-.mk{font-size:6.5px;font-weight:800;letter-spacing:.03em;color:var(--label3);line-height:1;flex:none}
+.mk{font-size:7px;font-weight:800;letter-spacing:.03em;color:var(--label2);line-height:1;flex:none}
 .vtrk{position:relative;flex:1 1 auto;width:100%;max-width:19px;min-height:12px;border-radius:3px;
   background:var(--fill2);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .vtrk i{display:block;width:100%;border-radius:2px 2px 0 0;background:var(--label3);
   transition:height .4s cubic-bezier(.4,0,.2,1),background .25s ease}
-.vtrk::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
-  background:repeating-linear-gradient(to top,rgba(0,0,0,.26) 0 1px,transparent 1px 20%)}
-html[data-theme="light"] .vtrk::after{background:repeating-linear-gradient(to top,rgba(255,255,255,.42) 0 1px,transparent 1px 20%)}
 .vbt{flex:1 1 auto;width:100%;max-width:19px;display:flex;flex-direction:column-reverse;gap:2px}
 .vbt i{flex:1 1 0;min-height:0;border-radius:2px;background:var(--fill2);transition:background .25s ease}
 @media(min-width:900px){.vtrk,.vbt{max-width:21px}}
 .mval{font-size:9px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--label);
   white-space:nowrap;flex:none;letter-spacing:-.02em}
+.mval.t-warn{color:var(--warn)}
+.mval.t-danger{color:var(--danger)}
+.mval.t-off{color:var(--label2)}
 @media(min-width:900px){.mval{font-size:10px}}
 /* 미터 색 — 정상 녹색 · 주의 주황 · 경고 빨강 · 정보 없음 회색 */
 .vtrk i.t-ok,.vbt i.f.t-ok{background:var(--ok)}
@@ -476,6 +476,6 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -386,10 +386,10 @@
       '<span class="s-meters">' +
         '<span class="mcol"><span class="mk">' + t('rfShort') + '</span>' +
           '<span class="vtrk"><i class="' + rt + '" data-f="rffill" style="height:' + (p == null ? 0 : p) + '%"></i></span>' +
-          '<b class="mval" data-f="rf">' + dbm(b) + '</b></span>' +
+          '<b class="mval ' + rt + '" data-f="rf">' + dbm(b) + '</b></span>' +
         '<span class="mcol"><span class="mk">' + t('battShort') + '</span>' +
           '<span class="vbt" data-f="vbt">' + cells + '</span>' +
-          '<b class="mval" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</b></span>' +
+          '<b class="mval ' + bt + '" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</b></span>' +
       '</span>' +
       '<span class="s-foot ' + bt + '"><span class="s-k">' + t('battLeft') + '</span>' +
       '<b data-f="time">' + battTime(c) + '</b></span></button>';
@@ -403,9 +403,9 @@
     var fill = el.querySelector('[data-f="rffill"]');
     if (fill) { fill.style.height = (p == null ? 0 : p) + '%'; fill.className = rt; }
     var rf = el.querySelector('[data-f="rf"]');
-    if (rf) rf.textContent = dbm(b);
+    if (rf) { rf.textContent = dbm(b); rf.className = 'mval ' + rt; }
     var pc = el.querySelector('[data-f="pct"]');
-    if (pc) pc.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
+    if (pc) { pc.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—'); pc.className = 'mval ' + bt; }
     var tm = el.querySelector('[data-f="time"]');
     if (tm) tm.textContent = battTime(c);
     var vb = el.querySelector('[data-f="vbt"]');
