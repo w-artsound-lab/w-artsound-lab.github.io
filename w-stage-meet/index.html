@@ -720,6 +720,7 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .brf-tl .r b{font-family:var(--mono);font-size:10.5px;font-weight:900;color:var(--cyan2)}
 .brf-tl .r span{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brf-busy{margin-top:8px;font-size:11px;font-weight:800;color:var(--cyan2)}
+.brf-file{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 .brf-sec{margin-top:13px}
 .brf-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
 .brf-h i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim)}
@@ -5360,7 +5361,7 @@ function briefCard(s) {
            '<button class="btn sm" data-act="brf-apply" data-id="' + esc(s.id) + '">' + T('체크리스트에 반영', 'Add to checklist') + '</button>' +
            '<button class="btn sm ghost" data-act="brf-clear" data-id="' + esc(s.id) + '" style="color:var(--dim)">' + T('지우기', 'Clear') + '</button>' : '') +
     '</div>' +
-    '<input type="file" id="brfIn" accept=".pdf,.xlsx,.xls,.csv,.txt,.md,.docx,.doc,image/*" multiple hidden />' +
+    '<input type="file" id="brfIn" class="brf-file" accept=".pdf,.xlsx,.xls,.csv,.txt,.md,.docx,.doc,image/*" multiple />' +
     '</div>';
 }
 function bindBriefInput() {
