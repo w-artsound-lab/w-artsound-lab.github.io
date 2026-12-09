@@ -890,7 +890,11 @@ function genBattens(force, n, len, swl, gap) {
   const L = Number(len) || st.venuePreset.stageW || 14;
   const S = Number(swl) || st.venuePreset.battenSWL || 300;
   let g = Number(gap);
-  if (!g) { const d = st.venuePreset.stageD || 10; g = Math.max(0.8, +(d / Math.max(n, 1)).toFixed(2)); }
+  if (!g) {
+    /* 무대 깊이 안에 고르게 — 첫 본 1.0m, 마지막 본이 무대 끝에 오도록 */
+    const d = st.venuePreset.stageD || 10;
+    g = n > 1 ? +(Math.max(0.3, (d - 1) / (n - 1))).toFixed(2) : 0;
+  }
   st.battens = [];
   for (let i = 0; i < n; i++) {
     st.battens.push({ id: uid('b'), no: i + 1, name: T('장치봉 ', 'Batten ') + (i + 1), zl: +(1 + i * g).toFixed(2),
@@ -1417,7 +1421,7 @@ function canvasSVG() {
     // 프로시니엄 개구
     const a1 = S(-g.pw / 2, 0), a2 = S(g.pw / 2, 0);
     out.push('<line x1="' + a1[0] + '" y1="' + a1[1] + '" x2="' + a2[0] + '" y2="' + a2[1] + '" stroke="var(--gold)" stroke-width="3"/>');
-    out.push('<text x="' + ((a1[0] + a2[0]) / 2) + '" y="' + (a1[1] + 14) + '" fill="var(--gold)" font-size="9.5" font-weight="800" text-anchor="middle">PROSCENIUM ' + fmt(g.pw, 1) + 'm</text>');
+    out.push('<text x="' + ((a1[0] + a2[0]) / 2) + '" y="' + (a1[1] + 14) + '" fill="var(--gold)" font-size="9.5" font-weight="800" text-anchor="middle">' + T('프로시니엄 ', 'PROSCENIUM ') + fmt(g.pw, 1) + 'm' + '</text>');
     // 바튼 라인
     (st.battens || []).forEach(bt => {
       const y = num(bt.zl), len = num(bt.len) || g.SW;
@@ -1472,7 +1476,7 @@ function canvasSVG() {
     out.push('<rect x="0" y="' + y0[1] + '" width="' + W + '" height="' + (y1[1] - y0[1]) + '" fill="rgba(241,184,70,.04)"/>');
     // 바닥
     out.push('<line x1="0" y1="' + y0[1] + '" x2="' + W + '" y2="' + y0[1] + '" stroke="var(--gold)" stroke-width="2"/>');
-    out.push('<text x="6" y="' + (y0[1] - 5) + '" fill="var(--gold)" font-size="9" font-weight="800">STAGE 0m</text>');
+    out.push('<text x="6" y="' + (y0[1] - 5) + '" fill="var(--gold)" font-size="9" font-weight="800">' + T('무대 바닥 0m', 'STAGE 0m') + '</text>');
     // 무대 깊이 눈금
     for (let y = 0; y <= Math.ceil(g.SD); y += 1) {
       const a = S(y, 0), b = S(y, 0.22);
@@ -1482,7 +1486,7 @@ function canvasSVG() {
     // 그리드
     const gr = S(0, g.grid);
     out.push('<line x1="0" y1="' + gr[1] + '" x2="' + W + '" y2="' + gr[1] + '" stroke="rgba(147,164,196,.5)" stroke-width="1" stroke-dasharray="10 6"/>');
-    out.push('<text x="6" y="' + (gr[1] - 5) + '" fill="var(--dim)" font-size="9" font-weight="800">GRID ' + fmt(g.grid, 1) + 'm</text>');
+    out.push('<text x="6" y="' + (gr[1] - 5) + '" fill="var(--dim)" font-size="9" font-weight="800">' + T('그리드 ', 'GRID ') + fmt(g.grid, 1) + 'm</text>');
     // 피트
     if (g.pit > 0) {
       const pz = S(0, -g.pit);
