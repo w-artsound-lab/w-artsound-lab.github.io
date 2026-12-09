@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="W Stage Talk" />
 <meta name="format-detection" content="telephone=no" />
 <link rel="canonical" href="https://w-artsound-lab.github.io/w-stage-talk/" />
-<link rel="icon" type="image/svg+xml" href="icon.svg" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=3.2" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3.2" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3.2" />
+<link rel="manifest" href="manifest.webmanifest?v=3.2" />
 <meta name="mobile-web-app-capable" content="yes" />
 
 <style>
@@ -395,6 +395,12 @@ body.display .exit-display{display:grid}
 /* ── 시트 ─────────────────────────────── */
 .sheet-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
 .sheet-wrap[hidden]{display:none}
+/* 앱 설치 안내처럼 짧은 안내만 화면 정가운데 카드로 (나머지 메뉴·선택 시트는 그대로 하단) */
+.sheet-wrap.is-center{align-items:center;padding:14px}
+.sheet-wrap.is-center .sheet{border-radius:24px;border-bottom:1px solid var(--line);padding-bottom:0;max-height:84dvh}
+.sheet-wrap.is-center .sheet-body{padding-bottom:16px}
+@keyframes sheetPop{from{transform:translateY(8px) scale(.985);opacity:.7}to{transform:none;opacity:1}}
+.sheet-wrap.is-center .sheet{animation:sheetPop .2s cubic-bezier(.22,.9,.3,1)}
 .sheet-bg{position:absolute;inset:0;background:rgba(2,6,16,.66);backdrop-filter:blur(3px);animation:fadeIn .16s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .sheet{position:relative;width:100%;max-width:560px;max-height:86dvh;display:flex;flex-direction:column;
@@ -1009,14 +1015,15 @@ function rememberRoom(code, name, memberId) {
 }
 
 /* ── 시트 ──────────────────────────────── */
-function openSheet(title, html, onMount) {
+function openSheet(title, html, onMount, opts) {
   $('#sheetTitle').textContent = title;
   $('#sheetBody').innerHTML = html;
+  $('#sheetWrap').classList.toggle('is-center', !!(opts && opts.center));
   $('#sheetWrap').hidden = false;
   $$('[data-close]', $('#sheetWrap')).forEach((b) => b.addEventListener('click', closeSheet));
   if (onMount) { try { onMount($('#sheetBody')); } catch (err) { console.warn('sheet mount', err); } }
 }
-function closeSheet() { $('#sheetWrap').hidden = true; $('#sheetBody').innerHTML = ''; }
+function closeSheet() { $('#sheetWrap').hidden = true; $('#sheetWrap').classList.remove('is-center'); $('#sheetBody').innerHTML = ''; }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     const am = document.getElementById('attModal');
@@ -2669,7 +2676,7 @@ function installGuide() {
         <span style="flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:var(--cyan);color:#02202A;margin-top:1px">${i + 1}</span>
         <div style="font-size:13px;line-height:1.65;color:var(--text);word-break:keep-all">${esc(s)}</div>
       </div>`).join('')}
-    </div>`);
+    </div>`, null, { center: true });
 }
 async function installApp() {
   if (state.installPrompt) {

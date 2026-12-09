@@ -6,12 +6,13 @@
    - v4: 뮤트 레드 카드 · 현장 문장 표시(대상 줄 + 초대형 핵심)
    - v5: PWA 설치(manifest.webmanifest · PNG 아이콘) 캐시 추가
    - v6: 자주 쓰는 문장 머리줄 · 최근 10개 목록 · 사진 카드 높이 조정
+   - v7: 앱 설치 안내를 화면 정가운데 카드로
 */
-const CACHE_VERSION = 'wst-v6';
+const CACHE_VERSION = 'wst-v7';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './manifest.webmanifest',
-  './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
+  './', './index.html', './manifest.webmanifest?v=3.2',
+  './icon.svg?v=3.2', './icon-192.png?v=3.2', './icon-512.png?v=3.2', './icon-maskable-512.png?v=3.2', './apple-touch-icon.png?v=3.2'
 ];
 
 self.addEventListener('install', (event) => {
@@ -95,8 +96,8 @@ self.addEventListener('push', (event) => {
     requireInteraction: kind === 'k-em',
     vibrate: [200, 100, 200],
     silent: false,
-    icon: './icon-192.png',
-    badge: './icon-192.png',
+    icon: './icon-192.png?v=3.2',
+    badge: './icon-192.png?v=3.2',
     lang: /[가-힣]/.test(title + body) ? 'ko' : 'en',
     timestamp: Date.now(),
     data: { url: data.url || './', roomCode, kind, id: data.id || 0 }

@@ -3,19 +3,19 @@
    - 화면(HTML)은 '네트워크 우선': 인터넷이 있으면 항상 최신 대문을 보여 주고,
      오프라인일 때만 캐시를 씁니다.
    - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 표시.
-   고칠 때마다 아래 CACHE_VERSION 을 올려 주세요. (wals-hub-v1 → v2)
+   고칠 때마다 아래 CACHE_VERSION 을 올려 주세요. (wals-hub-v2 → v3)
 */
-const CACHE_VERSION = 'wals-hub-v1';
+const CACHE_VERSION = 'wals-hub-v2';
 const CACHE_NAME = 'w-artsound-lab-hub-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
+  './manifest.webmanifest?v=3.2',
+  './icon.svg?v=3.2',
+  './icon-192.png?v=3.2',
+  './icon-512.png?v=3.2',
+  './apple-touch-icon.png?v=3.2'
 ];
 
 self.addEventListener('install', (event) => {
