@@ -1,0 +1,71 @@
+/* W Stage Meet · 서비스 워커
+   - 화면(HTML)은 네트워크 우선: 인터넷이 있으면 항상 최신, 없으면 캐시.
+   - 아이콘·매니페스트는 캐시 우선.
+   - API(wal-license-api)와 Jitsi 요청은 캐시하지 않는다.
+   고칠 때마다 CACHE_VERSION 을 올려 주세요. (v1: 첫 배포 — 공연장 이름 검색·크로스체크·원격 회의)
+*/
+const CACHE_VERSION = 'wsm-v1';
+const CACHE_NAME = 'w-stage-meet-' + CACHE_VERSION;
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './manifest.webmanifest?v=1',
+  './icon.svg?v=1',
+  './icon-192.png?v=1',
+  './icon-512.png?v=1',
+  './apple-touch-icon.png?v=1'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((c) => Promise.all(PRECACHE.map((u) => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;   /* API · Jitsi 는 건드리지 않는다 */
+
+  const isDoc = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  if (isDoc) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
+});

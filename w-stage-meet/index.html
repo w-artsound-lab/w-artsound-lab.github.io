@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>W Stage Meet — 스태프 회의 · 크로스체크 · 공연 아카이브</title>
+<meta name="description" content="공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 파트별 요청·반입·주의·결정과 당일 크로스체크를 한곳에. W ArtSound Lab." />
+<meta name="theme-color" content="#030C29" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="W Stage Meet" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="canonical" href="https://w-artsound-lab.github.io/w-stage-meet/" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=1" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1" />
+<link rel="manifest" href="manifest.webmanifest?v=1" />
+<style>
+/* ═══════════════════════════════════════════════════════
+   W Stage Meet — 회의는 한 번, 확인은 다섯 파트
+   W ArtSound Lab 시리즈 공통 토큰(딥 네이비 + 골드·시안)
+   ═══════════════════════════════════════════════════════ */
+:root{
+  --navy:#030C29; --gold:#F1B846; --gold2:#F7D68A; --cyan:#13C6D6; --cyan2:#6FE7F2;
+  --bg:#050A17; --bg2:#081227; --panel:#0C1728; --panel2:#101E33; --panel3:#152441;
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.055);
+  --text:#EEF4FF; --muted:#93A4C4; --dim:#6C7C9C;
+  --ok:#2FD06B; --warn:#FFB020; --bad:#FF5A5A; --info:#2DD4F5;
+  --stage:#F1B846; --sound:#13C6D6; --light:#B06BFF; --video:#2FD06B; --house:#FF8A5B;
+  --sans:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --r:16px; --shadow:0 22px 50px -28px rgba(0,0,0,.9);
+}
+[data-theme="light"]{
+  --navy:#0A1733; --bg:#EEF2F9; --bg2:#FFFFFF; --panel:#FFFFFF; --panel2:#F5F8FD; --panel3:#EBF1FA;
+  --line:rgba(10,20,40,.14); --line2:rgba(10,20,40,.07);
+  --text:#0A1424; --muted:#4E5D78; --dim:#7A88A1;
+  --ok:#12813F; --warn:#A26100; --bad:#C81E1E; --info:#0E8FAB;
+  --stage:#A6700A; --sound:#0E8FAB; --light:#6D28D9; --video:#12813F; --house:#C2531F;
+  --shadow:0 20px 44px -30px rgba(20,40,80,.4);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--text);font-family:var(--sans);background:var(--bg);min-height:100dvh;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(90% 45% at 50% -8%,rgba(19,198,214,.10),transparent 60%),
+             radial-gradient(70% 40% at 100% 0%,rgba(241,184,70,.07),transparent 60%)}
+[data-theme="light"] body::before{background:radial-gradient(90% 45% at 50% -8%,rgba(19,198,214,.10),transparent 60%),
+  radial-gradient(70% 40% at 100% 0%,rgba(241,184,70,.12),transparent 60%)}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+h1,h2,h3,h4,p{margin:0}
+.hide{display:none!important}
+::selection{background:rgba(19,198,214,.35)}
+
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;min-height:100dvh;
+  display:flex;flex-direction:column;padding-bottom:calc(18px + var(--safe-b))}
+@media (min-width:760px){ .wrap{max-width:860px} }
+
+/* ── 상단 바 ─────────────────────────────── */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + var(--safe-t)) 14px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(5,10,23,.92),rgba(5,10,23,.72))}
+[data-theme="light"] .top{background:linear-gradient(180deg,rgba(238,242,249,.94),rgba(238,242,249,.72))}
+.top .logo{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:#030C29;border:1px solid rgba(241,184,70,.3);box-shadow:0 8px 20px -12px rgba(241,184,70,.7)}
+.top .logo svg{width:27px;height:27px;display:block}
+.top .ttl{flex:1;min-width:0}
+.top .ttl b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-btn{flex:none;height:34px;min-width:34px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
+  background:var(--panel);border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--muted);font-family:var(--mono)}
+.bar-btn:active{transform:scale(.96)}
+.bar-btn.on{color:var(--text);border-color:rgba(19,198,214,.45);background:rgba(19,198,214,.12)}
+.bar-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
+.back{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:var(--panel);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+
+/* ── 공통 ─────────────────────────────── */
+.page{padding:6px 14px 0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card.flat{background:var(--panel2);border-color:var(--line2)}
+.sec-t{display:flex;align-items:center;gap:8px;margin:6px 2px -4px}
+.sec-t h2{font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;font-family:var(--mono)}
+.sec-t .line{flex:1;height:1px;background:var(--line2)}
+.sec-t button{font-size:11.5px;font-weight:800;color:var(--cyan2);padding:4px 8px;border-radius:8px;background:rgba(19,198,214,.10);border:1px solid rgba(19,198,214,.28)}
+[data-theme="light"] .sec-t button{color:#0B7C96}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 16px;
+  border-radius:14px;font-weight:800;font-size:15px;letter-spacing:-.01em;background:var(--panel2);
+  border:1px solid var(--line);color:var(--text);transition:transform .1s,border-color .16s,background .16s}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),#0FA9C4);color:#02202A;border-color:transparent;
+  box-shadow:0 12px 30px -16px rgba(19,198,214,.9)}
+[data-theme="light"] .btn.primary{color:#fff;background:linear-gradient(135deg,#0E8FAB,#0B7C96)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#231603;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:40px;font-size:13px;border-radius:11px;width:auto;padding:0 13px;white-space:nowrap;text-decoration:none}
+a.btn{text-decoration:none}
+.btn.xs{min-height:32px;font-size:11.5px;border-radius:9px;width:auto;padding:0 10px;font-weight:800}
+.btn.danger{background:rgba(255,90,90,.12);border-color:rgba(255,90,90,.4);color:#FF9A9A}
+.btn:disabled{opacity:.42}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap-r{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+
+.field{width:100%;min-height:48px;padding:10px 13px;border-radius:12px;background:var(--panel2);
+  border:1px solid var(--line);font-size:15px;font-weight:600;outline:none}
+.field::placeholder{color:var(--dim);font-weight:600}
+.field:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(19,198,214,.16);background:var(--panel)}
+textarea.field{min-height:84px;resize:vertical;line-height:1.55;font-size:14px}
+label.lbl{display:block;font-size:11px;font-weight:800;color:var(--dim);letter-spacing:.04em;margin-bottom:5px}
+
+.chip{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,rgba(19,198,214,.22),rgba(241,184,70,.12));color:var(--text);
+  border-color:rgba(19,198,214,.55)}
+.chip .n{font-family:var(--mono);font-size:10.5px;opacity:.8}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;letter-spacing:.01em;
+  padding:3px 8px;border-radius:999px;line-height:1.5;white-space:nowrap}
+.badge.up{background:rgba(19,198,214,.15);color:var(--cyan2);border:1px solid rgba(19,198,214,.34)}
+.badge.live{background:rgba(255,90,90,.16);color:#FF9C9C;border:1px solid rgba(255,90,90,.42)}
+.badge.done{background:rgba(47,208,107,.14);color:#7CE3A4;border:1px solid rgba(47,208,107,.34)}
+.badge.warn{background:rgba(255,176,32,.15);color:#FFC861;border:1px solid rgba(255,176,32,.4)}
+.badge.mute{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+[data-theme="light"] .badge.up{color:#0B7C96}
+[data-theme="light"] .badge.live{color:#C81E1E}
+[data-theme="light"] .badge.done{color:#12813F}
+[data-theme="light"] .badge.warn{color:#A26100}
+.badge .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.live .d{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ── 홈 ───────────────────────────────── */
+.hero{padding:10px 4px 0}
+.hero .kicker{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:5px 10px;border-radius:999px;
+  background:rgba(241,184,70,.11);border:1px solid rgba(241,184,70,.3);color:var(--gold2);
+  font-size:10.5px;font-weight:900;letter-spacing:.06em;font-family:var(--mono)}
+.hero h1{font-size:30px;line-height:1.12;letter-spacing:-.035em;font-weight:900;word-break:keep-all}
+.hero h1 .w{background:linear-gradient(100deg,var(--gold) 6%,var(--gold2) 40%,var(--cyan2) 72%,var(--cyan) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin-top:9px;font-size:13.5px;line-height:1.62;color:var(--muted);font-weight:600;word-break:keep-all;max-width:460px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:2px}
+.acts .btn{min-height:56px;font-size:14px;padding:0 12px;line-height:1.25;text-align:left;justify-content:flex-start}
+.acts .btn .ic{font-size:16px;line-height:1}
+.acts .btn.span2{grid-column:span 2}
+.acts .btn.primary .sub{display:block;font-size:10.5px;font-weight:700;opacity:.75;margin-top:2px}
+.acts .btn .wrap2{display:flex;flex-direction:column;align-items:flex-start}
+
+/* 다음 공연 스포트라이트 */
+.next{position:relative;overflow:hidden;border-radius:18px;padding:15px;border:1px solid rgba(241,184,70,.35);
+  background:linear-gradient(145deg,rgba(241,184,70,.14),rgba(19,198,214,.08) 62%,rgba(255,255,255,.02))}
+.next .lbl{font-size:10.5px;font-weight:900;letter-spacing:.1em;color:var(--gold2);font-family:var(--mono)}
+.next h3{margin-top:6px;font-size:19px;line-height:1.25;font-weight:900;letter-spacing:-.02em;word-break:keep-all}
+.next .meta{margin-top:6px;font-size:12px;color:var(--muted);font-weight:700}
+.next .foot{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.next .dday{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:900;color:var(--gold2);
+  padding:4px 9px;border-radius:9px;background:rgba(3,12,41,.45);border:1px solid rgba(241,184,70,.3)}
+
+/* 공연 카드 */
+.show-card{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:15px;background:var(--panel);
+  border:1px solid var(--line);margin-bottom:8px;position:relative;overflow:hidden}
+.show-card:active{transform:scale(.995)}
+.show-card .h{display:flex;align-items:flex-start;gap:8px}
+.show-card .h b{flex:1;min-width:0;font-size:14.5px;font-weight:800;letter-spacing:-.015em;line-height:1.35;
+  word-break:keep-all;overflow-wrap:break-word}
+.show-card .m{margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:700;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.show-card .m .sep{opacity:.4}
+.show-card .bars{margin-top:9px;display:flex;gap:4px}
+.show-card .bars i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.show-card .bars i.ok{background:var(--ok)}
+.show-card .bars i.warn{background:var(--warn)}
+.show-card .bars i.bad{background:var(--bad)}
+.show-card .st{position:absolute;right:12px;top:12px;display:flex;gap:5px;align-items:center}
+.empty{padding:26px 16px;text-align:center;color:var(--dim);font-size:13px;line-height:1.7;border:1px dashed var(--line);
+  border-radius:var(--r);word-break:keep-all}
+.empty b{display:block;color:var(--muted);font-size:14px;margin-bottom:4px}
+
+/* ── 공연 상세 ───────────────────────── */
+.show-head{padding:12px 14px 0}
+.show-head h1{font-size:22px;line-height:1.25;font-weight:900;letter-spacing:-.025em;word-break:keep-all}
+.show-head .meta{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);font-weight:700}
+.show-head .meta .k{font-family:var(--mono);font-size:11px;padding:3px 7px;border-radius:7px;background:var(--panel2);border:1px solid var(--line2)}
+.show-tools{display:flex;gap:7px;padding:11px 14px 0;overflow-x:auto;scrollbar-width:none}
+.show-tools::-webkit-scrollbar{display:none}
+.show-tools .btn{width:auto;flex:none;min-height:36px;font-size:12px;padding:0 12px;border-radius:10px}
+
+.tabs{display:flex;gap:6px;padding:12px 14px 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:11px;font-size:12.5px;font-weight:800;
+  background:var(--panel);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tab.on{color:var(--text);background:var(--panel3);border-color:rgba(19,198,214,.5)}
+.tab .n{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(255,90,90,.2);color:#FF9A9A;font-weight:900}
+.tab .n.zero{display:none}
+
+/* 파트 색 띠 */
+.part-h{display:flex;align-items:center;gap:9px;margin:2px 0 -2px}
+.part-h .pi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;
+  background:var(--panel2);border:1px solid var(--line)}
+.part-h b{font-size:15px;font-weight:900;letter-spacing:-.01em}
+.part-h .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--dim)}
+
+.blk{border-radius:14px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.blk .bh{display:flex;align-items:center;gap:7px;padding:11px 13px;background:var(--panel2);border-bottom:1px solid var(--line2)}
+.blk .bh b{font-size:12px;font-weight:900;letter-spacing:.02em}
+.blk .bh .n{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.blk .bh .plus{margin-left:auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:rgba(19,198,214,.12);border:1px solid rgba(19,198,214,.32);color:var(--cyan2);font-size:15px;font-weight:900;line-height:1}
+.blk .bb{padding:9px 11px;display:flex;flex-direction:column;gap:6px}
+.blk .bb:empty{display:none}
+.li{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line2)}
+.li .bul{width:5px;height:5px;border-radius:50%;background:var(--cyan);margin-top:8px;flex:none;opacity:.8}
+.li input{flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:13.5px;font-weight:600;line-height:1.45;
+  padding:1px 0;border-radius:4px}
+.li input:focus{background:rgba(19,198,214,.08);box-shadow:0 0 0 2px rgba(19,198,214,.2)}
+.li .x{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--dim);font-size:13px}
+.li .x:hover{background:rgba(255,90,90,.14);color:#FF9A9A}
+.add-row{display:flex;gap:6px;align-items:center;padding:0 2px}
+.add-row input{flex:1;min-width:0;min-height:38px;padding:8px 11px;border-radius:9px;background:rgba(19,198,214,.06);
+  border:1px dashed rgba(19,198,214,.34);font-size:13px;font-weight:600;outline:none}
+.add-row input::placeholder{color:var(--dim)}
+.add-row input:focus{background:rgba(19,198,214,.1);border-style:solid}
+
+/* 체크리스트 */
+.chk{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2)}
+.chk.done{opacity:.55}
+.chk .box{flex:none;width:22px;height:22px;border-radius:7px;border:1.6px solid var(--line);display:grid;place-items:center;
+  margin-top:1px;font-size:12px;color:transparent;background:var(--panel)}
+.chk.done .box{background:linear-gradient(135deg,var(--ok),#1DA757);border-color:transparent;color:#fff}
+.chk .cm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.chk .cm input.tx{background:transparent;border:0;outline:none;font-size:13.5px;font-weight:700;line-height:1.45;
+  padding:0;width:100%}
+.chk.done .cm input.tx{text-decoration:line-through}
+.chk .cm .who{display:flex;align-items:center;gap:5px}
+.chk .cm input.ow{width:100%;max-width:190px;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:7px;
+  padding:3px 7px;font-size:11.5px;font-weight:700;outline:none;color:var(--muted)}
+.chk .cm input.ow:focus{border-color:var(--cyan);color:var(--text)}
+.chk .cm input.ow::placeholder{color:var(--dim)}
+.chk .x{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--dim);font-size:12px;margin-top:1px}
+.chk.risk{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.07)}
+.chk.risk .box{border-color:rgba(255,176,32,.7)}
+.owner-warn{font-size:9.5px;font-weight:900;color:#FFC861;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.34);
+  padding:1px 5px;border-radius:5px;white-space:nowrap}
+
+/* 통합 뷰 */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{padding:11px 10px;border-radius:13px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.kpi b{display:block;font-family:var(--mono);font-size:21px;font-weight:900;line-height:1.1}
+.kpi span{display:block;margin-top:3px;font-size:10px;font-weight:800;color:var(--dim);letter-spacing:.02em}
+.kpi.bad b{color:#FF8B8B} .kpi.warn b{color:#FFC861} .kpi.ok b{color:#7CE3A4}
+.risk-list{display:flex;flex-direction:column;gap:6px}
+.risk-item{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line2);border-left:3px solid var(--warn)}
+.risk-item.bad{border-left-color:var(--bad)}
+.risk-item .pt{font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.06);
+  color:var(--muted);white-space:nowrap;margin-top:1px}
+.risk-item .tx{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.45;word-break:keep-all}
+.risk-item .meta{font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px}
+.partmini{border-radius:12px;border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.partmini .ph{display:flex;align-items:center;gap:7px;padding:9px 11px;background:var(--panel2)}
+.partmini .ph b{font-size:12.5px;font-weight:900}
+.partmini .ph .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.partmini .pb{padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+.mini-line{font-size:12px;color:var(--muted);line-height:1.5;display:flex;gap:6px}
+.mini-line b{color:var(--text);font-weight:800;flex:none;width:56px}
+
+/* ── 일정 가져오기 ─────────────────────── */
+.imp-hero{padding:4px 2px 0}
+.imp-hero h1{font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.imp-hero p{margin-top:7px;font-size:12.8px;color:var(--muted);line-height:1.6;font-weight:600;word-break:keep-all}
+.search-box{display:flex;gap:7px}
+.search-box .field{min-height:50px;font-size:15.5px}
+.search-box .btn{width:auto;flex:none;padding:0 16px;min-height:50px}
+.venues{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.venues::-webkit-scrollbar{display:none}
+.months{display:flex;gap:6px;align-items:center;justify-content:center;padding:2px 0}
+.months b{font-family:var(--mono);font-size:13.5px;font-weight:900;min-width:120px;text-align:center}
+.months button{width:34px;height:34px;border-radius:10px;background:var(--panel);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:15px;color:var(--muted)}
+.ev{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border-radius:11px;background:var(--panel2);
+  border:1px solid var(--line2);margin-bottom:6px}
+.ev .dt{flex:none;width:44px;text-align:center;font-family:var(--mono)}
+.ev .dt b{display:block;font-size:14px;font-weight:900;line-height:1.1}
+.ev .dt span{display:block;font-size:9.5px;color:var(--dim);font-weight:800;margin-top:1px}
+.ev .bd{flex:1;min-width:0}
+.ev .bd b{font-size:13px;font-weight:800;line-height:1.4;display:block;word-break:keep-all;overflow-wrap:break-word}
+.ev .bd span{display:block;margin-top:3px;font-size:10.5px;color:var(--dim);font-weight:700}
+.ev .add{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(19,198,214,.14);border:1px solid rgba(19,198,214,.38);color:var(--cyan2);font-size:15px;font-weight:900}
+.ev.added .add{background:rgba(47,208,107,.16);border-color:rgba(47,208,107,.4);color:#7CE3A4}
+.ev.picked{border-color:rgba(19,198,214,.6);background:rgba(19,198,214,.09)}
+.loading{display:flex;align-items:center;justify-content:center;gap:9px;padding:22px;color:var(--dim);font-size:12.5px;font-weight:700}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(19,198,214,.25);border-top-color:var(--cyan);
+  animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.note-line{font-size:11.5px;line-height:1.65;color:var(--dim);word-break:keep-all}
+details.fold{border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+details.fold summary{padding:12px 13px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;list-style:none;
+  display:flex;align-items:center;gap:7px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:"＋";margin-left:auto;color:var(--dim);font-weight:900}
+details.fold[open] summary::after{content:"－"}
+details.fold .fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
+
+/* ── 원격 회의 ───────────────────────── */
+.meet-stage{position:relative;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line);
+  aspect-ratio:16/10;min-height:220px}
+@media (max-width:520px){ .meet-stage{aspect-ratio:4/3} }
+.meet-stage iframe{width:100%;height:100%;border:0;display:block}
+.meet-idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;
+  background:radial-gradient(80% 60% at 50% 30%,rgba(19,198,214,.13),transparent 70%),#04091A}
+.meet-idle b{display:block;font-size:15px;font-weight:900;margin-bottom:6px}
+.meet-idle p{font-size:12px;color:var(--muted);line-height:1.6;max-width:300px;margin:0 auto 12px;word-break:keep-all}
+.room-code{font-family:var(--mono);font-size:19px;font-weight:900;letter-spacing:.14em;color:var(--gold2)}
+.mt-chips{display:flex;gap:6px;flex-wrap:wrap}
+.mt-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.mt-chip i{width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.mt-chip.on i{background:var(--ok);box-shadow:0 0 6px rgba(47,208,107,.8)}
+.mt-chip.off i{background:var(--bad)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:86dvh;overflow-y:auto;
+  border-radius:20px 20px 0 0;background:linear-gradient(180deg,#0A1633,#050D22);border:1px solid rgba(241,184,70,.24);
+  border-bottom:0;box-shadow:0 -30px 80px -30px rgba(0,0,0,.9);padding:8px 16px calc(18px + var(--safe-b))}
+[data-theme="light"] .sheet{background:linear-gradient(180deg,#FFFFFF,#F3F7FE)}
+.sheet .grip{width:38px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 12px}
+.sheet h3{font-size:15px;font-weight:900;letter-spacing:-.01em;margin-bottom:4px}
+.sheet .sub{font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:12px;word-break:keep-all}
+.scrim{position:fixed;inset:0;z-index:65;background:rgba(2,6,18,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.qadd{display:flex;gap:6px;flex-wrap:wrap}
+.qadd button{padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;background:var(--panel2);
+  border:1px solid var(--line);color:var(--text)}
+.qadd button:active{transform:scale(.97)}
+
+/* ── 설정 ─────────────────────────────── */
+.set-row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line2)}
+.set-row:last-child{border-bottom:0}
+.set-row .t{flex:1;min-width:0}
+.set-row .t b{display:block;font-size:13.5px;font-weight:800}
+.set-row .t span{display:block;margin-top:2px;font-size:11px;color:var(--dim);line-height:1.5;word-break:keep-all}
+.seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:8px;font-size:11.5px;font-weight:900;color:var(--muted);font-family:var(--mono)}
+.seg button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#231603}
+.seg.cyan button.on{background:linear-gradient(135deg,var(--cyan),#0FA9C4);color:#02202A}
+
+/* ── 토스트·모달 ───────────────────────── */
+#toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translate(-50%,16px);z-index:120;
+  max-width:88vw;padding:11px 16px;border-radius:12px;background:rgba(8,18,40,.96);border:1px solid rgba(19,198,214,.4);
+  color:#EAF3FF;font-size:12.5px;font-weight:700;line-height:1.5;box-shadow:0 18px 40px -20px #000;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center;word-break:keep-all}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:16px;
+  background:rgba(2,6,18,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal[hidden]{display:none}
+.msheet{width:100%;max-width:440px;max-height:86dvh;overflow-y:auto;border-radius:20px;padding:18px 16px 16px;
+  background:linear-gradient(180deg,#081538,#040F2C);border:1px solid rgba(241,184,70,.26);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.9);animation:pop .22s cubic-bezier(.22,.9,.3,1)}
+[data-theme="light"] .msheet{background:linear-gradient(180deg,#FFFFFF,#F1F6FE)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.msheet h3{font-size:16px;font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
+.msheet .sub{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:14px;word-break:keep-all}
+.msheet ol{margin:0 0 14px;padding-left:19px;font-size:12.5px;line-height:1.85;color:var(--text);word-break:keep-all}
+.msheet ol b{color:var(--gold2)}
+.msheet .close{width:100%;margin-top:4px;min-height:46px;border-radius:13px;font-weight:900;font-size:13.5px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#231603}
+.msheet .foot{display:flex;gap:8px;margin-top:6px}
+.msheet .foot .btn{min-height:44px;font-size:13px}
+footer{margin-top:auto;padding:22px 14px 10px;text-align:center}
+footer .mk{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:rgba(241,184,70,.6);text-transform:uppercase}
+footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="wsmWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0">
+    <stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/>
+    <stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/>
+    <stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/>
+    <stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/>
+    <stop offset="100%" stop-color="#13C6D6"/>
+  </linearGradient>
+  <linearGradient id="wsmGg" x1="196" y1="470" x2="404" y2="330" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#F1B846"/><stop offset="1" stop-color="#F7D68A"/>
+  </linearGradient>
+  <linearGradient id="wsmCg" x1="196" y1="330" x2="404" y2="470" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#13C6D6"/><stop offset="1" stop-color="#6FE7F2"/>
+  </linearGradient>
+</defs></svg>
+
+<div class="wrap" id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="msheet" id="msheet" role="dialog" aria-modal="true"></div></div>
+<div class="scrim" id="scrim" hidden></div>
+<div id="sheetHost"></div>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   W Stage Meet — 데이터·상태
+   ═══════════════════════════════════════════════════════════════ */
+const API = 'https://wal-license-api.gumiartsound.workers.dev';
+const SKEY = 'wsm_state_v1';
+const SP_URL = 'https://w-artsound-lab.github.io/w-sound-plot/';
+
+const PARTS = [
+  { id:'stage', ko:'무대', en:'Stage', ic:'🎭', v:'--stage' },
+  { id:'sound', ko:'음향', en:'Sound', ic:'🔊', v:'--sound' },
+  { id:'light', ko:'조명', en:'Light', ic:'💡', v:'--light' },
+  { id:'video', ko:'영상', en:'Video', ic:'🎬', v:'--video' },
+  { id:'house', ko:'하우스/운영', en:'House', ic:'🏛️', v:'--house' }
+];
+const FIELDS = [
+  { k:'req',      ko:'요청사항', en:'Requests' },
+  { k:'gear',     ko:'반입 장비', en:'Gear in' },
+  { k:'risk',     ko:'주의점',   en:'Watch out' },
+  { k:'decision', ko:'결정사항', en:'Decisions' }
+];
+const TEMPLATE = {
+  stage: ['무대 리셋·전환 순서 확인', '소품·가구 위치와 이동 동선', '세트 고정과 날카로운 모서리 안전'],
+  sound: ['무선 마이크 주파수 스캔·배터리', '모니터·IEM 세팅 확인', 'FOH·모니터 최종 게인과 인터컴 채널'],
+  light: ['큐시트·판넬 번호 확인', '암전·반암전 타이밍', '특수 조명·연기 장비 안전'],
+  video: ['프로젝터·LED 위치와 포커스', '영상 소스·자막 파일 확인', '녹화 시작·종료 시점'],
+  house: ['객석 오픈과 관객 동선', '비상구·안전 요원 확인', '종료 후 하차·철수 순서']
+};
+const PRESET_VENUES = ['구미문화예술회관','대구콘서트하우스','국립극장','안동문화예술의전당','경주예술의전당','상주문화예술회관'];
+
+let S = null;
+let UI = {
+  filter: 'all', q: '', part: 'all',
+  impQ: '', impYear: 0, impMonth: 0, impEvents: null, impLoading: false,
+  impVenue: null, impPicked: {}, impCands: null, impNote: '', impTab: 'venue',
+  room: '', roomJoin: '', meetShow: ''
+};
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const EN = () => document.documentElement.lang === 'en';
+const T = (ko, en) => (EN() ? en : ko);
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const uid = (p) => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function newPart() { return { req: [], gear: [], risk: [], decision: [], checks: [] }; }
+function emptyParts() {
+  const o = {};
+  PARTS.forEach(p => { o[p.id] = newPart(); });
+  return o;
+}
+function newShow(o) {
+  o = o || {};
+  return {
+    id: uid('s'), title: o.title || '', date: o.date || '', time: o.time || '', end: o.end || '',
+    venue: o.venue || '', venueUrl: o.venueUrl || '', memo: o.memo || '', archived: false, room: '',
+    createdAt: Date.now(), updatedAt: Date.now(),
+    meeting: { date: '', place: '', host: '', attendees: '', memo: '' },
+    parts: emptyParts()
+  };
+}
+function defaultState() {
+  return { v: 1, lang: 'ko', theme: 'dark', shows: [], venues: [], lastRoom: '', seen: {} };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SKEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.shows)) {
+        d.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
+        return d;
+      }
+    }
+  } catch (e) {}
+  return defaultState();
+}
+function save() {
+  S.shows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
+  try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+}
+function touch(show) { if (show) show.updatedAt = Date.now(); save(); }
+
+/* ── 날짜 ─────────────────────────────── */
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function fmtDate(s, withWd) {
+  const d = parseDate(s);
+  if (!d) return s || '';
+  const base = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  if (!withWd) return base;
+  return base + ' (' + (EN() ? WD_EN[d.getDay()] : WD[d.getDay()]) + ')';
+}
+function fmtMonthDay(s) {
+  const d = parseDate(s);
+  if (!d) return s || '';
+  return String(d.getMonth() + 1) + '/' + String(d.getDate()).padStart(2, '0');
+}
+function dday(s) {
+  const d = parseDate(s);
+  if (!d) return '';
+  const t = parseDate(todayStr());
+  const n = Math.round((d - t) / 86400000);
+  if (n === 0) return T('오늘', 'Today');
+  return n > 0 ? 'D-' + n : 'D+' + Math.abs(n);
+}
+function statusOf(s) {
+  if (s.archived) return 'archive';
+  if (!s.date) return 'upcoming';
+  const t = todayStr();
+  const end = s.end && s.end > s.date ? s.end : s.date;
+  if (s.date <= t && t <= end) return 'live';
+  return s.date > t ? 'upcoming' : 'past';
+}
+function statusBadge(s) {
+  const st = statusOf(s);
+  if (st === 'live') return '<span class="badge live"><span class="d"></span>' + T('진행중', 'Live') + '</span>';
+  if (st === 'archive') return '<span class="badge mute">' + T('아카이브', 'Archived') + '</span>';
+  if (st === 'past') return '<span class="badge mute">' + T('지난 공연', 'Past') + '</span>';
+  return '<span class="badge up">' + T('예정', 'Upcoming') + '</span>';
+}
+function timeText(s) {
+  if (!s.time) return '';
+  return s.time;
+}
+
+/* ── 크로스체크 집계 ───────────────────── */
+function partStats(p) {
+  p = p || newPart();
+  const t = p.checks.length;
+  const open = p.checks.filter(c => !c.done).length;
+  const noOwner = p.checks.filter(c => !c.done && !String(c.owner || '').trim()).length;
+  return { t: t, open: open, noOwner: noOwner, done: t - open };
+}
+function showStats(s) {
+  let t = 0, open = 0, noOwner = 0, empty = 0;
+  PARTS.forEach(pt => {
+    const st = partStats(s.parts[pt.id]);
+    t += st.t; open += st.open; noOwner += st.noOwner;
+    if (st.t === 0) empty++;
+  });
+  return { t: t, open: open, noOwner: noOwner, empty: empty, done: t - open };
+}
+function riskLevel(s) {
+  const st = showStats(s);
+  if (st.t === 0) return 'none';
+  if (st.open === 0) return 'ok';
+  const d = dday(s.date);
+  if (d === T('오늘', 'Today') || /^D-\d/.test(' ' + d) === false) return 'warn';
+  const n = parseInt(String(d).replace('D-', ''), 10);
+  if (!isNaN(n) && n <= 3) return 'bad';
+  return 'warn';
+}
+
+/* ── 로고 ─────────────────────────────── */
+const W_PATH = 'M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24';
+function wLogo() {
+  return '<svg viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(76.43 172.74) scale(0.55404)">' +
+    '<path d="' + W_PATH + '" fill="none" stroke="url(#wsmWg)" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+}
+function wMark(size) {
+  const s = size || 44;
+  return '<svg viewBox="0 0 512 512" width="' + s + '" height="' + s + '" aria-hidden="true">' +
+    '<g transform="translate(76.43 172.74) scale(0.55404)"><path d="' + W_PATH + '" fill="none" stroke="url(#wsmWg)" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+}
+
+/* ── 토스트·모달 ───────────────────────── */
+let toastT = 0;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function openModal(html, opts) {
+  const m = $('#modal');
+  $('#msheet').innerHTML = html;
+  m.hidden = false;
+  if (opts && opts.onOpen) opts.onOpen();
+}
+function closeModal() { $('#modal').hidden = true; $('#msheet').innerHTML = ''; }
+function closeSheet() { $('#sheetHost').innerHTML = ''; $('#scrim').hidden = true; }
+function openSheet(html) {
+  $('#sheetHost').innerHTML = '<div class="sheet">' + html + '</div>';
+  $('#scrim').hidden = false;
+}
+
+/* ── 라우터 ───────────────────────────── */
+function go(hash) { location.hash = hash; }
+function parseRoute() {
+  const h = (location.hash || '#/home').replace(/^#\/?/, '');
+  const p = h.split('/').filter(Boolean);
+  if (!p.length) return { v: 'home' };
+  if (p[0] === 'show' && p[1]) return { v: 'show', id: decodeURIComponent(p[1]), tab: p[2] || 'all' };
+  if (p[0] === 'meet') return { v: 'meet', id: p[1] ? decodeURIComponent(p[1]) : '' };
+  if (['import', 'shows', 'settings'].indexOf(p[0]) >= 0) return { v: p[0] };
+  return { v: 'home' };
+}
+function render() {
+  const r = parseRoute();
+  const app = $('#app');
+  if (r.v === 'home') app.innerHTML = viewHome();
+  else if (r.v === 'shows') app.innerHTML = viewShows();
+  else if (r.v === 'show') app.innerHTML = viewShow(r.id, r.tab);
+  else if (r.v === 'import') app.innerHTML = viewImport();
+  else if (r.v === 'meet') app.innerHTML = viewMeet(r.id);
+  else if (r.v === 'settings') app.innerHTML = viewSettings();
+  window.scrollTo(0, 0);
+  afterRender(r);
+}
+function afterRender(r) {
+  if (r.v === 'show') bindShowInputs();
+  if (r.v === 'meet') {
+    if (r.id && r.id !== UI.room) { UI.room = r.id; if (getShow(r.id)) UI.meetShow = r.id; render(); return; }
+    mountMeet();
+  }
+}
+
+/* ── 상단 바 ──────────────────────────── */
+function topBar(o) {
+  o = o || {};
+  const lang = document.documentElement.lang || 'ko';
+  const theme = document.documentElement.dataset.theme || 'dark';
+  const left = o.back
+    ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
+    : '<span class="logo">' + wLogo() + '</span>';
+  return '<div class="top">' + left +
+    '<div class="ttl"><b>' + esc(o.title || 'W Stage Meet') + '</b><span>' + esc(o.sub || '') + '</span></div>' +
+    '<div class="seg cyan" role="group" aria-label="Language">' +
+      '<button class="' + (lang === 'ko' ? 'on' : '') + '" data-act="lang" data-v="ko">KOR</button>' +
+      '<button class="' + (lang === 'en' ? 'on' : '') + '" data-act="lang" data-v="en">EN</button>' +
+    '</div>' +
+    '<button class="bar-btn" data-act="theme" aria-label="' + T('테마', 'Theme') + '">' + (theme === 'dark' ? '☾' : '☀') + '</button>' +
+    '<button class="bar-btn" data-act="install" aria-label="' + T('앱 설치', 'Install') + '">📲</button>' +
+  '</div>';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   홈
+   ═══════════════════════════════════════════════════════════════ */
+function viewHome() {
+  const shows = S.shows.slice();
+  const upcoming = shows.filter(s => !s.archived && (statusOf(s) === 'upcoming' || statusOf(s) === 'live'))
+    .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0];
+  const recent = shows.slice(0, 4);
+  const st = upcoming ? showStats(upcoming) : null;
+  return topBar({ title: 'W Stage Meet', sub: T('스태프 회의 · 크로스체크 · 아카이브', 'Staff meeting · crosscheck · archive') }) +
+  '<div class="page">' +
+    '<section class="hero">' +
+      '<span class="kicker">MEET · CHECK · ARCHIVE</span>' +
+      '<h1>' + T('회의는 한 번,', 'One meeting,') + '<br>' + T('확인은 <span class="w">다섯 파트</span>.', 'checked across <span class="w">five parts</span>.') + '</h1>' +
+      '<p>' + T('공연장 일정을 불러와 공연별 회의록을 만들고, 무대·음향·조명·영상·하우스가 함께 확인하는 당일 크로스체크까지 한곳에서.', 'Pull the venue calendar in, keep one meeting record per show, and let stage · sound · light · video · house check the day together.') + '</p>' +
+    '</section>' +
+    '<div class="acts">' +
+      '<button class="btn primary span2" data-act="go" data-v="#/import"><span class="ic">📅</span><span class="wrap2"><span>' + T('공연장 일정에서 가져오기', 'Import from venue calendar') + '</span><span class="sub">' + T('이름만 넣으면 일정을 찾아 옵니다', 'Type the venue name — the shows come in') + '</span></span></button>' +
+      '<button class="btn" data-act="new-show"><span class="ic">✚</span>' + T('새 공연', 'New show') + '</button>' +
+      '<button class="btn" data-act="go" data-v="#/meet"><span class="ic">🎧</span>' + T('원격 회의', 'Remote meeting') + '</button>' +
+    '</div>' +
+    (upcoming
+      ? '<button class="next" data-act="go" data-v="#/show/' + encodeURIComponent(upcoming.id) + '">' +
+          '<span class="lbl">' + T('NEXT SHOW', 'NEXT SHOW') + '</span>' +
+          '<h3>' + esc(upcoming.title || T('(제목 없음)', '(untitled)')) + '</h3>' +
+          '<div class="meta">' + esc(fmtDate(upcoming.date, true)) + (upcoming.time ? ' · ' + esc(upcoming.time) : '') + (upcoming.venue ? ' · ' + esc(upcoming.venue) : '') + '</div>' +
+          '<div class="foot">' + statusBadge(upcoming) +
+            (st.open ? '<span class="badge warn">' + T('미확인 ', 'Open ') + st.open + '</span>' : (st.t ? '<span class="badge done">' + T('크로스체크 완료', 'All checked') + '</span>' : '<span class="badge mute">' + T('크로스체크 없음', 'No checks yet') + '</span>')) +
+            '<span class="dday">' + dday(upcoming.date) + '</span>' +
+          '</div>' +
+        '</button>'
+      : '<div class="empty"><b>' + T('아직 공연이 없어요', 'No shows yet') + '</b>' + T('공연장 일정에서 가져오면 회의·크로스체크·아카이브가 공연마다 만들어집니다.', 'Import from a venue calendar and each show gets its own meeting, crosscheck and archive.') + '</div>') +
+    (recent.length
+      ? '<div class="sec-t"><h2>' + T('최근 공연', 'RECENT') + '</h2><span class="line"></span><button data-act="go" data-v="#/shows">' + T('전체', 'All') + '</button></div>' +
+        recent.map(showCard).join('')
+      : '') +
+    '<div class="sec-t"><h2>' + T('이렇게 씁니다', 'HOW IT WORKS') + '</h2><span class="line"></span></div>' +
+    '<div class="card flat" style="display:flex;flex-direction:column;gap:9px">' +
+      howRow('1', T('일정 → 공연', 'Calendar → show'), T('공연장 이름만 넣으면 공연 일정이 프로젝트로 들어옵니다. 구글 캘린더(.ics)와 직접 만들기도 됩니다.', 'Type a venue name and its shows become projects. Google Calendar (.ics) and manual entry work too.')) +
+      howRow('2', T('회의 → 다섯 파트', 'Meeting → five parts'), T('파트별 요청·반입·주의·결정을 적고 당일 크로스체크 항목에 담당자를 붙입니다.', 'Note requests, gear, risks and decisions per part, then give each day-of check an owner.')) +
+      howRow('3', T('크로스체크 → 아카이브', 'Crosscheck → archive'), T('미확인·담당자 없는 항목을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See unchecked and unassigned items in one place, then archive finished shows.')) +
+    '</div>' +
+  '</div>' +
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+function howRow(n, t, d) {
+  return '<div style="display:flex;gap:10px"><span style="flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;' +
+    'background:linear-gradient(135deg,rgba(241,184,70,.22),rgba(19,198,214,.16));border:1px solid rgba(241,184,70,.4);' +
+    'font-family:var(--mono);font-size:11px;font-weight:900;color:var(--gold2)">' + n + '</span>' +
+    '<div style="min-width:0"><b style="font-size:12.8px;font-weight:900">' + esc(t) + '</b>' +
+    '<p style="margin-top:2px;font-size:11.5px;line-height:1.6;color:var(--dim);word-break:keep-all">' + esc(d) + '</p></div></div>';
+}
+
+function showCard(s) {
+  const st = showStats(s);
+  const lvl = riskLevel(s);
+  const bars = PARTS.map(p => {
+    const ps = partStats(s.parts[p.id]);
+    const cls = ps.t === 0 ? '' : (ps.open === 0 ? 'ok' : (ps.noOwner ? 'bad' : 'warn'));
+    return '<i class="' + cls + '"></i>';
+  }).join('');
+  return '<button class="show-card" data-act="go" data-v="#/show/' + encodeURIComponent(s.id) + '">' +
+    '<div class="h"><b>' + esc(s.title || T('(제목 없음)', '(untitled)')) + '</b></div>' +
+    '<div class="m">' + esc(fmtDate(s.date, true)) + (s.time ? '<span class="sep">·</span>' + esc(s.time) : '') + (s.venue ? '<span class="sep">·</span>' + esc(s.venue) : '') + '</div>' +
+    '<div class="m">' + statusBadge(s) +
+      (st.t ? '<span class="sep">·</span>' + T('크로스체크 ', 'checks ') + st.done + '/' + st.t : '<span class="sep">·</span>' + T('크로스체크 없음', 'no checks')) +
+      (st.open ? ' <span class="badge warn">' + T('미확인 ', 'open ') + st.open + '</span>' : '') +
+    '</div>' +
+    '<div class="bars">' + bars + '</div>' +
+  '</button>';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   공연 목록
+   ═══════════════════════════════════════════════════════════════ */
+function viewShows() {
+  const q = UI.q.trim().toLowerCase();
+  let list = S.shows.filter(s => {
+    if (q && !((s.title || '') + ' ' + (s.venue || '')).toLowerCase().includes(q)) return false;
+    const st = statusOf(s);
+    if (UI.filter === 'all') return true;
+    if (UI.filter === 'archive') return st === 'archive';
+    if (UI.filter === 'upcoming') return st === 'upcoming' || st === 'live';
+    if (UI.filter === 'past') return st === 'past';
+    return true;
+  });
+  const counts = { all: S.shows.length, upcoming: 0, past: 0, archive: 0 };
+  S.shows.forEach(s => { const st = statusOf(s); if (st === 'upcoming' || st === 'live') counts.upcoming++; else if (st === 'past') counts.past++; else counts.archive++; });
+  const chips = [['all', T('전체','All'), counts.all], ['upcoming', T('예정','Upcoming'), counts.upcoming], ['past', T('지난','Past'), counts.past], ['archive', T('아카이브','Archived'), counts.archive]];
+  return topBar({ back: true, title: T('공연 아카이브', 'Show archive'), sub: T('회의록 · 크로스체크 · 자료', 'Minutes · crosscheck · files') }) +
+  '<div class="page">' +
+    '<div class="search-box"><input class="field" id="q" placeholder="' + T('공연명 · 공연장 검색', 'Search show or venue') + '" value="' + esc(UI.q) + '" data-act="q" />' +
+      '<button class="btn primary" data-act="new-show">✚</button></div>' +
+    '<div class="venues">' + chips.map(c => '<button class="chip ' + (UI.filter === c[0] ? 'on' : '') + '" data-act="filter" data-v="' + c[0] + '">' + c[1] + ' <span class="n">' + c[2] + '</span></button>').join('') + '</div>' +
+    (list.length ? list.map(showCard).join('') : '<div class="empty"><b>' + T('해당하는 공연이 없어요', 'Nothing here') + '</b>' + T('일정에서 가져오거나 새 공연을 만들어 보세요.', 'Import from a calendar or create a show.') + '</div>') +
+  '</div>' +
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   공연 상세 — 회의 · 파트 · 크로스체크
+   ═══════════════════════════════════════════════════════════════ */
+function getShow(id) { return S.shows.find(s => s.id === id) || null; }
+
+function viewShow(id, tab) {
+  const s = getShow(id);
+  if (!s) return topBar({ back: true, title: T('공연을 찾을 수 없어요', 'Show not found') }) + '<div class="page"><div class="empty">' + T('삭제되었거나 주소가 잘못되었습니다.', 'It was deleted or the link is wrong.') + '</div></div>';
+  const st = showStats(s);
+  const tabs = [{ id: 'all', t: T('통합', 'All') }].concat(PARTS.map(p => ({
+    id: p.id, t: (EN() ? p.en : p.ko), n: partStats(s.parts[p.id]).open, ic: p.ic
+  })));
+  return topBar({ back: true, title: s.title || T('(제목 없음)', '(untitled)'), sub: fmtDate(s.date, true) + (s.venue ? ' · ' + s.venue : '') }) +
+  '<div class="show-head">' +
+    '<h1>' + esc(s.title || T('(제목 없음)', '(untitled)')) + '</h1>' +
+    '<div class="meta">' + statusBadge(s) +
+      '<span class="k">' + esc(fmtDate(s.date, true) || T('날짜 없음', 'no date')) + '</span>' +
+      (s.time ? '<span class="k">' + esc(s.time) + '</span>' : '') +
+      (s.venue ? '<span class="k">' + esc(s.venue) + '</span>' : '') +
+      (s.date ? '<span class="badge mute">' + dday(s.date) + '</span>' : '') +
+    '</div>' +
+  '</div>' +
+  '<div class="show-tools">' +
+    '<button class="btn sm primary" data-act="meet-open" data-id="' + s.id + '">🎧 ' + T('원격 회의', 'Remote') + '</button>' +
+    '<button class="btn sm" data-act="edit-show" data-id="' + s.id + '">🖊 ' + T('공연 정보', 'Details') + '</button>' +
+    '<button class="btn sm" data-act="export-menu" data-id="' + s.id + '">⤓ ' + T('내보내기', 'Export') + '</button>' +
+    '<button class="btn sm" data-act="to-plot" data-id="' + s.id + '">🎚 W Sound Plot</button>' +
+    '<button class="btn sm" data-act="toggle-archive" data-id="' + s.id + '">' + (s.archived ? '↩ ' + T('아카이브 해제', 'Unarchive') : '🗄 ' + T('아카이브', 'Archive')) + '</button>' +
+  '</div>' +
+  '<div class="tabs">' + tabs.map(t => '<button class="tab ' + (tab === t.id ? 'on' : '') + '" data-act="tab" data-v="' + t.id + '" data-id="' + s.id + '">' +
+      (t.ic ? t.ic + ' ' : '') + esc(t.t) + (t.n ? '<span class="n">' + t.n + '</span>' : '<span class="n zero">0</span>') + '</button>').join('') + '</div>' +
+  '<div class="page" style="padding-top:14px">' +
+    (tab === 'all' ? viewAllParts(s) : viewPart(s, tab)) +
+    '<div class="row" style="margin-top:4px">' +
+      '<button class="btn sm ghost" data-act="del-show" data-id="' + s.id + '" style="color:var(--dim)">' + T('이 공연 삭제', 'Delete show') + '</button>' +
+      '<span class="grow"></span>' +
+      '<span style="font-family:var(--mono);font-size:10px;color:var(--dim)">' + T('수정 ', 'edited ') + new Date(s.updatedAt || Date.now()).toLocaleDateString('ko-KR') + '</span>' +
+    '</div>' +
+  '</div>' +
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+
+/* ── 통합 뷰 ─────────────────────────── */
+function viewAllParts(s) {
+  const st = showStats(s);
+  const lvl = riskLevel(s);
+  const risks = [];
+  PARTS.forEach(p => {
+    const ps = partStats(s.parts[p.id]);
+    s.parts[p.id].checks.forEach(c => {
+      if (c.done) return;
+      risks.push({ part: p, text: c.text, owner: c.owner, noOwner: !String(c.owner || '').trim() });
+    });
+  });
+  risks.sort((a, b) => (b.noOwner ? 1 : 0) - (a.noOwner ? 1 : 0));
+  const emptyParts = PARTS.filter(p => partStats(s.parts[p.id]).t === 0);
+  return '' +
+  '<div class="kpis">' +
+    '<div class="kpi ok"><b>' + st.done + '/' + st.t + '</b><span>' + T('확인 완료', 'CHECKED') + '</span></div>' +
+    '<div class="kpi ' + (st.open ? (lvl === 'bad' ? 'bad' : 'warn') : 'ok') + '"><b>' + st.open + '</b><span>' + T('미확인', 'OPEN') + '</span></div>' +
+    '<div class="kpi ' + (st.noOwner ? 'warn' : 'ok') + '"><b>' + st.noOwner + '</b><span>' + T('담당자 없음', 'NO OWNER') + '</span></div>' +
+  '</div>' +
+  '<div class="sec-t"><h2>' + T('회의 정보', 'MEETING') + '</h2><span class="line"></span></div>' +
+  '<div class="card flat" style="display:flex;flex-direction:column;gap:9px">' +
+    '<div class="row"><div class="grow"><label class="lbl">' + T('회의 일시', 'Meeting time') + '</label>' +
+      '<input class="field" data-m="date" value="' + esc(s.meeting.date) + '" placeholder="' + T('예: 12/9(수) 10:00', 'e.g. Dec 9 10:00') + '" /></div>' +
+      '<div class="grow"><label class="lbl">' + T('장소', 'Place') + '</label>' +
+      '<input class="field" data-m="place" value="' + esc(s.meeting.place) + '" placeholder="' + T('예: 회관 2층 회의실', 'e.g. 2F meeting room') + '" /></div></div>' +
+    '<div class="row"><div class="grow"><label class="lbl">' + T('진행', 'Led by') + '</label>' +
+      '<input class="field" data-m="host" value="' + esc(s.meeting.host) + '" placeholder="' + T('이름', 'Name') + '" /></div>' +
+      '<div class="grow" style="flex:2"><label class="lbl">' + T('참석', 'Attendees') + '</label>' +
+      '<input class="field" data-m="attendees" value="' + esc(s.meeting.attendees) + '" placeholder="' + T('무대·음향·조명·영상·하우스 담당', 'Stage · sound · light · video · house') + '" /></div></div>' +
+    '<div><label class="lbl">' + T('회의 메모', 'Meeting memo') + '</label>' +
+      '<textarea class="field" data-m="memo" placeholder="' + T('논의 중 나온 말, 다음 회의로 넘길 것', 'Anything to carry over') + '">' + esc(s.meeting.memo) + '</textarea></div>' +
+  '</div>' +
+  '<div class="sec-t"><h2>' + T('미확인 · 누락 위험', 'OPEN & AT RISK') + '</h2><span class="line"></span>' +
+    '<span style="font-size:11px;font-weight:800;color:var(--dim)">' + (risks.length + emptyParts.length) + '</span></div>' +
+  (risks.length
+    ? '<div class="risk-list">' + risks.slice(0, 40).map(r =>
+        '<div class="risk-item ' + (r.noOwner ? 'bad' : '') + '">' +
+          '<span class="pt" style="color:var(--' + r.part.v.replace('--', '') + ')">' + r.part.ic + ' ' + esc(EN() ? r.part.en : r.part.ko) + '</span>' +
+          '<div class="tx">' + esc(r.text || T('(내용 없음)', '(empty)')) +
+            '<div class="meta">' + (r.noOwner ? '<span class="owner-warn">' + T('담당자 없음', 'no owner') + '</span> ' : '') + (r.owner ? esc(r.owner) : '') + '</div></div>' +
+          '<button class="btn xs" data-act="jump" data-id="' + s.id + '" data-v="' + r.part.id + '">' + T('가기', 'Open') + '</button>' +
+        '</div>').join('') + '</div>'
+    : (st.t ? '<div class="card flat" style="text-align:center;color:#7CE3A4;font-size:12.5px;font-weight:800">✓ ' + T('모든 크로스체크 항목이 확인됐습니다', 'Every crosscheck item is checked') + '</div>'
+            : '<div class="empty">' + T('아직 크로스체크 항목이 없어요. 파트 탭에서 표준 템플릿을 불러와 보세요.', 'No crosscheck items yet — load the standard template in a part tab.') + '</div>')) +
+  (emptyParts.length ? '<div class="card flat" style="border-color:rgba(255,176,32,.3);color:#FFC861;font-size:11.5px;line-height:1.6;font-weight:700">⚠ ' +
+    T('크로스체크가 비어 있는 파트: ', 'Parts with no checks: ') + emptyParts.map(p => (EN() ? p.en : p.ko)).join(' · ') + '</div>' : '') +
+  '<div class="sec-t"><h2>' + T('파트 요약', 'PART SUMMARY') + '</h2><span class="line"></span></div>' +
+  PARTS.map(p => {
+    const ps = partStats(s.parts[p.id]);
+    const pp = s.parts[p.id];
+    return '<div class="partmini">' +
+      '<div class="ph"><span>' + p.ic + '</span><b style="color:var(--' + p.v.replace('--', '') + ')">' + esc(EN() ? p.en : p.ko) + '</b>' +
+        '<span class="n">' + (ps.t ? T('체크 ', 'check ') + ps.done + '/' + ps.t : T('체크 없음', 'no check')) + '</span></div>' +
+      '<div class="pb">' +
+        FIELDS.map(f => {
+          const arr = pp[f.k].filter(x => x.text);
+          if (!arr.length) return '';
+          return '<div class="mini-line"><b>' + esc(EN() ? f.en : f.ko) + '</b><span>' + esc(arr.slice(0, 2).map(x => x.text).join(' · ')) + (arr.length > 2 ? ' …+' + (arr.length - 2) : '') + '</span></div>';
+        }).join('') ||
+        '<div class="mini-line" style="color:var(--dim)">' + T('아직 적은 내용이 없어요', 'Nothing written yet') + '</div>' +
+      '</div></div>';
+  }).join('') +
+  '<div class="row" style="margin-top:2px">' +
+    '<button class="btn sm" data-act="template-all" data-id="' + s.id + '">✚ ' + T('표준 체크리스트 채우기', 'Fill standard checklist') + '</button>' +
+    '<button class="btn sm" data-act="copy-text" data-id="' + s.id + '">📋 ' + T('텍스트 복사', 'Copy text') + '</button>' +
+  '</div>';
+}
+
+/* ── 파트 뷰 ─────────────────────────── */
+function viewPart(s, pid) {
+  const p = PARTS.find(x => x.id === pid);
+  if (!p) return viewAllParts(s);
+  const pp = s.parts[pid] || newPart();
+  const ps = partStats(pp);
+  const color = 'var(' + p.v + ')';
+  return '<div class="part-h">' +
+      '<span class="pi" style="color:' + color + '">' + p.ic + '</span>' +
+      '<b style="color:' + color + '">' + esc(EN() ? p.en : p.ko) + '</b>' +
+      '<span class="cnt">' + (ps.t ? T('체크 ', 'check ') + ps.done + '/' + ps.t + (ps.open ? ' · ' + T('미확인 ', 'open ') + ps.open : '') : T('체크 없음', 'no check')) + '</span>' +
+    '</div>' +
+    FIELDS.map(f => fieldBlock(s, pid, f)).join('') +
+    checkBlock(s, pid, p) +
+    '<div class="row" style="margin-top:2px">' +
+      '<button class="btn sm" data-act="sound-plot-part" data-id="' + s.id + '" data-v="' + pid + '">🎚 ' + T('이 파트를 플롯으로', 'Send this part to Plot') + '</button>' +
+    '</div>';
+}
+function fieldBlock(s, pid, f) {
+  const pp = s.parts[pid] || newPart();
+  const arr = pp[f.k] || [];
+  return '<div class="blk">' +
+    '<div class="bh"><b>' + esc(EN() ? f.en : f.ko) + '</b><span class="n">' + (arr.length || '') + '</span></div>' +
+    '<div class="bb">' + arr.map(it =>
+      '<div class="li"><span class="bul"></span>' +
+        '<input data-f="item" data-p="' + pid + '" data-k="' + f.k + '" data-i="' + it.id + '" value="' + esc(it.text) + '" placeholder="' + T('내용', 'Text') + '" />' +
+        '<button class="x" data-act="del-item" data-p="' + pid + '" data-k="' + f.k + '" data-i="' + it.id + '" aria-label="' + T('삭제', 'Delete') + '">✕</button>' +
+      '</div>').join('') + '</div>' +
+    '<div class="bb"><div class="add-row"><input data-add="' + f.k + '" data-p="' + pid + '" placeholder="＋ ' + esc(EN() ? f.en : f.ko) + ' ' + T('추가', 'add') + '" />' +
+      '<button class="btn xs" data-act="add-item" data-p="' + pid + '" data-k="' + f.k + '">' + T('추가', 'Add') + '</button></div></div>' +
+  '</div>';
+}
+function checkBlock(s, pid, p) {
+  const pp = s.parts[pid] || newPart();
+  const arr = pp.checks || [];
+  const ps = partStats(pp);
+  return '<div class="blk" style="border-color:' + (ps.open ? 'rgba(255,176,32,.35)' : 'var(--line)') + '">' +
+    '<div class="bh"><b>' + T('당일 크로스체크', 'Day-of crosscheck') + '</b>' +
+      '<span class="n">' + (arr.length ? ps.done + '/' + arr.length : '') + '</span>' +
+      (ps.open ? '<span class="badge warn" style="margin-left:6px">' + T('미확인 ', 'open ') + ps.open + '</span>' : '') +
+      (ps.noOwner ? '<span class="badge warn" style="margin-left:4px">' + T('담당자 없음 ', 'no owner ') + ps.noOwner + '</span>' : '') +
+    '</div>' +
+    '<div class="bb">' + arr.map(c => {
+      const risk = !c.done && !String(c.owner || '').trim();
+      return '<div class="chk ' + (c.done ? 'done' : '') + ' ' + (risk ? 'risk' : '') + '">' +
+        '<button class="box" data-act="tog" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('확인', 'Check') + '">✓</button>' +
+        '<div class="cm">' +
+          '<input class="tx" data-f="chk" data-c="text" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.text) + '" placeholder="' + T('확인할 항목', 'What to check') + '" />' +
+          '<div class="who"><input class="ow" data-f="chk" data-c="owner" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당자', 'Owner') + '" />' +
+            (risk ? '<span class="owner-warn">' + T('누락 위험', 'at risk') + '</span>' : '') + '</div>' +
+        '</div>' +
+        '<button class="x" data-act="del-chk" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('삭제', 'Delete') + '">✕</button>' +
+      '</div>';
+    }).join('') + '</div>' +
+    '<div class="bb"><div class="add-row"><input data-addchk="1" data-p="' + pid + '" placeholder="＋ ' + T('확인 항목 추가', 'add a check') + '" />' +
+      '<button class="btn xs" data-act="add-chk" data-p="' + pid + '">' + T('추가', 'Add') + '</button></div></div>' +
+    (arr.length ? '' : '<div class="bb"><button class="btn xs" data-act="template" data-p="' + pid + '">✚ ' + T('표준 항목 불러오기', 'Load standard items') + '</button></div>') +
+  '</div>';
+}
+
+/* ── 입력 바인딩 ─────────────────────── */
+function curShow() {
+  const r = parseRoute();
+  return r.v === 'show' ? getShow(r.id) : null;
+}
+function bindShowInputs() {
+  const s = curShow();
+  if (!s) return;
+  $$('[data-m]').forEach(el => {
+    el.addEventListener('input', () => { s.meeting[el.dataset.m] = el.value; touch(s); });
+  });
+  $$('[data-f="item"]').forEach(el => {
+    el.addEventListener('input', () => {
+      const arr = s.parts[el.dataset.p][el.dataset.k] || [];
+      const it = arr.find(x => x.id === el.dataset.i);
+      if (it) { it.text = el.value; touch(s); }
+    });
+    el.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); addItem(s, el.dataset.p, el.dataset.k, '', el); }
+    });
+  });
+  $$('[data-f="chk"]').forEach(el => {
+    el.addEventListener('input', () => {
+      const arr = s.parts[el.dataset.p].checks;
+      const c = arr.find(x => x.id === el.dataset.i);
+      if (c) { c[el.dataset.c] = el.value; touch(s); }
+      if (el.dataset.c === 'owner') {
+        const row = el.closest('.chk');
+        const risk = !!row && !c.done && !String(c.owner || '').trim();
+        row.classList.toggle('risk', risk);
+      }
+    });
+  });
+  $$('[data-add]').forEach(el => {
+    el.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); addItem(s, el.dataset.p, el.dataset.add, el.value, el); }
+    });
+  });
+  $$('[data-addchk]').forEach(el => {
+    el.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); addCheck(s, el.dataset.p, el.value, el); }
+    });
+  });
+  const q = $('#q');
+  if (q) q.addEventListener('input', () => { UI.q = q.value; });
+}
+function addItem(s, pid, k, text, inputEl) {
+  const arr = s.parts[pid][k];
+  const val = String(text || '').trim();
+  if (inputEl) inputEl.value = '';
+  if (!val) { if (inputEl) inputEl.focus(); return; }
+  arr.push({ id: uid('i'), text: val });
+  touch(s);
+  render();
+  const sel = '[data-add="' + k + '"][data-p="' + pid + '"]';
+  const el = $(sel);
+  if (el) el.focus();
+}
+function addCheck(s, pid, text, inputEl) {
+  const val = String(text || '').trim();
+  if (inputEl) inputEl.value = '';
+  if (!val) { if (inputEl) inputEl.focus(); return; }
+  s.parts[pid].checks.push({ id: uid('c'), text: val, owner: '', done: false });
+  touch(s);
+  render();
+  const el = $('[data-addchk][data-p="' + pid + '"]');
+  if (el) el.focus();
+}
+function applyTemplate(s, pid) {
+  const list = pid ? [pid] : PARTS.map(p => p.id);
+  let added = 0;
+  list.forEach(id => {
+    const pp = s.parts[id];
+    (TEMPLATE[id] || []).forEach(tx => {
+      if (!pp.checks.some(c => c.text === tx)) { pp.checks.push({ id: uid('c'), text: tx, owner: '', done: false }); added++; }
+    });
+  });
+  touch(s);
+  render();
+  toast(added ? T(added + '개 항목을 채웠어요', added + ' items added') : T('이미 모두 들어 있어요', 'Already there'));
+}
+
+/* ── 텍스트 · JSON ─────────────────────── */
+function showText(s) {
+  const L = [];
+  L.push('■ ' + (s.title || T('(제목 없음)', '(untitled)')));
+  L.push([fmtDate(s.date, true), s.time, s.venue].filter(Boolean).join(' · '));
+  if (s.meeting.date || s.meeting.place || s.meeting.host || s.meeting.attendees) {
+    L.push('');
+    L.push('[회의] ' + [s.meeting.date, s.meeting.place, s.meeting.host ? T('진행 ' + s.meeting.host, 'led by ' + s.meeting.host) : '', s.meeting.attendees ? T('참석 ' + s.meeting.attendees, 'with ' + s.meeting.attendees) : ''].filter(Boolean).join(' · '));
+  }
+  if (s.meeting.memo) { L.push('메모: ' + s.meeting.memo); }
+  PARTS.forEach(p => {
+    const pp = s.parts[p.id];
+    const has = FIELDS.some(f => pp[f.k].some(x => x.text)) || pp.checks.length;
+    if (!has) return;
+    L.push('');
+    L.push('── ' + (EN() ? p.en : p.ko) + ' ──');
+    FIELDS.forEach(f => {
+      const arr = pp[f.k].filter(x => x.text);
+      if (!arr.length) return;
+      L.push('· ' + (EN() ? f.en : f.ko));
+      arr.forEach(x => L.push('   - ' + x.text));
+    });
+    if (pp.checks.length) {
+      L.push('· ' + T('당일 크로스체크', 'Day-of crosscheck'));
+      pp.checks.forEach(c => L.push('   ' + (c.done ? '☑' : '☐') + ' ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
+    }
+  });
+  const st = showStats(s);
+  L.push('');
+  L.push(T('크로스체크 ' + st.done + '/' + st.t + ' 확인 · 미확인 ' + st.open, 'crosscheck ' + st.done + '/' + st.t + ' · open ' + st.open));
+  L.push('— W Stage Meet · W ArtSound Lab');
+  return L.join('\n');
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(t).then(() => true).catch(() => fallbackCopy(t));
+  }
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    return true;
+  } catch (e) { return false; }
+}
+function safeName(s) {
+  return String(s || 'show').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'show';
+}
+function yymmdd() {
+  const d = new Date();
+  return String(d.getFullYear()).slice(-2) + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+}
+function exportMenu(s) {
+  openSheet(
+    '<div class="grip"></div><h3>' + T('내보내기', 'Export') + '</h3>' +
+    '<p class="sub">' + esc(s.title || '') + '</p>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<button class="btn" data-act="copy-text" data-id="' + s.id + '">📋 ' + T('회의록 텍스트 복사', 'Copy minutes as text') + '</button>' +
+      '<button class="btn" data-act="dl-text" data-id="' + s.id + '">⤓ ' + T('텍스트 파일(.txt) 저장', 'Save as .txt') + '</button>' +
+      '<button class="btn" data-act="dl-json" data-id="' + s.id + '">⤓ ' + T('이 공연 JSON 저장', 'Save this show as JSON') + '</button>' +
+      '<button class="btn" data-act="dl-all" data-id="' + s.id + '">🗄 ' + T('전체 백업 (모든 공연 JSON)', 'Full backup (all shows)') + '</button>' +
+    '</div>' +
+    '<button class="close" data-act="close-sheet" style="margin-top:12px">' + T('닫기', 'Close') + '</button>');
+}
+
+/* ── W Sound Plot 으로 ─────────────────── */
+function plotProject(s, onlyPart) {
+  const parts = onlyPart ? [onlyPart] : ['sound'];
+  const checks = [];
+  const notes = [];
+  parts.forEach(pid => {
+    const pp = s.parts[pid];
+    FIELDS.forEach(f => {
+      pp[f.k].forEach(x => {
+        if (x.text) notes.push({ id: uid('n'), text: '[' + (EN() ? f.en : f.ko) + '] ' + x.text });
+      });
+    });
+    pp.checks.forEach(c => {
+      if (c.text) checks.push({ id: uid('c'), text: c.text + (c.owner ? ' — ' + c.owner : ''), done: !!c.done });
+    });
+  });
+  return {
+    type: 'w_artsound_project',
+    savedAt: new Date().toISOString(),
+    app: 'w-stage-meet',
+    project: {
+      id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      title: s.title || 'W Stage Meet 공연',
+      date: s.date || '', time: s.time || '', venue: s.venue || '',
+      designer: '', staff: [], riderName: 'W Stage Meet',
+      instruments: [], inputs: [], outputs: [], plot: [], plotPages: [], activePlotIdx: 0,
+      plotBg: { show: true, opacity: 0.35 },
+      accessories: [],
+      checks: checks,
+      notes: notes.concat(s.meeting && s.meeting.attendees ? [{ id: uid('n'), text: T('참석: ', 'Attendees: ') + s.meeting.attendees }] : []),
+      gearChecks: {}
+    }
+  };
+}
+function toPlot(s, onlyPart) {
+  const payload = plotProject(s, onlyPart);
+  const js = JSON.stringify(payload, null, 2);
+  download(yymmdd() + '_' + safeName(s.title) + '_플롯.json', js, 'application/json');
+  copyText(js);
+  openModal(
+    '<h3>W Sound Plot 으로 보냅니다</h3>' +
+    '<p class="sub">' + T('이 공연의 ', 'This show’s ') + (onlyPart ? T('해당 파트', 'part') : T('음향 파트', 'sound part')) +
+      T(' 내용을 플롯 앱이 바로 열 수 있는 JSON으로 만들었습니다. 파일 저장과 복사가 함께 됐어요.', ' has been packed into JSON that Plot can open. The file is saved and copied.') + '</p>' +
+    '<ol>' +
+      '<li>' + T('아래 <b>[플롯 앱 열기]</b>를 누릅니다.', 'Press <b>[Open Plot]</b> below.') + '</li>' +
+      '<li>' + T('플롯 앱에서 <b>공연 불러오기(JSON)</b>를 고릅니다.', 'In Plot, choose <b>import project (JSON)</b>.') + '</li>' +
+      '<li>' + T('방금 저장된 <b>' + esc(yymmdd() + '_' + safeName(s.title) + '_플롯.json') + '</b>을 고르면 공연명·날짜·장소와 음향 메모·체크가 그대로 들어갑니다.', 'Pick the saved <b>' + esc(yymmdd() + '_' + safeName(s.title) + '_플롯.json') + '</b> — title, date, venue, sound notes and checks come in.') + '</li>' +
+    '</ol>' +
+    '<div class="foot"><button class="btn primary" data-act="open-plot">🎚 ' + T('플롯 앱 열기', 'Open Plot') + '</button>' +
+      '<button class="btn sm" data-act="close-modal">' + T('닫기', 'Close') + '</button></div>');
+}
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   일정 가져오기 — 공연장 이름만으로
+   ═══════════════════════════════════════════════════════════════ */
+function apiPost(path, body) {
+  return fetch(API + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), cache: 'no-store'
+  }).then(r => r.json()).catch(() => null);
+}
+function curYM() {
+  return { y: UI.impYear || new Date().getFullYear(), m: UI.impMonth || (new Date().getMonth() + 1) };
+}
+function viewImport() {
+  const ym = curYM();
+  const picked = Object.keys(UI.impPicked).filter(k => UI.impPicked[k]).length;
+  return topBar({ back: true, title: T('공연장 일정', 'Venue calendar'), sub: T('이름만 넣으면 일정을 찾아 옵니다', 'Type a name — shows come in') }) +
+  '<div class="page">' +
+    '<section class="imp-hero"><h1>' + T('공연장 이름만 넣어 주세요', 'Just the venue name') + '</h1>' +
+      '<p>' + T('공연장 공식 공연일정 페이지를 찾아 공연 목록을 가져옵니다. 주소를 몰라도 됩니다.', 'It finds the venue’s official calendar for you — no address needed.') + '</p></section>' +
+    '<div class="search-box">' +
+      '<input class="field" id="impQ" placeholder="' + T('예: 구미문화예술회관', 'e.g. Gumi Arts Center') + '" value="' + esc(UI.impQ || '') + '" autocomplete="off" />' +
+      '<button class="btn primary" data-act="imp-search">' + T('찾기', 'Find') + '</button>' +
+    '</div>' +
+    '<div class="venues">' +
+      PRESET_VENUES.map(v => '<button class="chip ' + (UI.impQ === v ? 'on' : '') + '" data-act="imp-chip" data-v="' + esc(v) + '">' + esc(v) + '</button>').join('') +
+      S.venues.map(v => '<button class="chip" data-act="imp-chip" data-v="' + esc(v.name) + '">⭐ ' + esc(v.name) + '</button>').join('') +
+    '</div>' +
+    (UI.impLoading ? '<div class="loading"><span class="spin"></span>' + T('공연 일정을 찾는 중…', 'Looking for shows…') + '</div>' : '') +
+    (UI.impVenue ? '<div class="card flat" style="display:flex;align-items:center;gap:9px">' +
+        '<span style="font-size:15px">🏛️</span><div class="grow" style="min-width:0">' +
+          '<b style="font-size:13px;font-weight:900">' + esc(UI.impVenue.name || UI.impQ) + '</b>' +
+          '<div style="font-size:10.5px;color:var(--dim);margin-top:2px;word-break:break-all">' + esc(UI.impVenue.url || '') + '</div></div>' +
+        '<span class="badge ' + (UI.impVenue.source === 'preset' ? 'done' : 'up') + '">' + (UI.impVenue.source === 'preset' ? T('확인된 공연장', 'known venue') : T('자동 탐색', 'auto-found')) + '</span>' +
+      '</div>' : '') +
+    (UI.impVenue || UI.impEvents ? '<div class="months">' +
+        '<button data-act="imp-month" data-v="-1" aria-label="' + T('이전 달', 'Previous month') + '">‹</button>' +
+        '<b>' + ym.y + T('년 ', ' / ') + ym.m + T('월', '') + '</b>' +
+        '<button data-act="imp-month" data-v="1" aria-label="' + T('다음 달', 'Next month') + '">›</button>' +
+      '</div>' : '') +
+    (UI.impEvents ? impList() : '') +
+    (UI.impCands ? impNotFound() : '') +
+    '<div class="sec-t"><h2>' + T('다른 방법', 'OTHER WAYS') + '</h2><span class="line"></span></div>' +
+    '<details class="fold"><summary>🔗 ' + T('공연일정 주소를 직접 넣기', 'Paste the calendar address') + '</summary><div class="fb">' +
+      '<p class="note-line">' + T('공연장 이름으로 찾지 못했을 때만 쓰세요. 여기서 연결한 공연장은 다음부터 이름으로 바로 불러옵니다.', 'Use this only when the name search fails. A venue you link here is remembered by name.') + '</p>' +
+      '<input class="field" id="impUrl" placeholder="https://…/calendar.do" />' +
+      '<button class="btn sm" data-act="imp-url">' + T('이 주소로 불러오기', 'Load this address') + '</button>' +
+    '</div></details>' +
+    '<details class="fold"><summary>📆 ' + T('구글 캘린더(.ics)에서', 'From Google Calendar (.ics)') + '</summary><div class="fb">' +
+      '<p class="note-line">' + T('구글 캘린더 → 설정 → 내 캘린더 → 캘린더 통합 → [iCal 형식의 비공개 주소]를 복사해 넣으세요.', 'Google Calendar → Settings → calendar → Integrate calendar → copy the secret iCal address.') + '</p>' +
+      '<input class="field" id="impIcs" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" />' +
+      '<button class="btn sm" data-act="imp-ics">' + T('일정 불러오기', 'Load events') + '</button>' +
+    '</div></details>' +
+    '<details class="fold"><summary>✚ ' + T('직접 만들기', 'Create manually') + '</summary><div class="fb">' +
+      '<input class="field" id="mTitle" placeholder="' + T('공연명', 'Show title') + '" />' +
+      '<div class="row"><input class="field" id="mDate" type="date" /><input class="field" id="mTime" type="time" /></div>' +
+      '<input class="field" id="mVenue" placeholder="' + T('공연장', 'Venue') + '" />' +
+      '<button class="btn sm primary" data-act="imp-manual">' + T('이 공연 만들기', 'Create this show') + '</button>' +
+    '</div></details>' +
+  '</div>' +
+  (picked ? '<div style="position:sticky;bottom:0;z-index:20;padding:10px 14px calc(12px + var(--safe-b));' +
+    'background:linear-gradient(180deg,transparent,rgba(5,10,23,.94) 30%)">' +
+    '<button class="btn primary" data-act="imp-add">' + T('선택한 공연 ', 'Add ') + picked + T('개 추가', ' shows') + '</button></div>' : '') +
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+function impList() {
+  const evs = (UI.impEvents || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const ym = curYM();
+  const inMonth = evs.filter(e => String(e.date || '').slice(0, 7) === ym.y + '-' + String(ym.m).padStart(2, '0'));
+  const show = inMonth.length ? inMonth : evs;
+  if (!evs.length) return '<div class="empty"><b>' + T('이 달에는 공연이 없어요', 'No shows this month') + '</b>' + T('다른 달을 눌러 보세요.', 'Try another month.') + '</div>';
+  return '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + show.length + '</h2><span class="line"></span>' +
+    '<button data-act="imp-pickall">' + T('전체 선택', 'Select all') + '</button></div>' +
+    show.map(e => {
+      const k = evKey(e);
+      const on = !!UI.impPicked[k];
+      return '<div class="ev ' + (on ? 'picked' : '') + '">' +
+        '<div class="dt"><b>' + esc(String(e.date || '').slice(8, 10)) + '</b><span>' + esc(String(e.date || '').slice(5, 7)) + T('월', '') + '</span></div>' +
+        '<div class="bd"><b>' + esc(e.title || T('(제목 없음)', '(untitled)')) + '</b>' +
+          '<span>' + esc([e.time, e.venue].filter(Boolean).join(' · ')) + '</span></div>' +
+        '<button class="add" data-act="imp-pick" data-k="' + esc(k) + '" aria-label="' + T('추가', 'Add') + '">' + (on ? '✓' : '＋') + '</button>' +
+      '</div>';
+    }).join('');
+}
+function evKey(e) { return (e.date || '') + '|' + (e.title || ''); }
+function impNotFound() {
+  return '<div class="card" style="border-color:rgba(255,176,32,.35)">' +
+    '<b style="font-size:13px;font-weight:900;color:#FFC861">' + T('공연일정 페이지를 자동으로 찾지 못했어요', 'Could not find the calendar automatically') + '</b>' +
+    '<p class="note-line" style="margin-top:6px">' + T('아래 후보를 눌러 보거나, 공식 공연일정 주소를 한 번만 넣어 주세요. 그 공연장은 다음부터 이름으로 바로 불러옵니다.', 'Try a candidate below, or link the official calendar address once — next time the name alone works.') + '</p>' +
+    ((UI.impCands && UI.impCands.length) ? '<div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">' +
+      UI.impCands.slice(0, 5).map(u => '<button class="btn sm" style="justify-content:flex-start;overflow:hidden" data-act="imp-cand" data-v="' + esc(u) + '">🔗 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">' + esc(String(u).replace(/^https?:\/\//, '').slice(0, 52)) + '</span></button>').join('') +
+      '</div>' : '') +
+  '</div>';
+}
+
+async function impSearch(name) {
+  const q = String(name || UI.impQ || '').trim();
+  if (!q) { toast(T('공연장 이름을 넣어 주세요', 'Type a venue name')); return; }
+  UI.impQ = q;
+  const ym = curYM();
+  UI.impLoading = true; UI.impEvents = null; UI.impCands = null; UI.impVenue = null; UI.impErr = '';
+  render();
+  const learned = S.venues.find(v => v.name === q);
+  const body = learned ? { url: learned.url, year: ym.y, month: ym.m } : { venue: q, year: ym.y, month: ym.m };
+  let r = await apiPost('/api/venue-events', body);
+  if (r && r.ok && r.events) {
+    UI.impEvents = r.events;
+    UI.impVenue = r.venue || { name: q };
+    UI.impPicked = {};
+  } else {
+    const s = await apiPost('/api/venue-search', { q: q });
+    UI.impCands = (s && (s.candidates || s.web) ) || [];
+    if (s && s.presets && s.presets.length) UI.impCands = s.presets.map(p => p.url).concat(UI.impCands);
+  }
+  UI.impLoading = false;
+  render();
+  if (UI.impEvents) toast(T('공연 ' + UI.impEvents.length + '개를 불러왔어요', UI.impEvents.length + ' shows loaded'));
+}
+async function impByUrl(url, rememberName) {
+  if (!url) { toast(T('주소를 넣어 주세요', 'Paste an address')); return; }
+  const ym = curYM();
+  UI.impLoading = true; UI.impCands = null; render();
+  const r = await apiPost('/api/venue-events', { url: url, year: ym.y, month: ym.m });
+  UI.impLoading = false;
+  if (r && r.ok && r.events) {
+    UI.impEvents = r.events;
+    UI.impVenue = { name: rememberName || UI.impQ || T('내 공연장', 'My venue'), url: url, source: 'manual' };
+    UI.impPicked = {};
+    if (rememberName) {
+      const ex = S.venues.find(v => v.name === rememberName);
+      if (ex) ex.url = url; else S.venues.push({ name: rememberName, url: url });
+      save();
+    }
+    render();
+    toast(T('공연 ' + r.events.length + '개를 불러왔어요', r.events.length + ' shows loaded'));
+  } else {
+    UI.impCands = [];
+    render();
+    toast((r && r.message) || T('일정을 불러오지 못했어요', 'Could not load the shows'));
+  }
+}
+function impAdd() {
+  const evs = (UI.impEvents || []).filter(e => UI.impPicked[evKey(e)]);
+  if (!evs.length) { toast(T('추가할 공연을 골라 주세요', 'Pick the shows to add')); return; }
+  let added = 0, skipped = 0;
+  evs.forEach(e => {
+    const dup = S.shows.find(s => s.date === e.date && (s.title || '') === (e.title || ''));
+    if (dup) { skipped++; return; }
+    const s = newShow({
+      title: e.title || '', date: e.date || '', time: e.time || '', end: e.end || '',
+      venue: e.venue || (UI.impVenue && UI.impVenue.name) || '', venueUrl: e.detail || (UI.impVenue && UI.impVenue.url) || ''
+    });
+    S.shows.push(s);
+    added++;
+  });
+  save();
+  UI.impPicked = {};
+  toast(T(added + '개 공연을 만들었어요' + (skipped ? ' · ' + skipped + '개는 이미 있음' : ''), added + ' shows created' + (skipped ? ' · ' + skipped + ' already there' : '')));
+  if (added) go('#/shows'); else render();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   원격 회의 (Jitsi — 무료 · 설치 없음)
+   ═══════════════════════════════════════════════════════════════ */
+function roomCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)];
+  return 'WArtSound-' + s;
+}
+function meetLink(room) {
+  const base = location.origin + location.pathname;
+  return base + '#/meet/' + encodeURIComponent(room);
+}
+function viewMeet(showId) {
+  const s = showId ? getShow(showId) : null;
+  const room = UI.room;
+  const shows = S.shows.filter(x => !x.archived && statusOf(x) !== 'past');
+  return topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: room ? room : T('음성 · 화상 · 회의록을 한 화면에', 'Voice, video and notes together') }) +
+  '<div class="page">' +
+    (!room
+      ? '<div class="card">' +
+          '<b style="font-size:14px;font-weight:900">' + T('회의 방을 만듭니다', 'Create a meeting room') + '</b>' +
+          '<p class="note-line" style="margin-top:6px">' + T('링크만 있으면 스태프가 앱 설치 없이 브라우저로 들어옵니다. 방 코드는 회의마다 새로 만드세요.', 'Staff join in a browser from a link — nothing to install. Make a new code for each meeting.') + '</p>' +
+          '<div style="margin-top:11px"><label class="lbl">' + T('공연', 'Show') + '</label>' +
+            '<select class="field" id="meetShow"><option value="">' + T('연결 안 함', 'No show') + '</option>' +
+              shows.map(x => '<option value="' + x.id + '"' + (showId === x.id ? ' selected' : '') + '>' + esc(fmtDate(x.date) + ' · ' + (x.title || '')) + '</option>').join('') +
+            '</select></div>' +
+          '<div style="margin-top:10px"><label class="lbl">' + T('방 코드 (자동)', 'Room code (auto)') + '</label>' +
+            '<div class="row"><input class="field" id="meetRoom" value="' + esc(UI.roomDraft || '') + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" />' +
+            '<button class="btn sm" data-act="meet-newroom">' + T('새 코드', 'New') + '</button></div></div>' +
+          '<button class="btn primary" style="margin-top:12px" data-act="meet-start">🎧 ' + T('회의 시작', 'Start meeting') + '</button>' +
+          '<p class="note-line" style="margin-top:9px">' + T('들어온 스태프에게는 이 앱과 같은 링크를 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the same link to staff. Cameras start off.') + '</p>' +
+        '</div>' +
+        '<div class="card flat"><b style="font-size:12.5px;font-weight:900">' + T('이미 있는 방에 들어가기', 'Join an existing room') + '</b>' +
+          '<div class="row" style="margin-top:8px"><input class="field" id="joinRoom" placeholder="WArtSound-XXXXXX" value="' + esc(UI.roomJoin) + '" />' +
+          '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div></div>'
+      : '<div class="meet-stage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
+          '<div class="meet-idle" id="meetIdle"><div>' +
+            '<b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
+            '<p>' + T('마이크·카메라를 허용해 주세요. 잠시 뒤 영상이 뜨지 않으면 아래 [새 창에서 열기]를 눌러 주세요.', 'Allow mic and camera. If nothing appears, use [Open in a new window] below.') + '</p>' +
+            '<div class="room-code">' + esc(room) + '</div>' +
+          '</div></div></div>' +
+        '<div class="mt-chips">' +
+          '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
+          '<span class="mt-chip" id="chipCam"><i></i>' + T('카메라', 'Camera') + '</span>' +
+          '<span class="mt-chip" id="chipPeople"><i></i>' + T('참가자 ', 'People ') + '<span id="peopleN">1</span></span>' +
+        '</div>' +
+        '<div class="row wrap-r">' +
+          '<button class="btn sm" data-act="meet-mic">🎙 ' + T('마이크 켜기/끄기', 'Mic on/off') + '</button>' +
+          '<button class="btn sm" data-act="meet-cam">🎥 ' + T('카메라', 'Camera') + '</button>' +
+          '<button class="btn sm" data-act="meet-copy">🔗 ' + T('링크 복사', 'Copy link') + '</button>' +
+          '<button class="btn sm" data-act="meet-window">↗ ' + T('새 창', 'New window') + '</button>' +
+          '<button class="btn sm danger" data-act="meet-end">✕ ' + T('나가기', 'Leave') + '</button>' +
+        '</div>' +
+        '<div class="card flat">' +
+          '<div class="row"><b style="font-size:13px;font-weight:900">' + T('회의하면서 바로 기록', 'Take notes while talking') + '</b>' +
+          '<span class="grow"></span><button class="btn xs" data-act="meet-record" data-id="' + esc(UI.meetShow || '') + '">＋ ' + T('기록', 'Note') + '</button></div>' +
+          (UI.meetShow && getShow(UI.meetShow) ? '<p class="note-line" style="margin-top:6px">' + T('기록 대상: ', 'Recording to: ') + esc(getShow(UI.meetShow).title || '') + '</p>' : '<p class="note-line" style="margin-top:6px">' + T('[기록]을 누르고 공연을 고르면 회의 중 메모·체크가 그 공연에 쌓입니다.', 'Tap [Note], pick a show, and notes and checks land on that show.') + '</p>') +
+        '</div>') +
+  '</div>' +
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+function mountMeet() {
+  if (!UI.room) return;
+  const host = $('#jitsiHost');
+  if (!host) return;
+  const idle = $('#meetIdle');
+  const start = () => {
+    try {
+      if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
+      const api = new window.JitsiMeetExternalAPI('meet.jit.si', {
+        roomName: UI.room,
+        parentNode: host,
+        width: '100%', height: '100%',
+        configOverwrite: {
+          prejoinPageEnabled: false, startWithVideoMuted: true, disableDeepLinking: true,
+          enableWelcomePage: false, prejoinConfig: { enabled: false },
+          toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'tileview', 'settings', 'hangup']
+        },
+        interfaceConfigOverwrite: { SHOW_JITSI_WATERMARK: false, MOBILE_APP_PROMO: false, DISABLE_JOIN_LEAVE_NOTIFICATIONS: false }
+      });
+      window.__jitsiApi = api;
+      api.addEventListener('videoConferenceJoined', () => { if (idle) idle.style.display = 'none'; setChip('chipMic', true); setChip('chipCam', false); });
+      api.addEventListener('audioMuteStatusChanged', (e) => setChip('chipMic', !e.muted));
+      api.addEventListener('videoMuteStatusChanged', (e) => setChip('chipCam', !e.muted));
+      api.addEventListener('participantJoined', () => bumpPeople(1));
+      api.addEventListener('participantLeft', () => bumpPeople(-1));
+      api.addEventListener('readyToClose', () => { UI.room = ''; render(); });
+    } catch (e) {
+      if (idle) idle.innerHTML = '<div><b>' + T('여기에서는 영상이 열리지 않아요', 'Video did not open here') + '</b><p>' + T('아래 [새 창에서 열기]를 누르면 브라우저 새 창에서 회의가 열립니다.', 'Use [New window] below to open the meeting in a new browser window.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
+    }
+  };
+  if (window.JitsiMeetExternalAPI) { start(); return; }
+  if (!document.getElementById('jitsiApiScript')) {
+    const sc = document.createElement('script');
+    sc.id = 'jitsiApiScript';
+    sc.src = 'https://meet.jit.si/external_api.js';
+    sc.onload = start;
+    sc.onerror = () => {
+      if (idle) idle.innerHTML = '<div><b>' + T('회의 화면을 불러오지 못했어요', 'Could not load the meeting') + '</b><p>' + T('아래 [새 창에서 열기]로 회의를 열 수 있습니다.', 'Use [New window] below.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
+    };
+    document.head.appendChild(sc);
+  } else { start(); }
+}
+function setChip(id, on) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('on', 'off');
+  el.classList.add(on ? 'on' : 'off');
+}
+function bumpPeople(d) {
+  const el = document.getElementById('peopleN');
+  if (!el) return;
+  const n = Math.max(1, (parseInt(el.textContent, 10) || 1) + d);
+  el.textContent = n;
+}
+function toggleMeet(cmd) {
+  const api = window.__jitsiApi;
+  if (api) { try { api.executeCommand(cmd); return; } catch (e) {} }
+  toast(T('회의가 열린 뒤에 쓸 수 있어요', 'Available once the meeting opens'));
+}
+function leaveMeet() {
+  const api = window.__jitsiApi;
+  if (api) { try { api.executeCommand('hangup'); } catch (e) {} }
+  UI.room = '';
+  if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
+  render();
+}
+function startMeet() {
+  const sel = $('#meetShow');
+  const roomEl = $('#meetRoom');
+  const code = (roomEl && roomEl.value.trim()) || roomCode();
+  UI.room = code.replace(/[^A-Za-z0-9\-_]/g, '').slice(0, 40);
+  UI.meetShow = sel ? sel.value : '';
+  if (UI.meetShow) {
+    const s = getShow(UI.meetShow);
+    if (s) { s.room = UI.room; touch(s); }
+  }
+  S.lastRoom = UI.room;
+  save();
+  render();
+}
+function openRecordSheet(showId) {
+  const shows = S.shows.filter(x => !x.archived);
+  const s = showId ? getShow(showId) : (shows[0] || null);
+  openSheet(
+    '<div class="grip"></div><h3>' + T('회의 중 기록', 'Note while meeting') + '</h3>' +
+    '<p class="sub">' + T('방금 말한 것을 바로 그 공연의 회의록·체크에 넣습니다.', 'Put what was just said straight into the show’s minutes and checks.') + '</p>' +
+    (shows.length ? '<label class="lbl">' + T('공연', 'Show') + '</label>' +
+      '<select class="field" id="recShow">' + shows.map(x => '<option value="' + x.id + '"' + (s && s.id === x.id ? ' selected' : '') + '>' + esc(fmtDate(x.date) + ' · ' + (x.title || '')) + '</option>').join('') + '</select>' +
+      '<label class="lbl" style="margin-top:10px">' + T('내용', 'Text') + '</label>' +
+      '<textarea class="field" id="recText" placeholder="' + T('예: 무대 좌측에 DI 2개 추가 요청', 'e.g. add 2 DI boxes stage left') + '"></textarea>' +
+      '<label class="lbl" style="margin-top:10px">' + T('어디에 넣을까요', 'Where') + '</label>' +
+      '<div class="qadd" id="recTargets">' +
+        PARTS.map(p => '<button data-act="rec-add" data-p="' + p.id + '" data-k="req">' + p.ic + ' ' + esc(EN() ? p.en : p.ko) + ' ' + T('요청', 'req') + '</button>').join('') +
+      '</div>' +
+      '<div class="qadd" style="margin-top:6px">' +
+        PARTS.map(p => '<button data-act="rec-add" data-p="' + p.id + '" data-k="decision">' + p.ic + ' ' + esc(EN() ? p.en : p.ko) + ' ' + T('결정', 'dec') + '</button>').join('') +
+      '</div>' +
+      '<div class="qadd" style="margin-top:6px">' +
+        PARTS.map(p => '<button data-act="rec-add" data-p="' + p.id + '" data-k="check">' + p.ic + ' ' + esc(EN() ? p.en : p.ko) + ' ' + T('체크', 'ck') + '</button>').join('') +
+      '</div>'
+      : '<div class="empty">' + T('먼저 공연을 만들어 주세요', 'Create a show first') + '</div>') +
+    '<button class="close" data-act="close-sheet" style="margin-top:14px">' + T('닫기', 'Close') + '</button>');
+}
+function recAdd(pid, k) {
+  const sel = $('#recShow');
+  const tx = $('#recText');
+  if (!sel || !tx) return;
+  const s = getShow(sel.value);
+  const text = tx.value.trim();
+  if (!s) { toast(T('공연을 골라 주세요', 'Pick a show')); return; }
+  if (!text) { toast(T('내용을 적어 주세요', 'Type something')); tx.focus(); return; }
+  if (k === 'check') s.parts[pid].checks.push({ id: uid('c'), text: text, owner: '', done: false });
+  else s.parts[pid][k].push({ id: uid('i'), text: text });
+  touch(s);
+  tx.value = '';
+  const p = PARTS.find(x => x.id === pid);
+  toast((EN() ? p.en : p.ko) + T('에 넣었어요', ' · added'));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   설정 · 백업
+   ═══════════════════════════════════════════════════════════════ */
+function viewSettings() {
+  const lang = document.documentElement.lang;
+  const theme = document.documentElement.dataset.theme;
+  return topBar({ back: true, title: T('설정', 'Settings'), sub: T('언어 · 테마 · 백업', 'Language · theme · backup') }) +
+  '<div class="page">' +
+    '<div class="card">' +
+      '<div class="set-row"><div class="t"><b>' + T('언어', 'Language') + '</b><span>' + T('화면 문구를 바꿉니다', 'Switch the interface language') + '</span></div>' +
+        '<div class="seg"><button class="' + (lang === 'ko' ? 'on' : '') + '" data-act="lang" data-v="ko">KOR</button>' +
+        '<button class="' + (lang === 'en' ? 'on' : '') + '" data-act="lang" data-v="en">EN</button></div></div>' +
+      '<div class="set-row"><div class="t"><b>' + T('테마', 'Theme') + '</b><span>' + T('공연장 어두운 환경에 맞춘 다크가 기본', 'Dark by default for dark venues') + '</span></div>' +
+        '<div class="seg"><button class="' + (theme === 'dark' ? 'on' : '') + '" data-act="theme" data-v="dark">☾</button>' +
+        '<button class="' + (theme === 'light' ? 'on' : '') + '" data-act="theme" data-v="light">☀</button></div></div>' +
+      '<div class="set-row"><div class="t"><b>' + T('홈 화면에 추가', 'Add to Home Screen') + '</b><span>' + T('앱처럼 전체 화면으로 열립니다', 'Opens full screen like an app') + '</span></div>' +
+        '<button class="btn xs" data-act="install">📲 ' + T('설치', 'Install') + '</button></div>' +
+    '</div>' +
+    '<div class="sec-t"><h2>' + T('백업', 'BACKUP') + '</h2><span class="line"></span></div>' +
+    '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
+      '<button class="btn" data-act="dl-all">⤓ ' + T('모든 공연 JSON 저장', 'Save all shows as JSON') + '</button>' +
+      '<button class="btn" data-act="dl-alltxt">⤓ ' + T('모든 공연 텍스트로 저장', 'Save all shows as text') + '</button>' +
+      '<label class="btn" style="position:relative;overflow:hidden">⤒ ' + T('백업 JSON 불러오기', 'Restore from JSON') +
+        '<input type="file" id="impFile" accept="application/json,.json" style="position:absolute;inset:0;opacity:0" /></label>' +
+      '<p class="note-line">' + T('백업 파일에는 공연·회의록·크로스체크가 모두 들어갑니다. 이 기기 밖으로 내보내 두면 안전합니다.', 'A backup holds every show, minute and check. Keep one off this device.') + '</p>' +
+    '</div>' +
+    (S.venues.length ? '<div class="sec-t"><h2>' + T('연결된 공연장', 'LINKED VENUES') + '</h2><span class="line"></span></div>' +
+      '<div class="card">' + S.venues.map((v, i) => '<div class="set-row"><div class="t"><b>' + esc(v.name) + '</b><span style="word-break:break-all">' + esc(v.url) + '</span></div>' +
+        '<button class="btn xs danger" data-act="del-venue" data-v="' + i + '">' + T('삭제', 'Remove') + '</button></div>').join('') + '</div>' : '') +
+    '<div class="sec-t"><h2>' + T('함께 쓰는 앱', 'SERIES') + '</h2><span class="line"></span></div>' +
+    '<div class="card" style="display:flex;flex-direction:column;gap:7px">' +
+      '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">🏠 W ArtSound Lab 대문</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="' + SP_URL + '" target="_blank" rel="noopener">🎚 W Sound Plot — 사운드 시스템 디자인</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/w-stage-talk/" target="_blank" rel="noopener">📣 W Stage Talk — 무대 소통</a>' +
+    '</div>' +
+    '<div class="sec-t"><h2>' + T('데이터', 'DATA') + '</h2><span class="line"></span></div>' +
+    '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
+      '<p class="note-line">' + T('공연 ', 'Shows ') + S.shows.length + T('개 · 이 기기 브라우저에만 저장됩니다.', ' · stored only in this browser.') + '</p>' +
+      '<button class="btn danger" data-act="wipe">' + T('이 기기의 모든 데이터 지우기', 'Erase everything on this device') + '</button>' +
+    '</div>' +
+    '<p class="note-line" style="text-align:center;margin-top:6px">W Stage Meet v1.0 · W ArtSound Lab</p>' +
+  '</div>' +
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+function allBackup() {
+  return JSON.stringify({ v: 1, app: 'w-stage-meet', exportedAt: new Date().toISOString(), shows: S.shows, venues: S.venues }, null, 2);
+}
+function editShowSheet(id) {
+  const s = getShow(id);
+  if (!s) return;
+  openSheet(
+    '<div class="grip"></div><h3>' + T('공연 정보', 'Show details') + '</h3>' +
+    '<label class="lbl">' + T('공연명', 'Title') + '</label><input class="field" id="eTitle" value="' + esc(s.title) + '" />' +
+    '<div class="row" style="margin-top:9px"><div class="grow"><label class="lbl">' + T('날짜', 'Date') + '</label><input class="field" id="eDate" type="date" value="' + esc(s.date) + '" /></div>' +
+      '<div class="grow"><label class="lbl">' + T('시간', 'Time') + '</label><input class="field" id="eTime" type="time" value="' + esc(s.time) + '" /></div></div>' +
+    '<label class="lbl" style="margin-top:9px">' + T('공연장', 'Venue') + '</label><input class="field" id="eVenue" value="' + esc(s.venue) + '" />' +
+    '<label class="lbl" style="margin-top:9px">' + T('메모', 'Memo') + '</label><textarea class="field" id="eMemo">' + esc(s.memo || '') + '</textarea>' +
+    '<button class="close" data-act="save-edit" data-id="' + s.id + '" style="margin-top:12px">' + T('저장', 'Save') + '</button>' +
+    '<button class="btn sm ghost" data-act="close-sheet" style="margin-top:8px;width:100%">' + T('취소', 'Cancel') + '</button>');
+}
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   동작 처리
+   ═══════════════════════════════════════════════════════════════ */
+let deferredPrompt = null;
+
+document.addEventListener('click', function (ev) {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  const r = parseRoute();
+  const show = (r.v === 'show') ? getShow(r.id) : null;
+  const id = el.dataset.id || (show && show.id);
+
+  switch (act) {
+    case 'go': ev.preventDefault(); go(el.dataset.v); return;
+    case 'back': history.length > 1 ? history.back() : go('#/home'); return;
+    case 'lang': {
+      const v = el.dataset.v === 'en' ? 'en' : 'ko';
+      document.documentElement.lang = v; S.lang = v; save(); render(); return;
+    }
+    case 'theme': {
+      const v = el.dataset.v || (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      document.documentElement.dataset.theme = v; S.theme = v; save(); render(); return;
+    }
+    case 'install': installApp(); return;
+    case 'filter': UI.filter = el.dataset.v; render(); return;
+    case 'tab': go('#/show/' + encodeURIComponent(el.dataset.id) + '/' + el.dataset.v); return;
+    case 'jump': go('#/show/' + encodeURIComponent(el.dataset.id) + '/' + el.dataset.v); return;
+
+    case 'new-show': {
+      const s = newShow({ title: '', date: todayStr() });
+      applyTemplate(s);          /* 새 공연은 표준 체크리스트로 시작 */
+      S.shows.push(s); save();
+      go('#/show/' + encodeURIComponent(s.id));
+      setTimeout(() => editShowSheet(s.id), 120);
+      return;
+    }
+    case 'edit-show': editShowSheet(el.dataset.id); return;
+    case 'save-edit': {
+      const s = getShow(el.dataset.id); if (!s) return;
+      s.title = ($('#eTitle') || {}).value || '';
+      s.date = ($('#eDate') || {}).value || '';
+      s.time = ($('#eTime') || {}).value || '';
+      s.venue = ($('#eVenue') || {}).value || '';
+      s.memo = ($('#eMemo') || {}).value || '';
+      touch(s); closeSheet(); render(); toast(T('저장했어요', 'Saved')); return;
+    }
+    case 'toggle-archive': {
+      const s = getShow(id); if (!s) return;
+      s.archived = !s.archived; touch(s); render();
+      toast(s.archived ? T('아카이브로 넘겼어요', 'Archived') : T('아카이브에서 되돌렸어요', 'Unarchived')); return;
+    }
+    case 'del-show': {
+      const s = getShow(id); if (!s) return;
+      openModal('<h3>' + T('이 공연을 지울까요?', 'Delete this show?') + '</h3>' +
+        '<p class="sub">' + esc(s.title || '') + ' — ' + T('회의록과 크로스체크가 함께 지워지며 되돌릴 수 없습니다.', 'Its minutes and checks go with it. This cannot be undone.') + '</p>' +
+        '<div class="foot"><button class="btn danger" data-act="del-show-ok" data-id="' + s.id + '">' + T('지우기', 'Delete') + '</button>' +
+        '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
+      return;
+    }
+    case 'del-show-ok': {
+      S.shows = S.shows.filter(x => x.id !== el.dataset.id); save(); closeModal(); go('#/shows');
+      toast(T('지웠어요', 'Deleted')); return;
+    }
+    case 'template': applyTemplate(show, el.dataset.p); return;
+    case 'template-all': applyTemplate(show, null); return;
+    case 'add-item': {
+      const inp = $('[data-add="' + el.dataset.k + '"][data-p="' + el.dataset.p + '"]');
+      addItem(show, el.dataset.p, el.dataset.k, inp ? inp.value : '', inp); return;
+    }
+    case 'del-item': {
+      const arr = show.parts[el.dataset.p][el.dataset.k];
+      show.parts[el.dataset.p][el.dataset.k] = arr.filter(x => x.id !== el.dataset.i);
+      touch(show); render(); return;
+    }
+    case 'add-chk': {
+      const inp = $('[data-addchk][data-p="' + el.dataset.p + '"]');
+      addCheck(show, el.dataset.p, inp ? inp.value : '', inp); return;
+    }
+    case 'del-chk': {
+      const pp = show.parts[el.dataset.p];
+      pp.checks = pp.checks.filter(c => c.id !== el.dataset.i);
+      touch(show); render(); return;
+    }
+    case 'tog': {
+      const pp = show.parts[el.dataset.p];
+      const c = pp.checks.find(x => x.id === el.dataset.i);
+      if (c) { c.done = !c.done; touch(show); render(); }
+      return;
+    }
+    case 'export-menu': exportMenu(getShow(el.dataset.id)); return;
+    case 'copy-text': {
+      const s = getShow(el.dataset.id);
+      copyText(showText(s)).then(ok => toast(ok ? T('회의록을 복사했어요', 'Minutes copied') : T('복사하지 못했어요', 'Copy failed')));
+      closeSheet(); return;
+    }
+    case 'dl-text': {
+      const s = getShow(el.dataset.id);
+      download(yymmdd() + '_' + safeName(s.title) + '_회의록.txt', showText(s));
+      closeSheet(); toast(T('텍스트 파일을 저장했어요', 'Saved .txt')); return;
+    }
+    case 'dl-json': {
+      const s = getShow(el.dataset.id);
+      download(yymmdd() + '_' + safeName(s.title) + '.json', JSON.stringify({ v: 1, app: 'w-stage-meet', show: s }, null, 2), 'application/json');
+      closeSheet(); toast(T('JSON을 저장했어요', 'Saved JSON')); return;
+    }
+    case 'dl-all': {
+      download(yymmdd() + '_W_Stage_Meet_백업.json', allBackup(), 'application/json');
+      closeSheet(); toast(T('모든 공연을 저장했어요', 'All shows saved')); return;
+    }
+    case 'dl-alltxt': {
+      const txt = S.shows.map(showText).join('\n\n' + '─'.repeat(40) + '\n\n');
+      download(yymmdd() + '_W_Stage_Meet_전체회의록.txt', txt || T('기록이 없습니다', 'No records'));
+      toast(T('전체 회의록을 저장했어요', 'All minutes saved')); return;
+    }
+    case 'to-plot': toPlot(getShow(el.dataset.id), null); return;
+    case 'sound-plot-part': toPlot(getShow(el.dataset.id), el.dataset.v); return;
+    case 'open-plot': closeModal(); window.open(SP_URL, '_blank', 'noopener'); return;
+    case 'close-modal': closeModal(); return;
+    case 'close-sheet': closeSheet(); return;
+
+    /* ── 일정 가져오기 ── */
+    case 'imp-search': {
+      const q = $('#impQ'); impSearch(q ? q.value : ''); return;
+    }
+    case 'imp-chip': UI.impQ = el.dataset.v; impSearch(el.dataset.v); return;
+    case 'imp-month': {
+      const ym = curYM();
+      let y = ym.y, m = ym.m + Number(el.dataset.v);
+      if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+      UI.impYear = y; UI.impMonth = m;
+      if (UI.impVenue && UI.impVenue.url) {
+        impByUrlKeep(UI.impVenue.url, y, m);
+      } else if (UI.impQ) { impSearch(UI.impQ); }
+      else render();
+      return;
+    }
+    case 'imp-pick': {
+      const k = el.dataset.k;
+      UI.impPicked[k] = !UI.impPicked[k];
+      render(); return;
+    }
+    case 'imp-pickall': {
+      const ym = curYM();
+      const evs = (UI.impEvents || []).filter(e => String(e.date || '').slice(0, 7) === ym.y + '-' + String(ym.m).padStart(2, '0'));
+      const list = evs.length ? evs : (UI.impEvents || []);
+      list.forEach(e => { UI.impPicked[evKey(e)] = true; });
+      render(); return;
+    }
+    case 'imp-add': impAdd(); return;
+    case 'imp-cand': impByUrl(el.dataset.v, UI.impQ); return;
+    case 'imp-url': {
+      const u = $('#impUrl');
+      impByUrl(u ? u.value.trim() : '', UI.impQ);
+      return;
+    }
+    case 'imp-ics': {
+      const u = $('#impIcs');
+      const url = u ? u.value.trim() : '';
+      if (!url) { toast(T('iCal 주소를 넣어 주세요', 'Paste the iCal address')); return; }
+      UI.impLoading = true; render();
+      apiPost('/api/ical-events', { url: url }).then(r => {
+        UI.impLoading = false;
+        if (r && r.ok && r.events) {
+          UI.impEvents = r.events.map(e => ({ title: e.title, date: e.date, end: e.end, time: e.time, venue: e.location, detail: '' }));
+          UI.impVenue = { name: T('내 캘린더', 'My calendar'), url: url, source: 'ics' };
+          UI.impPicked = {};
+          render();
+          toast(T('일정 ' + r.events.length + '개를 불러왔어요', r.events.length + ' events loaded'));
+        } else { render(); toast(T('캘린더를 불러오지 못했어요', 'Could not load the calendar')); }
+      });
+      return;
+    }
+    case 'imp-manual': {
+      const t = ($('#mTitle') || {}).value || '';
+      const d = ($('#mDate') || {}).value || '';
+      const tm = ($('#mTime') || {}).value || '';
+      const v = ($('#mVenue') || {}).value || '';
+      if (!t.trim()) { toast(T('공연명을 넣어 주세요', 'Type a title')); return; }
+      const s = newShow({ title: t.trim(), date: d || todayStr(), time: tm, venue: v.trim() });
+      applyTemplate(s);
+      S.shows.push(s); save();
+      toast(T('공연을 만들었어요', 'Show created'));
+      go('#/show/' + encodeURIComponent(s.id));
+      return;
+    }
+    case 'del-venue': {
+      S.venues.splice(Number(el.dataset.v), 1); save(); render(); return;
+    }
+    /* ── 원격 회의 ── */
+    case 'meet-open': {
+      const s = getShow(el.dataset.id);
+      UI.meetShow = s ? s.id : '';
+      if (s && s.room) UI.room = s.room;
+      go('#/meet' + (s ? '/' + encodeURIComponent(s.id) : ''));
+      if (s && s.room) return;
+      return;
+    }
+    case 'meet-start': startMeet(); return;
+    case 'meet-newroom': {
+      const el2 = $('#meetRoom'); if (el2) el2.value = roomCode();
+      UI.roomDraft = el2 ? el2.value : ''; return;
+    }
+    case 'meet-join': {
+      const j = $('#joinRoom');
+      const v = (j ? j.value : '').trim().replace(/[^A-Za-z0-9\-_]/g, '');
+      if (!v) { toast(T('방 코드를 넣어 주세요', 'Type a room code')); return; }
+      UI.room = v; render(); return;
+    }
+    case 'meet-mic': toggleMeet('toggleAudio'); return;
+    case 'meet-cam': toggleMeet('toggleVideo'); return;
+    case 'meet-copy': {
+      copyText(meetLink(UI.room)).then(ok => toast(ok ? T('회의 링크를 복사했어요', 'Meeting link copied') : meetLink(UI.room)));
+      return;
+    }
+    case 'meet-window': window.open('https://meet.jit.si/' + encodeURIComponent(UI.room) + '#config.prejoinPageEnabled=false', '_blank', 'noopener'); return;
+    case 'meet-end': leaveMeet(); return;
+    case 'meet-record': reRecordSheet(el.dataset.id); return;
+    case 'rec-add': recAdd(el.dataset.p, el.dataset.k); return;
+    /* ── 설정 ── */
+    case 'wipe': {
+      openModal('<h3>' + T('모든 데이터를 지울까요?', 'Erase everything?') + '</h3>' +
+        '<p class="sub">' + T('공연·회의록·크로스체크·연결된 공연장이 이 기기에서 사라집니다. 되돌릴 수 없으니 먼저 백업해 두세요.', 'Shows, minutes, checks and linked venues disappear from this device. Back up first — this cannot be undone.') + '</p>' +
+        '<div class="foot"><button class="btn danger" data-act="wipe-ok">' + T('지우기', 'Erase') + '</button>' +
+        '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
+      return;
+    }
+    case 'wipe-ok': {
+      S = defaultState(); save(); closeModal(); go('#/home'); toast(T('지웠어요', 'Erased')); return;
+    }
+  }
+});
+
+function reRecordSheet(id) { openRecordSheet(id || UI.meetShow); }
+
+async function impByUrlKeep(url, y, m) {
+  UI.impLoading = true; render();
+  const r = await apiPost('/api/venue-events', { url: url, year: y, month: m });
+  UI.impLoading = false;
+  if (r && r.ok && r.events) { UI.impEvents = r.events; UI.impPicked = {}; }
+  render();
+}
+
+/* 파일 가져오기 (백업 복원) */
+document.addEventListener('change', function (ev) {
+  const f = ev.target;
+  if (f && f.id === 'impFile' && f.files && f.files[0]) {
+    const file = f.files[0];
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(String(rd.result));
+        const shows = Array.isArray(d.shows) ? d.shows : (d.show ? [d.show] : []);
+        if (!shows.length) throw new Error('empty');
+        let added = 0;
+        shows.forEach(s => {
+          s.id = s.id || uid('s');
+          if (S.shows.some(x => x.id === s.id)) s.id = uid('s');
+          s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); });
+          s.meeting = s.meeting || { date: '', place: '', host: '', attendees: '', memo: '' };
+          S.shows.push(s); added++;
+        });
+        if (Array.isArray(d.venues)) d.venues.forEach(v => { if (!S.venues.some(x => x.name === v.name)) S.venues.push(v); });
+        save(); render(); toast(T(added + '개 공연을 불러왔어요', added + ' shows restored'));
+      } catch (e) { toast(T('백업 파일을 읽지 못했어요', 'Could not read that backup')); }
+    };
+    rd.readAsText(file);
+  }
+});
+
+/* 입력 중 Enter (검색) */
+document.addEventListener('keydown', function (ev) {
+  const t = ev.target;
+  if (!t) return;
+  if (t.id === 'impQ' && ev.key === 'Enter') { ev.preventDefault(); impSearch(t.value); }
+  if (t.id === 'joinRoom' && ev.key === 'Enter') { ev.preventDefault(); const v = t.value.trim(); if (v) { UI.room = v; render(); } }
+  if (ev.key === 'Escape') { closeModal(); closeSheet(); }
+});
+document.addEventListener('input', function (ev) {
+  const t = ev.target;
+  if (!t) return;
+  if (t.id === 'impQ') UI.impQ = t.value;
+  if (t.id === 'joinRoom') UI.roomJoin = t.value;
+  if (t.id === 'meetRoom') UI.roomDraft = t.value;
+});
+document.addEventListener('click', function (ev) {
+  if (ev.target && (ev.target.id === 'scrim')) closeSheet();
+  if (ev.target && (ev.target.id === 'modal')) closeModal();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   홈 화면에 추가 (가운데 안내 팝업)
+   ═══════════════════════════════════════════════════════════════ */
+function bindInstall() {
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', function () { deferredPrompt = null; });
+}
+function installApp() {
+  if (deferredPrompt) {
+    const ev = deferredPrompt; deferredPrompt = null;
+    ev.prompt();
+    return;
+  }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let title, sub, steps;
+  if (inApp) {
+    title = T('앱 안의 브라우저예요', 'You are inside another app’s browser');
+    sub = T('카카오톡·인스타그램 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside KakaoTalk or Instagram cannot be installed directly.');
+    steps = [T('오른쪽 위 <b>⋮</b>(또는 공유 버튼)을 누릅니다.', 'Tap <b>⋮</b> (or share) at the top right.'),
+             T('<b>‘다른 브라우저로 열기’</b>를 고릅니다. (Chrome · Safari)', 'Choose <b>Open in another browser</b>.'),
+             T('열린 브라우저에서 다시 <b>[📲]</b>를 누릅니다.', 'Tap <b>[📲]</b> again in that browser.')];
+  } else if (isIOS) {
+    title = T('iPhone · iPad에서 추가하기', 'Add to Home Screen');
+    sub = T('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button.');
+    steps = [T('하단(또는 상단)의 <b>공유 버튼 □↑</b>을 누릅니다.', 'Tap the <b>Share button □↑</b>.'),
+             T('목록에서 <b>‘홈 화면에 추가’</b>를 고릅니다.', 'Choose <b>Add to Home Screen</b>.'),
+             T('오른쪽 위 <b>‘추가’</b>를 누릅니다.', 'Tap <b>Add</b>.')];
+  } else {
+    title = standalone ? T('이미 앱으로 열려 있어요', 'Already running as an app') : T('브라우저에서 설치하기', 'Install from the browser');
+    sub = standalone ? T('홈 화면의 W Stage Meet 아이콘으로 언제든 열 수 있습니다.', 'Open it any time from the Home Screen icon.')
+                     : T('주소창 오른쪽의 설치 아이콘을 누르면 앱처럼 설치됩니다.', 'Tap the install icon at the right of the address bar.');
+    steps = [T('주소창 오른쪽의 <b>설치 아이콘 ⊕</b>(또는 모니터 모양)을 누릅니다.', 'Tap the <b>install icon ⊕</b> at the right of the address bar.'),
+             T('없으면 브라우저 메뉴 <b>⋮ → ‘앱 설치’</b>.', 'Or browser menu <b>⋮ → Install app</b>.'),
+             T('설치하면 주소창 없이 전체 화면으로 열립니다.', 'It then opens full screen, like an app.')];
+  }
+  openModal('<h3>' + title + '</h3><p class="sub">' + sub + '</p><ol>' + steps.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+    '<button class="close" data-act="close-modal">' + T('확인', 'Got it') + '</button>');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   시작
+   ═══════════════════════════════════════════════════════════════ */
+(function init() {
+  S = loadState();
+  const nav = (navigator.language || 'ko').toLowerCase();
+  const lang = S.lang || (nav.indexOf('ko') === 0 ? 'ko' : 'en');
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.theme = S.theme || 'dark';
+  bindInstall();
+  if (!location.hash) location.replace('#/home');
+  else render();
+  if (location.hash) render();
+  window.addEventListener('hashchange', render);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  /* 앱으로 설치해 열었는지 표시 (설치 버튼 문구용) */
+  S.seen = S.seen || {};
+  S.seen.opened = Date.now();
+  try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+})();
+</script>
+</body>
+</html>

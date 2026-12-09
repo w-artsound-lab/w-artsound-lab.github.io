@@ -1,0 +1,56 @@
+{
+  "id": "./",
+  "name": "W Stage Meet",
+  "short_name": "Stage Meet",
+  "description": "공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 파트별 회의록과 당일 크로스체크, 공연별 아카이브. W ArtSound Lab.",
+  "start_url": "./?src=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#030C29",
+  "theme_color": "#030C29",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg?v=1",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "공연장 일정에서 가져오기",
+      "short_name": "일정 가져오기",
+      "description": "공연장 이름으로 공연 일정을 불러옵니다",
+      "url": "./#/import"
+    },
+    {
+      "name": "원격 회의",
+      "short_name": "원격 회의",
+      "description": "음성·화상 회의를 열고 회의록을 기록합니다",
+      "url": "./#/meet"
+    }
+  ]
+}
