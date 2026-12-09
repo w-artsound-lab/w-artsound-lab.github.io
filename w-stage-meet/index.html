@@ -2550,7 +2550,7 @@ function viewHome() {
     '<div class="card flat" style="display:flex;flex-direction:column;gap:9px">' +
       howRow('1', T('일정 → 공연', 'Calendar → show'), T('공연장 이름만 넣으면 공연 일정이 프로젝트로 들어옵니다. 구글 캘린더(.ics)와 직접 만들기도 됩니다.', 'Type a venue name and its shows become projects. Google Calendar (.ics) and manual entry work too.')) +
       howRow('2', T('회의 → 다섯 파트', 'Meeting → five parts'), T('파트별 요청·반입·주의·결정을 적고, 부대설비·비품 항목에 수량과 단가를 붙입니다.', 'Note requests, gear, risks and decisions per part, then set quantities and prices on what you rent.')) +
-      howRow('3', T('사용료 → 아카이브', 'Fee → archive'), T('사용 여부가 비었거나 담당자가 없는 항목을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See items with no decision or no owner in one place, then archive finished shows.')) +
+      howRow('3', T('사용료 → 아카이브', 'Fee → archive'), T('쓰기로 한 항목 중 담당자가 없는 것을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See what you are renting without an owner in one place, then archive finished shows.')) +
     '</div>' +
   '</div>' +
   '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
@@ -2623,7 +2623,7 @@ function showCard(s) {
     '<div class="m">' + esc(fmtDate(s.date, true)) + '<span class="sep">·</span>' + esc(s.time || T('시간 확인 필요', 'time TBC')) + (s.venue ? '<span class="sep">·</span>' + esc(s.venue) : '') + '</div>' +
     '<div class="m">' + statusBadge(s) +
       (st.t ? '<span class="sep">·</span>' + T('대여 ', 'rental ') + st.done + '/' + st.t + (st.t ? ' · ' + won(equipTotal(s)) : '') : '<span class="sep">·</span>' + T('대여 항목 없음', 'no rental items')) +
-      (st.open ? ' <span class="badge warn">' + T('미확인 ', 'open ') + st.open + '</span>' : '') +
+      (st.noOwner ? ' <span class="badge warn">' + T('담당자 없음 ', 'no owner ') + st.noOwner + '</span>' : '') +
       (meetWhen(s) ? ' ' + meetDdayChip(s, false) : '') +
     '</div>' +
     '<div class="bars">' + bars + '</div>' +
@@ -6841,7 +6841,7 @@ function archiveBody(j, room, pin) {
   }
   if (j.brief) h += briefReadHTML(j.brief);
   h += '<div class="row wrap-r" style="gap:6px;margin-top:8px"><span class="badge ' + ((stt.open || 0) ? 'warn' : 'done') + '">' + T('확인 ', 'Checked ') + (stt.done || 0) + '/' + (stt.total || 0) + '</span>' +
-    ((stt.open || 0) ? '<span class="badge warn">' + T('미확인 ', 'Open ') + stt.open + '</span>' : '') +
+    ((stt.noOwner || 0) ? '<span class="badge warn">' + T('담당자 없음 ', 'No owner ') + stt.noOwner + '</span>' : '') +
     ((stt.noOwner || 0) ? '<span class="badge warn">' + T('담당자 없음 ', 'No owner ') + stt.noOwner + '</span>' : '') + '</div>';
   const parts = (m.parts || []).filter(function (p) { return (p.fields && p.fields.length) || (p.checks && p.checks.length); });
   if (parts.length) {
