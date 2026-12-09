@@ -280,485 +280,119 @@
 </style>
 </head>
 <body>
-<div class="wrap">
- <div class="head">
-  <div class="brand">
-   <a class="logo" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab 공식 홈페이지" aria-label="W ArtSound Lab 공식 홈페이지로 이동" style="text-decoration:none">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="46" height="46" role="img" aria-label="W Stage Meet" style="display:block;border-radius:12px"><defs><linearGradient id="meetWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="meetBg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#meetBg)"/><g transform="translate(44.8 44.8) scale(9.6)"><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#meetWg)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
-   </a>
-   <div>
-    <div class="brand-title">W Stage Meet</div>
-    <div class="brand-sub"><span class="lang-ko">스태프 회의 · 크로스체크 · 아카이브 · by W ArtSound Lab</span><span class="lang-en" hidden>Staff meeting · crosscheck · archive · by W ArtSound Lab</span></div>
-   </div>
-  </div>
-  <div class="head-tools">
-   <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
-    <span class="wal-switch-ico on">KOR</span>
-    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-    <span class="wal-switch-ico">EN</span>
-   </button>
-   <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="true" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
-    <span class="wal-switch-ico"></span>
-    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-    <span class="wal-switch-ico on"></span>
-   </button>
-   <a class="open-install" href="#" data-install title="앱 설치"><span aria-hidden="true"></span><span class="lang-ko">앱 설치</span><span class="lang-en" hidden>Install</span></a>
-   <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span></a>
-  </div>
- </div>
-
- <div class="tabs" role="tablist">
-  <button class="tab active" id="tabIntro" role="tab" type="button"><span class="lang-ko">앱 소개</span><span class="lang-en" hidden>App Intro</span></button>
-  <button class="tab" id="tabManual" role="tab" type="button"><span class="lang-ko">사용 설명서</span><span class="lang-en" hidden>User Guide</span></button>
- </div>
-
- <section class="pane" id="paneIntro"><div class="lang-ko">
-  <section class="install-cta">
+<div class="wrap"> <div class="head"> <div class="brand"> <a class="logo" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab 공식 홈페이지" aria-label="W ArtSound Lab 공식 홈페이지로 이동" style="text-decoration:none"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="46" height="46" role="img" aria-label="W Stage Meet" style="display:block;border-radius:12px"><defs><linearGradient id="meetWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="meetBg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#meetBg)"/><g transform="translate(44.8 44.8) scale(9.6)"><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#meetWg)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg> </a> <div> <div class="brand-title">W Stage Meet</div> <div class="brand-sub"><span class="lang-ko">스태프 회의 · 크로스체크 · 아카이브 · by W ArtSound Lab</span><span class="lang-en" hidden>Staff meeting · crosscheck · archive · by W ArtSound Lab</span></div> </div> </div> <div class="head-tools"> <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환"> <span class="wal-switch-ico on">KOR</span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico">EN</span> </button> <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="true" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환"> <span class="wal-switch-ico"></span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico on"></span> </button> <a class="open-install" href="#" data-install title="앱 설치"><span aria-hidden="true"></span><span class="lang-ko">앱 설치</span><span class="lang-en" hidden>Install</span></a> <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span></a> </div> </div> <div class="tabs" role="tablist"> <button class="tab active" id="tabIntro" role="tab" type="button"><span class="lang-ko">앱 소개</span><span class="lang-en" hidden>App Intro</span></button> <button class="tab" id="tabManual" role="tab" type="button"><span class="lang-ko">사용 설명서</span><span class="lang-en" hidden>User Guide</span></button> </div> <section class="pane" id="paneIntro"><div class="lang-ko"> <section class="install-cta">
   <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true"></span>
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
    <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
   </div>
   <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true"></span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
   <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
  </section>
 
-  <div class="hero">
-   <h1>회의는 한 번,<br>확인은 <span class="wmark">다섯 파트</span>.</h1>
-   <p class="lead" style="margin-bottom:0"><b>가장 합리적인 스태프회의 올인원 툴</b> — 일정 · 회의록 · 크로스체크 · 원격 회의 · 녹음 · 아카이브를 한 곳에서.
-    <b>공연예술통합전산망(KOPIS)</b> 연계로 번거로운 공연 정보를 일일이 입력하지 않아도 <b>회차 · 러닝타임 · 인터미션</b>이 자동으로 채워집니다.</p>
-   <p class="lead">공연장 일정을 그대로 <strong>회의 프로젝트</strong>로 만듭니다. 공연장 이름이나 공연명만 넣으면 공연이 들어오고,
+  <div class="hero"> <h1>회의는 한 번,<br>확인은 <span class="wmark">다섯 파트</span>.</h1> <p class="lead" style="margin-bottom:0"><b>가장 합리적인 스태프회의 올인원 툴</b> — 일정 · 회의록 · 크로스체크 · 원격 회의 · 녹음 · 아카이브를 한 곳에서.
+    <b>공연예술통합전산망(KOPIS)</b> 연계로 번거로운 공연 정보를 일일이 입력하지 않아도 <b>회차 · 러닝타임 · 인터미션</b>이 자동으로 채워집니다.</p> <p class="lead">공연장 일정을 그대로 <strong>회의 프로젝트</strong>로 만듭니다. 공연장 이름이나 공연명만 넣으면 공연이 들어오고,
     <strong>무대 · 음향 · 조명 · 영상 · 하우스</strong> 다섯 파트가 함께 확인하는 <strong>당일 크로스체크</strong>까지 한곳에서.
-    끝난 공연은 <strong>아카이브</strong>에 차곡차곡 쌓입니다.</p>
-   <div class="maker">— W ArtSound Lab</div>
-  </div>
-
-  <h2 class="section">핵심 장점 7가지</h2>
-  <div class="feat-grid">
-   <div class="feat"><h3>1. 공연장 이름 또는 공연명으로 일정 불러오기</h3>
-    <p>공연장 <b>공식 공연일정 페이지</b>를 찾아 그 달의 공연 목록을 가져옵니다. 주소를 몰라도 됩니다.
-     공연명으로는 <b>KOPIS 공연 DB</b>에서 찾고, <b>시작 시간·러닝타임·관람연령</b>까지 함께 가져옵니다. 결과에는 <b>공식 · KOPIS</b> 출처가 표시됩니다.</p></div>
-   <div class="feat"><h3>2. 확보된 기본 정보는 다시 묻지 않습니다</h3>
-    <p>일정에서 가져온 <b>공연명 · 날짜 · 시간 · 장소</b>는 공연 화면 위에 <b>✓ 확보된 기본 정보</b>로 모여 있습니다.
-     회의에서 같은 것을 또 확인하지 않고, 정해지지 않은 것부터 채웁니다.</p></div>
-   <div class="feat"><h3>3. 다섯 파트 회의록</h3>
-    <p>파트마다 <b>요청사항 · 반입 장비 · 주의점 · 결정사항</b>을 나눠 적습니다.
-     회의 <b>일시 · 장소 · 진행 · 참석 · 메모</b>도 한 화면에 남아, 회의록이 그 자리에서 완성됩니다.</p></div>
-   <div class="feat"><h3>4. 표준 크로스체크 <span class="tag pro">CORE</span></h3>
-    <p>국내 주요 공연장의 <b>대관 규약 · 기술회의 제출서류</b>에서 실제로 공연을 막는 지점만 남겨
+ 끝난 공연은 <strong>아카이브</strong>에 차곡차곡 쌓입니다.</p> <div class="maker">— W ArtSound Lab</div> </div> <h2 class="section">핵심 장점 7가지</h2> <div class="feat-grid"> <div class="feat"><h3>1. 공연장 이름 또는 공연명으로 일정 불러오기</h3> <p>공연장 <b>공식 공연일정 페이지</b>를 찾아 그 달의 공연 목록을 가져옵니다. 주소를 몰라도 됩니다.
+ 공연명으로는 <b>KOPIS 공연 DB</b>에서 찾고, <b>시작 시간·러닝타임·관람연령</b>까지 함께 가져옵니다. 결과에는 <b>공식 · KOPIS</b> 출처가 표시됩니다.</p></div> <div class="feat"><h3>2. 확보된 기본 정보는 다시 묻지 않습니다</h3> <p>일정에서 가져온 <b>공연명 · 날짜 · 시간 · 장소</b>는 공연 화면 위에 <b>✓ 확보된 기본 정보</b>로 모여 있습니다.
+ 회의에서 같은 것을 또 확인하지 않고, 정해지지 않은 것부터 채웁니다.</p></div> <div class="feat"><h3>3. 다섯 파트 회의록</h3> <p>파트마다 <b>요청사항 · 반입 장비 · 주의점 · 결정사항</b>을 나눠 적습니다.
+ 회의 <b>일시 · 장소 · 진행 · 참석 · 메모</b>도 한 화면에 남아, 회의록이 그 자리에서 완성됩니다.</p></div> <div class="feat"><h3>4. 표준 크로스체크 <span class="tag pro">CORE</span></h3> <p>국내 주요 공연장의 <b>대관 규약 · 기술회의 제출서류</b>에서 실제로 공연을 막는 지점만 남겨
      <b>파트당 3~4항목</b>으로 정리했습니다. 항목마다 <b>담당자</b>를 붙이고, 확인되지 않은 항목은 <b>미확인</b>,
-     담당자가 비어 있으면 <b>담당자 없음</b>으로 눈에 띄게 표시됩니다.</p></div>
-   <div class="feat"><h3>5. 통합 뷰에서 한눈에</h3>
-    <p><b>확인 완료 · 미확인 · 담당자 없음</b> 숫자를 맨 위에 세우고, <b>누락 위험 목록</b>을 한 화면에 모읍니다.
-     크로스체크가 비어 있는 파트도 경고로 알려 줍니다. 현장에 들어가기 전에 무엇이 남았는지 바로 보입니다.</p></div>
-   <div class="feat"><h3>6. 로그인 없는 원격 회의 · 장비 테스트 · 녹음·전사</h3>
-    <p>회의 방을 만들면 <b>방 코드</b>가 나오고, 링크만 있으면 스태프가 <b>앱 설치 없이</b> 브라우저로 들어옵니다.
+ 담당자가 비어 있으면 <b>담당자 없음</b>으로 눈에 띄게 표시됩니다.</p></div> <div class="feat"><h3>5. 통합 뷰에서 한눈에</h3> <p><b>확인 완료 · 미확인 · 담당자 없음</b> 숫자를 맨 위에 세우고, <b>누락 위험 목록</b>을 한 화면에 모읍니다.
+ 크로스체크가 비어 있는 파트도 경고로 알려 줍니다. 현장에 들어가기 전에 무엇이 남았는지 바로 보입니다.</p></div> <div class="feat"><h3>6. 로그인 없는 원격 회의 · 장비 테스트 · 녹음·전사</h3> <p>회의 방을 만들면 <b>방 코드</b>가 나오고, 링크만 있으면 스태프가 <b>앱 설치 없이</b> 브라우저로 들어옵니다.
      <b>마이크 레벨 · 4초 녹음 다시 듣기 · 카메라</b>로 무대에 올라가기 전에 장비를 확인하고,
-     회의를 <b>녹음하면 오디오 · 전사 원본 · 요약</b>이 그 공연의 회의록에 함께 남습니다.</p></div>
-   <div class="feat"><h3>7. 회의 결과가 파트 앱으로 자동으로</h3>
-    <p>회의에서 정리한 <b>요청 · 반입 · 주의 · 결정 · 체크리스트</b>가 파트별 앱으로 그대로 넘어갑니다.
-     <b>음향 파트 → <b class="k">W Sound Plot</b></b> (지금 바로 · 회의록이 바뀔 때마다 자동 전송, [보내기]로 즉시).
-     <b>무대 파트 → <b class="k">W Stage Plot</b></b> · <b>조명 파트 → <b class="k">W Light Plot</b></b> 은 <b>출시 예정</b>이며, 나오면 같은 방식으로 자동 전송됩니다.
-     회의록은 <b>텍스트 · JSON</b>으로 내보내고, 끝난 공연은 <b>아카이브</b>로 넘겨 다시 꺼내 봅니다.</p></div>
-  </div>
-
-  <h2 class="section">회의실 들어가기 — 직책 · PIN · ON AIR</h2>
-  <div class="card">
-   <ul class="tight">
-    <li><b>내 직책과 이름</b> — 처음 한 번 넣으면 원격 회의 참가자 이름, ON AIR 칩, 회의록 진행자에 그대로 쓰입니다. 직책은 <b>무대감독 · 음향감독 · 조명감독 · 영상감독 · 하우스매니저 · 기획/연출</b>에서 여러 개를 고를 수 있고, <b>주최자</b>로 체크하면 공연 일정을 삭제할 수 있습니다.</li>
-    <li><b> 4자리 PIN</b> — 방을 열면 PIN 이 자동으로 생깁니다. 초대 링크(<code>?pin=</code>)나 PIN 으로 한 번 들어오면 <b>그 기기는 참석자로 기억</b>되어 다음부터는 묻지 않습니다. 참석한 적 없는 기기는 PIN 없이 들어올 수 없습니다.</li>
-    <li><b> 신규 입장 마감</b> — 주최자는 회의 화면의 스위치로 신규 입장을 닫을 수 있습니다. 이미 참석한 기기만 다시 들어옵니다.</li>
-    <li><b> 회의 D-day</b> — <b>회의 일시</b>(예: <code>2026-12-10 14:00</code>, <code>12/10(수) 14:00</code>)를 넣으면 초대 카드·회의 화면·공연 카드에 <b>회의 D-1 · 회의까지 2시간 15분</b>, 시작 뒤에는 <b>회의 D+0 · 회의 +35분 경과</b> 처럼 나옵니다. 공연일 기준 D-day 와 따로 셉니다.</li>
-    <li><b>● ON AIR</b> — 지금 방에 들어와 있는 사람의 <b>이름(직책)</b>이 칩으로 뜨고 <b>ON AIR · N명 접속</b> 이 실시간으로 갱신됩니다. W Sound Plot 과 같은 접속자 API 를 씁니다.</li>
-   </ul>
-  </div>
-
-  <h2 class="section">표준 크로스체크는 이렇게 생겼습니다</h2>
-  <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table>
-   <thead><tr><th>파트</th><th>당일 확인하는 항목</th></tr></thead>
-   <tbody>
-    <tr><td><b> 무대</b></td><td>반입·셋업·철수 동선과 작업 시간 · 세트 방염 서류·무대배치도·배튼리스트 · 화기·특수효과·고하중 장치 사전 승인 · 안전교육 수료증과 작업자 명단</td></tr>
-    <tr><td><b> 음향</b></td><td>라이더 채널 패치와 하우스·모니터 구성 · 무선 주파수(RF) 조율과 무선 마이크 담당 · 반입 장비 전원·접지와 케이블 동선</td></tr>
-    <tr><td><b> 조명</b></td><td>큐시트·회로(DMX) 패치 확정 · 팔로우 스팟·추가 조명과 운용 인력 · 포그·헤이저 승인과 암전 타이밍</td></tr>
-    <tr><td><b> 영상</b></td><td>프로젝터·LED 위치와 시야제한석 홀드 · 영상·자막 파일과 재생 담당 · 촬영·중계 승인과 카메라 위치</td></tr>
-    <tr><td><b> 하우스</b></td><td>객석 오픈·러닝타임·인터미션 · 관람권 검인과 현장 매표 담당 · 출입증 명부와 백스테이지 출입 관리</td></tr>
-   </tbody>
-  </table></div></div>
-  <div class="tip">표준 항목은 <b>표준 체크리스트 채우기</b> 한 번으로 다섯 파트에 모두 들어갑니다. 우리 공연장 사정에 맞게 고치거나 지우면 됩니다.</div>
-
-  <div class="tip warn"><b>지금은 개발 중 · 무료로 써 볼 수 있습니다</b> — 실제 공연장 회의에 쓰면서 받은 의견을 반영하고 있습니다.
-   회의록·크로스체크는 이 기기 브라우저에 저장되니, 공연이 끝나면 <b>JSON 백업</b>을 꼭 남겨 두세요.</div>
-
-  <div class="cta"><a href="index.html">공연장 일정 불러오고 시작하기</a>
-   <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 데이터는 내 브라우저에만</div></div>
-
-
-  <h2 class="section">자주 묻는 질문</h2>
-  <details><summary>스태프가 들어올 때 인증이 필요한가요?</summary>
-   <p>방마다 <b>4자리 PIN</b> 이 있습니다. <b>[회의실 초대하기]</b>로 보낸 링크에는 PIN 이 함께 들어 있어 한 번만 누르면 들어옵니다.
-    링크를 다시 보낼 수 없을 때는 주최자가 화면의 PIN 을 숫자로 불러 주면 됩니다. 한 번 들어온 기기는 기억되어 다음부터 묻지 않습니다.</p></details>
-  <details><summary>스태프도 같은 앱을 설치해야 하나요?</summary>
-   <p>아닙니다. 회의는 <b>링크</b>로 들어오므로 스태프는 앱 설치도 가입도 필요 없습니다.
-    회의록을 함께 볼 사람은 같은 공연을 각자 기기에서 열어 확인하는 방식이 편합니다.</p></details>
-  <details><summary>공연장 이름으로 찾지 못해요</summary>
-   <p>공연일정 주소를 직접 넣어 한 번 연결해 두면, 다음부터는 이름으로 바로 불러옵니다.
-    공연명으로 찾을 때는 KOPIS 공연 DB를 쓰므로 제목을 조금 줄여 다시 검색해 보세요.</p></details>
-  <details><summary>데이터는 어디에 저장되나요?</summary>
-   <p>공연·회의록·크로스체크는 <b>이 기기 브라우저</b>에 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로,
-     <b>설정 → 백업</b>에서 모든 공연 JSON을 저장해 두시길 권합니다.</p></details>
-  <details><summary>회의에서 나온 음향 내용을 플롯으로 바로 넘길 수 있나요?</summary>
-   <p>됩니다. 공연 화면의 <b> W Sound Plot</b> 또는 파트 화면의 <b>이 파트를 플롯으로</b>를 누르면
-    플롯 앱이 바로 여는 JSON이 저장·복사됩니다. 플롯 앱에서 <b>공연 불러오기(JSON)</b>로 그 파일을 고르면 됩니다.</p></details>
-  <footer>
-   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
-   문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
-  </footer>
- </div><div class="lang-en" hidden>
-  <section class="install-cta">
+ 회의를 <b>녹음하면 오디오 · 전사 원본 · 요약</b>이 그 공연의 회의록에 함께 남습니다.</p></div> <div class="feat"><h3>7. 회의 결과가 파트 앱으로 자동으로</h3> <p>회의에서 정리한 <b>요청 · 반입 · 주의 · 결정 · 체크리스트</b>가 파트별 앱으로 그대로 넘어갑니다.
+     <b>음향 파트  <b class="k">W Sound Plot</b></b> (지금 바로 · 회의록이 바뀔 때마다 자동 전송, [보내기]로 즉시).
+     <b>무대 파트  <b class="k">W Stage Plot</b></b> · <b>조명 파트  <b class="k">W Light Plot</b></b> 은 <b>출시 예정</b>이며, 나오면 같은 방식으로 자동 전송됩니다.
+ 회의록은 <b>텍스트 · JSON</b>으로 내보내고, 끝난 공연은 <b>아카이브</b>로 넘겨 다시 꺼내 봅니다.</p></div> </div> <h2 class="section">새로 추가된 기능 (2026년 12월)</h2>
+ <div class="card"> <ul class="tight">
+ <li><b>확보된 기본 정보 직접 수정</b> — 공연장·KOPIS에서 가져온 공연명 · 날짜 · 시작 시간 · 공연장 · 홀 · 회차 · 러닝타임 · 인터미션 · 입장 시간 · 관람연령을 <b>✓ 확보된 기본 정보</b> 카드의 <b>수정</b> 버튼으로 직접 고칩니다. 고친 값이 회의 기준값이자 변경 감지의 비교 기준이 됩니다.</li>
+ <li><b>회의 전날 밤 자동 확인 + 휴대폰 알림</b> — 회의 일시와 출처(KOPIS·공연장 주소)가 있으면 <b>회의 전날 23:00</b>에 서버가 원본 일정을 다시 조회합니다. 날짜 · 시간 · 러닝타임이 달라졌으면 화면 위 <b>공연 정보 변경 감지</b> 배너에 변경 전/후를 보여 주고, <b>[변경사항 반영]</b> 한 번으로 공연 정보를 고칩니다. 설정의 <b>알림 켜기</b>로 휴대폰 알림도 받습니다.</li>
+ <li><b>회의 중 실시간 5파트 크로스체크</b> — PC·태블릿은 회의 창 오른쪽에, 모바일은 접었다 펼 수 있는 회의 창 아래에 다섯 파트 체크리스트와 회의 메모가 붙습니다. 회의 창을 벗어나지 않고 체크 · 담당자 · 메모를 그 자리에서 남깁니다.</li>
+ <li><b>다가오는 스태프 회의 임박순</b> — 첫 화면에 회의 예정 일시가 가까운 순서(오늘 · D-1 · D-3…)로 공연명 · D-day · 회의 날짜/시간 · 장소를 모아 보여 주고, 지난 회의는 <b>지난 회의 · 아카이브</b>로 따로 둡니다.</li>
+ <li><b>2개월 우선 검색 + 더보기</b> — 공연명 검색은 <b>오늘부터 2개월 이내</b> 공연을 가까운 날짜순으로 먼저 보여 주고, <b>[+ 더보기]</b>로 6개월 → 전체 기간까지 넓힙니다. 추천 칩은 <b>최근 검색</b>이 맨 앞, 그다음 <b>자주 찾는 공연장</b> 순입니다.</li>
+ <li><b>개별 공연 저장</b> — <b>설정 → 백업</b>에서 공연을 하나 골라 JSON · 텍스트로 저장하고, 공연 화면에서도 <b>[이 공연 JSON 저장] · [이 공연 텍스트 저장]</b>으로 그 공연만 바로 내보냅니다.</li>
+ </ul> </div>
+ <h2 class="section">회의실 들어가기 — 직책 · PIN · ON AIR</h2> <div class="card"> <ul class="tight"> <li><b>내 직책과 이름</b> — 처음 한 번 넣으면 원격 회의 참가자 이름, ON AIR 칩, 회의록 진행자에 그대로 쓰입니다. 직책은 <b>무대감독 · 음향감독 · 조명감독 · 영상감독 · 하우스매니저 · 기획/연출</b>에서 여러 개를 고를 수 있고, <b>주최자</b>로 체크하면 공연 일정을 삭제할 수 있습니다.</li> <li><b> 4자리 PIN</b> — 방을 열면 PIN 이 자동으로 생깁니다. 초대 링크(<code>?pin=</code>)나 PIN 으로 한 번 들어오면 <b>그 기기는 참석자로 기억</b>되어 다음부터는 묻지 않습니다. 참석한 적 없는 기기는 PIN 없이 들어올 수 없습니다.</li> <li><b> 신규 입장 마감</b> — 주최자는 회의 화면의 스위치로 신규 입장을 닫을 수 있습니다. 이미 참석한 기기만 다시 들어옵니다.</li> <li><b> 회의 D-day</b> — <b>회의 일시</b>(예: <code>2026-12-10 14:00</code>, <code>12/10(수) 14:00</code>)를 넣으면 초대 카드·회의 화면·공연 카드에 <b>회의 D-1 · 회의까지 2시간 15분</b>, 시작 뒤에는 <b>회의 D+0 · 회의 +35분 경과</b> 처럼 나옵니다. 공연일 기준 D-day 와 따로 셉니다.</li> <li><b>● ON AIR</b> — 지금 방에 들어와 있는 사람의 <b>이름(직책)</b>이 칩으로 뜨고 <b>ON AIR · N명 접속</b> 이 실시간으로 갱신됩니다. W Sound Plot 과 같은 접속자 API 를 씁니다.</li> </ul> </div> <h2 class="section">표준 크로스체크는 이렇게 생겼습니다</h2> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>파트</th><th>당일 확인하는 항목</th></tr></thead> <tbody> <tr><td><b> 무대</b></td><td>반입·셋업·철수 동선과 작업 시간 · 세트 방염 서류·무대배치도·배튼리스트 · 화기·특수효과·고하중 장치 사전 승인 · 안전교육 수료증과 작업자 명단</td></tr> <tr><td><b> 음향</b></td><td>라이더 채널 패치와 하우스·모니터 구성 · 무선 주파수(RF) 조율과 무선 마이크 담당 · 반입 장비 전원·접지와 케이블 동선</td></tr> <tr><td><b> 조명</b></td><td>큐시트·회로(DMX) 패치 확정 · 팔로우 스팟·추가 조명과 운용 인력 · 포그·헤이저 승인과 암전 타이밍</td></tr> <tr><td><b> 영상</b></td><td>프로젝터·LED 위치와 시야제한석 홀드 · 영상·자막 파일과 재생 담당 · 촬영·중계 승인과 카메라 위치</td></tr> <tr><td><b> 하우스</b></td><td>객석 오픈·러닝타임·인터미션 · 관람권 검인과 현장 매표 담당 · 출입증 명부와 백스테이지 출입 관리</td></tr> </tbody> </table></div></div> <div class="tip">표준 항목은 <b>표준 체크리스트 채우기</b> 한 번으로 다섯 파트에 모두 들어갑니다. 우리 공연장 사정에 맞게 고치거나 지우면 됩니다.</div> <div class="tip warn"><b>지금은 개발 중 · 무료로 써 볼 수 있습니다</b> — 실제 공연장 회의에 쓰면서 받은 의견을 반영하고 있습니다.
+ 회의록·크로스체크는 이 기기 브라우저에 저장되니, 공연이 끝나면 <b>JSON 백업</b>을 꼭 남겨 두세요.</div> <div class="cta"><a href="index.html">공연장 일정 불러오고 시작하기</a> <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 데이터는 내 브라우저에만</div></div> <h2 class="section">자주 묻는 질문</h2> <details><summary>스태프가 들어올 때 인증이 필요한가요?</summary> <p>방마다 <b>4자리 PIN</b> 이 있습니다. <b>[회의실 초대하기]</b>로 보낸 링크에는 PIN 이 함께 들어 있어 한 번만 누르면 들어옵니다.
+ 링크를 다시 보낼 수 없을 때는 주최자가 화면의 PIN 을 숫자로 불러 주면 됩니다. 한 번 들어온 기기는 기억되어 다음부터 묻지 않습니다.</p></details> <details><summary>스태프도 같은 앱을 설치해야 하나요?</summary> <p>아닙니다. 회의는 <b>링크</b>로 들어오므로 스태프는 앱 설치도 가입도 필요 없습니다.
+ 회의록을 함께 볼 사람은 같은 공연을 각자 기기에서 열어 확인하는 방식이 편합니다.</p></details> <details><summary>공연장 이름으로 찾지 못해요</summary> <p>공연일정 주소를 직접 넣어 한 번 연결해 두면, 다음부터는 이름으로 바로 불러옵니다.
+ 공연명으로 찾을 때는 KOPIS 공연 DB를 쓰므로 제목을 조금 줄여 다시 검색해 보세요.</p></details> <details><summary>데이터는 어디에 저장되나요?</summary> <p>공연·회의록·크로스체크는 <b>이 기기 브라우저</b>에 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로,
+     <b>설정 백업</b>에서 모든 공연 JSON을 저장해 두시길 권합니다.</p></details> <details><summary>회의에서 나온 음향 내용을 플롯으로 바로 넘길 수 있나요?</summary> <p>됩니다. 공연 화면의 <b> W Sound Plot</b> 또는 파트 화면의 <b>이 파트를 플롯으로</b>를 누르면 플롯 앱이 바로 여는 JSON이 저장·복사됩니다. 플롯 앱에서 <b>공연 불러오기(JSON)</b>로 그 파일을 고르면 됩니다.</p></details> <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br> 문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
+  </footer> </div><div class="lang-en" hidden> <section class="install-cta">
   <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true"></span>
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
    <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
   </div>
   <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true"></span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
   <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
  </section>
-  <div class="hero">
-   <h1>One meeting,<br>checked across <span class="wmark">five parts</span>.</h1>
-   <p class="lead" style="margin-bottom:0"><b>The smartest all-in-one tool for crew meetings</b> — schedule · minutes · crosscheck · remote meeting · recording · archive in one place.
-    Linked to <b>KOPIS</b> (Korea Performing Arts box-office network), so <b>runs, runtime and interval</b> fill themselves in — no more retyping show details.</p>
-   <p class="lead">Turn a venue calendar straight into a <strong>meeting project</strong>. Type a venue or a show name and the shows come in,
-    then <strong>stage · sound · light · video · house</strong> confirm the day together — the <strong>day-of crosscheck</strong> — in one place.
-    Finished shows settle into the <strong>archive</strong>.</p>
-   <div class="maker">— W ArtSound Lab</div>
-  </div>
-
-  <h2 class="section">Seven key strengths</h2>
-  <div class="feat-grid">
-   <div class="feat"><h3>1. Import by venue or show name</h3>
-    <p>It finds the venue's <b>official calendar</b> and brings the month's shows in — no address needed.
-     By show name it searches the <b>KOPIS database</b> and takes the <b>start time, running time and age limit</b> with it, labelled <b>official · KOPIS</b>.</p></div>
-   <div class="feat"><h3>2. Known information is never asked twice</h3>
-    <p>Title, date, time and venue from the listing sit at the top as <b>✓ Already known</b>, so the meeting spends its time on what is still open.</p></div>
-   <div class="feat"><h3>3. Minutes for five parts</h3>
-    <p>Each part holds <b>requests · gear in · watch out · decisions</b>, plus the meeting's <b>time, place, host, attendees and memo</b>.</p></div>
-   <div class="feat"><h3>4. Standard crosscheck <span class="tag pro">CORE</span></h3>
-    <p>Three items per part, kept from the rental rules and technical-meeting documents of major Korean venues — only what actually stops a show.
-     Give each item an <b>owner</b>; unchecked items show as <b>open</b> and missing owners as <b>no owner</b>.</p></div>
-   <div class="feat"><h3>5. One screen for what is left</h3>
-    <p><b>Checked · open · no owner</b> counts sit at the top with an <b>at-risk list</b>, and parts with no checks are flagged.
-     You see what is still missing before you walk on stage.</p></div>
-   <div class="feat"><h3>6. Remote meeting without sign-in · gear test · recording</h3>
-    <p>A room code is created with one link staff open in a browser — <b>nothing to install</b>.
+  <div class="hero"> <h1>One meeting,<br>checked across <span class="wmark">five parts</span>.</h1> <p class="lead" style="margin-bottom:0"><b>The smartest all-in-one tool for crew meetings</b> — schedule · minutes · crosscheck · remote meeting · recording · archive in one place.
+ Linked to <b>KOPIS</b> (Korea Performing Arts box-office network), so <b>runs, runtime and interval</b> fill themselves in — no more retyping show details.</p> <p class="lead">Turn a venue calendar straight into a <strong>meeting project</strong>. Type a venue or a show name and the shows come in,
+ then <strong>stage · sound · light · video · house</strong> confirm the day together — the <strong>day-of crosscheck</strong> — in one place.
+ Finished shows settle into the <strong>archive</strong>.</p> <div class="maker">— W ArtSound Lab</div> </div> <h2 class="section">Seven key strengths</h2> <div class="feat-grid"> <div class="feat"><h3>1. Import by venue or show name</h3> <p>It finds the venue's <b>official calendar</b> and brings the month's shows in — no address needed.
+ By show name it searches the <b>KOPIS database</b> and takes the <b>start time, running time and age limit</b> with it, labelled <b>official · KOPIS</b>.</p></div> <div class="feat"><h3>2. Known information is never asked twice</h3> <p>Title, date, time and venue from the listing sit at the top as <b>✓ Already known</b>, so the meeting spends its time on what is still open.</p></div> <div class="feat"><h3>3. Minutes for five parts</h3> <p>Each part holds <b>requests · gear in · watch out · decisions</b>, plus the meeting's <b>time, place, host, attendees and memo</b>.</p></div> <div class="feat"><h3>4. Standard crosscheck <span class="tag pro">CORE</span></h3> <p>Three items per part, kept from the rental rules and technical-meeting documents of major Korean venues — only what actually stops a show.
+ Give each item an <b>owner</b>; unchecked items show as <b>open</b> and missing owners as <b>no owner</b>.</p></div> <div class="feat"><h3>5. One screen for what is left</h3> <p><b>Checked · open · no owner</b> counts sit at the top with an <b>at-risk list</b>, and parts with no checks are flagged.
+ You see what is still missing before you walk on stage.</p></div> <div class="feat"><h3>6. Remote meeting without sign-in · gear test · recording</h3> <p>A room code is created with one link staff open in a browser — <b>nothing to install</b>.
      <b>Mic level, a 4-second recording played back, and camera</b> check the gear before the show,
-     and <b>recording the meeting keeps the audio, the transcript and a summary</b> in that show's minutes.</p></div>
-   <div class="feat"><h3>7. Results flow into each part's app</h3>
-    <p>Requests, gear, risks, decisions and checks hand over to the part apps.
-     <b>Sound → <b class="k">W Sound Plot</b></b> (now — sent automatically as the minutes change, or at once with [Send]).
-     <b>Stage → <b class="k">W Stage Plot</b></b> and <b>Light → <b class="k">W Light Plot</b></b> are <b>coming soon</b> and will connect the same way.
-     Minutes export as <b>text or JSON</b>, and finished shows move to the <b>archive</b>.</p></div>
-  </div>
-
-  <h2 class="section">Getting into the room — role · PIN · ON AIR</h2>
-  <div class="card">
-   <ul class="tight">
-    <li><b>Your role and name</b> — set once and they become your meeting display name, your ON AIR chip and the minutes' host. Pick several of <b>stage manager · sound director · lighting director · video director · house manager · production</b>; tick <b>host</b> to be able to delete shows.</li>
-    <li><b> 4-digit PIN</b> — every room gets one automatically. Entering once with the invite link (<code>?pin=</code>) or the PIN remembers <b>this device</b> as an attendee, so it is never asked again; a device that never attended cannot get in.</li>
-    <li><b> Closed to new arrivals</b> — the host can close the room from the meeting screen; only devices that already attended can rejoin.</li>
-    <li><b> Meeting D-day</b> — enter the <b>meeting time</b> (e.g. <code>2026-12-10 14:00</code>) and the invite card, meeting screen and show card show <b>D-1 · in 2h 15m</b>, then <b>D+0 · meeting +35m</b> after it starts — counted separately from the show date.</li>
-    <li><b>● ON AIR</b> — everyone in the room right now appears by <b>name (role)</b>, with a live <b>ON AIR · N online</b> badge (same presence API as W Sound Plot).</li>
-   </ul>
-  </div>
-
-  <h2 class="section">What the standard crosscheck looks like</h2>
-  <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table>
-   <thead><tr><th>Part</th><th>Items checked on the day</th></tr></thead>
-   <tbody>
-    <tr><td><b> Stage</b></td><td>Load-in, setup and strike routes and hours · Flame-proof docs, stage plan and batten list · Flame, SFX and heavy-load approvals · Safety training certificates and crew list</td></tr>
-    <tr><td><b> Sound</b></td><td>Rider patch, house and monitor setup · RF coordination and who owns the wireless · Power, ground and cable runs for our gear</td></tr>
-    <tr><td><b> Light</b></td><td>Cue sheet and DMX patch locked · Follow spot, extra fixtures and operators · Fog/hazer approval and blackout timing</td></tr>
-    <tr><td><b> Video</b></td><td>Projector/LED position and sightline holds · Video and caption files with a playback owner · Recording and camera positions approved</td></tr>
-    <tr><td><b> House</b></td><td>House open, running time, interval · Ticket validation and box office staff · Backstage pass list and access control</td></tr>
-   </tbody>
-  </table></div></div>
-  <div class="tip"><b>Fill standard checklist</b> puts all five parts in at once. Edit or delete anything that does not fit your venue.</div>
-
-  <div class="tip warn"><b>In development · free to try</b> — feedback from real venue meetings goes straight into the app.
-   Minutes and checks are stored <b>in this browser</b>, so keep a <b>JSON backup</b> after each show.</div>
-
-  <div class="cta"><a href="index.html">Import a venue calendar and start</a>
-   <div class="small muted" style="margin-top:10px">No install to try · no sign-up · data stays in your browser</div></div>
-
-
-  <h2 class="section">FAQ</h2>
-  <details><summary>Does the crew need the app too?</summary>
-   <p>No. A meeting is joined by <b>link</b> — no install and no account for staff.</p></details>
-  <details><summary>The venue name is not found</summary>
-   <p>Paste the calendar address once and it is remembered by name from then on. For a show title, shorten it and search the KOPIS data again.</p></details>
-  <details><summary>Where is the data stored?</summary>
-   <p>Shows, minutes and checks live <b>in this browser</b>. Changing devices or clearing browser data removes them,
-    so save a full JSON backup from <b>Settings → Backup</b>.</p></details>
-  <details><summary>Can the sound notes go straight into a plot?</summary>
-   <p>Yes. <b> W Sound Plot</b> on the show, or <b>Send this part to Plot</b> in a part, saves and copies JSON that Plot opens directly.</p></details>
-  <footer>
-   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
-   Contact · this app is in development — send your notes to <b>W ArtSound Lab</b>
-  </footer>
- </div></section>
-
- <section class="pane" id="paneManual" hidden><div class="lang-ko">
-  <div class="hero" style="padding:20px"><h1 style="font-size:20px">사용 설명서</h1>
-   <p class="lead">공연장 일정을 불러와 회의를 만들고, 다섯 파트를 확인하는 순서입니다. 공연 하나를 끝까지 해 보면 손에 익습니다.</p></div>
-  <nav class="toc" aria-label="사용 설명서 목차">
-   <a href="#km-step1">STEP 1 · 일정 불러오기</a>
-   <a href="#km-step2">STEP 2 · 공연 정보</a>
-   <a href="#km-step3">STEP 3 · 파트 회의록</a>
-   <a href="#km-step4">STEP 4 · 표준 체크·담당자</a>
-   <a href="#km-step5">STEP 5 · 통합 뷰</a>
-   <a href="#km-step6">STEP 6 · 원격 회의·장비</a>
-   <a href="#km-step7">STEP 7 · 플롯으로</a>
-   <a href="#km-install"> 아카이브·백업·설치</a>
-   <a href="#km-help">막혔을 때</a>
-  </nav>
-
-  <h2 class="section" id="km-step1">STEP 1 · 공연장 일정 불러오기</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">공연장 이름으로</div>
-   <ul class="tight"><li>홈의 <b class="k"> 공연장 일정에서 가져오기</b>를 누르고 공연장 이름을 넣습니다. (예: <b>구미문화예술회관</b>)</li>
-   <li>공식 공연일정 페이지를 찾아 그 달의 공연이 <b>날짜 · 공연명 · 시간 · 장소</b>로 나옵니다. <b>‹ ›</b>로 달을 넘깁니다.</li>
-   <li>공연을 눌러 <b>＋</b>로 고르고, 아래 <b>선택한 공연 N개 추가</b>를 누르면 프로젝트가 만들어집니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">공연명으로</div>
-    <ul class="tight"><li><b> 공연명으로</b> 탭에서 제목을 넣으면 <b>KOPIS 공연 DB</b>에서 찾습니다. 시작 시간·러닝타임·관람연령까지 함께 옵니다.</li>
-    <li>결과 카드 아래에 <b>공식 · KOPIS</b> 출처가 표시됩니다. 결과가 틀리면 <b> 오류 제보</b>로 알려 주세요.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">다른 방법</div>
-    <ul class="tight"><li><b> 공연일정 주소를 직접 넣기</b> — 이름으로 못 찾았을 때만. 한 번 연결하면 다음부터 이름으로 불러옵니다.</li>
-    <li><b> 구글 캘린더(.ics)</b> — 구글 캘린더 → 설정 → 캘린더 통합 → <b>iCal 형식의 비공개 주소</b>를 붙여 넣습니다.</li>
-    <li><b> 직접 만들기</b> — 공연명 · 날짜 · 시간 · 장소만 넣고 바로 만듭니다.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-step2">STEP 2 · 공연 정보와 확보된 기본 정보</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">기본 정보는 자동으로</div>
-   <ul class="tight"><li>일정에서 가져온 값은 공연 화면 위 <b>✓ 확보된 기본 정보</b>에 모입니다. 회의에서 같은 것을 다시 묻지 않습니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">빠진 것은  공연 정보에서</div>
-    <ul class="tight"><li>공연명 · 날짜 · 시간 · 장소를 고치거나 채웁니다.</li>
-    <li>화면 위 도구줄 — <b> 원격 회의 ·  공연 정보 · ⤓ 내보내기 ·  W Sound Plot ·  아카이브</b>.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-step3">STEP 3 · 다섯 파트로 회의록 적기</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">파트 탭</div>
-   <ul class="tight"><li><b>통합 ·  무대 ·  음향 ·  조명 ·  영상 ·  하우스</b>. 탭의 숫자는 그 파트의 <b>미확인</b> 개수입니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">네 칸에 나눠 적기</div>
-   <ul class="tight"><li><b>요청사항 · 반입 장비 · 주의점 · 결정사항</b> — 칸 아래 입력줄에 적고 <b>추가</b>를 누르면 한 줄씩 쌓입니다.</li>
-   <li>줄을 눌러 그 자리에서 고치고, <b>✕</b>로 지웁니다. 회의가 끝나면 이 내용이 그대로 회의록이 됩니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">회의 정보</div>
-    <ul class="tight"><li><b>통합</b> 탭의 <b>회의 정보</b>에 회의 일시 · 장소 · 진행 · 참석 · 메모를 적습니다.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-step4">STEP 4 · 표준 체크리스트와 담당자</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">표준 항목 채우기</div>
-   <ul class="tight"><li><b>통합</b> 탭 아래 <b> 표준 체크리스트 채우기</b>를 누르면 다섯 파트에 핵심 3항목씩 들어갑니다.</li>
-   <li>파트 화면의 <b>당일 크로스체크</b>에서 항목을 더하거나 고칩니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">담당자를 붙이고 확인하기</div>
-    <ul class="tight"><li>항목마다 <b>담당자</b>를 적습니다. 확인했으면 체크.</li>
-   <li>체크하지 않은 항목은 <b>미확인</b>, 담당자가 비면 <b>담당자 없음</b>으로 표시되고 파트 탭 숫자에 잡힙니다.</li></ul></div></div>
-   <div class="tip warn">담당자 없는 항목이 가장 위험합니다. 회의 끝에 <b>담당자 없음</b> 숫자가 <b>0</b>인지 꼭 확인하세요.</div>
-  </div>
-
-  <h2 class="section" id="km-step5">STEP 5 · 통합 뷰에서 누락 확인</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">숫자 세 개</div>
-   <ul class="tight"><li><b>확인 완료 / 미확인 / 담당자 없음</b> — 공연에 들어가면 맨 위에 이 셋이 서 있습니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">누락 위험 목록</div>
-    <ul class="tight"><li>아직 확인되지 않은 항목이 파트 이름과 함께 모입니다. <b>가기</b>를 누르면 그 파트로 이동합니다.</li>
-    <li>크로스체크가 아예 비어 있는 파트는 아래에 경고로 따로 알려 줍니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">회의록 공유</div>
-    <ul class="tight"><li><b> 텍스트 복사</b>로 회의록 전체를 메신저에 붙여 넣거나, <b>⤓ 내보내기</b>에서 텍스트·JSON·전체 백업을 고릅니다.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-step6">STEP 6 · 원격 회의와 장비 테스트</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">회의 방 만들기</div>
-   <ul class="tight"><li><b> 원격 회의</b>를 열면 <b>방 코드</b>(예: <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>)가 미리 만들어집니다. 공연을 고르고 <b>회의 시작</b>을 누르세요.</li>
-   <li>로그인·계정이 필요 없습니다. 방과 링크만 오가면 됩니다.</li>
-   <li>이름을 적어 두면 참가자에게 그 이름으로 보이고, 카메라는 <b>꺼진 채로</b> 시작합니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">회의실 초대</div>
-    <ul class="tight"><li><b> 회의실 초대하기</b>로 링크를 보내면, 스태프는 <b>앱 설치 없이</b> 브라우저로 들어옵니다.</li>
-    <li><b> 테스트 방</b>(<span style="font-family:var(--mono);font-size:11.5px">WArtSound-TEST09</span>)은 코드가 늘 같아서, 회의 전에 연결만 미리 맞춰 볼 때 링크를 한 번만 보내 두면 됩니다.</li>
-    <li>이미 있는 방은 <b>방 코드</b>로 입장하고, 최근 방은 <b>이전 방</b> 카드에서 바로 열립니다. 회의마다 새 코드를 쓰세요.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">회의하면서 기록</div>
-    <ul class="tight"><li>화면 아래 <b>＋ 기록</b>을 누르고 공연을 고르면, 회의 중에 적은 메모와 체크가 <b>그 공연에</b> 쌓입니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">4</div><div><div class="step-title">장비·연결 테스트</div>
-    <ul class="tight"><li><b> 장비·연결 테스트</b>를 펼치면 <b>마이크 레벨</b>이 움직이고, <b>4초 녹음 → 다시 듣기</b>로 잡음과 레벨을 확인합니다.</li>
-    <li><b>카메라</b> 미리보기와 <b>스피커</b> 확인까지 한 번에 — 접으면 장치는 바로 놓아 줍니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">5</div><div><div class="step-title">회의 녹음 · 전사</div>
-    <ul class="tight"><li>공연을 고르고 <b> 녹음 시작</b>을 누르면 회의를 녹음하며 전사합니다.</li>
-    <li><b>중지</b>하면 <b>오디오 · 전사 원본 · 요약본</b>이 함께 만들어져 그 공연의 회의록에 남습니다.</li>
-    <li>지난 녹음은 공연의 <b>녹음 · 전사</b>에서 다시 듣고, 내보내기에서 <b>전사 원본(.txt)</b>으로 저장합니다.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-step7">STEP 7 · W Sound Plot으로 넘기기</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">한 번에 넘기기</div>
-   <ul class="tight"><li>공연 화면의 <b> W Sound Plot</b>을 누르면 이 공연의 음향 메모·체크가 담긴 JSON이 <b>저장되고 복사</b>됩니다.</li>
-   <li>파트 화면의 <b> 이 파트를 플롯으로</b>는 그 파트만 넘깁니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">플롯 앱에서 열기</div>
-    <ul class="tight"><li>안내 창의 <b>[플롯 앱 열기]</b>를 누르고, 플롯 앱에서 <b>공연 불러오기(JSON)</b>로 저장된 파일을 고릅니다.</li>
-    <li>공연명 · 날짜 · 장소와 음향 메모·체크가 그대로 들어갑니다.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-install"> 아카이브 · 백업 · 앱 설치</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">아카이브</div>
-   <ul class="tight"><li>끝난 공연은 <b> 아카이브</b>로 넘깁니다. 지난 공연은 다시 열어 <b>↩ 아카이브 해제</b>할 수 있습니다.</li>
-   <li><b>공연 아카이브</b> 화면에서 <b>전체 · 예정 · 진행중 · 지난 · 아카이브</b>로 걸러 보고, 공연명·공연장으로 찾습니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">백업</div>
-    <ul class="tight"><li><b> 설정 → 백업</b>에서 <b>모든 공연 JSON</b> 또는 <b>텍스트</b>로 저장하고, JSON은 <b>다시 불러올</b> 수 있습니다.</li>
-    <li>회의록·크로스체크는 이 기기 브라우저에만 있으니, 공연이 끝나면 백업을 남겨 두세요.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">앱으로 설치</div>
-    <ul class="tight"><li>상단 <b></b> 또는 <b>설정 → 홈 화면에 추가</b>를 누르면 설치 창이 뜹니다.</li>
-    <li>설치하면 주소창 없이 전체 화면으로 열립니다.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="km-help">막혔을 때</h2>
-  <details><summary>공연장 이름으로 일정이 안 나와요</summary>
-   <p>이름 표기가 다르거나 공식 일정 페이지가 없는 공연장일 수 있습니다. <b> 공연일정 주소를 직접 넣기</b>로 한 번 연결해 두면 다음부터 이름으로 불러옵니다.</p></details>
-  <details><summary>공연명 검색 결과가 비어 있어요</summary>
-   <p>제목을 조금 줄여 다시 검색하거나, 공연장 이름으로 찾아보세요. 결과 카드에서 <b>KOPIS · NOL 티켓</b>으로 직접 확인할 수도 있습니다.</p></details>
-  <details><summary>마이크·카메라 권한이 거부됐어요</summary>
-   <p>주소창의 권한 아이콘에서 마이크·카메라를 허용한 뒤 다시 눌러 주세요. 카톡·인스타 안의 브라우저에서는 제한될 수 있으니 크롬·사파리로 열어 주세요.</p></details>
-  <details><summary>기기를 바꾸면 회의록이 사라지나요?</summary>
-   <p>이 기기 브라우저에 저장되므로 그대로는 옮겨지지 않습니다. <b>설정 → 백업</b>에서 JSON을 저장해 새 기기에서 <b>백업 JSON 불러오기</b>로 복원하세요.</p></details>
-  <details><summary>회의가 앱 안에서 안 열려요</summary>
-   <p>서버에 따라 새 창으로 열립니다. 안내 창의 <b>회의 창 열기</b>를 누르고, 앱은 옆에 두고 기록하세요.</p></details>
-
-
-  <footer>
-   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
-   문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
-  </footer>
- </div><div class="lang-en" hidden>
-  <div class="hero" style="padding:20px"><h1 style="font-size:20px">User Guide</h1>
-   <p class="lead">Import a venue calendar, open the meeting, and confirm the five parts. One show end to end and it becomes habit.</p></div>
-  <nav class="toc" aria-label="User guide contents">
-   <a href="#kmE-step1">STEP 1 · Import</a>
-   <a href="#kmE-step2">STEP 2 · Show details</a>
-   <a href="#kmE-step3">STEP 3 · Minutes</a>
-   <a href="#kmE-step4">STEP 4 · Checks · owners</a>
-   <a href="#kmE-step5">STEP 5 · All parts</a>
-   <a href="#kmE-step6">STEP 6 · Remote · gear</a>
-   <a href="#kmE-step7">STEP 7 · To Plot</a>
-   <a href="#kmE-install"> Archive · backup · install</a>
-   <a href="#kmE-help">When stuck</a>
-  </nav>
-
-  <h2 class="section" id="kmE-step1">STEP 1 · Import a venue calendar</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">By venue name</div>
-   <ul class="tight"><li>On the home screen tap <b class="k"> Import from venue calendar</b> and type the venue name.</li>
-   <li>The month's shows appear with <b>date · title · time · venue</b>; <b>‹ ›</b> moves between months.</li>
-   <li>Tap a show to add it, then <b>Add N shows</b> at the bottom to create the projects.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">By show name</div>
-    <ul class="tight"><li>On <b> By show name</b> it searches <b>KOPIS</b> and brings the start time, running time and age limit.</li>
-    <li>Each card shows its <b>official · KOPIS</b> source; <b> Report</b> flags a wrong result.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">Other ways</div>
-    <ul class="tight"><li><b> Paste the calendar address</b> — only when the name search fails; it is remembered afterwards.</li>
-    <li><b> Google Calendar (.ics)</b> — Settings → Integrate calendar → copy the secret iCal address.</li>
-    <li><b> Create manually</b> — title, date, time and venue.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-step2">STEP 2 · Show details and what is already known</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Filled in for you</div>
-   <ul class="tight"><li>Values from the listing collect as <b>✓ Already known</b> at the top — the meeting never asks again.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Fill the gaps with  Details</div>
-    <ul class="tight"><li>The toolbar — <b> Remote ·  Details · ⤓ Export ·  W Sound Plot ·  Archive</b>.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-step3">STEP 3 · Minutes across five parts</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Part tabs</div>
-   <ul class="tight"><li><b>All ·  Stage ·  Sound ·  Light ·  Video ·  House</b>. The number on a tab is that part's <b>open</b> count.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Four boxes per part</div>
-    <ul class="tight"><li><b>Requests · Gear in · Watch out · Decisions</b> — type in the line below and press <b>Add</b>; edit a line in place, <b>✕</b> deletes it.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">Meeting details</div>
-    <ul class="tight"><li>On <b>All</b>, the <b>Meeting</b> card takes time, place, host, attendees and a memo.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-step4">STEP 4 · Standard checklist and owners</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Fill the standard items</div>
-   <ul class="tight"><li><b> Fill standard checklist</b> on the All tab puts three core items into each of the five parts.</li>
-   <li>Add or edit items under <b>Day-of crosscheck</b> in a part.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Owners and ticks</div>
-    <ul class="tight"><li>Give each item an <b>owner</b>, then tick it when confirmed.</li>
-    <li>Unticked items read <b>open</b>; empty owners read <b>no owner</b> and count on the tab.</li></ul></div></div>
-   <div class="tip warn">Items with no owner are the real risk. End the meeting with <b>no owner</b> at <b>0</b>.</div>
-  </div>
-
-  <h2 class="section" id="kmE-step5">STEP 5 · Check what is missing</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Three numbers</div>
-   <ul class="tight"><li><b>Checked / open / no owner</b> sit at the top of every show.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">At-risk list</div>
-    <ul class="tight"><li>Unchecked items are grouped by part; <b>Open</b> jumps to that part.</li>
-    <li>Parts with no checks are flagged below.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">Share the minutes</div>
-    <ul class="tight"><li><b> Copy text</b> pastes the whole record into a messenger; <b>⤓ Export</b> offers text, JSON or a full backup.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-step6">STEP 6 · Remote meeting, gear test and recording</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Create the room</div>
-   <ul class="tight"><li><b> Remote</b> opens with a <b>room code</b> (e.g. <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>) already made — pick the show and press <b>Start meeting</b>.</li>
-   <li>No sign-in and no account: only the room and its link.</li>
-   <li>Cameras start <b>off</b>.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Invite the crew</div>
-    <ul class="tight"><li><b> Invite to room</b> sends the link and staff join in a browser — <b>nothing to install</b>.</li>
-    <li>The <b> test room</b> (<span style="font-family:var(--mono);font-size:11.5px">WArtSound-TEST09</span>) always keeps the same code, so one link is enough to check the connection before a meeting.</li>
-    <li>An existing room is joined by its <b>room code</b>, and the previous room is one tap away. Use a new code each meeting.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">Take notes while talking</div>
-    <ul class="tight"><li><b>＋ Note</b>, pick a show, and notes and checks land on that show.</li></ul></div></div>
-   <div class="step"><div class="step-num">4</div><div><div class="step-title">Gear and connection test</div>
-    <ul class="tight"><li><b> Gear & connection test</b> shows a <b>mic level</b> meter</li>
-    <li><b>Four-second record → play back</b> to check level and noise on the spot.</li>
-    <li><b>Camera</b> preview and the <b>speaker</b> check come with it; collapsing the card releases the devices.</li></ul></div></div>
-   <div class="step"><div class="step-num">5</div><div><div class="step-title">Record and transcribe the meeting</div>
-    <ul class="tight"><li>Pick the show, press <b> Record</b>, and the meeting is recorded and transcribed.</li>
-    <li><b>Stop</b> builds the <b>audio, the transcript and a summary</b>, kept in that show's minutes.</li>
-    <li>Listen again under the show's <b>Recording</b>, and export the <b>transcript (.txt)</b>.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-step7">STEP 7 · Send it to W Sound Plot</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">One tap</div>
-   <ul class="tight"><li><b> W Sound Plot</b> on the show saves and copies JSON with this show's sound notes and checks.</li>
-   <li><b> Send this part to Plot</b> in a part sends just that part.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Open it in Plot</div>
-    <ul class="tight"><li>Press <b>Open Plot</b> in the dialog, then choose <b>import project (JSON)</b> and pick the saved file.</li>
-    <li>Title, date, venue, sound notes and checks come in as they are.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-install"> Archive · backup · install</h2>
-  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Archive</div>
-   <ul class="tight"><li><b> Archive</b> moves a finished show out; <b>↩ Unarchive</b> brings it back.</li>
-   <li>The archive screen filters <b>All · Upcoming · Live · Past · Archived</b> and searches title or venue.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Backup</div>
-    <ul class="tight"><li><b> Settings → Backup</b> saves all shows as JSON or text, and JSON can be <b>restored</b>.</li>
-    <li>Everything lives in this browser, so keep a backup after each show.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">Install as an app</div>
-    <ul class="tight"><li><b></b> in the top bar, or <b>Settings → Add to Home Screen</b>.</li>
-    <li>It then opens full screen with no address bar.</li></ul></div></div>
-  </div>
-
-  <h2 class="section" id="kmE-help">When you are stuck</h2>
-  <details><summary>No shows for that venue</summary>
-   <p>The name may be written differently or the venue may have no calendar page. Paste the <b>calendar address</b> once and it is remembered by name.</p></details>
-  <details><summary>The show search is empty</summary>
-   <p>Shorten the title, search by venue, or check <b>KOPIS / NOL</b> from the result card.</p></details>
-  <details><summary>Mic or camera permission denied</summary>
-   <p>Allow mic and camera from the address bar and try again. In-app browsers such as KakaoTalk may block them — open in Chrome or Safari.</p></details>
-  <details><summary>Does everything move to a new device?</summary>
-   <p>It is stored in this browser. Save JSON from <b>Settings → Backup</b> and restore it with <b>Restore from JSON</b>.</p></details>
-  <details><summary>The meeting does not open inside the app</summary>
-   <p>Some servers open in their own window. Press <b>Open the meeting window</b> and keep this app beside it for notes.</p></details>
-
-
-  <footer>
-   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
-   Contact · this app is in development — send your notes to <b>W ArtSound Lab</b>
-  </footer>
- </div></section>
-</div>
-
-<div class="install-modal" id="installModal" hidden></div>
+ and <b>recording the meeting keeps the audio, the transcript and a summary</b> in that show's minutes.</p></div> <div class="feat"><h3>7. Results flow into each part's app</h3> <p>Requests, gear, risks, decisions and checks hand over to the part apps.
+     <b>Sound  <b class="k">W Sound Plot</b></b> (now — sent automatically as the minutes change, or at once with [Send]).
+     <b>Stage  <b class="k">W Stage Plot</b></b> and <b>Light  <b class="k">W Light Plot</b></b> are <b>coming soon</b> and will connect the same way.
+ Minutes export as <b>text or JSON</b>, and finished shows move to the <b>archive</b>.</p></div> </div> <h2 class="section">New in December 2026</h2>
+ <div class="card"> <ul class="tight">
+ <li><b>Edit the known details yourself</b> — correct the title, date, start time, venue, hall, sessions, runtime, interval, doors and age limit from the venue or KOPIS with the <b>Edit</b> button on <b>✓ Already known</b>. Your values become the meeting baseline and what change checks compare against.</li>
+ <li><b>Checked the night before, with a phone notification</b> — with a meeting time and a source (KOPIS or venue URL), the server re-reads the original at <b>23:00 the night before</b>. If the date, time or runtime moved, a <b>SHOW DETAILS CHANGED</b> banner shows before/after and <b>[Apply changes]</b> fixes it in one tap. Turn on <b>Notifications</b> in Settings for a phone alert.</li>
+ <li><b>Live five-part crosscheck during the meeting</b> — on PC and tablet it sits to the right of the meeting window; on a phone it sits under a collapsible meeting window. Tick items, add owners and write the memo without leaving the room.</li>
+ <li><b>Upcoming meetings, nearest first</b> — the home screen lists meetings by their scheduled time (today · D-1 · D-3…) with show, D-day, date/time and place; past meetings move to <b>Past meetings · archive</b>.</li>
+ <li><b>Two-month search first, more on demand</b> — show search lists the next <b>two months</b> nearest first, and <b>[+ More]</b> widens to six months, then all dates. Suggestion chips put <b>recent searches</b> first, then <b>frequently searched venues</b>.</li>
+ <li><b>Save one show</b> — pick a single show in <b>Settings → Backup</b> and save it as JSON or text, or use <b>[Save this show as JSON] · [Save this show as text]</b> on the show screen.</li>
+ </ul> </div>
+ <h2 class="section">Getting into the room — role · PIN · ON AIR</h2> <div class="card"> <ul class="tight"> <li><b>Your role and name</b> — set once and they become your meeting display name, your ON AIR chip and the minutes' host. Pick several of <b>stage manager · sound director · lighting director · video director · house manager · production</b>; tick <b>host</b> to be able to delete shows.</li> <li><b> 4-digit PIN</b> — every room gets one automatically. Entering once with the invite link (<code>?pin=</code>) or the PIN remembers <b>this device</b> as an attendee, so it is never asked again; a device that never attended cannot get in.</li> <li><b> Closed to new arrivals</b> — the host can close the room from the meeting screen; only devices that already attended can rejoin.</li> <li><b> Meeting D-day</b> — enter the <b>meeting time</b> (e.g. <code>2026-12-10 14:00</code>) and the invite card, meeting screen and show card show <b>D-1 · in 2h 15m</b>, then <b>D+0 · meeting +35m</b> after it starts — counted separately from the show date.</li> <li><b>● ON AIR</b> — everyone in the room right now appears by <b>name (role)</b>, with a live <b>ON AIR · N online</b> badge (same presence API as W Sound Plot).</li> </ul> </div> <h2 class="section">What the standard crosscheck looks like</h2> <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table> <thead><tr><th>Part</th><th>Items checked on the day</th></tr></thead> <tbody> <tr><td><b> Stage</b></td><td>Load-in, setup and strike routes and hours · Flame-proof docs, stage plan and batten list · Flame, SFX and heavy-load approvals · Safety training certificates and crew list</td></tr> <tr><td><b> Sound</b></td><td>Rider patch, house and monitor setup · RF coordination and who owns the wireless · Power, ground and cable runs for our gear</td></tr> <tr><td><b> Light</b></td><td>Cue sheet and DMX patch locked · Follow spot, extra fixtures and operators · Fog/hazer approval and blackout timing</td></tr> <tr><td><b> Video</b></td><td>Projector/LED position and sightline holds · Video and caption files with a playback owner · Recording and camera positions approved</td></tr> <tr><td><b> House</b></td><td>House open, running time, interval · Ticket validation and box office staff · Backstage pass list and access control</td></tr> </tbody> </table></div></div> <div class="tip"><b>Fill standard checklist</b> puts all five parts in at once. Edit or delete anything that does not fit your venue.</div> <div class="tip warn"><b>In development · free to try</b> — feedback from real venue meetings goes straight into the app.
+ Minutes and checks are stored <b>in this browser</b>, so keep a <b>JSON backup</b> after each show.</div> <div class="cta"><a href="index.html">Import a venue calendar and start</a> <div class="small muted" style="margin-top:10px">No install to try · no sign-up · data stays in your browser</div></div> <h2 class="section">FAQ</h2> <details><summary>Does the crew need the app too?</summary> <p>No. A meeting is joined by <b>link</b> — no install and no account for staff.</p></details> <details><summary>The venue name is not found</summary> <p>Paste the calendar address once and it is remembered by name from then on. For a show title, shorten it and search the KOPIS data again.</p></details> <details><summary>Where is the data stored?</summary> <p>Shows, minutes and checks live <b>in this browser</b>. Changing devices or clearing browser data removes them,
+ so save a full JSON backup from <b>Settings Backup</b>.</p></details> <details><summary>Can the sound notes go straight into a plot?</summary> <p>Yes. <b> W Sound Plot</b> on the show, or <b>Send this part to Plot</b> in a part, saves and copies JSON that Plot opens directly.</p></details> <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br> Contact · this app is in development — send your notes to <b>W ArtSound Lab</b> </footer> </div></section> <section class="pane" id="paneManual" hidden><div class="lang-ko"> <div class="hero" style="padding:20px"><h1 style="font-size:20px">사용 설명서</h1> <p class="lead">공연장 일정을 불러와 회의를 만들고, 다섯 파트를 확인하는 순서입니다. 공연 하나를 끝까지 해 보면 손에 익습니다.</p></div> <nav class="toc" aria-label="사용 설명서 목차"> <a href="#km-new">새 기능 한눈에</a> <a href="#km-step1">STEP 1 · 일정 불러오기</a> <a href="#km-step2">STEP 2 · 공연 정보</a> <a href="#km-step3">STEP 3 · 파트 회의록</a> <a href="#km-step4">STEP 4 · 표준 체크·담당자</a> <a href="#km-step5">STEP 5 · 통합 뷰</a> <a href="#km-step6">STEP 6 · 원격 회의·장비</a> <a href="#km-step7">STEP 7 · 플롯으로</a> <a href="#km-install"> 아카이브·백업·설치</a> <a href="#km-help">막혔을 때</a> </nav> <h2 class="section" id="km-new">새 기능 한눈에</h2>
+ <div class="card"><ul class="tight">
+ <li><b>기본 정보 수정</b> — 공연 화면의 <b>✓ 확보된 기본 정보</b> 오른쪽 <b>수정</b>을 누르면 공연명·날짜·시작 시간·공연장·홀·회차·러닝타임·인터미션·입장·관람연령을 고칠 수 있습니다.</li>
+ <li><b>회의 전날 밤 변경 감지</b> — <b>회의 정보</b>에 회의 일시를 넣고 출처가 있는 공연은 회의 전날 23:00에 원본을 다시 확인합니다. 바뀐 값은 <b>공연 정보 변경 감지</b> 배너에 변경 전 → 후로 뜨고 <b>[변경사항 반영]</b>을 누르면 됩니다. <b>지금 확인</b>으로 바로 확인할 수도 있습니다.</li>
+ <li><b>회의 중 분할 화면</b> — 원격 회의에 들어가면 오른쪽(모바일은 아래)에 <b>실시간 5파트 크로스체크</b>와 <b>회의 메모</b>가 함께 열립니다. 모바일은 <b>회의 화면 접기/펼치기</b>로 위아래를 조절합니다.</li>
+ <li><b>다가오는 스태프 회의</b> — 첫 화면에서 회의 일시가 임박한 순서로 모입니다. 지난 회의는 <b>지난 회의 · 아카이브</b>를 펼쳐 봅니다.</li>
+ <li><b>검색 2개월 우선</b> — 공연명 검색 결과는 2개월 이내가 먼저, <b>[+ 더보기]</b>로 6개월 · 전체 기간까지 넓힙니다.</li>
+ <li><b>개별 공연 저장</b> — <b>설정 → 백업 → 개별 공연 저장</b>에서 공연을 골라 JSON·텍스트로 저장하고, 공연 화면의 <b>이 공연만 저장</b>에서도 바로 저장합니다.</li>
+ </ul></div>
+ <h2 class="section" id="km-step1">STEP 1 · 공연장 일정 불러오기</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">공연장 이름으로</div> <ul class="tight"><li>홈의 <b class="k"> 공연장 일정에서 가져오기</b>를 누르고 공연장 이름을 넣습니다. (예: <b>구미문화예술회관</b>)</li> <li>공식 공연일정 페이지를 찾아 그 달의 공연이 <b>날짜 · 공연명 · 시간 · 장소</b>로 나옵니다. <b>‹ ›</b>로 달을 넘깁니다.</li> <li>공연을 눌러 <b>＋</b>로 고르고, 아래 <b>선택한 공연 N개 추가</b>를 누르면 프로젝트가 만들어집니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">공연명으로</div> <ul class="tight"><li><b> 공연명으로</b> 탭에서 제목을 넣으면 <b>KOPIS 공연 DB</b>에서 찾습니다. 시작 시간·러닝타임·관람연령까지 함께 옵니다.</li> <li>결과 카드 아래에 <b>공식 · KOPIS</b> 출처가 표시됩니다. 결과가 틀리면 <b> 오류 제보</b>로 알려 주세요.</li>
+ <li>결과는 <b>오늘부터 2개월 이내</b> 공연이 가까운 날짜순으로 먼저 나옵니다. 아래 <b>+ 더보기 (6개월)</b>를 누르면 6개월, 한 번 더 누르면 <b>전체 기간</b>까지 넓힙니다.</li>
+ <li>검색창 아래 칩은 <b>최근 검색</b>이 맨 앞(시안 점), 그다음 <b>자주 찾는 공연장</b>(골드 점) 순입니다.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">다른 방법</div> <ul class="tight"><li><b> 공연일정 주소를 직접 넣기</b> — 이름으로 못 찾았을 때만. 한 번 연결하면 다음부터 이름으로 불러옵니다.</li> <li><b> 구글 캘린더(.ics)</b> — 구글 캘린더 설정 캘린더 통합  <b>iCal 형식의 비공개 주소</b>를 붙여 넣습니다.</li> <li><b> 직접 만들기</b> — 공연명 · 날짜 · 시간 · 장소만 넣고 바로 만듭니다.</li></ul></div></div> </div> <h2 class="section" id="km-step2">STEP 2 · 공연 정보와 확보된 기본 정보</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">기본 정보는 자동으로</div> <ul class="tight"><li>일정에서 가져온 값은 공연 화면 위 <b>✓ 확보된 기본 정보</b>에 모입니다. 회의에서 같은 것을 다시 묻지 않습니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">확보된 기본 정보 직접 수정</div> <ul class="tight"><li><b>✓ 확보된 기본 정보</b> 오른쪽 <b>수정</b>을 누르면 공연명 · 날짜 · 시작 시간 · 공연장 · 홀 · 회차 · 러닝타임 · 인터미션 · 입장 · 관람연령을 한 화면에서 고칩니다.</li>
+ <li>저장하면 공연 화면과 회의 기준값이 함께 바뀌고, 서버 변경 감지도 이 값을 기준으로 비교합니다.</li></ul></div></div>
+ <div class="step"><div class="step-num">3</div><div><div class="step-title">회의 전날 밤, 원본이 바뀌면</div> <ul class="tight"><li>회의 일시와 출처가 있는 공연은 <b>회의 전날 23:00</b>에 원본 일정을 다시 조회합니다. <b>지금 확인</b>으로 바로 확인할 수도 있습니다.</li>
+ <li>바뀐 값이 있으면 화면 위 <b>공연 정보 변경 감지</b> 배너에 <b>변경 전 → 후</b>가 뜹니다. <b>[변경사항 반영]</b>을 누르면 공연 정보와 회의 기준값에 한 번에 적용되고, <b>[이번만 무시]</b>는 이번 변경만 넘깁니다.</li>
+ <li><b>설정 → 공연 정보 변경 알림 → 알림 켜기</b>를 누르면 앱을 보고 있지 않아도 휴대폰 알림으로 알려 줍니다.</li></ul></div></div> </div> <h2 class="section" id="km-step3">STEP 3 · 다섯 파트로 회의록 적기</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">파트 탭</div> <ul class="tight"><li><b>통합 · 무대 · 음향 · 조명 · 영상 · 하우스</b>. 탭의 숫자는 그 파트의 <b>미확인</b> 개수입니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">네 칸에 나눠 적기</div> <ul class="tight"><li><b>요청사항 · 반입 장비 · 주의점 · 결정사항</b> — 칸 아래 입력줄에 적고 <b>추가</b>를 누르면 한 줄씩 쌓입니다.</li> <li>줄을 눌러 그 자리에서 고치고, <b>✕</b>로 지웁니다. 회의가 끝나면 이 내용이 그대로 회의록이 됩니다.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">회의 정보</div> <ul class="tight"><li><b>통합</b> 탭의 <b>회의 정보</b>에 회의 일시 · 장소 · 진행 · 참석 · 메모를 적습니다.</li></ul></div></div> </div> <h2 class="section" id="km-step4">STEP 4 · 표준 체크리스트와 담당자</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">표준 항목 채우기</div> <ul class="tight"><li><b>통합</b> 탭 아래 <b> 표준 체크리스트 채우기</b>를 누르면 다섯 파트에 핵심 3항목씩 들어갑니다.</li> <li>파트 화면의 <b>당일 크로스체크</b>에서 항목을 더하거나 고칩니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">담당자를 붙이고 확인하기</div> <ul class="tight"><li>항목마다 <b>담당자</b>를 적습니다. 확인했으면 체크.</li> <li>체크하지 않은 항목은 <b>미확인</b>, 담당자가 비면 <b>담당자 없음</b>으로 표시되고 파트 탭 숫자에 잡힙니다.</li></ul></div></div> <div class="tip warn">담당자 없는 항목이 가장 위험합니다. 회의 끝에 <b>담당자 없음</b> 숫자가 <b>0</b>인지 꼭 확인하세요.</div> </div> <h2 class="section" id="km-step5">STEP 5 · 통합 뷰에서 누락 확인</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">숫자 세 개</div> <ul class="tight"><li><b>확인 완료 / 미확인 / 담당자 없음</b> — 공연에 들어가면 맨 위에 이 셋이 서 있습니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">누락 위험 목록</div> <ul class="tight"><li>아직 확인되지 않은 항목이 파트 이름과 함께 모입니다. <b>가기</b>를 누르면 그 파트로 이동합니다.</li> <li>크로스체크가 아예 비어 있는 파트는 아래에 경고로 따로 알려 줍니다.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">회의록 공유</div> <ul class="tight"><li><b> 텍스트 복사</b>로 회의록 전체를 메신저에 붙여 넣거나, <b>⤓ 내보내기</b>에서 텍스트·JSON·전체 백업을 고릅니다.</li></ul></div></div> </div> <h2 class="section" id="km-step6">STEP 6 · 원격 회의와 장비 테스트</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">회의 방 만들기</div> <ul class="tight"><li><b> 원격 회의</b>를 열면 <b>방 코드</b>(예: <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>)가 미리 만들어집니다. 공연을 고르고 <b>회의 시작</b>을 누르세요.</li> <li>로그인·계정이 필요 없습니다. 방과 링크만 오가면 됩니다.</li> <li>이름을 적어 두면 참가자에게 그 이름으로 보이고, 카메라는 <b>꺼진 채로</b> 시작합니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">회의실 초대</div> <ul class="tight"><li><b> 회의실 초대하기</b>로 링크를 보내면, 스태프는 <b>앱 설치 없이</b> 브라우저로 들어옵니다.</li> <li><b> 테스트 방</b>(<span style="font-family:var(--mono);font-size:11.5px">WArtSound-TEST09</span>)은 코드가 늘 같아서, 회의 전에 연결만 미리 맞춰 볼 때 링크를 한 번만 보내 두면 됩니다.</li> <li>이미 있는 방은 <b>방 코드</b>로 입장하고, 최근 방은 <b>이전 방</b> 카드에서 바로 열립니다. 회의마다 새 코드를 쓰세요.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">회의하면서 기록 · 5파트 크로스체크</div> <ul class="tight">
+ <li><b>PC·태블릿(768px 이상)</b> — 회의 창은 왼쪽, <b>실시간 5파트 크로스체크 + 회의 메모</b>는 오른쪽에 나란히 열립니다.</li>
+ <li><b>모바일</b> — 위쪽 <b>회의 화면 접기/펼치기</b>로 회의 창 높이를 줄이고, 바로 아래에서 파트를 골라 체크 · 담당자 · 메모를 남깁니다.</li>
+ <li>패널의 <b>전체 · 무대 · 음향 · 조명 · 영상 · 하우스</b> 탭으로 파트를 오가고, 항목의 <b>✓</b>를 누르거나 <b>담당</b>을 적으면 그대로 이 공연의 회의록에 저장됩니다. <b>＋ 확인 항목 추가</b>로 회의 중 새 항목도 만들 수 있습니다.</li>
+ <li>화면 아래 <b>＋ 기록</b>을 누르고 공연을 고르면, 회의 중에 적은 메모와 체크가 <b>그 공연에</b> 쌓입니다.</li></ul></div></div> <div class="step"><div class="step-num">4</div><div><div class="step-title">장비·연결 테스트</div> <ul class="tight"><li><b> 장비·연결 테스트</b>를 펼치면 <b>마이크 레벨</b>이 움직이고, <b>4초 녹음 다시 듣기</b>로 잡음과 레벨을 확인합니다.</li> <li><b>카메라</b> 미리보기와 <b>스피커</b> 확인까지 한 번에 — 접으면 장치는 바로 놓아 줍니다.</li></ul></div></div> <div class="step"><div class="step-num">5</div><div><div class="step-title">회의 녹음 · 전사</div> <ul class="tight"><li>공연을 고르고 <b> 녹음 시작</b>을 누르면 회의를 녹음하며 전사합니다.</li> <li><b>중지</b>하면 <b>오디오 · 전사 원본 · 요약본</b>이 함께 만들어져 그 공연의 회의록에 남습니다.</li> <li>지난 녹음은 공연의 <b>녹음 · 전사</b>에서 다시 듣고, 내보내기에서 <b>전사 원본(.txt)</b>으로 저장합니다.</li></ul></div></div> </div> <h2 class="section" id="km-step7">STEP 7 · W Sound Plot으로 넘기기</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">한 번에 넘기기</div> <ul class="tight"><li>공연 화면의 <b> W Sound Plot</b>을 누르면 이 공연의 음향 메모·체크가 담긴 JSON이 <b>저장되고 복사</b>됩니다.</li> <li>파트 화면의 <b> 이 파트를 플롯으로</b>는 그 파트만 넘깁니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">플롯 앱에서 열기</div> <ul class="tight"><li>안내 창의 <b>[플롯 앱 열기]</b>를 누르고, 플롯 앱에서 <b>공연 불러오기(JSON)</b>로 저장된 파일을 고릅니다.</li> <li>공연명 · 날짜 · 장소와 음향 메모·체크가 그대로 들어갑니다.</li></ul></div></div> </div> <h2 class="section" id="km-install"> 아카이브 · 백업 · 앱 설치</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">아카이브</div> <ul class="tight"><li>끝난 공연은 <b> 아카이브</b>로 넘깁니다. 지난 공연은 다시 열어 <b> 아카이브 해제</b>할 수 있습니다.</li> <li><b>공연 아카이브</b> 화면에서 <b>전체 · 예정 · 진행중 · 지난 · 아카이브</b>로 걸러 보고, 공연명·공연장으로 찾습니다.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">백업</div> <ul class="tight"><li><b> 설정 백업</b>에서 <b>모든 공연 JSON</b> 또는 <b>텍스트</b>로 저장하고, JSON은 <b>다시 불러올</b> 수 있습니다.</li>
+ <li><b>개별 공연 저장</b> — 같은 화면에서 공연을 하나 골라 <b>[선택 공연 JSON 저장] · [선택 공연 텍스트 저장]</b>으로 그 공연만 따로 보관합니다. 공연 화면의 <b>이 공연만 저장</b>에서도 바로 내보냅니다.</li> <li>회의록·크로스체크는 이 기기 브라우저에만 있으니, 공연이 끝나면 백업을 남겨 두세요.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">앱으로 설치</div> <ul class="tight"><li>상단 <b></b> 또는 <b>설정 홈 화면에 추가</b>를 누르면 설치 창이 뜹니다.</li> <li>설치하면 주소창 없이 전체 화면으로 열립니다.</li></ul></div></div> </div> <h2 class="section" id="km-help">막혔을 때</h2> <details><summary>공연장 이름으로 일정이 안 나와요</summary> <p>이름 표기가 다르거나 공식 일정 페이지가 없는 공연장일 수 있습니다. <b> 공연일정 주소를 직접 넣기</b>로 한 번 연결해 두면 다음부터 이름으로 불러옵니다.</p></details> <details><summary>공연명 검색 결과가 비어 있어요</summary> <p>제목을 조금 줄여 다시 검색하거나, 공연장 이름으로 찾아보세요. 결과 카드에서 <b>KOPIS · NOL 티켓</b>으로 직접 확인할 수도 있습니다.</p></details> <details><summary>마이크·카메라 권한이 거부됐어요</summary> <p>주소창의 권한 아이콘에서 마이크·카메라를 허용한 뒤 다시 눌러 주세요. 카톡·인스타 안의 브라우저에서는 제한될 수 있으니 크롬·사파리로 열어 주세요.</p></details> <details><summary>기기를 바꾸면 회의록이 사라지나요?</summary> <p>이 기기 브라우저에 저장되므로 그대로는 옮겨지지 않습니다. <b>설정 백업</b>에서 JSON을 저장해 새 기기에서 <b>백업 JSON 불러오기</b>로 복원하세요.</p></details> <details><summary>회의가 앱 안에서 안 열려요</summary> <p>서버에 따라 새 창으로 열립니다. 안내 창의 <b>회의 창 열기</b>를 누르고, 앱은 옆에 두고 기록하세요.</p></details> <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br> 문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
+  </footer> </div><div class="lang-en" hidden> <div class="hero" style="padding:20px"><h1 style="font-size:20px">User Guide</h1> <p class="lead">Import a venue calendar, open the meeting, and confirm the five parts. One show end to end and it becomes habit.</p></div> <nav class="toc" aria-label="User guide contents"> <a href="#kmE-new">New features</a> <a href="#kmE-step1">STEP 1 · Import</a> <a href="#kmE-step2">STEP 2 · Show details</a> <a href="#kmE-step3">STEP 3 · Minutes</a> <a href="#kmE-step4">STEP 4 · Checks · owners</a> <a href="#kmE-step5">STEP 5 · All parts</a> <a href="#kmE-step6">STEP 6 · Remote · gear</a> <a href="#kmE-step7">STEP 7 · To Plot</a> <a href="#kmE-install"> Archive · backup · install</a> <a href="#kmE-help">When stuck</a> </nav> <h2 class="section" id="kmE-new">New features at a glance</h2>
+ <div class="card"><ul class="tight">
+ <li><b>Edit known details</b> — the <b>Edit</b> button on <b>✓ Already known</b> changes title, date, start time, venue, hall, sessions, runtime, interval, doors and age limit.</li>
+ <li><b>Night-before change check</b> — a show with a meeting time and a source is re-checked at 23:00 the night before. Differences appear as a <b>SHOW DETAILS CHANGED</b> banner with before → after and <b>[Apply changes]</b>; <b>Check now</b> runs it immediately.</li>
+ <li><b>Split meeting screen</b> — inside a remote meeting the <b>live five-part crosscheck</b> and <b>meeting memo</b> open beside the video (below it on a phone), with a <b>Collapse / Expand meeting</b> toggle on mobile.</li>
+ <li><b>Upcoming staff meetings</b> — the home screen lists meetings nearest first; past ones fold into <b>Past meetings · archive</b>.</li>
+ <li><b>Two-month search first</b> — results cover the next two months first; <b>[+ More]</b> widens to six months, then all dates.</li>
+ <li><b>Save one show</b> — choose a show in <b>Settings → Backup → Save one show</b>, or use <b>SAVE THIS SHOW</b> on the show screen.</li>
+ </ul></div>
+ <h2 class="section" id="kmE-step1">STEP 1 · Import a venue calendar</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">By venue name</div> <ul class="tight"><li>On the home screen tap <b class="k"> Import from venue calendar</b> and type the venue name.</li> <li>The month's shows appear with <b>date · title · time · venue</b>; <b>‹ ›</b> moves between months.</li> <li>Tap a show to add it, then <b>Add N shows</b> at the bottom to create the projects.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">By show name</div> <ul class="tight"><li>On <b> By show name</b> it searches <b>KOPIS</b> and brings the start time, running time and age limit.</li> <li>Each card shows its <b>official · KOPIS</b> source; <b> Report</b> flags a wrong result.</li>
+ <li>Results cover the <b>next two months</b> nearest first. <b>+ More (6 months)</b> widens to six months, then <b>all dates</b>.</li>
+ <li>Chips below the search box put <b>recent searches</b> first (cyan dot), then <b>frequently searched venues</b> (gold dot).</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">Other ways</div> <ul class="tight"><li><b> Paste the calendar address</b> — only when the name search fails; it is remembered afterwards.</li> <li><b> Google Calendar (.ics)</b> — Settings Integrate calendar copy the secret iCal address.</li> <li><b> Create manually</b> — title, date, time and venue.</li></ul></div></div> </div> <h2 class="section" id="kmE-step2">STEP 2 · Show details and what is already known</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Filled in for you</div> <ul class="tight"><li>Values from the listing collect as <b>✓ Already known</b> at the top — the meeting never asks again.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">Edit the known details</div> <ul class="tight"><li><b>Edit</b> on <b>✓ Already known</b> changes title, date, start time, venue, hall, sessions, runtime, interval, doors and age limit in one sheet.</li>
+ <li>Saving updates the show and the meeting baseline that the server compares against.</li></ul></div></div>
+ <div class="step"><div class="step-num">3</div><div><div class="step-title">If the source changes the night before</div> <ul class="tight"><li>A show with a meeting time and a source is re-read at <b>23:00 the night before</b>; <b>Check now</b> runs it immediately.</li>
+ <li>A <b>SHOW DETAILS CHANGED</b> banner shows before → after. <b>[Apply changes]</b> updates the show and its meeting baseline; <b>[Dismiss]</b> skips this one.</li>
+ <li><b>Settings → Change notifications → Turn on</b> adds a phone notification when you are not in the app.</li></ul></div></div> </div> <h2 class="section" id="kmE-step3">STEP 3 · Minutes across five parts</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Part tabs</div> <ul class="tight"><li><b>All · Stage · Sound · Light · Video · House</b>. The number on a tab is that part's <b>open</b> count.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">Four boxes per part</div> <ul class="tight"><li><b>Requests · Gear in · Watch out · Decisions</b> — type in the line below and press <b>Add</b>; edit a line in place, <b>✕</b> deletes it.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">Meeting details</div> <ul class="tight"><li>On <b>All</b>, the <b>Meeting</b> card takes time, place, host, attendees and a memo.</li></ul></div></div> </div> <h2 class="section" id="kmE-step4">STEP 4 · Standard checklist and owners</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Fill the standard items</div> <ul class="tight"><li><b> Fill standard checklist</b> on the All tab puts three core items into each of the five parts.</li> <li>Add or edit items under <b>Day-of crosscheck</b> in a part.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">Owners and ticks</div> <ul class="tight"><li>Give each item an <b>owner</b>, then tick it when confirmed.</li> <li>Unticked items read <b>open</b>; empty owners read <b>no owner</b> and count on the tab.</li></ul></div></div> <div class="tip warn">Items with no owner are the real risk. End the meeting with <b>no owner</b> at <b>0</b>.</div> </div> <h2 class="section" id="kmE-step5">STEP 5 · Check what is missing</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Three numbers</div> <ul class="tight"><li><b>Checked / open / no owner</b> sit at the top of every show.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">At-risk list</div> <ul class="tight"><li>Unchecked items are grouped by part; <b>Open</b> jumps to that part.</li> <li>Parts with no checks are flagged below.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">Share the minutes</div> <ul class="tight"><li><b> Copy text</b> pastes the whole record into a messenger; <b>⤓ Export</b> offers text, JSON or a full backup.</li></ul></div></div> </div> <h2 class="section" id="kmE-step6">STEP 6 · Remote meeting, gear test and recording</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Create the room</div> <ul class="tight"><li><b> Remote</b> opens with a <b>room code</b> (e.g. <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>) already made — pick the show and press <b>Start meeting</b>.</li> <li>No sign-in and no account: only the room and its link.</li> <li>Cameras start <b>off</b>.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">Invite the crew</div> <ul class="tight"><li><b> Invite to room</b> sends the link and staff join in a browser — <b>nothing to install</b>.</li> <li>The <b> test room</b> (<span style="font-family:var(--mono);font-size:11.5px">WArtSound-TEST09</span>) always keeps the same code, so one link is enough to check the connection before a meeting.</li> <li>An existing room is joined by its <b>room code</b>, and the previous room is one tap away. Use a new code each meeting.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">Notes and the five-part crosscheck while talking</div> <ul class="tight">
+ <li><b>PC and tablet (768px and up)</b> — the meeting window sits on the left and the <b>live five-part crosscheck + meeting memo</b> on the right.</li>
+ <li><b>Phone</b> — use <b>Collapse / Expand meeting</b> to shrink the video, then tick items, add owners and write the memo right below it.</li>
+ <li>Tabs switch between <b>All · Stage · Sound · Light · Video · House</b>; ticking <b>✓</b> or typing an <b>owner</b> saves straight into this show's minutes, and <b>＋ Add a check</b> creates one during the meeting.</li>
+ <li><b>＋ Note</b>, pick a show, and notes and checks land on that show.</li></ul></div></div> <div class="step"><div class="step-num">4</div><div><div class="step-title">Gear and connection test</div> <ul class="tight"><li><b> Gear & connection test</b> shows a <b>mic level</b> meter</li> <li><b>Four-second record play back</b> to check level and noise on the spot.</li> <li><b>Camera</b> preview and the <b>speaker</b> check come with it; collapsing the card releases the devices.</li></ul></div></div> <div class="step"><div class="step-num">5</div><div><div class="step-title">Record and transcribe the meeting</div> <ul class="tight"><li>Pick the show, press <b> Record</b>, and the meeting is recorded and transcribed.</li> <li><b>Stop</b> builds the <b>audio, the transcript and a summary</b>, kept in that show's minutes.</li> <li>Listen again under the show's <b>Recording</b>, and export the <b>transcript (.txt)</b>.</li></ul></div></div> </div> <h2 class="section" id="kmE-step7">STEP 7 · Send it to W Sound Plot</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">One tap</div> <ul class="tight"><li><b> W Sound Plot</b> on the show saves and copies JSON with this show's sound notes and checks.</li> <li><b> Send this part to Plot</b> in a part sends just that part.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">Open it in Plot</div> <ul class="tight"><li>Press <b>Open Plot</b> in the dialog, then choose <b>import project (JSON)</b> and pick the saved file.</li> <li>Title, date, venue, sound notes and checks come in as they are.</li></ul></div></div> </div> <h2 class="section" id="kmE-install"> Archive · backup · install</h2> <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Archive</div> <ul class="tight"><li><b> Archive</b> moves a finished show out; <b> Unarchive</b> brings it back.</li> <li>The archive screen filters <b>All · Upcoming · Live · Past · Archived</b> and searches title or venue.</li></ul></div></div> <div class="step"><div class="step-num">2</div><div><div class="step-title">Backup</div> <ul class="tight"><li><b> Settings Backup</b> saves all shows as JSON or text, and JSON can be <b>restored</b>.</li>
+ <li><b>Save one show</b> — pick a show there and use <b>[Selected as JSON] · [Selected as text]</b>, or use <b>SAVE THIS SHOW</b> on the show screen.</li> <li>Everything lives in this browser, so keep a backup after each show.</li></ul></div></div> <div class="step"><div class="step-num">3</div><div><div class="step-title">Install as an app</div> <ul class="tight"><li><b></b> in the top bar, or <b>Settings Add to Home Screen</b>.</li> <li>It then opens full screen with no address bar.</li></ul></div></div> </div> <h2 class="section" id="kmE-help">When you are stuck</h2> <details><summary>No shows for that venue</summary> <p>The name may be written differently or the venue may have no calendar page. Paste the <b>calendar address</b> once and it is remembered by name.</p></details> <details><summary>The show search is empty</summary> <p>Shorten the title, search by venue, or check <b>KOPIS / NOL</b> from the result card.</p></details> <details><summary>Mic or camera permission denied</summary> <p>Allow mic and camera from the address bar and try again. In-app browsers such as KakaoTalk may block them — open in Chrome or Safari.</p></details> <details><summary>Does everything move to a new device?</summary> <p>It is stored in this browser. Save JSON from <b>Settings Backup</b> and restore it with <b>Restore from JSON</b>.</p></details> <details><summary>The meeting does not open inside the app</summary> <p>Some servers open in their own window. Press <b>Open the meeting window</b> and keep this app beside it for notes.</p></details> <footer> <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br> Contact · this app is in development — send your notes to <b>W ArtSound Lab</b> </footer> </div></section>
+</div> <div class="install-modal" id="installModal" hidden></div>
 <script>
 (function () {
  /* ---------- 탭 전환 ---------- */
@@ -910,7 +544,7 @@
    } else {
     boxes[i].classList.remove('is-installed');
     b.disabled = false;
-    b.innerHTML = '<span class="ib-ico"></span>' + T('앱 설치하기', 'Install the app')
+    b.innerHTML = '<span class="ib-ico">📲</span>' + T('앱 설치하기', 'Install the app')
       + ' <span class="ib-tag">' + T('홈 화면 · 바탕화면', 'Home screen · Desktop') + '</span>';
    }
   }
@@ -958,7 +592,7 @@
   var host = document.getElementById('installModal');
   if (!host) return;
   host.innerHTML = '<div class="install-modal-card" role="dialog" aria-modal="true">'
-   + '<h3> ' + title + '</h3>'
+   + '<h3>📲 ' + title + '</h3>'
    + '<p class="sub">' + sub + '</p>'
    + '<div class="install-steps">'
    + steps.map(function (s, i) {
