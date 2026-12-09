@@ -8,10 +8,10 @@
    - v6: 자주 쓰는 문장 머리줄 · 최근 10개 목록 · 사진 카드 높이 조정
    - v7: 앱 설치 안내를 화면 정가운데 카드로
 */
-const CACHE_VERSION = 'wst-v9';
+const CACHE_VERSION = 'wst-v10';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './manifest.webmanifest?v=3.4',
+  './', './index.html', './manifest.webmanifest?v=3.5',
   './icon.svg?v=3.4', './icon-192.png?v=3.4', './icon-512.png?v=3.4', './icon-maskable-512.png?v=3.4', './apple-touch-icon.png?v=3.4'
 ];
 

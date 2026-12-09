@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "/w-stage-meet/",
   "name": "W Stage Meet",
   "short_name": "Stage Meet",
   "description": "공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 파트별 회의록과 당일 크로스체크, 공연별 아카이브. W ArtSound Lab.",
-  "start_url": "./?src=pwa",
-  "scope": "./",
+  "start_url": "/w-stage-meet/?src=pwa",
+  "scope": "/w-stage-meet/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",

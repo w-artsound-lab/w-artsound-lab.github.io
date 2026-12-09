@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "/w-stage-talk/",
   "name": "W Stage Talk",
   "short_name": "W Stage Talk",
   "description": "공연 중 스태프·FOH 요청과 확인을 초대형 글자와 색으로. 소리 없이 화면 번쩍·진동. 대상 → 동작 → 정도 3탭 전송.",
-  "start_url": "./?src=pwa",
-  "scope": "./",
+  "start_url": "/w-stage-talk/?src=pwa",
+  "scope": "/w-stage-talk/",
   "display": "standalone",
   "display_override": [
     "standalone",
