@@ -1633,7 +1633,8 @@ function partStats(p, s) {
   const t = p.checks.length;
   const isDone = c => !!c.done || !!autoCheckInfo(s, c);
   const open = p.checks.filter(c => !isDone(c)).length;
-  const noOwner = p.checks.filter(c => !isDone(c) && !String(c.owner || '').trim()).length;
+  /* 담당자 없음은 '쓰기로 한 항목'에만 의미가 있다 — 쓰지 않는 항목은 담당자가 없어도 된다 */
+  const noOwner = p.checks.filter(c => isDone(c) && !String(c.owner || '').trim()).length;
   return { t: t, open: open, noOwner: noOwner, done: t - open };
 }
 function showStats(s) {
@@ -1648,7 +1649,7 @@ function showStats(s) {
 function riskLevel(s) {
   const st = showStats(s);
   if (st.t === 0) return 'none';
-  if (st.open === 0) return 'ok';
+  if (st.noOwner === 0) return 'ok';
   const d = dday(s.date);
   if (d === T('오늘', 'Today') || /^D-\d/.test(' ' + d) === false) return 'warn';
   const n = parseInt(String(d).replace('D-', ''), 10);
@@ -2534,7 +2535,7 @@ function viewHome() {
           '<h3>' + esc(upcoming.title || T('(제목 없음)', '(untitled)')) + '</h3>' +
           '<div class="meta">' + esc(fmtDate(upcoming.date, true)) + (upcoming.time ? ' · ' + esc(upcoming.time) : '') + (upcoming.venue ? ' · ' + esc(upcoming.venue) : '') + '</div>' +
           '<div class="foot">' + statusBadge(upcoming) + (meetWhen(upcoming) ? ' ' + meetDdayChip(upcoming, true) : '') +
-            (st.open ? '<span class="badge warn">' + T('미사용 ', 'Not set ') + st.open + '</span>' : (st.t ? '<span class="badge done">' + T('사용 여부 정함', 'All set') + '</span>' : '<span class="badge mute">' + T('대여 항목 없음', 'No items yet') + '</span>')) +
+            (st.noOwner ? '<span class="badge warn">' + T('담당자 없음 ', 'No owner ') + st.noOwner + '</span>' : (st.t ? '<span class="badge done">' + T('사용 ', 'In use ') + st.done + '</span>' : '<span class="badge mute">' + T('대여 항목 없음', 'No items yet') + '</span>')) +
             '<span class="dday">' + dday(upcoming.date) + '</span>' +
           '</div>' +
         '</button>'
@@ -2755,8 +2756,9 @@ function viewAllParts(s) {
   PARTS.forEach(p => {
     const ps = partStats(s.parts[p.id], s);
     s.parts[p.id].checks.forEach(c => {
-      if (c.done || autoCheckInfo(s, c)) return;
-      risks.push({ part: p, text: c.text, owner: c.owner, price: numOf(c.price), noOwner: !String(c.owner || '').trim() });
+      if (!c.done || autoCheckInfo(s, c)) return;   /* 쓰지 않는 항목은 위험이 아니다 */
+      if (String(c.owner || '').trim()) return;
+      risks.push({ part: p, text: c.text, owner: c.owner, price: numOf(c.price), noOwner: true });
     });
   });
   risks.sort((a, b) => (b.noOwner ? 1 : 0) - (a.noOwner ? 1 : 0));
@@ -2764,7 +2766,7 @@ function viewAllParts(s) {
   return '' +
   '<div class="kpis">' +
     '<div class="kpi ok"><b>' + st.done + '/' + st.t + '</b><span>' + T('사용 표시', 'IN USE') + '</span></div>' +
-    '<div class="kpi ' + (st.open ? (lvl === 'bad' ? 'bad' : 'warn') : 'ok') + '"><b>' + st.open + '</b><span>' + T('미사용', 'NOT USED') + '</span></div>' +
+    '<div class="kpi ' + (st.noOwner ? 'warn' : 'ok') + '"><b>' + st.noOwner + '</b><span>' + T('담당자 없음', 'NO OWNER') + '</span></div>' +
     '<div class="kpi ' + (st.noOwner ? 'warn' : 'ok') + '"><b>' + won(grandTotal(s)) + '</b><span>' + T('예상 사용료', 'EST. FEE') + '</span></div>' +
   '</div>' +
   '<div class="sec-t"><h2>' + T('대관 · 부대설비 사용료 (예상)', 'HALL & EQUIPMENT FEE') + '</h2><span class="line"></span></div>' +
@@ -2790,7 +2792,7 @@ function viewAllParts(s) {
   '<div class="sec-t"><h2>' + T('현장 자료 · 참석자 공유', 'MATERIALS & SHARING') + '</h2><span class="line"></span></div>' +
   materialCard(s) +
   archiveCard(s) +
-  '<div class="sec-t"><h2>' + T('미사용 · 담당자 없음', 'NOT USED & NO OWNER') + '</h2><span class="line"></span>' +
+  '<div class="sec-t"><h2>' + T('담당자 없이 쓰는 항목', 'IN USE, NO OWNER') + '</h2><span class="line"></span>' +
     '<span style="font-size:11px;font-weight:800;color:var(--dim)">' + (risks.length + emptyParts.length) + '</span></div>' +
   (risks.length
     ? '<div class="risk-list">' + risks.slice(0, 40).map(r =>
@@ -2800,7 +2802,7 @@ function viewAllParts(s) {
             '<div class="meta">' + (r.noOwner ? '<span class="owner-warn">' + T('담당자 없음', 'no owner') + '</span> ' : '') + (r.owner ? esc(r.owner) : '') + (r.price ? ' · ' + won(r.price) : '') + '</div></div>' +
           '<button class="btn xs" data-act="jump" data-id="' + s.id + '" data-v="' + r.part.id + '">' + T('가기', 'Open') + '</button>' +
         '</div>').join('') + '</div>'
-    : (st.t ? '<div class="card flat" style="text-align:center;color:#7CE3A4;font-size:12.5px;font-weight:800">✓ ' + T('모든 항목의 사용 여부를 정했습니다', 'Every item has a use set') + '</div>'
+    : (st.t ? '<div class="card flat" style="text-align:center;color:#7CE3A4;font-size:12.5px;font-weight:800">✓ ' + T('쓰기로 한 항목에는 모두 담당자가 있습니다', 'Every item in use has an owner') + '</div>'
             : '<div class="empty">' + T('아직 대여 항목이 없어요. 파트 탭에서 표준 항목을 불러와 보세요.', 'No rental items yet — load the standard items in a part tab.') + '</div>')) +
   (emptyParts.length ? '<div class="card flat" style="border-color:rgba(255,176,32,.3);color:#FFC861;font-size:11.5px;line-height:1.6;font-weight:700"> ' +
     T('대여 항목이 비어 있는 파트: ', 'Parts with no rental items: ') + emptyParts.map(p => (EN() ? p.en : p.ko)).join(' · ') + '</div>' : '') +
@@ -2893,10 +2895,10 @@ function checkBlock(s, pid, p) {
       (auto ? '<div class="r2" style="padding-left:30px"><span class="auto-line">✓ ' + esc(auto) + '</span></div>' : '') +
     '</div>';
   }).join('');
-  return '<div class="blk" style="border-color:' + (ps.open ? 'rgba(255,176,32,.35)' : 'var(--line)') + '">' +
+  return '<div class="blk" style="border-color:' + (ps.noOwner ? 'rgba(255,176,32,.35)' : 'var(--line)') + '">' +
     '<div class="bh"><b>' + T('부대설비 · 비품 대여', 'FACILITIES & RENTAL') + '</b>' +
       '<span class="n">' + (arr.length ? usedN + '/' + arr.length : '') + '</span>' +
-      (ps.open ? '<span class="badge warn" style="margin-left:6px">' + T('미사용 ', 'not used ') + ps.open + '</span>' : '') +
+      (ps.open ? '<span class="auto-b" style="margin-left:6px">' + T('미사용 ', 'not used ') + ps.open + '</span>' : '') +
       (ps.noOwner ? '<span class="badge warn" style="margin-left:4px">' + T('담당자 없음 ', 'no owner ') + ps.noOwner + '</span>' : '') +
     '</div>' +
     '<div class="bb">' +
