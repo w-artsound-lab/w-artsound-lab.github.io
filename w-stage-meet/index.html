@@ -618,7 +618,7 @@ function knownBasics(s) {
   if (s.hall) out.push({ k: T('홀', 'Hall'), v: s.hall });
   return out;
 }
-const AUTO_HOUSE_RE = /객석\s*오픈|러닝타임|인터미션/;
+const AUTO_HOUSE_RE = /객석\s*오픈|러닝타임|인터미션|house\s*open|running\s*time|interval/i;
 function autoCheckInfo(s, c) {
   if (!s || !c) return null;
   if (!AUTO_HOUSE_RE.test(String(c.text || ''))) return null;
@@ -1366,7 +1366,7 @@ function impShowPane() {
           '<div class="dt"><b>' + esc(String(e.date || '').slice(8, 10)) + '</b><span>' + esc(String(e.date || '').slice(5, 7)) + T('월', '') + '</span></div>' +
           '<div class="bd"><b>' + esc(e.title || '') + '</b>' +
             '<span>' + esc(impWhen(e)) + '</span>' +
-            '<span style="font-size:10px;color:var(--dim)">' + esc(impPlace(e)) + ' · KOPIS · NOL</span></div>' +
+            '<span style="font-size:10px;color:var(--dim)">' + esc(impPlace(e)) + ' · ' + esc(srcLabel(e)) + '</span></div>' +
           '<button class="add" data-act="show-add" data-i="' + i + '" aria-label="' + T('추가', 'Add') + '">' + (added ? '✓' : '＋') + '</button>' +
         '</div>';
       }).join('') +
