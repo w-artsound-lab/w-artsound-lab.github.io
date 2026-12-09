@@ -708,6 +708,41 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .mat-empty{border:1px dashed var(--line);border-radius:12px;padding:13px;text-align:center;color:var(--dim);
   font-size:11px;font-weight:700;margin-top:9px;line-height:1.6}
 .mat-view{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:block}
+/* 회의 자료 표준 규격 (w_stage_meet_brief_v1) */
+.brf-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.brf-chip{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--panel2);border:1px solid var(--line2);
+  border-radius:999px;padding:2px 8px;line-height:1.5}
+.brf-chip.dim{color:var(--dim)}
+.brf-counts{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px;font-size:10.5px;font-weight:800;color:var(--dim);font-family:var(--mono)}
+.brf-tl{margin-top:8px;border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:var(--panel2)}
+.brf-tl .r{display:grid;grid-template-columns:78px 1fr;gap:7px;padding:6px 10px;font-size:11.5px;border-top:1px solid var(--line2)}
+.brf-tl .r:first-child{border-top:none}
+.brf-tl .r b{font-family:var(--mono);font-size:10.5px;font-weight:900;color:var(--cyan2)}
+.brf-tl .r span{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brf-busy{margin-top:8px;font-size:11px;font-weight:800;color:var(--cyan2)}
+.brf-sec{margin-top:13px}
+.brf-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--muted);letter-spacing:.02em;margin-bottom:6px}
+.brf-h i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.brf-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (max-width:520px){.brf-grid{grid-template-columns:1fr}}
+.brf-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.brf-f span{font-size:10px;font-weight:800;color:var(--dim)}
+.brf-in{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;color:var(--text);
+  font-family:inherit;font-size:11.5px;font-weight:700;padding:7px 9px;line-height:1.4}
+.brf-in:focus{outline:none;border-color:var(--cyan2)}
+.brf-in.t{flex:0 0 62px;text-align:center;font-family:var(--mono);font-size:11px}
+.brf-in.p{flex:0 0 84px;padding:7px 4px}
+.brf-in.g{flex:1 1 auto}
+.brf-row{display:flex;gap:5px;align-items:center;margin-top:5px}
+.brf-row.tl{gap:4px}
+.brf-x{flex:0 0 24px;height:26px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--dim);
+  font-size:11px;font-weight:900;line-height:1}
+.brf-part{margin-top:7px;padding:8px 10px;border:1px solid var(--line2);border-radius:11px;background:var(--panel2)}
+.brf-part>b{font-size:11px;font-weight:900;display:block;margin-bottom:2px}
+.brf-part .note-line{font-size:10.5px}
+details.brf-sec>summary{font-size:11px;font-weight:900;color:var(--muted);cursor:pointer}
+details.brf-sec>pre{margin-top:6px}
+
 .arch-txt{white-space:pre-wrap;font-size:10.8px;line-height:1.66;color:var(--muted);font-weight:600;font-family:var(--mono);
   background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:11px;max-height:230px;overflow:auto;margin-top:6px}
 .arch-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
@@ -1191,6 +1226,7 @@ function afterRender(r) {
   else if (r.v !== 'meet') presStop();
   if (r.v === 'show') bindShowInputs();
   bindMatInput();
+  bindBriefInput();
   /* 녹음 중 배지 — 회의 화면과 공연 화면에서만 신호를 본다 */
   if (r.v === 'meet' && UI.room) recBadgeWatch(UI.room);
   else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) recBadgeWatch(getShow(r.id).room);
@@ -1726,16 +1762,20 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.2', build: 'wsm-v33', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.3', build: 'wsm-v34', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
-    '회의를 마치면 회의록·전사 원본·요약본과 녹음 오디오를 서버에 올려, 같은 방 코드와 4자리 PIN 을 아는 참석자가 30일 동안 다시 열람합니다.',
+    '외부팀이 파일로 보내온 진행 스케줄표·테크니컬 라이더·스태프 명단(PDF · Excel · Word · CSV · 텍스트 · 사진)을 앱이 직접 읽어, 기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항으로 나눈 표준 규격(w_stage_meet_brief_v1)으로 정리합니다. 참석자는 원문 PDF 뷰어 없이 앱 화면으로 열람합니다.',
+    '회의 자료의 보관 기한을 공연이 끝난 날 기준으로 바꿨습니다 — 공연 종료일 23:59:59(KST)부터 30일입니다.',
+    '회의를 마치면 회의록·전사 원본·요약본과 녹음 오디오를 서버에 올려, 같은 방 코드와 4자리 PIN 을 아는 참석자가 공연이 끝난 뒤 30일 동안 다시 열람합니다.',
     '녹음 중인 기기의 상태가 방에 함께 표시됩니다 — 참석자 화면 위에 녹음 중 표시가 빨간 점과 함께 떠서, 지금 회의가 기록되고 있음을 서로 압니다.',
     '외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 휴대폰 카메라로 찍어 라벨을 붙이고, 당일 회의록과 함께 참석자에게 공개합니다.',
-    '오프라인 회의 화면과 공연 회의록에 현장 자료 촬영·첨부와 참석자 공유(30일) 카드를 더했습니다.'
+    '오프라인 회의 화면과 공연 회의록에 현장 자료 촬영·첨부와 참석자 공유(공연 종료 후 30일) 카드를 더했습니다.'
   ] : [
-    'When the meeting ends, the minutes, transcript, summary and audio go to the server so attendees with the room code and 4-digit PIN can open them again for 30 days.',
+    'The app reads the run of show, technical rider or crew list the visiting team sends (PDF, Excel, Word, CSV, text, photo) and sorts it into a standard form (w_stage_meet_brief_v1): details, timeline, part requests, crew and notes. Attendees read it in the app with no PDF viewer.',
+    'The retention window now counts from the show: 30 days from 23:59:59 KST of the closing night.',
+    'When the meeting ends, the minutes, transcript, summary and audio go to the server so attendees with the room code and 4-digit PIN can open them again for 30 days after the show.',
     'The recording device shows its state in the room — attendees see a live recording badge with a red dot, so everyone knows the meeting is being recorded.',
     'Photograph the run-of-show, program or meeting sheets the visiting team brings, label them, and share them with the minutes.',
     'The in-person screen and show minutes now carry capture-and-attach and attendee sharing (30 days) cards.'
@@ -2222,6 +2262,8 @@ function viewAllParts(s) {
   partSendCard(s) +
   '<div class="sec-t"><h2>' + T('녹음 · 전사', 'RECORDING') + '</h2><span class="line"></span></div>' +
   recCard(s.id) +
+  '<div class="sec-t"><h2>' + T('회의 자료 · 표준 규격', 'DOCUMENTS & STANDARD FORM') + '</h2><span class="line"></span></div>' +
+  briefCard(s) +
   '<div class="sec-t"><h2>' + T('현장 자료 · 참석자 공유', 'MATERIALS & SHARING') + '</h2><span class="line"></span></div>' +
   materialCard(s) +
   archiveCard(s) +
@@ -3450,7 +3492,7 @@ function viewMeet(showId) {
               '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>') +
           '<div class="off-start-row">' +
             (currentMeetMode() === 'offline' ? '' : '<button class="btn gold" type="button" data-act="offline-start">' + T('오프라인 회의 시작 · 현장 녹음', 'Start in-person meeting · record') + '</button>') +
-            '<p class="meet-mode-note">' + T('회의실에 모여 진행할 때 누르세요. 영상 연결 없이 이 기기 마이크로 녹음·전사가 시작되고, 위 초대 링크·QR 로 스태프가 이 회의실에 들어와 접속이 확인됩니다. 회의를 마치면 회의록·전사·오디오·현장 자료가 참석자에게 30일간 공유됩니다.', 'Use this when the crew meets in the room. Recording and transcription start on this device with no video call; the invite link or QR brings staff into this room so attendance shows. When the meeting ends the minutes, transcript, audio and photos are shared with attendees for 30 days.') + '</p>' +
+            '<p class="meet-mode-note">' + T('회의실에 모여 진행할 때 누르세요. 영상 연결 없이 이 기기 마이크로 녹음·전사가 시작되고, 위 초대 링크·QR 로 스태프가 이 회의실에 들어와 접속이 확인됩니다. 회의를 마치면 회의록·전사·오디오·현장 자료가 참석자에게 공유되어, 공연이 끝난 뒤 30일 동안 열람할 수 있습니다.', 'Use this when the crew meets in the room. Recording and transcription start on this device with no video call; the invite link or QR brings staff into this room so attendance shows. When the meeting ends the minutes, transcript, audio and photos are shared with attendees for 30 days after the show.') + '</p>' +
           '</div>' +
         '</div>' +
         (prev ? previousRoomCard(prev, prevShow) : '') +
@@ -4289,7 +4331,7 @@ function materialCard(s) {
   return '<div class="card flat mat-card" id="matCard" data-id="' + esc(s.id) + '">' +
     '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('현장 회의 자료', 'Room material photos') + '</b><span class="grow"></span>' +
       '<span class="badge ' + (arr.length ? 'up' : 'mute') + '">' + T(arr.length + '장', arr.length + (arr.length === 1 ? ' photo' : ' photos')) + '</span></div>' +
-    '<p class="note-line" style="margin-top:5px">' + T('외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 그 자리에서 찍어 오늘 회의록에 붙입니다. 회의를 마치면 참석자에게 30일간 함께 공개됩니다.', 'Photograph the run of show, program or meeting sheets the visiting team brings — they attach to today’s minutes and are shared with attendees for 30 days.') + '</p>' +
+    '<p class="note-line" style="margin-top:5px">' + T('외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 그 자리에서 찍어 오늘 회의록에 붙입니다. 회의를 마치면 참석자에게 함께 공개되어 공연이 끝난 뒤 30일 동안 열람할 수 있습니다.', 'Photograph the run of show, program or meeting sheets the visiting team brings — they attach to today’s minutes and are shared with attendees for 30 days after the show.') + '</p>' +
     '<div class="mat-labels">' + chips + '</div>' +
     '<div class="row wrap-r" style="margin-top:8px"><input class="field" id="matLabelIn" maxlength="24" value="' + esc(cur) + '" placeholder="' + T('라벨 직접 입력', 'Custom label') + '" style="flex:1 1 180px;width:auto;min-width:0" />' +
       '<label class="btn sm primary" for="matIn" style="cursor:pointer">' + T('자료 촬영 · 첨부', 'Capture / attach') + '</label></div>' +
@@ -4416,6 +4458,1168 @@ function openMatSheet(s, attId) {
   })();
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   외부 회의 자료 임포트 → 공통 표준 규격 (w_stage_meet_brief_v1)
+   ─────────────────────────────────────────────────────────────
+   · 외부팀이 파일로 보내온 진행 스케줄표·테크니컬 라이더·스태프 명단
+     (PDF · XLSX · XLS · CSV · DOCX · TXT · 이미지)을 이 기기에서 읽는다.
+   · 읽은 글자·표를 meta / timeline / requirements / crew / notes 다섯 칸으로
+     나눠 정리하고, 앱은 그 JSON 만으로 카드 UI 를 그린다.
+   · 확실하지 않은 칸은 비워 두고 그 자리에서 고친다. 원문 발췌도 함께 남긴다.
+   · 외부 라이브러리 없이 동작한다(오프라인 현장에서도 열린다).
+   ═══════════════════════════════════════════════════════════════ */
+const BRIEF_SCHEMA = 'w_stage_meet_brief_v1';
+const BRF_RAW_MAX = 24000;
+const BRF_LINES_MAX = 4000;
+
+/* 파트 분류 — 앱의 다섯 파트에 '안전'을 더해 여섯 칸으로 나눈다 */
+const BRF_PARTS = [
+  { id: 'sound',  ko: '음향', en: 'Sound' },
+  { id: 'light',  ko: '조명', en: 'Light' },
+  { id: 'video',  ko: '영상', en: 'Video' },
+  { id: 'stage',  ko: '무대', en: 'Stage' },
+  { id: 'house',  ko: '하우스', en: 'House' },
+  { id: 'safety', ko: '안전', en: 'Safety' }
+];
+/* 체크리스트에 넣을 때 쓰는 앱 파트 (안전은 무대 파트로) */
+const BRF_PART_TO_SHOW = { sound: 'sound', light: 'light', video: 'video', stage: 'stage', house: 'house', safety: 'stage' };
+const BRF_PART_RE = {
+  sound: /음향|마이크|mic|스피커|앰프|모니터|채널|패치|DI|무선|리버브|콘솔|믹서|믹싱|인터컴|헤드셋|스테이지\s*박스|FOH|PA|오디오|음압|dB|리허설\s*음향/i,
+  light: /조명|스팟|무빙|디머|서치|파라이트|큐시트|DMX|암전|반암전|포그|헤이저|블랙아웃|라이트/i,
+  video: /영상|프로젝터|프로젝션|스크린|자막|빔|카메라|중계|녹화|촬영|송출|LED\s*스크린/i,
+  stage: /무대|세트|커튼|배경|바튼|리깅|하중|소품|가구|전환|반입|철수|로드\s*-?\s*인|로드\s*-?\s*아웃|스탠드|배튼|플랫폼|계단/i,
+  house: /객석|관객|티켓|매표|발권|안내|로비|분장실|대기실|주차|출입|동선|하우스|인터미션|러닝타임|입장|퇴장|사인회|굿즈|매점/i,
+  safety: /안전|소방|전기|접지|누전|차단기|화기|방염|CCTV|미끄럼|비상구|유도등|안전교육|보험|대피/i
+};
+const BRF_TIMELINE_WORDS = /반입|하차|로드\s*인|로드인|셋\s*업|셋업|세팅|리허설|사운드\s*체크|사운드체크|하우스\s*오픈|객석\s*오픈|개장|공연\s*시작|공연시작|1부|2부|인터미션|휴식|종료|커튼콜|철수|로드\s*아웃|로드아웃|퇴장|미팅|회의|점검|테스트|오픈|start|rehearsal|soundcheck|load\s*-?\s*in|load\s*-?\s*out|strike|doors|interval|curtain/i;
+const BRF_NOTE_WORDS = /금지|불가|주의|유의|제한|필수|반드시|금연|음식|촬영\s*금지|취소|변경\s*시|위험/;
+
+function briefOf(s) { return (s && s.brief && s.brief.schema === BRIEF_SCHEMA) ? s.brief : null; }
+function briefEmpty() {
+  return {
+    schema: BRIEF_SCHEMA, v: 1, at: 0, sources: [],
+    meta: { title: '', date: '', time: '', venue: '', hostTeam: '', contact: '' },
+    timeline: [], requirements: [], crew: [], notes: [], unresolved: [], raw: ''
+  };
+}
+function brfPartKo(id) { const p = BRF_PARTS.find(function (x) { return x.id === id; }); return p ? p.ko : ''; }
+function brfPartEn(id) { const p = BRF_PARTS.find(function (x) { return x.id === id; }); return p ? p.en : ''; }
+function brfPartLabel(id) { return T(brfPartKo(id), brfPartEn(id)); }
+function brfCount(b) {
+  b = b || {};
+  return {
+    tl: (b.timeline || []).length, rq: (b.requirements || []).length,
+    cr: (b.crew || []).length, nt: (b.notes || []).length
+  };
+}
+
+/* ── 파일 읽기 ─────────────────────────────────────────── */
+function brfKindOf(file) {
+  const n = String((file && file.name) || '').toLowerCase();
+  const t = String((file && file.type) || '').toLowerCase();
+  if (/\.pdf$/.test(n) || t === 'application/pdf') return 'pdf';
+  if (/\.xlsx$/.test(n)) return 'xlsx';
+  if (/\.xls$/.test(n)) return 'xls';
+  if (/\.csv$/.test(n) || t === 'text/csv') return 'csv';
+  if (/\.docx$/.test(n)) return 'docx';
+  if (/\.doc$/.test(n)) return 'doc';
+  if (/^image\//.test(t) || /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/.test(n)) return 'image';
+  if (/\.(txt|md|tsv|log)$/.test(n) || /^text\//.test(t)) return 'txt';
+  return 'other';
+}
+function brfDecodeText(buf) {
+  let txt = '';
+  try { txt = new TextDecoder('utf-8').decode(new Uint8Array(buf)); } catch (e) { txt = ''; }
+  if (txt.indexOf('\uFFFD') >= 0) {
+    try {
+      const t2 = new TextDecoder('euc-kr').decode(new Uint8Array(buf));
+      if (t2 && t2.indexOf('\uFFFD') < 0) txt = t2;
+    } catch (e) {}
+  }
+  return txt.replace(/^\uFEFF/, '');
+}
+async function brfZip(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let eocd = -1;
+  const low = Math.max(0, u8.length - 66000);
+  for (let i = u8.length - 22; i >= low; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('zip');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const out = {};
+  const dec = new TextDecoder('utf-8');
+  for (let n = 0; n < count && off + 46 < u8.length; n++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true);
+    const elen = dv.getUint16(off + 30, true);
+    const clen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    let name = dec.decode(u8.subarray(off + 46, off + 46 + nlen));
+    if (lho + 30 <= u8.length) {
+      const lnlen = dv.getUint16(lho + 26, true);
+      const lelen = dv.getUint16(lho + 28, true);
+      const dOff = lho + 30 + lnlen + lelen;
+      out[name] = { method: method, data: u8.subarray(dOff, Math.min(u8.length, dOff + csize)) };
+    }
+    off += 46 + nlen + elen + clen;
+  }
+  return out;
+}
+async function brfInflate(entry) {
+  if (!entry) return '';
+  if (entry.method === 0) return new TextDecoder('utf-8').decode(entry.data);
+  if (typeof DecompressionStream === 'undefined') throw new Error('no-inflate');
+  const st = new Blob([entry.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  const ab = await new Response(st).arrayBuffer();
+  return new TextDecoder('utf-8').decode(new Uint8Array(ab));
+}
+function brfXmlUnesc(s) {
+  return String(s || '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); })
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(Number(d)); })
+    .replace(/&amp;/g, '&');
+}
+
+/* DOCX — word/document.xml 의 문단·표를 줄과 탭으로 */
+function brfDocxLines(xml) {
+  const lines = [];
+  const re = /<w:tbl\b[\s\S]*?<\/w:tbl>|<w:p\b[\s\S]*?<\/w:p>/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    const chunk = m[0];
+    if (chunk.indexOf('<w:tbl') === 0) {
+      const rows = chunk.split(/<\/w:tr>/);
+      rows.forEach(function (r) {
+        const cells = r.split(/<\/w:tc>/).map(function (c) {
+          const txt = c.replace(/<\/w:p>/g, ' ').replace(/<w:tab\b[^>]*\/?>/g, ' ').replace(/<[^>]+>/g, '');
+          return brfXmlUnesc(txt).replace(/\s+/g, ' ').trim();
+        });
+        while (cells.length && !cells[cells.length - 1]) cells.pop();
+        if (cells.join('')) lines.push(cells.join('\t'));
+      });
+    } else {
+      const txt = chunk.replace(/<w:tab\b[^>]*\/?>/g, '\t').replace(/<w:br\b[^>]*\/?>/g, ' ').replace(/<[^>]+>/g, '');
+      const one = brfXmlUnesc(txt).replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ').trim();
+      if (one) lines.push(one);
+    }
+  }
+  return lines.join('\n');
+}
+async function brfDocxText(map) {
+  const key = Object.keys(map).find(function (k) { return /^word\/document\d*\.xml$/.test(k); });
+  if (!key) throw new Error('docx');
+  return brfDocxLines(await brfInflate(map[key]));
+}
+function brfColIdx(letters) {
+  let n = 0;
+  for (let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+  return n - 1;
+}
+async function brfXlsxText(map) {
+  let sst = [];
+  try {
+    if (map['xl/sharedStrings.xml']) {
+      const xml = await brfInflate(map['xl/sharedStrings.xml']);
+      sst = (xml.match(/<si>[\s\S]*?<\/si>/g) || []).map(function (si) {
+        const ts = si.match(/<t\b[^>]*>[\s\S]*?<\/t>/g) || [];
+        return brfXmlUnesc(ts.map(function (t) { return t.replace(/<[^>]+>/g, ''); }).join(''));
+      });
+    }
+  } catch (e) { sst = []; }
+  const sheetName = {};
+  let relMap = {};
+  try {
+    const wb = await brfInflate(map['xl/workbook.xml']);
+    (wb.match(/<sheet\b[^>]*\/?>/g) || []).forEach(function (tag, i) {
+      const nm = /name="([^"]*)"/.exec(tag);
+      const rid = /r:id="([^"]*)"/.exec(tag);
+      sheetName[rid ? rid[1] : '#' + i] = nm ? brfXmlUnesc(nm[1]) : ('Sheet' + (i + 1));
+    });
+  } catch (e) {}
+  try {
+    const rels = await brfInflate(map['xl/_rels/workbook.xml.rels']);
+    (rels.match(/<Relationship\b[^>]*\/?>/g) || []).forEach(function (tag) {
+      const id = /Id="([^"]*)"/.exec(tag);
+      const tgt = /Target="([^"]*)"/.exec(tag);
+      if (id && tgt) relMap[id[1]] = String(tgt[1]).replace(/^\/?xl\//, '').replace(/^\.\//, '');
+    });
+  } catch (e) {}
+  const keys = Object.keys(map).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); })
+    .sort(function (a, b) { return Number(a.replace(/\D+/g, '')) - Number(b.replace(/\D+/g, '')); });
+  const lines = [];
+  for (let si = 0; si < keys.length; si++) {
+    const key = keys[si];
+    let title = '';
+    Object.keys(sheetName).forEach(function (rid) {
+      if (relMap[rid] && ('xl/' + relMap[rid]) === key) title = sheetName[rid];
+    });
+    const xml = await brfInflate(map[key]);
+    if (lines.length) lines.push('');
+    lines.push('[' + (title || key.replace(/^.*\//, '')) + ']');
+    const rows = xml.match(/<row\b[\s\S]*?<\/row>/g) || [];
+    rows.forEach(function (row) {
+      const cells = [];
+      const cl = row.match(/<c\b[^>]*>[\s\S]*?<\/c>|<c\b[^>]*\/>/g) || [];
+      cl.forEach(function (c) {
+        const ref = /r="([A-Z]+)(\d+)"/.exec(c);
+        const idx = ref ? brfColIdx(ref[1]) : cells.length;
+        const t = /t="([^"]+)"/.exec(c);
+        let v = '';
+        if (t && t[1] === 'inlineStr') {
+          const ts = c.match(/<t\b[^>]*>[\s\S]*?<\/t>/g) || [];
+          v = brfXmlUnesc(ts.map(function (x) { return x.replace(/<[^>]+>/g, ''); }).join(''));
+        } else {
+          const vm = /<v>([\s\S]*?)<\/v>/.exec(c);
+          v = vm ? brfXmlUnesc(vm[1]) : '';
+          if (t && t[1] === 's') v = sst[Number(v)] || '';
+        }
+        while (cells.length < idx) cells.push('');
+        cells[idx] = String(v).replace(/\s+/g, ' ').trim();
+      });
+      while (cells.length && !cells[cells.length - 1]) cells.pop();
+      if (cells.join('')) lines.push(cells.join('\t'));
+    });
+  }
+  return lines.join('\n');
+}
+function brfCsvText(txt) {
+  const s = String(txt || '').replace(/\r\n?/g, '\n');
+  const rows = [];
+  let row = [], cell = '', q = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (q) {
+      if (ch === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',' || ch === ';' || ch === '\t') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(function (r) {
+    return r.map(function (c) { return String(c).replace(/\s+/g, ' ').trim(); }).join('\t');
+  }).join('\n');
+}
+
+/* PDF — 객체·스트림을 직접 읽어 글자를 뽑는다.
+   ToUnicode CMap 이 있으면 한글도 그대로 나온다. 스캔 이미지만 있는 PDF 는 글이 없다. */
+function brfBytesToStr(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 8192) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + 8192)));
+  }
+  return out;
+}
+async function brfInflateBytes(bytes) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('no-inflate');
+  try {
+    const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  } catch (e) {
+    const st2 = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(st2).arrayBuffer());
+  }
+}
+function brfHexStr(hex) {
+  hex = String(hex || '').replace(/[^0-9A-Fa-f]/g, '');
+  let out = '';
+  for (let i = 0; i + 3 < hex.length + 1 && i + 4 <= hex.length; i += 4) {
+    out += String.fromCharCode(parseInt(hex.slice(i, i + 4), 16));
+  }
+  return out;
+}
+function brfCMap(text) {
+  const map = {};
+  let two = false;
+  const cs = /begincodespacerange([\s\S]*?)endcodespacerange/.exec(text);
+  if (cs) {
+    const hex = cs[1].match(/<([0-9A-Fa-f]+)>/g) || [];
+    if (hex.length && hex[0].replace(/[<>]/g, '').length >= 4) two = true;
+  }
+  let m;
+  const bc = /beginbfchar([\s\S]*?)endbfchar/g;
+  while ((m = bc.exec(text))) {
+    const re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g;
+    let p;
+    while ((p = re.exec(m[1]))) map[parseInt(p[1], 16)] = brfHexStr(p[2]);
+  }
+  const br = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = br.exec(text))) {
+    const re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]+)>|\[([\s\S]*?)\])/g;
+    let p;
+    while ((p = re.exec(m[1]))) {
+      const lo = parseInt(p[1], 16), hi = parseInt(p[2], 16);
+      if (isNaN(lo) || isNaN(hi)) continue;
+      if (p[3]) {
+        const b = p[3];
+        const head = b.slice(0, Math.max(0, b.length - 4));
+        const tail = parseInt(b.slice(-4), 16);
+        for (let c = lo; c <= hi && (c - lo) < 8000; c++) {
+          map[c] = brfHexStr(head + ('000' + (tail + (c - lo)).toString(16)).slice(-4));
+        }
+      } else {
+        const arr = (p[4].match(/<([0-9A-Fa-f]+)>/g) || []).map(function (h) { return brfHexStr(h.replace(/[<>]/g, '')); });
+        for (let c = lo; c <= hi && (c - lo) < arr.length; c++) map[c] = arr[c - lo];
+      }
+    }
+  }
+  return { map: map, two: two };
+}
+function brfPdfDecode(raw, cm) {
+  if (!raw) return '';
+  let out = '';
+  if (cm && cm.map && Object.keys(cm.map).length) {
+    if (cm.two) {
+      for (let i = 0; i + 1 < raw.length; i += 2) {
+        const code = (raw.charCodeAt(i) << 8) | raw.charCodeAt(i + 1);
+        out += (cm.map[code] !== undefined ? cm.map[code] : '');
+      }
+    } else {
+      for (let i = 0; i < raw.length; i++) {
+        const code = raw.charCodeAt(i);
+        out += (cm.map[code] !== undefined ? cm.map[code] : (code >= 32 && code < 127 ? raw[i] : ''));
+      }
+    }
+    return out;
+  }
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c === 32 || (c >= 40 && c < 127)) out += raw[i];
+    else if (c === 9) out += ' ';
+  }
+  return out;
+}
+async function brfPdfText(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const bin = brfBytesToStr(u8);
+  /* 1) 직접 객체 색인 */
+  const objs = {};
+  const re = /(?:^|[^0-9])(\d+)\s+(\d+)\s+obj\b/g;
+  let m;
+  while ((m = re.exec(bin))) {
+    const num = Number(m[1]);
+    const start = m.index + m[0].length;
+    const end = bin.indexOf('endobj', start);
+    objs[num] = { start: start, end: end < 0 ? Math.min(bin.length, start + 200) : end };
+  }
+  const docs = {};
+  Object.keys(objs).forEach(function (k) { docs[k] = bin.slice(objs[k].start, objs[k].end); });
+  function dictOf(num) { return docs[num] || ''; }
+  function hasStream(num) { return !!(objs[num] && bin.slice(objs[num].start, objs[num].end).indexOf('stream') >= 0); }
+  /* 2) 스트림 풀기(필요할 때만) */
+  const sCache = {};
+  async function streamText(num) {
+    if (!num || sCache[num] !== undefined) return sCache[num] || '';
+    let out = '';
+    try {
+      const raw = brfPdfStreamRaw(u8, objs[num], bin);
+      if (raw) {
+        const d = dictOf(num);
+        if (/\/FlateDecode/.test(d) || /\/Fl\b/.test(d)) {
+          const dec = await brfInflateBytes(raw);
+          out = brfBytesToStr(dec);
+        } else {
+          out = brfBytesToStr(raw);
+        }
+      }
+    } catch (e) { out = ''; }
+    sCache[num] = out;
+    return out;
+  }
+  /* 3) 객체 스트림(ObjStm) 안의 객체를 꺼낸다 */
+  const objNums = Object.keys(objs);
+  for (let i = 0; i < objNums.length; i++) {
+    const k = objNums[i];
+    if (!hasStream(Number(k))) continue;
+    if (!/\/Type\s*\/ObjStm/.test(docs[k])) continue;
+    try {
+      const txt = await streamText(Number(k));
+      const n = Number((/\/N\s+(\d+)/.exec(docs[k]) || [])[1] || 0);
+      const first = Number((/\/First\s+(\d+)/.exec(docs[k]) || [])[1] || 0);
+      if (!txt || !n) continue;
+      const head = txt.slice(0, first).trim().split(/\s+/);
+      const pairs = [];
+      for (let j = 0; j < n; j++) {
+        const onum = Number(head[j * 2]);
+        const ooff = Number(head[j * 2 + 1]);
+        if (onum && !isNaN(ooff)) pairs.push([onum, ooff]);
+      }
+      pairs.forEach(function (p, idx) {
+        const end = idx + 1 < pairs.length ? pairs[idx + 1][1] : (txt.length - first);
+        docs[p[0]] = txt.slice(first + p[1], first + end);
+      });
+    } catch (e) {}
+  }
+  function keySlice(src, key) {
+    const i = String(src || '').indexOf('/' + key);
+    if (i < 0) return '';
+    let j = i + key.length + 1;
+    while (j < src.length && /\s/.test(src[j])) j++;
+    if (src[j] === '<' && src[j + 1] === '<') {
+      let depth = 0, k = j;
+      while (k < src.length - 1) {
+        if (src[k] === '<' && src[k + 1] === '<') { depth++; k += 2; }
+        else if (src[k] === '>' && src[k + 1] === '>') { depth--; k += 2; if (!depth) return src.slice(j, k); }
+        else k++;
+      }
+      return src.slice(j);
+    }
+    if (src[j] === '[') {
+      const k = src.indexOf(']', j);
+      if (k > 0) return src.slice(j, k + 1);
+    }
+    const r = /^(\d+)\s+\d+\s+R/.exec(src.slice(j));
+    return r ? r[0] : '';
+  }
+  function keyRef(src, key) {
+    const s = keySlice(src, key);
+    const r = /^(\d+)\s+\d+\s+R/.exec(s || '');
+    return r ? Number(r[1]) : 0;
+  }
+  function keyDict(src, key) {
+    const s = keySlice(src, key);
+    if (!s) return '';
+    if (/^\d+\s+\d+\s+R/.test(s)) return dictOf(Number(s.split(/\s+/)[0]));
+    return s;
+  }
+  /* 4) 페이지 순서 */
+  let root = 0;
+  Object.keys(docs).forEach(function (k) { if (/\/Type\s*\/Catalog/.test(docs[k])) root = Number(k); });
+  const pages = [];
+  const seen = {};
+  (function walk(num, depth) {
+    if (!num || seen[num] || depth > 12) return;
+    seen[num] = 1;
+    const d = dictOf(num);
+    if (/\/Type\s*\/Pages/.test(d)) {
+      const kids = keySlice(d, 'Kids');
+      const re2 = /(\d+)\s+\d+\s+R/g;
+      let kk;
+      while ((kk = re2.exec(kids))) walk(Number(kk[1]), depth + 1);
+    } else if (/\/Type\s*\/Page\b/.test(d)) {
+      pages.push(num);
+    }
+  })(root ? keyRef(dictOf(root), 'Pages') : 0, 0);
+  if (!pages.length) {
+    Object.keys(docs).forEach(function (k) { if (/\/Type\s*\/Page\b/.test(docs[k])) pages.push(Number(k)); });
+    pages.sort(function (a, b) { return a - b; });
+  }
+  /* 5) 폰트 ToUnicode */
+  const cmapCache = {};
+  async function cmapOf(fontNum) {
+    if (cmapCache[fontNum] !== undefined) return cmapCache[fontNum];
+    let out = null;
+    try {
+      const d = dictOf(fontNum);
+      const two = /\/Subtype\s*\/Type0/.test(d);
+      const tu = /\/ToUnicode\s+(\d+)\s+\d+\s+R/.exec(d);
+      if (tu) {
+        const txt = await streamText(Number(tu[1]));
+        if (txt) {
+          const cm = brfCMap(txt);
+          if (Object.keys(cm.map).length) out = { map: cm.map, two: cm.two || two };
+        }
+      }
+      if (!out && two) out = { map: {}, two: true };
+    } catch (e) { out = null; }
+    cmapCache[fontNum] = out;
+    return out;
+  }
+  const blocks = [];
+  for (let pi = 0; pi < pages.length; pi++) {
+    const page = dictOf(pages[pi]);
+    const res = keyDict(page, 'Resources');
+    const fontDict = keyDict(res, 'Font');
+    const fonts = {};
+    const fre = /\/([A-Za-z0-9#_.+\-]+)\s+(\d+)\s+\d+\s+R/g;
+    let fm;
+    while ((fm = fre.exec(fontDict))) fonts[fm[1]] = Number(fm[2]);
+    const contRaw = keySlice(page, 'Contents');
+    const refs = [];
+    if (contRaw) {
+      const rr = /(\d+)\s+\d+\s+R/g;
+      let r2;
+      while ((r2 = rr.exec(contRaw))) refs.push(Number(r2[1]));
+    }
+    let content = '';
+    for (let ci = 0; ci < refs.length; ci++) {
+      try { content += '\n' + (await streamText(refs[ci])); } catch (e) {}
+    }
+    if (!content) continue;
+    const text = await brfPdfContentText(content, fonts, cmapOf);
+    if (text && text.trim()) blocks.push(text.trim());
+  }
+  return { text: blocks.join('\n\n'), pages: pages.length };
+}
+function brfPdfStreamRaw(u8, o, bin) {
+  if (!o) return null;
+  const seg = bin.slice(o.start, Math.min(bin.length, o.start + 12000));
+  const si = seg.indexOf('stream');
+  if (si < 0) return null;
+  let p = o.start + si + 6;
+  if (u8[p] === 13) p++;
+  if (u8[p] === 10) p++;
+  let e = bin.indexOf('endstream', p);
+  if (e < 0) e = u8.length;
+  let end = e;
+  while (end > p && (u8[end - 1] === 10 || u8[end - 1] === 13)) end--;
+  return u8.subarray(p, end);
+}
+async function brfPdfContentText(content, fonts, cmapOf) {
+  const lines = [];
+  let line = '';
+  let cur = null;
+  let curName = '';
+  let lastY = null;
+  let stack = [];
+  let i = 0;
+  function flush() {
+    const t = line.replace(/[ \t]+/g, ' ').trim();
+    if (t) lines.push(t);
+    line = '';
+  }
+  function show(raw) {
+    const s = brfPdfDecode(raw, cur);
+    if (s) line += s;
+  }
+  while (i < content.length) {
+    const ch = content[i];
+    if (ch === '%') { while (i < content.length && content[i] !== '\n') i++; continue; }
+    if (ch === '(') {
+      let depth = 1, buf = '';
+      i++;
+      while (i < content.length && depth) {
+        const c = content[i];
+        if (c === '\\') {
+          const n = content[i + 1];
+          if (n === 'n') { buf += '\n'; i += 2; }
+          else if (n === 'r') { buf += '\r'; i += 2; }
+          else if (n === 't') { buf += '\t'; i += 2; }
+          else if (n >= '0' && n <= '7') {
+            let oct = '', k = i + 1;
+            while (k < content.length && oct.length < 3 && content[k] >= '0' && content[k] <= '7') { oct += content[k]; k++; }
+            buf += String.fromCharCode(parseInt(oct, 8)); i = k;
+          } else if (n === '\n') { i += 2; }
+          else { buf += (n || ''); i += 2; }
+        } else if (c === '(') { depth++; buf += c; i++; }
+        else if (c === ')') { depth--; i++; }
+        else { buf += c; i++; }
+      }
+      stack.push({ s: buf });
+      continue;
+    }
+    if (ch === '<' && content[i + 1] !== '<') {
+      const j = content.indexOf('>', i);
+      if (j < 0) break;
+      const hex = content.slice(i + 1, j).replace(/[^0-9A-Fa-f]/g, '');
+      let buf = '';
+      for (let k = 0; k + 1 < hex.length; k += 2) buf += String.fromCharCode(parseInt(hex.slice(k, k + 2), 16));
+      stack.push({ s: buf });
+      i = j + 1;
+      continue;
+    }
+    if (ch === '<' && content[i + 1] === '<') {
+      let depth = 0, k = i;
+      while (k < content.length - 1) {
+        if (content[k] === '<' && content[k + 1] === '<') { depth++; k += 2; }
+        else if (content[k] === '>' && content[k + 1] === '>') { depth--; k += 2; if (!depth) break; }
+        else k++;
+      }
+      i = k;
+      continue;
+    }
+    if (ch === '[') { stack.push({ arr: 'open' }); i++; continue; }
+    if (ch === ']') { stack.push({ arr: 'close' }); i++; continue; }
+    if (ch === '/') {
+      let j = i + 1;
+      while (j < content.length && !/[\s\/\[\]<>()]/.test(content[j])) j++;
+      stack.push({ name: content.slice(i + 1, j) });
+      i = j;
+      continue;
+    }
+    if (/[0-9+\-.]/.test(ch)) {
+      let j = i;
+      while (j < content.length && /[0-9+\-.]/.test(content[j])) j++;
+      stack.push({ n: Number(content.slice(i, j)) });
+      i = j;
+      continue;
+    }
+    if (/[A-Za-z'"*]/.test(ch)) {
+      let j = i;
+      while (j < content.length && /[A-Za-z*"']/.test(content[j])) j++;
+      const op = content.slice(i, j);
+      i = j;
+      if (op === 'Tf') {
+        const nm = stack.filter(function (t) { return t.name; }).pop();
+        curName = nm ? nm.name : '';
+        const fnum = fonts[curName];
+        cur = fnum ? await cmapOf(fnum) : null;
+      } else if (op === 'Tj') {
+        const st = stack.filter(function (t) { return t.s !== undefined; }).pop();
+        if (st) show(st.s);
+      } else if (op === "'" || op === '"') {
+        flush();
+        const st = stack.filter(function (t) { return t.s !== undefined; }).pop();
+        if (st) show(st.s);
+      } else if (op === 'TJ') {
+        let depth = 0;
+        stack.forEach(function (t) {
+          if (t.arr === 'open') depth++;
+          else if (t.arr === 'close') depth--;
+          else if (t.s !== undefined && depth > 0) show(t.s);
+          else if (t.n !== undefined && depth > 0 && t.n < -180) line += ' ';
+        });
+      } else if (op === 'Td' || op === 'TD') {
+        const nums = stack.filter(function (t) { return t.n !== undefined; });
+        if (nums.length >= 2) {
+          const ty = nums[nums.length - 1].n;
+          if (Math.abs(ty) > 0.5) flush();
+          else line += ' ';
+        }
+      } else if (op === 'T*') {
+        flush();
+      } else if (op === 'Tm') {
+        const nums = stack.filter(function (t) { return t.n !== undefined; });
+        if (nums.length >= 6) {
+          const y = nums[nums.length - 1].n;
+          if (lastY !== null && Math.abs(y - lastY) > 0.5) flush();
+          lastY = y;
+        }
+      } else if (op === 'ET') {
+        flush();
+      }
+      stack = [];
+      continue;
+    }
+    i++;
+  }
+  flush();
+  return lines.join('\n');
+}
+async function briefReadOne(file) {
+  const kind = brfKindOf(file);
+  const size = Number(file && file.size) || 0;
+  if (kind === 'image') return { kind: kind, text: '', size: size, note: 'image' };
+  if (size > 20 * 1024 * 1024) throw new Error('too-large');
+  const buf = await file.arrayBuffer();
+  if (kind === 'txt') return { kind: kind, text: brfDecodeText(buf).slice(0, 200000), size: size };
+  if (kind === 'csv') return { kind: kind, text: brfCsvText(brfDecodeText(buf)).slice(0, 200000), size: size };
+  if (kind === 'docx') return { kind: kind, text: (await brfDocxText(await brfZip(buf))).slice(0, 200000), size: size };
+  if (kind === 'xlsx') return { kind: kind, text: (await brfXlsxText(await brfZip(buf))).slice(0, 200000), size: size };
+  if (kind === 'pdf') {
+    const r = await brfPdfText(buf);
+    return { kind: kind, text: String(r.text || '').slice(0, 200000), size: size, pages: r.pages };
+  }
+  if (kind === 'xls' || kind === 'doc') {
+    /* 예전 바이너리 형식은 표를 정확히 읽지 못한다. 글자만 건져 본다 */
+    const txt = brfBytesToStr(new Uint8Array(buf)).replace(/[^\x09\x0A\x20-\x7E\uAC00-\uD7A3.,:()\/%~\-가-힣]/g, ' ');
+    const clean = txt.split(/\s{2,}/).filter(function (x) { return x.trim().length > 1; }).join('\n');
+    return { kind: kind, text: clean.slice(0, 60000), size: size, note: kind };
+  }
+  throw new Error('unsupported');
+}
+
+/* ── 정규화: 읽은 글자를 다섯 칸으로 나눈다 ─────────────── */
+const BRF_TIME_RE = /(오전|오후|AM|PM|am|pm)?\s*(\d{1,2})\s*(?::|시)\s*(\d{1,2})?\s*분?/;
+function brfCleanLines(text) {
+  const out = [];
+  String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (ln) {
+    const t = ln.replace(/\u00a0/g, ' ').replace(/[\u3000 ]+/g, ' ').replace(/ *\t */g, '\t').trim();
+    if (!t || t.replace(/\t/g, '').length < 2) return;
+    if (/^[-–—_=·.\s]+$/.test(t)) return;
+    if (/^\d+\s*\/\s*\d+$/.test(t)) return;
+    if (/^(구\s*분|내\s*용|시간|장소|비고|번호|no\.?|item|contents?|time|place|remarks?)$/i.test(t.replace(/\t/g, ''))) return;
+    if (out.length && out[out.length - 1] === t) return;
+    out.push(t);
+  });
+  return out.slice(0, BRF_LINES_MAX);
+}
+function brfTimeNorm(s) {
+  const raw = String(s || '').replace(/\s+/g, '');
+  const pm = /오후|PM|pm/.test(raw);
+  const am = /오전|AM|am/.test(raw);
+  const m = /(\d{1,2})\s*[:시.]\s*(\d{1,2})?/.exec(raw) || /(\d{1,2})/.exec(raw);
+  if (!m) return '';
+  let h = Number(m[1]);
+  let mi = m[2] === undefined || m[2] === '' ? 0 : Number(m[2]);
+  if (pm && h < 12) h += 12;
+  if (am && h === 12) h = 0;
+  if (isNaN(h) || isNaN(mi) || h > 24 || mi > 59) return '';
+  return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi;
+}
+function brfSplitCells(line) {
+  return String(line || '').split('\t').map(function (c) { return c.replace(/\s+/g, ' ').trim(); }).filter(function (c, i, a) { return c || (i < a.length - 1); });
+}
+function brfPartOf(text) {
+  let best = '', bestN = 0;
+  BRF_PARTS.forEach(function (p) {
+    const re = BRF_PART_RE[p.id];
+    if (!re) return;
+    const m = String(text || '').match(new RegExp(re.source, 'gi'));
+    const n = m ? m.length : 0;
+    if (n > bestN) { bestN = n; best = p.id; }
+  });
+  return bestN ? best : '';
+}
+function brfStripTime(line) {
+  return String(line || '')
+    .replace(/(오전|오후|AM|PM)\s*\d{1,2}\s*(?::|시)\s*\d{1,2}?\s*분?/g, ' ')
+    .replace(/\d{1,2}\s*[:시]\s*\d{1,2}?\s*분?/g, ' ')
+    .replace(/(\d{1,2}\s*[:시]\s*\d{1,2}?\s*분?)\s*[~\-–—]\s*/g, ' ')
+    .replace(/\s*[~\-–—]\s*$/, '')
+    .replace(/^[\s:·,]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function brfDateIn(text, year) {
+  let m = /(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/.exec(text);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = /(?:^|[^\d])(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/.exec(text);
+  if (m) {
+    const mo = Number(m[1]), da = Number(m[2]);
+    if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+      const y = year || new Date().getFullYear();
+      return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + da).slice(-2);
+    }
+  }
+  return '';
+}
+function brfPhoneIn(text) {
+  const m = /(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/.exec(String(text || ''));
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  const e = /[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/.exec(String(text || ''));
+  return e ? e[0] : '';
+}
+function briefNormalize(text, src, show) {
+  const b = briefEmpty();
+  const lines = brfCleanLines(text);
+  b.sources.push({ name: String((src && src.name) || ''), kind: String((src && src.kind) || ''), size: Number((src && src.size) || 0), pages: Number((src && src.pages) || 0), at: Date.now(), chars: String(text || '').length });
+  const srcShow = show || {};
+  const year = (parseDate(srcShow.date) || new Date()).getFullYear();
+  /* 기본 정보 */
+  const head = lines.slice(0, 60).join('\n');
+  const tryMeta = function (re) {
+    for (let i = 0; i < lines.length && i < 120; i++) {
+      if (re.test(lines[i])) return lines[i];
+    }
+    return '';
+  };
+  let ln = tryMeta(/공연\s*명|공연\s*제목|프로그램\s*명|Title|Program/i);
+  if (ln) b.meta.title = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim() || ln;
+  ln = tryMeta(/공연\s*일시|일시|공연일|날짜|Date/i);
+  b.meta.date = brfDateIn(ln || head, year);
+  const tm = BRF_TIME_RE.exec(ln || '') || BRF_TIME_RE.exec(head);
+  if (tm) b.meta.time = brfTimeNorm(tm[0]);
+  ln = tryMeta(/공연\s*장소|장소|공연장|대관\s*장소|홀|Venue|Place/i);
+  if (ln) b.meta.venue = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim() || ln;
+  ln = tryMeta(/주최|주관|기획|제작|공연\s*단체|단체\s*명|Hosted|Presented/i);
+  if (ln) b.meta.hostTeam = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim() || ln;
+  ln = tryMeta(/담당|연락|문의|Contact|Phone|E-?mail/i);
+  if (ln) b.meta.contact = brfPhoneIn(ln) || ln.replace(/^.*?[:：]/, '').trim();
+  if (!b.meta.venue) {
+    for (let i = 0; i < lines.length && i < 120; i++) {
+      const hit = PRESET_VENUES.find(function (v) { return lines[i].indexOf(v) >= 0; });
+      if (hit) { b.meta.venue = hit; break; }
+    }
+  }
+  if (!b.meta.title && srcShow.title) b.meta.title = srcShow.title;
+  /* 줄 분류 */
+  const tl = [], rq = [], cr = [], nt = [];
+  lines.forEach(function (line) {
+    const cells = brfSplitCells(line);
+    const tHit = BRF_TIME_RE.exec(line);
+    const hasRange = /[~\-–—]/.test(line.slice(Math.max(0, (tHit ? tHit.index : 0)), (tHit ? tHit.index : 0) + 20));
+    if (tHit && /[:시]/.test(tHit[0])) {
+      const time = brfTimeNorm(tHit[0]);
+      if (time) {
+        let end = '';
+        const rest = line.slice((tHit.index || 0) + tHit[0].length);
+        const t2 = BRF_TIME_RE.exec(rest);
+        if (t2 && /[:시]/.test(t2[0]) && rest.slice(0, t2.index).replace(/[^~\-–—]/g, '')) end = brfTimeNorm(t2[0]);
+        if (!end && hasRange) {
+          const all = line.match(new RegExp(BRF_TIME_RE.source, 'g')) || [];
+          if (all.length > 1) { const e2 = brfTimeNorm(all[1]); if (e2) end = e2; }
+        }
+        const label = brfStripTime(line).replace(/\t+/g, ' · ').slice(0, 90);
+        if (label || BRF_TIMELINE_WORDS.test(line)) {
+          tl.push({ time: time, end: end, label: label || (T('일정', 'Slot')), part: brfPartOf(line), note: '' });
+          return;
+        }
+      }
+    }
+    if (BRF_TIMELINE_WORDS.test(line) && /반입|셋업|리허설|하우스\s*오픈|철수|종료|인터미션/.test(line) && line.length <= 40) {
+      tl.push({ time: '', end: '', label: line, part: brfPartOf(line), note: '' });
+      return;
+    }
+    const ph = brfPhoneIn(line);
+    if (ph && line.length <= 70 && /감독|기사|매니저|오퍼레이터|스태프|PD|기획|연출|디자이너|담당|진행|팀장|실장|대표/.test(line)) {
+      const roleM = /(감독|기사|매니저|오퍼레이터|스태프|PD|기획|연출|디자이너|담당|진행|팀장|실장|대표)/.exec(line);
+      const role = roleM ? roleM[0] : '';
+      let name = cells.length > 1 ? cells.filter(function (c) { return c !== ph && c.indexOf(role) < 0; })[0] : '';
+      name = String(name || '').replace(ph, '').replace(role, '').replace(/[:：\/·,]/g, ' ').trim().slice(0, 24);
+      cr.push({ role: role, name: name, contact: ph });
+      return;
+    }
+    if (BRF_NOTE_WORDS.test(line) && line.length >= 4) {
+      nt.push({ kind: /금지|불가|금연/.test(line) ? 'ban' : 'note', text: line.slice(0, 160) });
+      return;
+    }
+    const part = brfPartOf(line);
+    if (part && line.length >= 3) {
+      rq.push({ part: part, text: line.slice(0, 200), src: (src && src.name) || '' });
+      return;
+    }
+    if (line.length >= 12) nt.push({ kind: 'note', text: line.slice(0, 160) });
+  });
+  b.timeline = tl.slice(0, 40);
+  b.requirements = rq.slice(0, 80);
+  b.crew = cr.slice(0, 40);
+  b.notes = nt.slice(0, 60);
+  b.raw = lines.join('\n').slice(0, BRF_RAW_MAX);
+  if (!b.meta.date && srcShow.date) b.meta.date = srcShow.date;
+  return b;
+}
+function briefMerge(base, add) {
+  base = base || briefEmpty();
+  if (!add) return base;
+  base.sources = (base.sources || []).concat(add.sources || []);
+  Object.keys(add.meta || {}).forEach(function (k) {
+    if (!base.meta[k] && add.meta[k]) base.meta[k] = add.meta[k];
+  });
+  ['timeline', 'requirements', 'crew', 'notes'].forEach(function (k) {
+    const have = {};
+    (base[k] || []).forEach(function (x) { have[(x.time || '') + '|' + (x.text || x.label || x.name || '')] = 1; });
+    (add[k] || []).forEach(function (x) {
+      const key = (x.time || '') + '|' + (x.text || x.label || x.name || '');
+      if (have[key]) return;
+      have[key] = 1;
+      base[k].push(x);
+    });
+  });
+  if (add.raw) base.raw = (base.raw ? base.raw + '\n\n' : '') + add.raw;
+  base.raw = base.raw.slice(0, BRF_RAW_MAX);
+  return base;
+}
+function briefUnresolved(b) {
+  const out = [];
+  if (!b.meta.date) out.push({ field: 'date', reason: T('공연일을 찾지 못했습니다', 'No show date found') });
+  if (!b.timeline.length) out.push({ field: 'timeline', reason: T('시간표를 찾지 못했습니다', 'No timeline found') });
+  if (!b.requirements.length) out.push({ field: 'requirements', reason: T('파트별 요청을 찾지 못했습니다', 'No part requests found') });
+  if (!b.crew.length) out.push({ field: 'crew', reason: T('스태프 명단을 찾지 못했습니다', 'No crew list found') });
+  b.unresolved = out;
+  return out;
+}
+
+/* ── 앱 화면 ───────────────────────────────────────────── */
+function briefBusyLine(s) {
+  if (!UI.brfBusy || UI.brfBusy.id !== s.id) return '';
+  const b = UI.brfBusy;
+  return '<div class="brf-busy" id="brfBusy">' + T('읽는 중 · ' + (b.name || '') + (b.n > 1 ? ' (' + b.i + '/' + b.n + ')' : ''), 'Reading · ' + (b.name || '') + (b.n > 1 ? ' (' + b.i + '/' + b.n + ')' : '')) + '</div>';
+}
+function briefCard(s) {
+  if (!s) return '';
+  const b = briefOf(s);
+  const c = brfCount(b);
+  const busy = !!(UI.brfBusy && UI.brfBusy.id === s.id);
+  const chips = b ? [
+    b.meta.title ? T('공연명 ', 'Show ') + b.meta.title : '',
+    b.meta.date ? T('일시 ', 'When ') + (fmtDate(b.meta.date, true) || b.meta.date) + (b.meta.time ? ' ' + b.meta.time : '') : '',
+    b.meta.venue ? T('장소 ', 'Venue ') + b.meta.venue : '',
+    b.meta.hostTeam ? T('외부팀 ', 'Team ') + b.meta.hostTeam : '',
+    b.meta.contact ? T('담당 ', 'Contact ') + b.meta.contact : ''
+  ].filter(Boolean) : [];
+  const tl = (b && b.timeline) ? b.timeline.slice(0, 4) : [];
+  return '<div class="card flat brf-card" id="brfCard" data-id="' + esc(s.id) + '">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('회의 자료 · 표준 규격', 'Meeting documents · standard form') + '</b><span class="grow"></span>' +
+      '<span class="badge ' + (b ? 'up' : 'mute') + '">' + (busy ? T('읽는 중', 'Reading') : (b ? T('정리됨', 'Imported') : T('파일', 'File'))) + '</span></div>' +
+    '<p class="note-line" style="margin-top:5px">' + T('외부팀이 파일로 보내온 진행 스케줄표 · 테크니컬 라이더 · 스태프 명단(PDF · Excel · Word · CSV · 텍스트 · 사진)을 이 기기에서 읽어 기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항으로 나눠 정리합니다. 원문 PDF 뷰어 없이 앱 화면으로 열람합니다.', 'Read the run of show, technical rider or crew list the visiting team sends (PDF, Excel, Word, CSV, text, photo) on this device, and sort it into details, timeline, part requests, crew and notes — readable in the app, with no PDF viewer.') + '</p>' +
+    (busy ? briefBusyLine(s) : '') +
+    (b ? '<div class="brf-meta">' + (chips.length ? chips.map(function (x) { return '<span class="brf-chip">' + esc(x) + '</span>'; }).join('') : '<span class="brf-chip dim">' + T('기본 정보를 찾지 못했습니다', 'No details found') + '</span>') + '</div>' +
+      '<div class="brf-counts">' +
+        '<span>' + T('시간표 ', 'Timeline ') + c.tl + '</span>' +
+        '<span>' + T('파트 요청 ', 'Requests ') + c.rq + '</span>' +
+        '<span>' + T('스태프 ', 'Crew ') + c.cr + '</span>' +
+        '<span>' + T('특이사항 ', 'Notes ') + c.nt + '</span>' +
+        '<span>' + T('자료 ', 'Files ') + (b.sources || []).length + '</span>' +
+      '</div>' +
+      (tl.length ? '<div class="brf-tl">' + tl.map(function (r) {
+        return '<div class="r"><b>' + esc(r.time || '—') + (r.end ? '–' + esc(r.end) : '') + '</b><span>' + esc(r.label || '') + '</span></div>';
+      }).join('') + '</div>' : '') +
+      ((b.unresolved || []).length ? '<p class="note-line" style="margin-top:6px;color:var(--warn)">' + esc((b.unresolved || []).map(function (u) { return u.reason; }).join(' · ')) + T(' — [구조화 자료 열기]에서 직접 채웁니다.', ' — fill it in under [Open documents].') + '</p>' : '')
+      : '') +
+    '<div class="row wrap-r" style="margin-top:8px">' +
+      '<label class="btn sm primary" for="brfIn" style="cursor:pointer">' + T('파일 선택 · 구조화', 'Choose file · convert') + '</label>' +
+      (b ? '<button class="btn sm" data-act="brf-open" data-id="' + esc(s.id) + '">' + T('구조화 자료 열기', 'Open documents') + '</button>' +
+           '<button class="btn sm" data-act="brf-apply" data-id="' + esc(s.id) + '">' + T('체크리스트에 반영', 'Add to checklist') + '</button>' +
+           '<button class="btn sm ghost" data-act="brf-clear" data-id="' + esc(s.id) + '" style="color:var(--dim)">' + T('지우기', 'Clear') + '</button>' : '') +
+    '</div>' +
+    '<input type="file" id="brfIn" accept=".pdf,.xlsx,.xls,.csv,.txt,.md,.docx,.doc,image/*" multiple hidden />' +
+    '</div>';
+}
+function bindBriefInput() {
+  const el = document.getElementById('brfIn');
+  if (!el || el.dataset.bound) return;
+  el.dataset.bound = '1';
+  el.addEventListener('change', function () {
+    const files = Array.prototype.slice.call(el.files || []);
+    const card = el.closest('.brf-card');
+    const sid = (card && card.dataset.id) || UI.meetShow || (UI.offline && UI.offline.showId);
+    el.value = '';
+    if (sid && files.length) briefImport(getShow(sid), files);
+  });
+}
+function paintBriefBusy() {
+  const el = document.getElementById('brfBusy');
+  if (!el || !UI.brfBusy) return;
+  const b = UI.brfBusy;
+  el.textContent = T('읽는 중 · ' + (b.name || '') + (b.n > 1 ? ' (' + b.i + '/' + b.n + ')' : ''), 'Reading · ' + (b.name || '') + (b.n > 1 ? ' (' + b.i + '/' + b.n + ')' : ''));
+}
+async function briefAttachOriginal(s, file, kind) {
+  try {
+    if (!s || !file) return;
+    s.meeting.attachments = s.meeting.attachments || [];
+    if (s.meeting.attachments.length >= MAT_MAX) return;
+    const isPdf = kind === 'pdf' || /pdf/i.test(file.type || '');
+    if (!isPdf && !/^image\//.test(file.type || '')) return;
+    let blob = null, mime = '', thumb = '';
+    if (isPdf) {
+      if (file.size > 8 * 1024 * 1024) return;
+      blob = file; mime = 'application/pdf';
+    } else {
+      const shot = await compressShot(file);
+      blob = shot.blob; mime = 'image/jpeg'; thumb = shot.thumb;
+    }
+    const id = uid('att');
+    await idbPutFile('att_' + id, blob);
+    s.meeting.attachments.push({ id: id, label: T('회의 자료', 'Meeting material'), name: String(file.name || 'document').slice(0, 80), mime: mime, size: blob.size || 0, at: Date.now(), thumb: thumb });
+  } catch (e) {}
+}
+async function briefImport(s, files) {
+  if (!s || !files || !files.length) return;
+  UI.brfBusy = { id: s.id, name: String(files[0].name || ''), i: 0, n: files.length };
+  render();
+  const brief = briefOf(s) || briefEmpty();
+  const fails = [];
+  let okN = 0, chars = 0;
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    UI.brfBusy.i = i + 1;
+    UI.brfBusy.name = String(f.name || '');
+    paintBriefBusy();
+    try {
+      const r = await briefReadOne(f);
+      chars += String(r.text || '').length;
+      briefMerge(brief, briefNormalize(r.text, { name: f.name, kind: r.kind, size: r.size, pages: r.pages }, s));
+      okN++;
+      await briefAttachOriginal(s, f, r.kind);
+    } catch (e) {
+      fails.push(String(f.name || ''));
+    }
+  }
+  brief.at = Date.now();
+  briefUnresolved(brief);
+  s.brief = brief;
+  let added = 0;
+  try { added = applyBriefToChecklist(s, brief); } catch (e) {}
+  touch(s);
+  UI.brfBusy = null;
+  render();
+  const msg = okN
+    ? T('회의 자료 ' + okN + '건을 표준 규격으로 정리했습니다' + (added ? ' · 요청 ' + added + '건을 체크리스트에 넣었습니다' : '') + (fails.length ? ' · ' + fails.length + '건은 읽지 못했습니다' : ''),
+        'Converted ' + okN + ' file(s)' + (added ? ' · ' + added + ' request(s) added to the checklist' : '') + (fails.length ? ' · ' + fails.length + ' failed' : ''))
+    : T('파일을 읽지 못했습니다. 다른 형식으로 저장해 다시 시도해 주세요.', 'Could not read the file — save it in another format and try again.');
+  toast(msg + (okN && !chars ? T(' (글자가 없는 사진 자료라 원본만 붙였습니다)', ' (a photo with no text — attached the original only)') : ''));
+}
+function applyBriefToChecklist(s, b, opts) {
+  if (!s || !b) return 0;
+  let n = 0;
+  (b.requirements || []).forEach(function (r) {
+    const pid = BRF_PART_TO_SHOW[r.part] || 'stage';
+    const txt = String(r.text || '').trim().slice(0, 200);
+    if (!txt) return;
+    const p = s.parts[pid];
+    if (!p) return;
+    if (p.checks.some(function (c) { return c.text === txt; })) return;
+    p.checks.push({ id: uid('c'), text: txt, owner: '', done: false });
+    n++;
+  });
+  if (n && !(opts && opts.silent)) touch(s);
+  if (n) b.appliedAt = Date.now();
+  return n;
+}
+
+/* ── 구조화 자료 창 ───────────────────────────────────── */
+function brfOpts(cur) {
+  return BRF_PARTS.map(function (p) {
+    return '<option value="' + p.id + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(T(p.ko, p.en)) + '</option>';
+  }).join('');
+}
+function brfSheetHTML(s) {
+  const b = briefOf(s) || briefEmpty();
+  const m = b.meta || {};
+  const field = function (k, label) {
+    return '<label class="brf-f"><span>' + esc(label) + '</span><input class="brf-in" data-brf="meta.' + k + '" value="' + esc(m[k] || '') + '" /></label>';
+  };
+  let h = '<div class="grip"></div><h3>' + T('회의 자료 · 표준 규격', 'Meeting documents · standard form') + '</h3>' +
+    '<p class="sub">' + T('파일에서 읽은 내용을 칸별로 정리했습니다. 틀린 값은 그 자리에서 고치고, 빠진 줄은 추가합니다.', 'Everything read from the files, sorted into fields. Fix any value in place, or add a missing line.') + '</p>' +
+    '<div class="brf-sec"><div class="brf-h">' + T('기본 정보', 'Details') + '</div><div class="brf-grid">' +
+      field('title', T('공연명', 'Show')) + field('date', T('공연일', 'Date')) + field('time', T('시작', 'Start')) +
+      field('venue', T('공연장', 'Venue')) + field('hostTeam', T('외부팀', 'Team')) + field('contact', T('담당자 연락처', 'Contact')) +
+    '</div>' +
+    '<div class="row wrap-r" style="margin-top:7px">' +
+      '<button class="btn xs" data-act="brf-to-show" data-id="' + esc(s.id) + '">' + T('공연 정보에 반영', 'Apply to show details') + '</button>' +
+    '</div></div>';
+  /* 시간표 */
+  h += '<div class="brf-sec"><div class="brf-h">' + T('시간표', 'Timeline') + '<i>' + (b.timeline || []).length + '</i></div>';
+  h += (b.timeline || []).map(function (r, i) {
+    return '<div class="brf-row tl">' +
+      '<input class="brf-in t" data-brf="timeline.' + i + '.time" value="' + esc(r.time || '') + '" placeholder="14:00" />' +
+      '<input class="brf-in t" data-brf="timeline.' + i + '.end" value="' + esc(r.end || '') + '" placeholder="' + esc(T('끝', 'End')) + '" />' +
+      '<input class="brf-in g" data-brf="timeline.' + i + '.label" value="' + esc(r.label || '') + '" placeholder="' + esc(T('리허설 · 하우스 오픈 · 공연', 'Rehearsal · doors · show')) + '" />' +
+      '<select class="brf-in p" data-brf="timeline.' + i + '.part"><option value="">—</option>' + brfOpts(r.part || '') + '</select>' +
+      '<button class="brf-x" data-act="brf-del" data-v="timeline.' + i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button>' +
+    '</div>';
+  }).join('') || '<p class="note-line">' + T('시간표를 찾지 못했습니다. 아래 [줄 추가]로 직접 넣습니다.', 'No timeline found — add lines below.') + '</p>';
+  h += '<button class="btn xs" data-act="brf-add" data-v="timeline" data-id="' + esc(s.id) + '">＋ ' + T('줄 추가', 'Add line') + '</button></div>';
+  /* 파트별 요청 */
+  h += '<div class="brf-sec"><div class="brf-h">' + T('파트별 요청', 'Part requests') + '<i>' + (b.requirements || []).length + '</i></div>';
+  BRF_PARTS.forEach(function (p) {
+    const list = (b.requirements || []).map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return x.r.part === p.id; });
+    h += '<div class="brf-part"><b style="color:var(--' + (p.id === 'safety' ? 'warn' : (p.id === 'sound' ? 'sound' : (p.id === 'light' ? 'light' : (p.id === 'video' ? 'video' : (p.id === 'house' ? 'house' : 'stage'))))) + ')">' + esc(T(p.ko, p.en)) + '</b>' +
+      (list.map(function (x) {
+        return '<div class="brf-row"><input class="brf-in g" data-brf="requirements.' + x.i + '.text" value="' + esc(x.r.text || '') + '" />' +
+          '<button class="brf-x" data-act="brf-del" data-v="requirements.' + x.i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button></div>';
+      }).join('') || '<p class="note-line">' + T('없음', 'None') + '</p>') +
+      '<button class="btn xs" data-act="brf-add" data-v="requirements:' + p.id + '" data-id="' + esc(s.id) + '">＋ ' + T('추가', 'Add') + '</button></div>';
+  });
+  h += '</div>';
+  /* 스태프 */
+  h += '<div class="brf-sec"><div class="brf-h">' + T('스태프 · 출연진', 'Crew') + '<i>' + (b.crew || []).length + '</i></div>';
+  h += (b.crew || []).map(function (r, i) {
+    return '<div class="brf-row">' +
+      '<input class="brf-in t" data-brf="crew.' + i + '.role" value="' + esc(r.role || '') + '" placeholder="' + esc(T('직책', 'Role')) + '" />' +
+      '<input class="brf-in" data-brf="crew.' + i + '.name" value="' + esc(r.name || '') + '" placeholder="' + esc(T('이름', 'Name')) + '" />' +
+      '<input class="brf-in" data-brf="crew.' + i + '.contact" value="' + esc(r.contact || '') + '" placeholder="010-0000-0000" />' +
+      '<button class="brf-x" data-act="brf-del" data-v="crew.' + i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button></div>';
+  }).join('') || '<p class="note-line">' + T('명단을 찾지 못했습니다.', 'No crew list found.') + '</p>';
+  h += '<button class="btn xs" data-act="brf-add" data-v="crew" data-id="' + esc(s.id) + '">＋ ' + T('추가', 'Add') + '</button></div>';
+  /* 특이사항 */
+  h += '<div class="brf-sec"><div class="brf-h">' + T('특이사항 · 금지사항', 'Notes & restrictions') + '<i>' + (b.notes || []).length + '</i></div>';
+  h += (b.notes || []).map(function (r, i) {
+    return '<div class="brf-row"><input class="brf-in g" data-brf="notes.' + i + '.text" value="' + esc(r.text || '') + '" />' +
+      '<button class="brf-x" data-act="brf-del" data-v="notes.' + i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button></div>';
+  }).join('') || '<p class="note-line">' + T('없음', 'None') + '</p>';
+  h += '<button class="btn xs" data-act="brf-add" data-v="notes" data-id="' + esc(s.id) + '">＋ ' + T('추가', 'Add') + '</button></div>';
+  /* 남은 확인 */
+  if ((b.unresolved || []).length) {
+    h += '<div class="brf-sec"><div class="brf-h">' + T('확인 필요', 'To confirm') + '</div>' +
+      (b.unresolved || []).map(function (u) { return '<div class="ln">· ' + esc(u.reason) + '</div>'; }).join('') + '</div>';
+  }
+  if (b.raw) {
+    h += '<details class="brf-sec"><summary>' + T('원문 발췌', 'Source text') + '</summary><pre class="arch-txt">' + esc(b.raw.slice(0, 6000)) + '</pre></details>';
+  }
+  h += '<div class="brf-sec"><div class="brf-h">' + T('자료', 'Files') + '<i>' + (b.sources || []).length + '</i></div>' +
+    ((b.sources || []).map(function (x) {
+      return '<div class="ln">· ' + esc(x.name || '') + ' <span style="color:var(--dim)">' + esc([x.kind, Math.round((x.size || 0) / 1024) + 'KB', x.pages ? x.pages + 'p' : ''].filter(Boolean).join(' · ')) + '</span></div>';
+    }).join('') || '<p class="note-line">' + T('아직 가져온 파일이 없습니다.', 'No file imported yet.') + '</p>') + '</div>';
+  h += '<div class="row wrap-r" style="margin-top:10px">' +
+    '<button class="btn sm primary" data-act="brf-apply" data-id="' + esc(s.id) + '">' + T('체크리스트에 반영', 'Add to checklist') + '</button>' +
+    '<button class="btn sm" data-act="brf-json" data-id="' + esc(s.id) + '">⤓ JSON</button>' +
+    '<button class="btn sm ghost" data-act="close-sheet">' + T('닫기', 'Close') + '</button></div>';
+  return h;
+}
+function openBriefSheet(s) {
+  if (!s) return;
+  openSheet(brfSheetHTML(s));
+}
+function brfEdit(key, val) {
+  const s = curShow();
+  if (!s) return;
+  const b = s.brief;
+  if (!b) return;
+  const parts = String(key || '').split('.');
+  if (parts.length < 2) return;
+  const k = parts[0];
+  if (k === 'meta') {
+    b.meta[parts[1]] = String(val || '').slice(0, 120);
+  } else {
+    const i = Number(parts[1]);
+    const arr = b[k];
+    if (!arr || !arr[i]) return;
+    if (parts[2] === 'text' || parts[2] === 'label' || parts[2] === 'note') arr[i][parts[2]] = String(val || '').slice(0, 240);
+    else if (parts[2] === 'time' || parts[2] === 'end') arr[i][parts[2]] = String(val || '').trim().slice(0, 5);
+    else arr[i][parts[2]] = String(val || '').slice(0, 60);
+  }
+  b.at = Date.now();
+  touch(s);
+}
+function brfStruct(kind, arg) {
+  const s = curShow();
+  if (!s) return null;
+  s.brief = s.brief || briefEmpty();
+  const b = s.brief;
+  if (kind === 'add') {
+    const k = String(arg || '');
+    if (k === 'timeline') b.timeline.push({ time: '', end: '', label: '', part: '', note: '' });
+    else if (k === 'crew') b.crew.push({ role: '', name: '', contact: '' });
+    else if (k === 'notes') b.notes.push({ kind: 'note', text: '' });
+    else if (k.indexOf('requirements') === 0) b.requirements.push({ part: k.split(':')[1] || 'stage', text: '', src: '' });
+  } else if (kind === 'del') {
+    const p = String(arg || '').split('.');
+    const arr = b[p[0]];
+    if (arr && arr[Number(p[1])]) arr.splice(Number(p[1]), 1);
+  }
+  touch(s);
+  return s;
+}
+function briefReadHTML(b) {
+  if (!b || b.schema !== BRIEF_SCHEMA) return '';
+  const m = b.meta || {};
+  const c = brfCount(b);
+  let h = '<div class="sec-t" style="margin-top:12px"><h2>' + T('표준 규격 회의 자료', 'STANDARD BRIEF') + '</h2><span class="line"></span></div>';
+  const chips = [
+    m.title ? T('공연명 ', 'Show ') + m.title : '',
+    m.date ? T('일시 ', 'When ') + (fmtDate(m.date, true) || m.date) + (m.time ? ' ' + m.time : '') : '',
+    m.venue ? T('장소 ', 'Venue ') + m.venue : '',
+    m.hostTeam ? T('외부팀 ', 'Team ') + m.hostTeam : '',
+    m.contact ? T('담당 ', 'Contact ') + m.contact : ''
+  ].filter(Boolean);
+  h += '<div class="arch-part"><b>' + T('기본 정보', 'Details') + '</b>' +
+    (chips.length ? chips.map(function (x) { return '<div class="ln">· ' + esc(x) + '</div>'; }).join('') : '<div class="ln">' + T('없음', 'None') + '</div>') + '</div>';
+  if ((b.timeline || []).length) {
+    h += '<div class="arch-part"><b>' + T('시간표', 'Timeline') + '</b>' +
+      b.timeline.map(function (r) {
+        return '<div class="ln"><b style="font-family:var(--mono);font-size:11px;color:var(--cyan2)">' + esc((r.time || '—') + (r.end ? '–' + r.end : '')) + '</b> ' + esc(r.label || '') + (r.part ? ' <span style="color:var(--dim)">· ' + esc(brfPartLabel(r.part)) + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
+  if ((b.requirements || []).length) {
+    h += BRF_PARTS.map(function (p) {
+      const list = (b.requirements || []).filter(function (r) { return r.part === p.id; });
+      if (!list.length) return '';
+      return '<div class="arch-part"><b>' + esc(T(p.ko, p.en)) + '</b>' + list.map(function (r) { return '<div class="ln">· ' + esc(r.text || '') + '</div>'; }).join('') + '</div>';
+    }).join('');
+  }
+  if ((b.crew || []).length) {
+    h += '<div class="arch-part"><b>' + T('스태프 · 출연진', 'Crew') + '</b>' + b.crew.map(function (r) {
+      return '<div class="ln">· ' + esc([r.role, r.name, r.contact].filter(Boolean).join(' · ')) + '</div>';
+    }).join('') + '</div>';
+  }
+  if ((b.notes || []).length) {
+    h += '<div class="arch-part"><b>' + T('특이사항 · 금지사항', 'Notes & restrictions') + '</b>' +
+      b.notes.map(function (r) { return '<div class="ln">· ' + esc(r.text || '') + '</div>'; }).join('') + '</div>';
+  }
+  h += '<p class="note-line" style="margin-top:6px">' + T('출처 ', 'Source ') + esc((b.sources || []).map(function (x) { return x.name || ''; }).filter(Boolean).join(' · ')) + ' · ' +
+    T('시간표 ' + c.tl + ' · 요청 ' + c.rq + ' · 스태프 ' + c.cr, c.tl + ' slots · ' + c.rq + ' requests · ' + c.cr + ' crew') + '</p>';
+  return h;
+}
+
 /* ── 올릴 회의록 한 벌 (전사·요약 포함) ── */
 function showMinutesPayload(s, room) {
   const st = showStats(s);
@@ -4464,8 +5668,9 @@ async function shareArchive(s, opts) {
   const out = { ok: false, expires: 0, audio: false, files: 0, failed: [] };
   const j = await apiJSON('/api/meet-archive', {
     room: room, pin: pin, cid: meetCid(),
-    title: s.title || '', date: s.date || '', venue: s.venue || '',
-    minutes: showMinutesPayload(s, room)
+    title: s.title || '', date: s.date || '', end: s.end || '', venue: s.venue || '',
+    minutes: showMinutesPayload(s, room),
+    brief: briefOf(s) || null
   });
   if (!j || !j.ok) {
     UI.archState[room] = { state: 'error', message: (j && j.message) || T('올리지 못했습니다', 'Upload failed') };
@@ -4509,7 +5714,7 @@ async function shareArchive(s, opts) {
   if (opts.silent !== true) {
     toast(out.failed.length
       ? T('회의 자료를 공유했어요 · 일부 자료는 올리지 못했습니다', 'Shared — some files did not upload')
-      : T('회의 자료를 참석자에게 공유했어요 (30일)', 'Shared with attendees for 30 days'));
+      : T('회의 자료를 참석자에게 공유했어요 · 공연 종료 후 30일 보관', 'Shared with attendees · kept for 30 days after the show'));
   }
   return out;
 }
@@ -4528,13 +5733,13 @@ function archShareBoxHTML(s, room) {
   const st = (UI.archState || {})[room] || {};
   const busy = st.state === 'up';
   return '<div class="card flat" style="margin-top:10px">' +
-    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('참석자 공유 · 30일 보관', 'Attendee sharing · 30 days') + '</b><span class="grow"></span>' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('참석자 공유 · 공연 종료 후 30일', 'Attendee sharing · 30 days after the show') + '</b><span class="grow"></span>' +
       '<span class="badge ' + (a ? 'up' : 'mute') + '">' + (busy ? T('올리는 중', 'Uploading') : (a ? T('공유됨', 'Shared') : T('서버', 'Server'))) + '</span></div>' +
     archShareLine(s, room) +
     (a ? '<p class="note-line" style="margin-top:4px">' + T('방 코드 ' + esc(room) + ' + PIN 을 아는 참석자가 회의록·전사 원본·요약·오디오·현장 자료를 열람합니다.', 'Attendees with room ' + esc(room) + ' and the PIN can open the minutes, transcript, summary, audio and photos.') + '</p>' : '') +
     '<div class="row wrap-r" style="margin-top:8px">' +
       '<button class="btn sm primary" data-act="arch-open" data-v="' + esc(room) + '">' + T('자료 열람', 'Open materials') + '</button>' +
-      '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + (a ? T('다시 공유', 'Share again') : T('참석자에게 공유 (30일)', 'Share with attendees (30 days)')) + '</button>' +
+      '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + (a ? T('다시 공유', 'Share again') : T('참석자에게 공유', 'Share with attendees')) + '</button>' +
       '<button class="btn sm" data-act="arch-qr" data-v="' + esc(room) + '">QR</button>' +
       '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button>' +
     '</div></div>';
@@ -4564,17 +5769,17 @@ function archiveCard(s) {
       '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('다시 공유', 'Share again') + '</button>' +
       '<button class="btn sm" data-act="arch-qr" data-v="' + esc(room) + '">QR</button>' +
       '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button></div>';
-  else body = '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사 원본·오디오·현장 자료를 참석자가 30일 동안 볼 수 있게 올립니다.', 'When the meeting ends, the minutes, transcript, audio and photos go up for attendees to open for 30 days.') + '</p>' +
-    '<button class="btn sm primary" style="margin-top:8px" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('참석자에게 공유 (30일)', 'Share with attendees (30 days)') + '</button>';
-  return '<div class="card flat" id="archCard" data-id="' + esc(s.id) + '"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('참석자 공유 · 30일 보관', 'Attendee sharing · 30 days') + '</b><span class="grow"></span>' +
+  else body = '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사 원본·오디오·현장 자료를 올려, 공연이 끝난 뒤 30일 동안 참석자가 다시 열 수 있게 합니다.', 'When the meeting ends, the minutes, transcript, audio and photos go up so attendees can open them for 30 days after the show.') + '</p>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('참석자에게 공유', 'Share with attendees') + '</button>';
+  return '<div class="card flat" id="archCard" data-id="' + esc(s.id) + '"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('참석자 공유 · 공연 종료 후 30일', 'Attendee sharing · 30 days after the show') + '</b><span class="grow"></span>' +
     '<span class="badge ' + (a ? 'up' : 'mute') + '">' + (a ? T('공유됨', 'Shared') : T('서버', 'Server')) + '</span></div>' + body + '</div>';
 }
 function roomArchiveCard(room) {
   if (!room) return '';
   const a = archOf(room);
-  return '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('회의 자료 · 30일 보관', 'Meeting materials · 30 days') + '</b><span class="grow"></span>' +
+  return '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('회의 자료 · 공연 종료 후 30일', 'Meeting materials · 30 days after the show') + '</b><span class="grow"></span>' +
     (a ? '<span class="badge up">' + T('열람 가능', 'Available') + '</span>' : '<span class="badge mute">' + T('개최자 공유 후', 'After the host shares') + '</span>') + '</div>' +
-    '<p class="note-line" style="margin-top:5px">' + T('이 방의 회의록·전사 원본·요약·오디오·현장 자료를 방 코드와 PIN 으로 30일 동안 열람합니다.', 'Open this room’s minutes, transcript, summary, audio and photos for 30 days with the room code and PIN.') + '</p>' +
+    '<p class="note-line" style="margin-top:5px">' + T('이 방의 회의록·전사 원본·요약·오디오·현장 자료를 방 코드와 PIN 으로 열람합니다. 보관은 공연이 끝난 뒤 30일까지입니다.', 'Open this room’s minutes, transcript, summary, audio and photos with the room code and PIN — kept until 30 days after the show.') + '</p>' +
     (a ? '<p class="note-line" style="margin-top:3px">' + T('보관 기한 ' + archExpText(a.expires) + '까지 · ' + archDaysLeft(a.expires) + '일 남음', 'until ' + archExpText(a.expires) + ' · ' + archDaysLeft(a.expires) + ' days left') + (a.audio ? ' · ' + T('오디오 포함', 'audio included') : '') + (a.files ? ' · ' + T('현장 자료 ' + a.files + '장', a.files + ' photos') : '') + '</p>' : '') +
     '<button class="btn sm primary" style="margin-top:8px" data-act="arch-open" data-v="' + esc(room) + '">' + T('회의 자료 열람', 'Open materials') + '</button></div>';
 }
@@ -4602,7 +5807,7 @@ async function openArchiveSheet(room) {
   if (!room) return;
   const pin = roomPin(room);
   openSheet('<div class="grip"></div><h3>' + T('회의 자료', 'Meeting materials') + '</h3>' +
-    '<p class="sub">' + T('방 ', 'Room ') + esc(room) + ' · ' + T('30일 보관', '30-day share') + '</p>' +
+    '<p class="sub">' + T('방 ', 'Room ') + esc(room) + ' · ' + T('공연 종료 후 30일', '30 days after the show') + '</p>' +
     '<div id="archBody"><div class="mat-empty">' + T('불러오는 중…', 'Loading…') + '</div></div>' +
     '<button class="close" data-act="close-sheet" style="margin-top:10px">' + T('닫기', 'Close') + '</button>');
   try {
@@ -4619,7 +5824,7 @@ async function openArchiveSheet(room) {
         if (rc) rc.innerHTML = roomArchiveCard(room);
       }
       const msg = (j && j.code === 'no_archive') ? T('아직 올라온 회의 자료가 없습니다. 개최자가 회의를 마치면 여기에 나타납니다.', 'No materials yet — they appear once the host finishes the meeting.')
-        : (j && j.code === 'expired') ? T('보관 기한(30일)이 지나 삭제된 자료입니다.', 'These materials were deleted after their 30-day window.')
+        : (j && j.code === 'expired') ? T('보관 기한(공연 종료 후 30일)이 지나 삭제된 자료입니다.', 'These materials were deleted after their 30-day window from the show.')
         : (j && j.code === 'bad_pin') ? T('PIN 이 맞지 않습니다. 개최자에게 다시 확인해 주세요.', 'That PIN is not right — check with the host.')
         : (j && j.code === 'too_many') ? T('PIN 을 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.', 'Too many PIN tries — try again in 10 minutes.')
         : (j && j.message) ? String(j.message)
@@ -4651,6 +5856,7 @@ function archiveBody(j, room, pin) {
       (mt.attendees ? '<div class="ln">' + T('참석 ', 'With ') + esc(mt.attendees) + '</div>' : '') +
       (mt.memo ? '<div class="ln">' + esc(mt.memo) + '</div>' : '') + '</div>';
   }
+  if (j.brief) h += briefReadHTML(j.brief);
   h += '<div class="row wrap-r" style="gap:6px;margin-top:8px"><span class="badge ' + ((stt.open || 0) ? 'warn' : 'done') + '">' + T('확인 ', 'Checked ') + (stt.done || 0) + '/' + (stt.total || 0) + '</span>' +
     ((stt.open || 0) ? '<span class="badge warn">' + T('미확인 ', 'Open ') + stt.open + '</span>' : '') +
     ((stt.noOwner || 0) ? '<span class="badge warn">' + T('담당자 없음 ', 'No owner ') + stt.noOwner + '</span>' : '') + '</div>';
@@ -4704,7 +5910,7 @@ function recBadgeHTML(room) {
   const head = host ? T('이 기기에서 회의 녹음 중', 'Recording on this device') : T('개최자가 회의 녹음 중', 'The host is recording this meeting');
   const sub = RECB.paused
     ? T('일시정지 · 이어서 녹음하면 다시 표시됩니다', 'Paused · it shows again when recording resumes')
-    : T('종료 후 30일간 참석자가 열람', 'Attendees can open it for 30 days after');
+    : T('공연 종료 후 30일간 참석자가 열람', 'attendees can open it for 30 days after the show');
   return '<span class="rec-badge ' + (RECB.paused ? 'pause' : '') + '" role="status" aria-live="polite"><i></i><b>' + esc(head) + '</b><span>· ' + esc(sub) + '</span></span>';
 }
 function recBadgePaint() {
@@ -5215,7 +6421,7 @@ function openQrSheet(roomArg) {
     '<div class="qr-wrap"><canvas id="qrCv" role="img" aria-label="' + esc(T('회의실 초대 QR', 'Room invite QR')) + '"></canvas></div>' +
     '<div class="qr-code">' + esc(room) + (pin ? ' · PIN ' + esc(pin) : '') + '</div>' +
     '<p class="note-line" style="word-break:break-all">' + esc(url) + '</p>' +
-    '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사·오디오·현장 자료가 참석자에게 30일간 공유됩니다. [내보내기]로 텍스트·JSON을 따로 받을 수도 있습니다.', 'When the meeting ends the minutes, transcript, audio and photos are shared with attendees for 30 days; [Export] still gives you text or JSON.') + '</p>' +
+    '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사·오디오·현장 자료가 참석자에게 공유되어 공연이 끝난 뒤 30일 동안 열람할 수 있습니다. [내보내기]로 텍스트·JSON을 따로 받을 수도 있습니다.', 'When the meeting ends the minutes, transcript, audio and photos are shared with attendees for 30 days after the show; [Export] still gives you text or JSON.') + '</p>' +
     '<div class="row" style="margin-top:10px">' +
       '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button>' +
       '<button class="btn sm primary" data-act="meet-share" data-v="' + esc(room) + '">' + T('공유', 'Share') + '</button>' +
@@ -5573,6 +6779,16 @@ function editBasicsSheet(id) {
    동작 처리
    ═══════════════════════════════════════════════════════════════ */
 let deferredPrompt = null;
+
+function brfInputEvent(ev) {
+  const el = ev.target;
+  if (!el || !el.getAttribute) return;
+  const key = el.getAttribute('data-brf');
+  if (!key) return;
+  brfEdit(key, el.value);
+}
+document.addEventListener('input', brfInputEvent);
+document.addEventListener('change', brfInputEvent);
 
 document.addEventListener('click', function (ev) {
   const el = ev.target.closest('[data-act]');
@@ -6023,6 +7239,56 @@ document.addEventListener('click', function (ev) {
         if (blob) downloadBlob(a4.name || 'material', blob);
         else toast(T('이 기기에 원본이 없습니다', 'No original on this device'));
       });
+      return;
+    }
+    case 'brf-open': openBriefSheet(getShow(el.dataset.id)); return;
+    case 'brf-apply': {
+      const sb = getShow(el.dataset.id);
+      const bb = briefOf(sb);
+      if (!sb || !bb) { toast(T('먼저 회의 자료를 가져와 주세요', 'Import a document first')); return; }
+      const n = applyBriefToChecklist(sb, bb);
+      render();
+      toast(n ? T('요청 ' + n + '건을 파트 크로스체크에 넣었습니다', n + ' request(s) added to the part checks')
+             : T('이미 모두 체크리스트에 들어 있습니다', 'Everything is already in the checklist'));
+      return;
+    }
+    case 'brf-clear': {
+      const sc = getShow(el.dataset.id);
+      if (!sc || !sc.brief) return;
+      if (!confirm(T('가져온 구조화 자료를 지울까요? 현장 자료 사진과 원본 첨부는 그대로 남습니다.', 'Clear the imported brief? Attached originals and photos stay.'))) return;
+      delete sc.brief;
+      touch(sc); render();
+      toast(T('구조화 자료를 지웠습니다', 'Brief cleared'));
+      return;
+    }
+    case 'brf-add': {
+      const sa3 = brfStruct('add', el.dataset.v);
+      if (sa3) { openBriefSheet(sa3); }
+      return;
+    }
+    case 'brf-del': {
+      const sa4 = brfStruct('del', el.dataset.v);
+      if (sa4) openBriefSheet(sa4);
+      return;
+    }
+    case 'brf-to-show': {
+      const sf = getShow(el.dataset.id);
+      const bf = briefOf(sf);
+      if (!sf || !bf) return;
+      let n = 0;
+      if (bf.meta.title && !sf.title) { sf.title = bf.meta.title.slice(0, 120); n++; }
+      if (bf.meta.date && /^\d{4}-\d{2}-\d{2}$/.test(bf.meta.date) && !sf.date) { sf.date = bf.meta.date; n++; }
+      if (bf.meta.time && !sf.time) { sf.time = bf.meta.time; n++; }
+      if (bf.meta.venue && !sf.venue) { sf.venue = bf.meta.venue.slice(0, 80); n++; }
+      if (n) { touch(sf); closeSheet(); render(); toast(T('비어 있던 공연 정보 ' + n + '칸을 채웠습니다', 'Filled ' + n + ' empty show field(s)')); }
+      else toast(T('채울 빈 칸이 없습니다. 공연 정보에서 직접 고칩니다.', 'No empty fields — edit the show details directly.'));
+      return;
+    }
+    case 'brf-json': {
+      const sj = getShow(el.dataset.id);
+      const bj = briefOf(sj);
+      if (!bj) return;
+      download(safeName(sj) + '_' + yymmdd() + '_W_Stage_Meet_brief_v1.json', JSON.stringify(bj, null, 2), 'application/json');
       return;
     }
     case 'arch-share': {
