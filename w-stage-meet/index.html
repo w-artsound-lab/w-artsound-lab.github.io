@@ -542,7 +542,37 @@ details.fold .fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
   background:linear-gradient(135deg,var(--gold),var(--gold2));color:#231603}
 .msheet .foot{display:flex;gap:8px;margin-top:6px}
 .msheet .foot .btn{min-height:44px;font-size:13px}
+/* 이 앱에 대해서 (About) */
+.ab-hero{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.ab-hero img{width:54px;height:54px;border-radius:15px;flex:none;border:1px solid var(--line)}
+.ab-hero .nm{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.ab-hero .ds{font-size:11.3px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:3px;word-break:keep-all}
+.ab-ver{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.ab-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;font-size:10.8px;font-weight:800;
+  font-family:var(--mono);background:rgba(19,198,214,.13);border:1px solid rgba(19,198,214,.34);color:var(--cyan2)}
+.ab-chip b{color:var(--text)}
+.ab-chip.gold{background:rgba(241,184,70,.13);border-color:rgba(241,184,70,.36);color:var(--gold2)}
+[data-theme="light"] .ab-chip{background:rgba(11,124,150,.08);border-color:rgba(11,124,150,.26);color:#0B7C96}
+[data-theme="light"] .ab-chip.gold{background:rgba(166,112,10,.08);border-color:rgba(166,112,10,.26);color:#A6700A}
+.ab-sec{margin-top:10px;padding:12px 13px 11px;border-radius:13px;background:var(--panel2);border:1px solid var(--line2)}
+.ab-lb{font-size:9.6px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,184,70,.86);margin-bottom:8px}
+[data-theme="light"] .ab-lb{color:#A6700A}
+.ab-li{display:flex;gap:8px;font-size:12px;line-height:1.65;color:var(--text);margin-bottom:6px;word-break:keep-all}
+.ab-li:last-child{margin-bottom:0}
+.ab-li i{flex:none;width:4px;height:4px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));margin-top:8px}
+.ab-co{margin-top:10px;padding:12px 13px;border-radius:13px;background:rgba(241,184,70,.07);border:1px solid rgba(241,184,70,.24)}
+.ab-co .cn{font-size:14px;font-weight:900;letter-spacing:-.01em}
+.ab-co .cs{font-family:var(--mono);font-size:10.8px;font-weight:800;color:var(--gold2);margin:4px 0 6px;letter-spacing:.05em}
+[data-theme="light"] .ab-co .cs{color:#A6700A}
+.ab-co .cd{font-size:11.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
+.ab-hub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:9px 11px;border-radius:10px;
+  background:rgba(19,198,214,.1);border:1px solid rgba(19,198,214,.3);text-decoration:none;color:var(--cyan2);
+  font-size:11px;font-weight:800;font-family:var(--mono)}
+[data-theme="light"] .ab-hub{background:rgba(11,124,150,.07);color:#0B7C96;border-color:rgba(11,124,150,.24)}
+.ab-cp{margin-top:12px;text-align:center;font-size:10.4px;color:var(--dim);letter-spacing:.02em}
 footer{margin-top:auto;padding:22px 14px 10px;text-align:center}
+footer .flink{border:0;background:none;padding:0;margin-left:2px;font:inherit;color:var(--dim);text-decoration:underline;cursor:pointer}
+footer .flink:hover{color:var(--cyan2)}
 footer .mk{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:rgba(241,184,70,.6);text-transform:uppercase}
 footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 /* 라이트 테마 대비 보정 */
@@ -1565,6 +1595,7 @@ function openMenuSheet() {
       '<button class="btn" data-act="profile" style="justify-content:flex-start;text-align:left"> ' +
         T('내 직책 · 이름', 'My role & name') + (chip ? ' · ' + esc(chip) : '') + '</button>' +
       '<a class="btn" href="guide.html" style="text-decoration:none;justify-content:flex-start"> ' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</a>' +
+      '<button class="btn" data-act="about" style="justify-content:flex-start"> ' + T('이 앱에 대해서', 'About this app') + '</button>' +
       '<button class="btn" data-act="go" data-v="#/settings" style="justify-content:flex-start"> ' + T('설정 · 백업', 'Settings · backup') + '</button>' +
       '<button class="btn" data-act="install" style="justify-content:flex-start"> ' + T('앱 설치', 'Install app') + '</button>' +
       '<a class="btn" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start"> W Sound Plot — ' + T('사운드 디자인', 'Sound design') + '</a>' +
@@ -1572,6 +1603,44 @@ function openMenuSheet() {
     '</div>' +
     '<button class="close" data-act="close-sheet" style="margin-top:12px">' + T('닫기', 'Close') + '</button>');
 }
+/* ── 이 앱에 대해서 (About)
+   아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
+const ABOUT_VER = { ver: '2.9', build: 'wsm-v29', date: '2026-12-09' };
+function openAboutSheet() {
+  const ko = document.documentElement.lang !== 'en';
+  const upd = ko ? [
+    '회의 중에 테마·언어를 바꾸거나 체크리스트를 눌러도 영상이 다시 접속되지 않고 참가자가 중복되지 않습니다 (v26 영상 iframe 영속화).',
+    '영상 회의와 음성 회의를 골라 시작하고, 미니 영상 창은 [✕]로 닫으면 보던 화면에 그대로 머뭅니다 (v27·v28).',
+    '공연 일정 → 스태프 회의 → 5파트 크로스체크 → 원격 회의 → 아카이브, 회의 결과는 W Sound Plot으로 바로 전송.'
+  ] : [
+    'Changing theme, language or checklist during a meeting no longer reloads the video or duplicates participants (v26 iframe persistence).',
+    'Start with video or audio only; closing the mini video window with [✕] keeps you on the screen you were on (v27, v28).',
+    'Venue schedule → staff meeting → 5-part cross-check → remote meeting → archive, with results sent straight to W Sound Plot.'
+  ];
+  openModal(
+    '<h3>' + T('이 앱에 대해서', 'About this app') + '</h3>' +
+    '<div class="ab-hero"><img src="icon-192.png" alt="" width="54" height="54" />' +
+      '<div><div class="nm">W Stage Meet</div>' +
+      '<div class="ds">' + T('공연 일정 → 스태프 회의 → 크로스체크 → 원격 회의 → 아카이브', 'Show schedule → staff meeting → cross-check → remote meeting → archive') + '</div></div></div>' +
+    '<div class="ab-ver">' +
+      '<span class="ab-chip gold">' + T('버전', 'Version') + ' <b>v' + ABOUT_VER.ver + '</b></span>' +
+      '<span class="ab-chip">' + T('최종 업데이트', 'Last updated') + ' <b>' + ABOUT_VER.date + '</b></span>' +
+      '<span class="ab-chip">' + T('빌드', 'Build') + ' <b>' + ABOUT_VER.build + '</b></span>' +
+    '</div>' +
+    '<div class="ab-sec"><div class="ab-lb">' + T('마지막 업데이트', 'What changed') + '</div>' +
+      upd.map(function (x) { return '<div class="ab-li"><i></i><span>' + esc(x) + '</span></div>'; }).join('') +
+    '</div>' +
+    '<div class="ab-co"><div class="ab-lb" style="margin-bottom:6px">' + T('제작사', 'Made by') + '</div>' +
+      '<div class="cn">W ArtSound Lab</div><div class="cs">You &amp; You = W</div>' +
+      '<div class="cd">' + T('공연을 만드는 사람들을 위한 도구를 만듭니다.', 'Tools for the people who make live shows happen.') + '</div>' +
+      '<a class="ab-hub" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">' +
+        '<span>' + T('공식 허브', 'Official hub') + ' · w-artsound-lab.github.io</span><span aria-hidden="true">' + T('열기 →', 'Open →') + '</span></a>' +
+    '</div>' +
+    '<div class="ab-cp">© W ArtSound Lab</div>' +
+    '<div class="foot"><button class="btn primary" data-act="close-modal" style="flex:1">' + T('확인', 'Got it') + '</button></div>'
+  );
+}
+
 function openProfileSheet(opts) {
   opts = opts || {};
   const p = myProfile();
@@ -1797,7 +1866,7 @@ function viewHome() {
       howRow('3', T('크로스체크 → 아카이브', 'Crosscheck → archive'), T('미확인·담당자 없는 항목을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See unchecked and unassigned items in one place, then archive finished shows.')) +
     '</div>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
 }
 /* ── 다가오는 스태프 회의 (회의 일시 임박순) ── */
 function meetAt(s) { const w = parseMeetWhen(s); return w ? w.at.getTime() : 0; }
@@ -1901,7 +1970,7 @@ function viewShows() {
     '<div class="venues">' + chips.map(c => '<button class="chip ' + (UI.filter === c[0] ? 'on' : '') + '" data-act="filter" data-v="' + c[0] + '">' + c[1] + ' <span class="n">' + c[2] + '</span></button>').join('') + '</div>' +
     (list.length ? list.map(showCard).join('') : '<div class="empty"><b>' + T('해당하는 공연이 없어요', 'Nothing here') + '</b>' + T('일정에서 가져오거나 새 공연을 만들어 보세요.', 'Import from a calendar or create a show.') + '</div>') +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
 }
 </script>
 <script>
@@ -1989,7 +2058,7 @@ function viewShow(id, tab) {
       '<span style="font-family:var(--mono);font-size:10px;color:var(--dim)">' + T('수정 ', 'edited ') + new Date(s.updatedAt || Date.now()).toLocaleDateString('ko-KR') + '</span>' +
     '</div>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
 }
 
 /* ── 통합 뷰 ─────────────────────────── */
@@ -2420,7 +2489,7 @@ function viewImport() {
   (picked ? '<div style="position:sticky;bottom:0;z-index:20;padding:10px 14px calc(12px + var(--safe-b));' +
     'background:linear-gradient(180deg,transparent,rgba(5,10,23,.94) 30%)">' +
     '<button class="btn primary" data-act="imp-add">' + T('선택한 공연 ', 'Add ') + picked + T('개 추가', ' shows') + '</button></div>' : '') +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
 }
 
 /* ── 공연장 이름으로 ─────────────────────────── */
@@ -3024,7 +3093,7 @@ function viewMeet(showId) {
         recCard(UI.meetShow || '') +
         selfTestCard()) +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -3961,7 +4030,7 @@ function viewSettings() {
     '</div>' +
     '<p class="note-line" style="text-align:center;margin-top:6px">W Stage Meet v1.1 · W ArtSound Lab</p>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
 }
 function allBackup() {
   return JSON.stringify({ v: 1, app: 'w-stage-meet', exportedAt: new Date().toISOString(), shows: S.shows, venues: S.venues }, null, 2);
@@ -4046,6 +4115,7 @@ document.addEventListener('click', function (ev) {
       return;
     }
     case 'install': installApp(); return;
+    case 'about': openAboutSheet(); return;
     case 'imp-venue': UI.impMode = 'venue'; if (location.hash === '#/import') render(); else go('#/import'); return;
     case 'imp-show': UI.impMode = 'show'; if (location.hash === '#/import') render(); else go('#/import'); return;
     case 'menu': openMenuSheet(); return;
