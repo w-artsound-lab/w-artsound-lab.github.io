@@ -496,7 +496,7 @@ function venueSearch(q) {
      · 공연명 — 2자 이상이면 /api/show-suggest (KOPIS 공연 DB)
    입력칸: data-wac="venue|show" · 다 고른 뒤 할 일: data-wac-use
    ═══════════════════════════════════════════════════════ */
-const WAC = { pop: null, inp: null, kind: '', items: [], local: [], seq: 0, timer: 0, hov: -1 };
+const WAC = { pop: null, inp: null, kind: '', items: [], local: [], seq: 0, timer: 0, hov: -1, mute: 0 };
 
 function wacRecent() {
   try {
@@ -628,9 +628,22 @@ function wacTake(i) {
   if (!it) return;
   const inp = WAC.inp, kind = WAC.kind;
   const use = (inp && inp.getAttribute('data-wac-use')) || '';
+  /* 고른 뒤 화면이 다시 그려지며 입력칸이 포커스를 받아도 바로 다시 열리지 않게 */
+  WAC.mute = Date.now() + 900;
   wacClose();
   if (kind === 'venue') wacUseVenue(it, use);
   else wacUseShow(it, use);
+}
+/* 공연장 자료에서 공연장을 바꿈 — 카드를 세우고 제원 조회로 이어진다.
+   다른 공연장으로 바꿨으면 앞 공연장에서 채운 제원은 버린다. */
+function venuePickApply(pick) {
+  const prev = V.venuePick && V.venuePick.name;
+  V.venuePick = pick;
+  if (prev && normName(prev) !== normName(pick.name)) V.venueSpec = {};
+  V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null;
+  if (location.hash.indexOf('?') > 0) location.hash = '#/venue';
+  render();
+  vSpecAuto();
 }
 function wacUseVenue(it, use) {
   const name = it.name || '';
@@ -638,10 +651,7 @@ function wacUseVenue(it, use) {
   wacPushRecent(name);
   /* 공연장 자료 — 고르면 바로 제원 조회로 이어진다 */
   if (use === 'venue-zero') {
-    V.venuePick = pick;
-    V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null;
-    render();
-    vSpecAuto();
+    venuePickApply(pick);
     return;
   }
   /* 새 공연 창 — 입력칸만 채운다 */
@@ -748,6 +758,7 @@ function wacBind() {
   });
   document.addEventListener('focusin', ev => {
     const t = ev.target;
+    if (Date.now() < WAC.mute) return;
     if (t && t.getAttribute && t.getAttribute('data-wac') && !wacIsOpen()) wacQueue(t);
   });
   document.addEventListener('pointerdown', ev => {
@@ -1195,10 +1206,14 @@ document.addEventListener('click', ev => {
   if (act === 'install') { installApp(); return; }
   if (act === 'open-json') { closeSheet(); pickJson(); return; }
   if (act === 'export-json') { closeSheet(); exportProject(); return; }
-  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { V.venuePick = it; V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null; wacPushRecent(it.name); render(); vSpecAuto(); } return; }
+  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { wacPushRecent(it.name); venuePickApply(it); } return; }
   if (act === 'vopen') {
-    const nm = (P() && P().venue.name) || '';
-    location.hash = '#/venue' + (nm ? '?q=' + encodeURIComponent(nm) : '');
+    const p = P();
+    const nm = (p && p.venue.name) || '';
+    if (nm && (!V.venuePick || normName(V.venuePick.name) !== normName(nm))) {
+      V.venuePick = { name: nm, city: (p.venue.region || ''), url: '', source: (p.kopis && p.kopis.id) ? 'kopis' : 'search' };
+    }
+    location.hash = '#/venue';
     return;
   }
   if (act === 'vspec') { vSpecAuto(true); return; }
