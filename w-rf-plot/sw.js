@@ -3,6 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v24: 언어 드롭다운(KOR ▾) — 한국어·English·中文·日本語 4개 언어 (앱·설명서)
    v21: 설명서 — Pro 버전 괄호 표기를 PRO/BASIC 풍선 배지로 교체 (기능 카드·이용 조건·절 제목·안내 문장)
    v20: 연동 배지 라벨에서 '연동' 단어 제거 — 앱 이름만 표기 (W Sound Plot 연동 → W Sound Plot)
    v19: W Sound Plot 연동 바의 ON AIR 펄스 도트를 빨간색(#FF3B30)으로 — 테두리·라벨 그라데이션은 그대로
@@ -26,10 +27,10 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v23';
+const CACHE_VERSION = 'wrf-v24';
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './app.js?v=14', './guide.html',
+  './', './index.html', './app.js?v=15', './guide.html',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
   './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'

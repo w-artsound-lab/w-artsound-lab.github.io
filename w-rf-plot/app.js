@@ -152,13 +152,154 @@
       syncNoticeClose: 'Dismiss change notice', syncNoticeSame: 'In step with W Sound Plot.',
       syncSource: 'W Sound Plot', gearNone: 'No gear',
       connSp: 'Show linked', fmtIn: 'IN', fmtOut: 'OUT'
+    },
+    zh: {
+      subtitle: '无线 RF 统一监控 · by W ArtSound Lab',
+      guide: '说明书', h1: '无线 RF 统一监控',
+      tabMonitor: '监控', tabCoord: '协调 · 分配表',
+      fAll: '全部', fWarn: '仅警告', brand: '品牌', allBrand: '全部',
+      viewCards: '卡片', viewStrip: '条形',
+      bridgeOff: '桥接未连接', bridgeOn: '桥接已连接',
+      connDemo: '演示信号', connLive: '桥接已连接', connOff: '连接断开',
+      emptyWarn: '没有需要显示的警告通道。',
+      subMap: '频率地图', subSheet: '分配表',
+      mapTitle: '频率地图 · 470–698 MHz',
+      lgDtv: '广播频道(避让)', lgCh: '我们的通道', lgConflict: '冲突',
+      dtvList: '需避让的广播频道', dtvAdd: '添加频道', dtvPreset: '示例列表', dtvClear: '全部清除',
+      dtvNone: '未指定广播频道。', dtvUnit: 'ch', noConflict: '没有与广播频道重叠的通道。', conflictTitle: '与广播频道重叠的通道',
+      dtvNote: '广播频道的使用因地区和时期而异。本列表仅供参考，最终判断以现场扫描和负责人确认为准。',
+      imdTitle: '3 次 · 5 次互调检查',
+      imdNote: '计算只是起点。实际干扰取决于接收机选择性、发射功率和天线位置，最终确认以厂商组/频道和现场走场测试为准。',
+      imdNone: '间距 1 MHz 内没有互调产物。',
+      imdDanger: '危险', imdWarn: '注意', imdSafe: '宽裕',
+      third: '3次', fifth: '5次', checkedCh: '检查通道',
+      sheetTitle: '演出 RF 分配表', showName: '演出名称', showDate: '日期', showVenue: '场地',
+      colName: '通道', colFreq: '频率', colGroup: '组/频道', colModel: '接收机', colMemo: '备注',
+      addRow: '添加通道', seedRow: '从监控填充', csvOut: '导出 CSV', jsonOut: '导出 JSON',
+      importBtn: '导入', sheetNote: 'JSON 遵循与 W Sound Plot 输入表相同的演出数据格式(w_artsound_project)。',
+      emptySheet: '没有已分配的通道。',
+      stOffline: '无响应', stStale: '延迟', stNoBatt: '无电池信息', stManual: '手动输入', manualTag: '手动',
+      warnBattDanger: '更换电池', warnBattWarn: '电池注意', warnRfDanger: 'RF 警告',
+      warnRfWarn: 'RF 弱', warnImb: '天线偏差', warnQual: '质量低', warnInterf: '检测到干扰', warnDrop: '疑似掉频',
+      menuTitle: '菜单', menuBridge: '桥接连接', menuDemo: '演示信号', menuDemoSub: '无需桥接即可测试画面',
+      menuInstall: '安装应用', menuGuide: '使用说明书', menuReset: '重置数据', menuAbout: '关于应用',
+      close: '关闭', version: '版本', updated: '最后更新',
+      bridgeTitle: '连接 W RF Bridge',
+      bridgeWs: 'WebSocket 地址', bridgeHttp: 'HTTP 地址（可选）',
+      bridgeTest: '测试连接', bridgeSave: '保存',
+      bridgeHint: '即使不填地址，也可以用演示信号测试画面。没有桥接也能进行监控。',
+      bridgeTesting: '正在确认连接', bridgeOk: '已连接到桥接。', bridgeFail: '无法连接。请检查地址和桥接电源。',
+      bridgeNoUrl: '请输入 WebSocket 地址。',
+      installTitle: '添加到主屏幕',
+      installIos: '在 Safari 中按下分享按钮，然后选择[添加到主屏幕]。',
+      installAndroid: '在浏览器菜单中选择[安装应用]或[添加到主屏幕]。',
+      installDone: '已经在以应用方式运行。',
+      detailTitle: '通道详情', dFreq: '频率', dBatt: '电池', dRf: 'RF', dTrend: 'RF 趋势 · 最近 60 秒',
+      dDevice: '接收机', dProto: '连接', dQuality: '质量', dAntenna: '天线', dLast: '最后接收',
+      dRole: '角色', dGroup: '组/频道', dWarnings: '警告', dManual: '这是手动输入通道。数值不从桥接读取。',
+      toSheet: '添加到分配表', added: '已添加到分配表。', none: '无', unknown: '未知',
+      sheetFormTitle: '分配通道', fName: '通道名', fRole: '角色', fFreq: '频率 (MHz)',
+      fGroup: '组', fCh: '频道', fModel: '接收机', fNotes: '备注',
+      save: '保存', del: '删除', cancel: '取消',
+      dtvAddTitle: '添加广播频道', dtvAddHint: '韩国 UHF 14–51 频道 (470–698 MHz)', add: '添加',
+      toastSaved: '已保存。', toastDeleted: '已删除。', toastAdded: '已添加。',
+      toastImported: '已导入。', toastExport: '文件已导出。', toastReset: '已重置。',
+      importFail: '无法读取文件。请检查格式。',
+      toastDemoOn: '已开启演示信号。', toastDemoOff: '已关闭演示信号。',
+      demoBadge: '演示', sample: '显示示例', shure: 'Shure', sennheiser: 'Sennheiser',
+      stState: '状态', ok: '正常', warnS: '注意', dangerS: '警告',
+      battLeft: '剩余', rfShort: 'RF', battShort: 'BT',
+      syncLabel: 'W Sound Plot', syncCh: '无线 {n}ch', syncNone: '无无线通道',
+      syncNoName: '未命名演出', syncRefresh: '从 W Sound Plot 重新拉取',
+      syncToast: '已从 W Sound Plot 拉取演出通道。', syncToastNone: 'W Sound Plot 中没有进行中的演出。',
+      syncNoticeTitle: '已反映 W Sound Plot 的变更。',
+      syncNoticeAdd: '+{n} 添加', syncNoticeChg: '{n} 修改', syncNoticeDel: '{n} 删除',
+      syncNoticeClose: '关闭变更提示', syncNoticeSame: '与 W Sound Plot 状态一致。',
+      syncSource: 'W Sound Plot', gearNone: '未指定设备',
+      connSp: '演出联动', fmtIn: 'IN', fmtOut: 'OUT'
+    },
+    ja: {
+      subtitle: 'ワイヤレス RF 統合モニタリング · by W ArtSound Lab',
+      guide: '説明書', h1: 'ワイヤレス RF 統合モニタリング',
+      tabMonitor: 'モニター', tabCoord: 'コーディネーション · シート',
+      fAll: 'すべて', fWarn: '警告のみ', brand: 'ブランド', allBrand: 'すべて',
+      viewCards: 'カード', viewStrip: 'ストリップ',
+      bridgeOff: 'ブリッジ未接続', bridgeOn: 'ブリッジ接続',
+      connDemo: 'デモ信号', connLive: 'ブリッジ接続', connOff: '接続なし',
+      emptyWarn: '表示する警告チャンネルはありません。',
+      subMap: '周波数マップ', subSheet: 'シート',
+      mapTitle: '周波数マップ · 470–698 MHz',
+      lgDtv: '放送チャンネル(回避)', lgCh: '私たちのチャンネル', lgConflict: '衝突',
+      dtvList: '回避する放送チャンネル', dtvAdd: 'チャンネル追加', dtvPreset: '例のリスト', dtvClear: 'すべて消去',
+      dtvNone: '指定された放送チャンネルはありません。', dtvUnit: 'ch', noConflict: '放送チャンネルと重なるチャンネルはありません。', conflictTitle: '放送チャンネルと重なるチャンネル',
+      dtvNote: '放送チャンネルの使用は地域や時期によって変わります。このリストは参考値で、最終判断は現場のスキャンと担当者の確認によります。',
+      imdTitle: '3次 · 5次 混変調チェック',
+      imdNote: '計算は出発点です。実際の干渉は受信機の選択度・送信出力・アンテナ位置によって変わるため、最終確認はメーカーのグループ/チャンネルと現場のワークテストで行います。',
+      imdNone: '間隔 1 MHz 以内に混変調生成物はありません。',
+      imdDanger: '危険', imdWarn: '注意', imdSafe: '余裕',
+      third: '3次', fifth: '5次', checkedCh: 'チェックチャンネル',
+      sheetTitle: '公演ごとの RF シート', showName: '公演名', showDate: '日付', showVenue: '会場',
+      colName: 'チャンネル', colFreq: '周波数', colGroup: 'グループ/CH', colModel: '受信機', colMemo: 'メモ',
+      addRow: 'チャンネル追加', seedRow: 'モニターから入力', csvOut: 'CSV 書き出し', jsonOut: 'JSON 書き出し',
+      importBtn: '読み込み', sheetNote: 'JSON は W Sound Plot のインプットシートと同じ公演データ形式(w_artsound_project)に従います。',
+      emptySheet: '割り当てられたチャンネルはありません。',
+      stOffline: '応答なし', stStale: '遅延', stNoBatt: '電池情報なし', stManual: '手動入力', manualTag: '手動',
+      warnBattDanger: '電池交換', warnBattWarn: '電池注意', warnRfDanger: 'RF 警告',
+      warnRfWarn: 'RF 弱い', warnImb: 'アンテナ偏差', warnQual: '品質低下', warnInterf: '干渉を検出', warnDrop: 'ドロップアウト疑い',
+      menuTitle: 'メニュー', menuBridge: 'ブリッジ接続', menuDemo: 'デモ信号', menuDemoSub: 'ブリッジなしで画面を試す',
+      menuInstall: 'アプリを入れる', menuGuide: '使用説明書', menuReset: 'データ初期化', menuAbout: 'アプリ情報',
+      close: '閉じる', version: 'バージョン', updated: '最終更新',
+      bridgeTitle: 'W RF Bridge に接続',
+      bridgeWs: 'WebSocket アドレス', bridgeHttp: 'HTTP アドレス（任意）',
+      bridgeTest: '接続テスト', bridgeSave: '保存',
+      bridgeHint: 'アドレスを入れなくてもデモ信号で画面を試せます。モニタリングはブリッジがなくても動作します。',
+      bridgeTesting: '接続を確認中', bridgeOk: 'ブリッジに接続しました。', bridgeFail: '接続できません。アドレスとブリッジの電源を確認してください。',
+      bridgeNoUrl: 'WebSocket アドレスを入力してください。',
+      installTitle: 'ホーム画面に追加',
+      installIos: 'Safari で共有ボタンを押し、[ホーム画面に追加] を選びます。',
+      installAndroid: 'ブラウザのメニューから [アプリを入れる] または [ホーム画面に追加] を選びます。',
+      installDone: 'すでにアプリとして実行中です。',
+      detailTitle: 'チャンネル詳細', dFreq: '周波数', dBatt: '電池', dRf: 'RF', dTrend: 'RF 推移 · 直近60秒',
+      dDevice: '受信機', dProto: '接続', dQuality: '品質', dAntenna: 'アンテナ', dLast: '最終受信',
+      dRole: '役割', dGroup: 'グループ/CH', dWarnings: '警告', dManual: '手動入力のチャンネルです。値はブリッジから読み取りません。',
+      toSheet: 'シートに追加', added: 'シートに追加しました。', none: 'なし', unknown: '不明',
+      sheetFormTitle: '割り当てチャンネル', fName: 'チャンネル名', fRole: '役割', fFreq: '周波数 (MHz)',
+      fGroup: 'グループ', fCh: 'チャンネル', fModel: '受信機', fNotes: 'メモ',
+      save: '保存', del: '削除', cancel: 'キャンセル',
+      dtvAddTitle: '放送チャンネル追加', dtvAddHint: '韓国 UHF 14–51 チャンネル (470–698 MHz)', add: '追加',
+      toastSaved: '保存しました。', toastDeleted: '削除しました。', toastAdded: '追加しました。',
+      toastImported: '読み込みました。', toastExport: 'ファイルを書き出しました。', toastReset: '初期化しました。',
+      importFail: 'ファイルを読み込めません。形式を確認してください。',
+      toastDemoOn: 'デモ信号をオンにしました。', toastDemoOff: 'デモ信号をオフにしました。',
+      demoBadge: 'デモ', sample: '表示例', shure: 'Shure', sennheiser: 'Sennheiser',
+      stState: '状態', ok: '正常', warnS: '注意', dangerS: '警告',
+      battLeft: '残り', rfShort: 'RF', battShort: 'BT',
+      syncLabel: 'W Sound Plot', syncCh: 'ワイヤレス {n}ch', syncNone: 'ワイヤレスチャンネルなし',
+      syncNoName: '名前のない公演', syncRefresh: 'W Sound Plot から取り直す',
+      syncToast: 'W Sound Plot の公演チャンネルを取り込みました。', syncToastNone: 'W Sound Plot に進行中の公演がありません。',
+      syncNoticeTitle: 'W Sound Plot の変更を反映しました。',
+      syncNoticeAdd: '+{n} 追加', syncNoticeChg: '{n} 修正', syncNoticeDel: '{n} 削除',
+      syncNoticeClose: '変更案内を閉じる', syncNoticeSame: 'W Sound Plot と同じ状態です。',
+      syncSource: 'W Sound Plot', gearNone: '機材未指定',
+      connSp: '公演連動', fmtIn: 'IN', fmtOut: 'OUT'
     }
   };
+  /* 언어 — 한국어 · English · 中文 · 日本語 (이 순서 고정) */
+  var LANGS = ['ko', 'en', 'zh', 'ja'];
+  var LANG_CODE = { ko: 'KOR', en: 'EN', zh: 'CHN', ja: 'JPN' };
+  var LANG_NAME = { ko: '한국어', en: 'English', zh: '中文', ja: '日本語' };
+  var TITLES = {
+    ko: 'W RF Plot · RF 통합 모니터링',
+    en: 'W RF Plot · Unified RF Monitor',
+    zh: 'W RF Plot · 无线 RF 统一监控',
+    ja: 'W RF Plot · ワイヤレス RF 統合モニタリング'
+  };
+  function normLang(v) { return LANGS.indexOf(v) >= 0 ? v : 'ko'; }
   function t(k) { var d = T[S.lang] || T.ko; return d[k] != null ? d[k] : (T.ko[k] != null ? T.ko[k] : k); }
 
   /* ── 상태 ─────────────────────────────────────────────── */
   var S = {
-    lang: lsGet(K.lang, 'ko') === 'en' ? 'en' : 'ko',
+    lang: normLang(lsGet(K.lang, 'ko')),
     theme: lsGet(K.theme, 'dark') === 'light' ? 'light' : 'dark',
     tab: 'mon', sub: 'map', filter: 'all', brand: 'all',
     view: lsGet(K.view, 'cards') === 'strip' ? 'strip' : 'cards',
@@ -1590,18 +1731,48 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     if (ic.length >= 2) { ic[0].classList.toggle('on', !rightOn); ic[1].classList.toggle('on', rightOn); }
   }
   function applyLang() {
-    var en = S.lang === 'en';
-    document.documentElement.lang = en ? 'en' : 'ko';
+    document.documentElement.lang = S.lang;
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
       el.textContent = t(el.getAttribute('data-i18n'));
     });
-    paintSwitch('btnLang', en);
-    document.title = en ? 'W RF Plot · Unified RF Monitor' : 'W RF Plot · RF 통합 모니터링';
+    paintLangPick();
+    document.title = TITLES[S.lang] || TITLES.ko;
     renderMonitor(); renderMap(); renderSheet();
     if (S.tab === 'coord') setSub(S.sub);
     paintConn();
     spPaint();
     spNoticePaint();
+  }
+  /* 언어 드롭다운 (KOR ▾) — 버튼에는 지금 언어 코드만, 누르면 한국어 → English → 中文 → 日本語 순서 */
+  function paintLangPick() {
+    var cur = S.lang;
+    var code = document.getElementById('langBtnCode');
+    if (code) code.textContent = LANG_CODE[cur] || 'KOR';
+    var pop = document.getElementById('langPop');
+    if (pop) Array.prototype.forEach.call(pop.querySelectorAll('.lang-opt'), function (b) {
+      var on = b.getAttribute('data-lang') === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var btn = document.getElementById('langBtn');
+    if (btn) {
+      var nm = LANG_NAME[cur] || '한국어';
+      btn.setAttribute('title', nm);
+      btn.setAttribute('aria-label', nm + ' · 언어 선택');
+      btn.setAttribute('aria-expanded', pop && pop.classList.contains('open') ? 'true' : 'false');
+    }
+  }
+  function openLangPop(on) {
+    var pop = document.getElementById('langPop');
+    if (!pop) return;
+    pop.classList.toggle('open', !!on);
+    var btn = document.getElementById('langBtn');
+    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  function setLang(l) {
+    S.lang = normLang(l);
+    lsSet(K.lang, S.lang);
+    applyLang();
   }
   function applyTheme() {
     var dark = S.theme === 'dark';
@@ -1613,9 +1784,26 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
 
   /* ── 초기화 ───────────────────────────────────────────── */
   function bind() {
-    document.getElementById('btnLang').addEventListener('click', function () {
-      S.lang = S.lang === 'ko' ? 'en' : 'ko';
-      lsSet(K.lang, S.lang);
+    var langBtn = document.getElementById('langBtn');
+    var langPop = document.getElementById('langPop');
+    if (langBtn) langBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openLangPop(!langPop.classList.contains('open'));
+    });
+    if (langPop) Array.prototype.forEach.call(langPop.querySelectorAll('.lang-opt'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openLangPop(false);
+        setLang(b.getAttribute('data-lang'));
+      });
+    });
+    document.addEventListener('click', function () { openLangPop(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openLangPop(false); });
+    /* 같은 키(wal_lang_v1)를 쓰는 다른 앱·탭에서 언어를 바꾸면 여기도 따라간다 */
+    window.addEventListener('storage', function (e) {
+      if (e.key !== K.lang || !e.newValue || e.newValue === S.lang) return;
+      if (LANGS.indexOf(e.newValue) < 0) return;
+      S.lang = e.newValue;
       applyLang();
     });
     document.getElementById('btnTheme').addEventListener('click', function () {
@@ -1718,7 +1906,11 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
           if (S.demo) { setBridge('demo'); toast(t('toastDemoOn')); } else { S.bridgeState = 'off'; paintConn(); toast(t('toastDemoOff')); }
         } else if (k === 'install') { closeModal(); openInstall(); }
         else if (k === 'reset') {
-          if (!confirm(S.lang === 'en' ? 'Reset bridge settings, sheet and DTV list?' : '브리지 설정·배정표·회피 채널 목록을 초기화합니까?')) return;
+          var rMsg = S.lang === 'en' ? 'Reset bridge settings, sheet and DTV list?'
+            : S.lang === 'zh' ? '重置桥接设置、分配表和避让频道列表？'
+            : S.lang === 'ja' ? 'ブリッジ設定・シート・回避チャンネルリストを初期化しますか？'
+            : '브리지 설정·배정표·회피 채널 목록을 초기화합니까?';
+          if (!confirm(rMsg)) return;
           try { [K.bridge, K.sheet, K.dtv, K.project].forEach(function (x) { localStorage.removeItem(x); }); } catch (err) {}
           S.bridge = { ws: '', http: '' }; S.sheet = seedSheet(); S.dtv = DTV_PRESET.slice();
           S.project = { title: '', date: '', venue: '' };

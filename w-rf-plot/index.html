@@ -78,6 +78,31 @@ a{color:var(--accent);text-decoration:none}
 .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;color:var(--label3);transition:color .18s ease}
 .wal-switch-ico.on{color:var(--label)}
 .wal-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── 언어 선택 드롭다운 (KOR ▾) — 한국어 · English · 中文 · 日本語 ──
+   390px 폰에서도 한 줄에 들어가도록 코드만 보여 주는 드롭다운을 쓴다. */
+.lang-pick{position:relative;display:inline-flex;align-items:center;flex:none}
+.lang-btn{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 6px;border:0;border-radius:8px;
+  background:var(--fill);color:var(--label);font-family:inherit;font-size:10px;font-weight:800;
+  letter-spacing:.03em;line-height:1;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.lang-btn:active{background:var(--fill2)}
+.lang-btn .lg-globe{width:11px;height:11px;flex:none;opacity:.75}
+.lang-btn .lg-chev{width:7px;height:4px;flex:none;opacity:.7}
+.lang-pop{position:absolute;top:calc(100% + 6px);right:0;z-index:70;min-width:156px;padding:5px;
+  background:var(--group);border:1px solid var(--sep);border-radius:12px;
+  box-shadow:0 14px 36px rgba(0,0,0,.42);display:none}
+.lang-pop.open{display:block}
+.lang-opt{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border:0;border-radius:8px;
+  background:none;color:var(--label);font-family:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer}
+.lang-opt:hover{background:var(--fill)}
+.lang-opt .lo-code{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.05em;color:var(--label2)}
+.lang-opt.on{background:var(--accent-soft);color:var(--accent)}
+.lang-opt.on .lo-code{color:var(--accent)}
+@media (max-width:430px){
+  .lang-btn{height:22px;font-size:9.5px;padding:0 5px;gap:2px}
+  .lang-pick .lang-btn .lg-globe{width:10px;height:10px}
+  .lang-pop{min-width:146px}
+}
 @media (max-width:430px){
   .head{gap:4px;padding-left:10px;padding-right:10px}
   .brand{gap:6px}
@@ -408,11 +433,19 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
   </div>
   <a class="pill-guide" href="guide.html" data-i18n="guide">설명서</a>
   <div class="hbtns">
-    <button class="wal-switch" id="btnLang" type="button" role="switch" aria-checked="false" aria-label="한국어 / English" title="한국어 / English 전환">
-      <span class="wal-switch-ico on">KOR</span>
-      <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-      <span class="wal-switch-ico">EN</span>
-    </button>
+    <div class="lang-pick" id="langPick">
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택 · 한국어" title="한국어">
+        <svg class="lg-globe" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.7 8h12.6M8 1.7c1.9 1.7 2.9 3.9 2.9 6.3S9.9 12.6 8 14.3C6.1 12.6 5.1 10.4 5.1 8S6.1 3.4 8 1.7z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        <span class="lang-code" id="langBtnCode">KOR</span>
+        <svg class="lg-chev" viewBox="0 0 12 7" aria-hidden="true" focusable="false"><path d="M1 1.2 6 5.8 11 1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="lang-pop" id="langPop" role="listbox" aria-label="Language">
+        <button class="lang-opt on" type="button" role="option" data-lang="ko" aria-selected="true"><span class="lo-native">한국어</span><span class="lo-code">KOR</span></button>
+        <button class="lang-opt" type="button" role="option" data-lang="en" aria-selected="false"><span class="lo-native">English</span><span class="lo-code">EN</span></button>
+        <button class="lang-opt" type="button" role="option" data-lang="zh" aria-selected="false"><span class="lo-native">中文</span><span class="lo-code">CHN</span></button>
+        <button class="lang-opt" type="button" role="option" data-lang="ja" aria-selected="false"><span class="lo-native">日本語</span><span class="lo-code">JPN</span></button>
+      </div>
+    </div>
     <button class="wal-switch" id="btnTheme" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
       <span class="wal-switch-ico">LIGHT</span>
       <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
@@ -560,6 +593,6 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
