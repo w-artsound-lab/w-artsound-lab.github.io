@@ -21,7 +21,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1', venStock: 'wsp_venstock_v1' };
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
-const VER = { ver: '1.2', build: 'wsp-v3', date: '2026-12-10' };
+const VER = { ver: '1.3', build: 'wsp-v4', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
@@ -41,6 +41,7 @@ function blankProject(title) {
   return {
     id: uid('p'), title: title || '', date: '', designer: '',
     venue: { name: '', region: '', spec: {}, source: {} },
+    kopis: { id: '', detail: '', hall: '' },
     stage: blankStage(),
     reqs: [],
     savedAt: null
@@ -248,6 +249,7 @@ function openMenu() {
 function openAbout() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
+    '공연명·공연장 자동 추천 — 공연명을 넣으면 KOPIS 공연 DB에서 후보가 떠 날짜와 공연장을 함께 채우고, 공연장 이름을 넣으면 전국 목록에서 후보가 떠 고른 공연장의 무대 제원 조회로 이어집니다.',
     '무대 비품 가져오기 — 공연장 페이지·무대비품내역 문서(엑셀·CSV·HTML·PDF)에서 덧마루·보면대·의자 목록을 읽어 보유 설비로 등록하고, 공연장별로 저장합니다.',
     '공연장 제원 자동 조회 — 공연장을 고르면 공개 자료에서 프로시니엄·무대·피트·반입구·바튼 값을 찾아 입력칸을 채우고, 조회한 값은 기기에 저장합니다.',
     '4단계 무대 비품 도구 — 실제 규격 그대로 배치하고, 배치할 때마다 잔여 수량을 다시 계산해 보유 수량을 넘으면 경고합니다.',
@@ -257,6 +259,7 @@ function openAbout() {
     '3단계 — 바튼 행잉 스케줄과 하중 사용률(80% 주의·100% 초과), 장면별 트림 표를 만들고 CSV로 내보냅니다.',
     '4단계 — 평면도와 단면도를 오가며 막·라이저·비품·대도구·치수선·동선을 배치하고 밑도면 JSON을 발행합니다.'
   ] : [
+    'Show and venue suggestions — typing a show title lists candidates from the KOPIS show DB and fills the date and venue with it; typing a venue lists the national venue index and leads into the stage spec lookup.',
     'Fixture import — read decks, music stands and chairs from a venue page or fixture document (Excel, CSV, HTML, PDF), register them as stock and keep them per venue.',
     'Venue spec lookup — picking a venue fills proscenium, stage, pit, load-in and batten values from published data and stores the result on the device.',
     'Fixture tool in step 4 — place at real size, recount remaining stock on every placement, and warn when the held quantity is passed.',
@@ -288,14 +291,15 @@ function openAbout() {
 
 /* ── 프로젝트 ─────────────────────────────────────────── */
 function newProject() {
+  V.npPick = null;
   openModal('<h3>' + T('새 공연', 'New show') + '</h3>' +
-    '<p class="sub">' + T('공연명과 날짜는 시트·도면 제목과 하중 기준일로 쓰입니다. 나중에 고칠 수 있습니다.', 'The title and date become the sheet and drawing headers and the load check date.') + '</p>' +
+    '<p class="sub">' + T('공연명을 넣으면 KOPIS 공연 DB에서 찾아 날짜·공연장까지 채웁니다. 나중에 고칠 수 있습니다.', 'Type a show title to fill the date and venue from the KOPIS show DB. All of it can be changed later.') + '</p>' +
     '<label class="lbl">' + T('공연명', 'Show title') + '</label>' +
-    '<input class="field" id="npTitle" placeholder="" autocomplete="off" />' +
+    '<input class="field" id="npTitle" placeholder="' + T('KOPIS에서 공연명 찾기', 'Search a show title') + '" autocomplete="off" data-wac="show" data-wac-use="show-new" />' +
     '<label class="lbl" style="margin-top:10px">' + T('공연일', 'Show date') + '</label>' +
     '<input class="field" id="npDate" type="date" />' +
     '<label class="lbl" style="margin-top:10px">' + T('공연장', 'Venue') + '</label>' +
-    '<input class="field" id="npVenue" placeholder="" autocomplete="off" />' +
+    '<input class="field" id="npVenue" placeholder="' + T('전국 공연장 목록에서 찾기', 'Search the venue list') + '" autocomplete="off" data-wac="venue" data-wac-use="venue-new" />' +
     '<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
     '<button class="btn primary sm" data-act="np-create">' + T('만들기', 'Create') + '</button></div>');
   setTimeout(() => { const t = $('#npTitle'); if (t) t.focus(); }, 60);
@@ -306,9 +310,18 @@ function createProject() {
   p.date = $('#npDate').value || '';
   p.venue.name = $('#npVenue').value.trim();
   p.stage.venuePreset.name = p.venue.name;
+  /* 자동 추천에서 고른 값 — KOPIS 공연 ID와 공연장 주소를 함께 남긴다 */
+  const pick = V.npPick; V.npPick = null;
+  if (pick) {
+    if (pick.kopisId) p.kopis = { id: pick.kopisId, detail: pick.kopisDetail || '', hall: pick.hall || '' };
+    if (p.venue.name && pick.name && normName(pick.name) === normName(p.venue.name)) {
+      p.venue.region = pick.city || '';
+      V.venuePick = { name: pick.name, city: pick.city || '', url: pick.url || '', source: pick.source || 'search' };
+    }
+  }
   DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
   save(true); closeModal(); go('s1');
-  toast(T('공연을 만들었습니다. 1단계에서 공연장 규격을 채우세요.', 'Show created — fill in the venue spec in step 1.'));
+  toast(T('공연을 만들었습니다. 공연장 규격은 [공연장 자료]에서 확인하세요.', 'Show created — check the venue spec under [Venue data].'));
 }
 function openProject() {
   const id = $('#openProjectSel').value;
@@ -335,7 +348,11 @@ function viewHome() {
 
     '<div class="home-grid">' +
       '<div class="card gold"><h3>' + T('이번 공연 준비', 'Prepare this show') + '</h3>' +
-        '<p class="hint">' + T('공연장 이름만 넣으면 규격·바튼·도면 출처가 모입니다. 준비된 공연이 있으면 이어서 열 수 있습니다.', 'A venue name brings its spec, battens and drawing sources; reopen a show you already started.') + '</p>' +
+        '<p class="hint">' + T('공연명을 넣으면 KOPIS 공연 DB에서 찾아 날짜·공연장을 함께 채웁니다. 공연장 이름만 넣으면 규격·바튼·도면 출처가 모입니다.', 'A show title fills the date and venue from the KOPIS show DB; a venue name brings its spec, battens and drawing sources.') + '</p>' +
+        '<div class="search-box" style="margin-top:12px">' +
+          '<input class="field grow" id="homeShowQ" data-wac="show" data-wac-use="show-home" autocomplete="off" placeholder="' + T('공연명으로 시작 — KOPIS에서 찾기', 'Start by show name — search KOPIS') + '" />' +
+        '</div>' +
+        '<p class="note-line" style="margin-top:6px">' + T('후보를 고르면 날짜·공연장이 채워진 [새 공연] 창이 열립니다.', 'Picking a show opens [New show] with the date and venue filled.') + '</p>' +
         '<div class="row wrap-r" style="margin-top:12px;gap:8px">' +
           '<button class="btn primary sm" data-act="new">' + T('새 공연', 'New show') + '</button>' +
           '<button class="btn sm" data-act="go" data-v="venue">' + T('공연장 기술 자료', 'Venue data') + '</button></div></div>' +
@@ -378,7 +395,11 @@ const VENUE_REF = [
 function viewVenue(q) {
   const p = P();
   const sp = V.venueSpec || (V.venueSpec = {});
-  const picked = V.venuePick;
+  const qq = (q && q.q) || '';
+  const cur = (p && p.venue.name) || '';
+  let picked = V.venuePick;
+  if (!picked && qq) picked = { name: qq, city: '', url: '', source: 'search' };
+  V.venuePick = picked;
   return '<div class="page">' +
     '<div class="hero" style="padding-top:2px"><div class="eyebrow">' + T('4단계 앞의 입구', 'BEFORE THE FOUR STEPS') + '</div>' +
       '<h1>' + T('공연장 이름으로 시작합니다', 'Start with the venue name') + '</h1>' +
@@ -386,8 +407,9 @@ function viewVenue(q) {
                  'Type part of a name to see candidates. Check the spec, battens and drawing sources, then set them into your show. Always confirm values against the rental guide.') + '</p></div>' +
 
     '<div class="card"><label class="lbl">' + T('공연장 이름', 'Venue name') + '</label>' +
-      '<div class="row"><input class="field grow" id="vsQ" autocomplete="off" placeholder="" value="' + esc(q && q.q ? q.q : '') + '" />' +
+      '<div class="search-box"><input class="field grow" id="vsQ" data-wac="venue" data-wac-use="venue-zero" autocomplete="off" autocapitalize="off" placeholder="' + T('공연장 이름 일부', 'Part of the venue name') + '" value="' + esc(qq || (picked ? picked.name : cur)) + '" />' +
         '<button class="btn sm" id="vsGo">' + T('찾기', 'Find') + '</button></div>' +
+      '<p class="note-line" style="margin-top:7px">' + T('이름 일부를 넣으면 후보가 뜨고, 고르면 공개 자료에서 무대 제원을 바로 찾습니다.', 'Type part of a name for candidates — picking one looks up the stage spec right away.') + '</p>' +
       '<div id="vsRes" style="margin-top:8px"></div></div>' +
 
     '<div id="vsDetail">' + (picked ? venueDetailHTML(picked) : '') + '</div>' +
@@ -411,7 +433,7 @@ function venueDetailHTML(v) {
   return '<div class="card gold"><div class="row" style="align-items:flex-start;gap:10px">' +
       '<span class="pdot" style="--c:var(--stage);margin-top:6px"></span>' +
       '<div class="grow"><h3>' + esc(v.name) + '</h3>' +
-        '<p class="hint" style="margin-top:3px">' + esc([v.city, v.source === 'preset' ? T('확인된 목록', 'known list') : T('검색 결과', 'search result')].filter(Boolean).join(' · ')) + '</p></div>' +
+        '<p class="hint" style="margin-top:3px">' + esc([v.city, v.source === 'preset' ? T('확인된 목록', 'known list') : v.source === 'kopis' ? 'KOPIS' : T('검색 결과', 'search result')].filter(Boolean).join(' · ')) + '</p></div>' +
       (v.url ? '<a class="btn xs" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + T('홈페이지', 'Site') + '</a>' : '') + '</div>' +
 
     '<div style="border-top:1px solid var(--line2);margin:11px 0"></div>' +
@@ -464,6 +486,294 @@ function venueSearch(q) {
         '<span class="pdot"></span><span class="nm"><b>' + esc(it.name) + '</b><span>' + esc(it.city || '') + '</span></span>' +
         '<span class="ar" style="color:var(--dim)">›</span></button>').join('');
     }).catch(() => { box.innerHTML = '<p class="note-line">' + T('지금은 목록을 불러올 수 없습니다. 이름은 그대로 입력해 두세요.', 'The list is unavailable now — you can still type the name.') + '</p>'; });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   공연장 · 공연명 자동 추천 (2026-12-10)
+   -------------------------------------------------------------
+   W Sound Plot · W Stage Meet과 같은 카드(.wac-pop)를 쓴다.
+     · 공연장 — 최근·이 기기에 저장된 공연장은 바로, 나머지는 /api/venue-suggest
+     · 공연명 — 2자 이상이면 /api/show-suggest (KOPIS 공연 DB)
+   입력칸: data-wac="venue|show" · 다 고른 뒤 할 일: data-wac-use
+   ═══════════════════════════════════════════════════════ */
+const WAC = { pop: null, inp: null, kind: '', items: [], local: [], seq: 0, timer: 0, hov: -1 };
+
+function wacRecent() {
+  try {
+    const a = JSON.parse(localStorage.getItem(LS.recentVenue) || '[]');
+    return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x).slice(0, 6) : [];
+  } catch (e) { return []; }
+}
+function wacPushRecent(name) {
+  const n = String(name || '').trim();
+  if (!n) return;
+  try {
+    const a = wacRecent().filter(x => normName(x) !== normName(n));
+    a.unshift(n);
+    localStorage.setItem(LS.recentVenue, JSON.stringify(a.slice(0, 6)));
+  } catch (e) {}
+}
+/* 이 기기에 이미 있는 공연장 — 최근, 이어 온 공연, 비품을 저장해 둔 공연장 */
+function wacSavedVenues() {
+  const out = [], seen = {};
+  const add = n => { const k = normName(n); if (!k || seen[k]) return; seen[k] = 1; out.push(String(n).trim()); };
+  (DB.order || []).forEach(id => { const p = DB.projects[id]; if (p && p.venue) add(p.venue.name); });
+  const stock = venStockAll();
+  Object.keys(stock).forEach(k => add((stock[k] && stock[k].name) || k));
+  return out;
+}
+function wacLocalVenues(q) {
+  const out = [], seen = {};
+  const add = (name, source) => {
+    const n = String(name || '').trim(), k = normName(n);
+    if (!k || seen[k]) return;
+    seen[k] = 1;
+    out.push({ name: n, city: '', url: '', source: source });
+  };
+  const nq = normName(q);
+  const hit = n => !nq || normName(n).indexOf(nq) >= 0;
+  wacRecent().forEach(n => { if (hit(n)) add(n, 'recent'); });
+  wacSavedVenues().forEach(n => { if (hit(n)) add(n, 'saved'); });
+  return out.slice(0, 6);
+}
+function wacIsOpen() { return !!(WAC.pop && WAC.pop.classList.contains('open')); }
+function wacClose() {
+  clearTimeout(WAC.timer);
+  WAC.seq++;
+  WAC.hov = -1;
+  if (WAC.pop) { WAC.pop.classList.remove('open'); WAC.pop.style.display = 'none'; }
+}
+function wacEnsure() {
+  if (WAC.pop) return WAC.pop;
+  const pop = document.createElement('div');
+  pop.className = 'wac-pop';
+  pop.setAttribute('role', 'listbox');
+  pop.style.display = 'none';
+  document.body.appendChild(pop);
+  pop.addEventListener('pointerdown', ev => {
+    const b = ev.target && ev.target.closest ? ev.target.closest('.wac-opt') : null;
+    if (!b) return;
+    ev.preventDefault();
+    wacTake(b.dataset.i);
+  });
+  WAC.pop = pop;
+  return pop;
+}
+/* 입력칸 바로 아래(또는 위)에 띄운다 — 좌우로 화면을 넘지 않게 폭을 맞춘다 */
+function wacPlace() {
+  const pop = WAC.pop, inp = WAC.inp;
+  if (!pop || !inp) return;
+  const r = inp.getBoundingClientRect();
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const host = inp.parentElement;
+  const rowW = host ? host.getBoundingClientRect().width : r.width;
+  const w = Math.max(280, Math.min(Math.max(r.width, rowW), vw - 16));
+  pop.style.width = Math.round(w) + 'px';
+  pop.style.visibility = 'hidden';
+  pop.style.display = 'block';
+  pop.classList.add('open');
+  const ph = pop.offsetHeight;
+  const below = vh - r.bottom - 10;
+  const above = r.top - 10;
+  const down = (ph <= below) || (below >= above);
+  const maxH = Math.max(132, Math.min(320, down ? below : above));
+  pop.style.maxHeight = Math.round(maxH) + 'px';
+  const h = Math.min(ph, maxH);
+  let top = down ? (r.bottom + 6) : (r.top - 6 - h);
+  top = Math.max(8, Math.min(top, vh - h - 8));
+  pop.style.top = Math.round(top) + 'px';
+  pop.style.left = Math.round(Math.max(8, Math.min(r.left, vw - w - 8))) + 'px';
+  pop.style.visibility = '';
+}
+function wacSourceText(it) {
+  if (it.source === 'recent') return T('최근 찾은 공연장', 'recent venue');
+  if (it.source === 'saved') return T('이 기기에 저장된 공연장', 'saved on this device');
+  if (it.source === 'preset') return (it.city ? it.city + ' · ' : '') + T('확인된 공연장', 'known venue');
+  if (it.source === 'kopis') return T('KOPIS 공연장', 'KOPIS venue');
+  return (it.city ? it.city + ' · ' : '') + T('전국 공연장', 'venue');
+}
+function wacBadge(it) {
+  if (it.source === 'recent') return T('최근', 'recent');
+  if (it.source === 'saved') return T('저장', 'saved');
+  if (it.source === 'preset') return T('확인', 'known');
+  return T('전국', 'all');
+}
+function wacPaint(note) {
+  const pop = wacEnsure();
+  if (!WAC.items.length) {
+    const msg = (note === undefined || note === null)
+      ? (WAC.kind === 'venue' ? T('공연장 이름을 넣어 보세요', 'Start typing a venue name')
+        : T('공연명을 2자 이상 넣어 보세요', 'Type at least 2 characters'))
+      : note;
+    pop.innerHTML = '<div class="wac-note">' + esc(msg) + '</div>';
+    wacPlace();
+    return;
+  }
+  pop.innerHTML = WAC.items.map((it, i) => {
+    const isVenue = WAC.kind === 'venue';
+    const sub = isVenue ? wacSourceText(it)
+      : [String(it.date || '').slice(5).replace('-', '.'), it.venue || ''].filter(Boolean).join(' · ');
+    const badge = isVenue ? wacBadge(it) : 'KOPIS';
+    const on = isVenue && (it.source === 'preset' || it.source === 'saved');
+    return '<button type="button" class="wac-opt' + (i === WAC.hov ? ' hov' : '') + '" role="option" data-i="' + i + '">' +
+      '<span class="wac-opt-lab">' + esc(isVenue ? it.name : it.title) +
+      '<span class="wac-sub">' + esc(sub) + '</span></span>' +
+      '<span class="wac-badge' + (on ? ' on' : '') + '">' + esc(badge) + '</span></button>';
+  }).join('');
+  wacPlace();
+}
+function wacTake(i) {
+  const it = WAC.items[Number(i)];
+  if (!it) return;
+  const inp = WAC.inp, kind = WAC.kind;
+  const use = (inp && inp.getAttribute('data-wac-use')) || '';
+  wacClose();
+  if (kind === 'venue') wacUseVenue(it, use);
+  else wacUseShow(it, use);
+}
+function wacUseVenue(it, use) {
+  const name = it.name || '';
+  const pick = { name: name, city: it.city || '', url: it.url || '', source: it.source || 'search' };
+  wacPushRecent(name);
+  /* 공연장 자료 — 고르면 바로 제원 조회로 이어진다 */
+  if (use === 'venue-zero') {
+    V.venuePick = pick;
+    V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null;
+    render();
+    vSpecAuto();
+    return;
+  }
+  /* 새 공연 창 — 입력칸만 채운다 */
+  if (use === 'venue-new') {
+    V.npPick = Object.assign({}, V.npPick, pick);
+    fillNewProject();
+    return;
+  }
+  /* 상단 공연 메타 — 이 공연의 공연장 */
+  const p = P();
+  if (!p) return;
+  V.venuePick = pick;
+  p.venue.name = name;
+  p.venue.region = pick.city || p.venue.region || '';
+  p.stage.venuePreset.name = name;
+  save(); render();
+  toast(T('공연장을 넣었습니다. [공연장 자료]에서 무대 제원을 확인하세요.', 'Venue set — check the stage spec under [Venue data].'));
+}
+function wacUseShow(it, use) {
+  const title = it.title || '', date = it.date || '', venue = it.venue || '';
+  if (!use || use === 'show-meta') {
+    const p = P();
+    if (!p) return;
+    p.title = title;
+    if (date) p.date = date;
+    if (venue) {
+      p.venue.name = venue;
+      p.stage.venuePreset.name = venue;
+      V.venuePick = { name: venue, city: '', url: '', source: 'kopis' };
+    }
+    p.kopis = { id: it.id || '', detail: it.detail || '', hall: it.hall || '' };
+    save(); render();
+    toast(T('KOPIS에서 공연 정보를 채웠습니다. [공연장 자료]에서 무대 제원을 확인하세요.', 'Filled from the KOPIS show DB — check the stage spec under [Venue data].'));
+    return;
+  }
+  /* 새 공연 창 — 홈에서 골랐으면 창을 먼저 연다 */
+  if (use === 'show-home') newProject();
+  const next = Object.assign({}, V.npPick, {
+    title: title, date: date, kopisId: it.id || '', kopisDetail: it.detail || '', hall: it.hall || '',
+    source: 'kopis'
+  });
+  if (venue) next.name = venue;
+  V.npPick = next;
+  fillNewProject();
+  toast(T('날짜·공연장을 함께 채웠습니다. [만들기]로 시작하세요.', 'Date and venue filled too — press Create.'));
+}
+function fillNewProject() {
+  const pk = V.npPick || {};
+  const t = $('#npTitle'), d = $('#npDate'), v = $('#npVenue');
+  if (t && pk.title != null) t.value = pk.title;
+  if (d && pk.date) d.value = pk.date;
+  if (v && pk.name) v.value = pk.name;
+}
+function wacAsk(q) {
+  const my = ++WAC.seq;
+  const path = WAC.kind === 'venue' ? '/api/venue-suggest' : '/api/show-suggest';
+  fetch(API + path + '?q=' + encodeURIComponent(q) + '&limit=8', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(j => {
+      if (my !== WAC.seq || !wacIsOpen()) return;
+      if (!j || !j.ok || !Array.isArray(j.items)) return;
+      if (WAC.kind === 'venue') {
+        const merged = j.items.slice();
+        WAC.local.forEach(it => { if (!merged.some(x => normName(x.name) === normName(it.name))) merged.push(it); });
+        WAC.items = merged.slice(0, 10);
+      } else {
+        WAC.items = j.items.slice(0, 8);
+      }
+      if (!WAC.items.length) {
+        wacPaint(WAC.kind === 'show'
+          ? T('공연명을 찾지 못했어요. 그대로 써도 됩니다', 'No match — you can still type it')
+          : T('맞는 공연장을 찾지 못했어요. 이름은 그대로 둘 수 있습니다', 'No venue match — you can keep the name'));
+        return;
+      }
+      wacPaint();
+    })
+    .catch(() => { if (my === WAC.seq && WAC.kind === 'venue') wacPaint(); });
+}
+function wacQueue(input) {
+  if (!input) return;
+  WAC.inp = input;
+  WAC.kind = input.getAttribute('data-wac') === 'show' ? 'show' : 'venue';
+  const q = String(input.value || '').trim();
+  clearTimeout(WAC.timer);
+  WAC.seq++;
+  WAC.hov = -1;
+  if (WAC.kind === 'venue') {
+    WAC.local = wacLocalVenues(q);
+    WAC.items = WAC.local.slice();
+    wacPaint(q ? T('공연장을 찾는 중…', 'Looking for venues…') : undefined);
+    if (!q) return;
+    WAC.timer = setTimeout(() => wacAsk(q), 130);
+  } else {
+    if (q.length < 2) { wacClose(); return; }
+    WAC.items = [];
+    wacPaint(T('KOPIS 공연 DB에서 찾는 중…', 'Searching the KOPIS database…'));
+    WAC.timer = setTimeout(() => wacAsk(q), 280);
+  }
+}
+function wacBind() {
+  document.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-wac')) wacQueue(t);
+  });
+  document.addEventListener('focusin', ev => {
+    const t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-wac') && !wacIsOpen()) wacQueue(t);
+  });
+  document.addEventListener('pointerdown', ev => {
+    if (!wacIsOpen()) return;
+    if (WAC.pop && WAC.pop.contains(ev.target)) return;
+    if (ev.target === WAC.inp) return;
+    wacClose();
+  });
+  document.addEventListener('keydown', ev => {
+    if (!wacIsOpen()) return;
+    const t = ev.target;
+    if (!t || !t.getAttribute || !t.getAttribute('data-wac')) return;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (!WAC.items.length) return;
+      ev.preventDefault(); ev.stopPropagation();
+      WAC.hov = Math.max(0, Math.min(WAC.items.length - 1, WAC.hov + (ev.key === 'ArrowDown' ? 1 : -1)));
+      wacPaint();
+      return;
+    }
+    if (ev.key === 'Enter' && WAC.hov >= 0) { ev.preventDefault(); ev.stopPropagation(); wacTake(WAC.hov); return; }
+    /* 후보를 고르지 않은 Enter는 앱의 [찾기]·입력 확정으로 넘긴다 */
+    if (ev.key === 'Enter') { wacClose(); return; }
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); wacClose(); }
+  }, true);
+  window.addEventListener('resize', () => { if (wacIsOpen()) wacPlace(); });
+  document.addEventListener('scroll', () => { if (wacIsOpen()) wacPlace(); }, true);
 }
 
 /* ── 공연장 제원 자동 조회 (서버 캐시 → 공개 자료 페이지) ──
@@ -681,13 +991,18 @@ function viewS1() {
 }
 
 function showHead(p) {
+  const kp = p.kopis || {};
   return '<div class="card" style="margin-bottom:4px"><div class="row" style="gap:10px">' +
     '<span class="pdot" style="--c:var(--stage)"></span>' +
-    '<div class="grow"><input class="field" style="height:32px;background:none;border:0;padding:0;text-align:left;font-size:15px;font-weight:900" value="' + esc(p.title) + '" placeholder="' + T('공연명', 'Show title') + '" onchange="pset(\'title\',this.value)" />' +
+    '<div class="grow"><input class="field" style="height:32px;background:none;border:0;padding:0;text-align:left;font-size:15px;font-weight:900" value="' + esc(p.title) + '" placeholder="' + T('공연명 — KOPIS에서 찾기', 'Show title — search KOPIS') + '" data-wac="show" data-wac-use="show-meta" autocomplete="off" onchange="pset(\'title\',this.value)" />' +
       '<div class="row wrap-r" style="gap:6px;margin-top:4px">' +
         '<input class="field mono" style="height:28px;width:auto;padding:0 8px;font-size:11px;background:var(--panel2)" type="date" value="' + esc(p.date) + '" onchange="pset(\'date\',this.value)" />' +
-        '<input class="field" style="height:28px;width:auto;min-width:120px;padding:0 8px;font-size:11px;background:var(--panel2)" value="' + esc(p.venue.name) + '" placeholder="' + T('공연장', 'Venue') + '" onchange="pset(\'venue.name\',this.value)" />' +
-        '<span class="note-line" id="saveFlag" style="opacity:.35;transition:opacity .2s">' + T('자동 저장', 'Auto-save') + '</span></div></div>' +
+        '<input class="field" style="height:28px;width:auto;min-width:118px;max-width:210px;padding:0 8px;font-size:11px;background:var(--panel2)" value="' + esc(p.venue.name) + '" placeholder="' + T('공연장 — 전국 목록에서 찾기', 'Venue — search list') + '" data-wac="venue" data-wac-use="venue-meta" autocomplete="off" onchange="pset(\'venue.name\',this.value)" />' +
+        (p.venue.name ? '<button class="btn xs" data-act="vopen">' + T('공연장 자료', 'Venue data') + '</button>' : '') +
+        (kp.id ? '<a class="badge gold" style="height:22px;text-decoration:none" href="' + esc(kp.detail || ('https://kopis.or.kr/mob/db/pblprfrView.do?mt20Id=' + encodeURIComponent(kp.id))) + '" target="_blank" rel="noopener" title="' + T('KOPIS에서 이 공연 보기', 'This show on KOPIS') + '">KOPIS</a>' : '') +
+        '<span class="note-line" id="saveFlag" style="opacity:.35;transition:opacity .2s">' + T('자동 저장', 'Auto-save') + '</span></div>' +
+      (!p.title ? '<p class="note-line" style="margin-top:6px">' + T('공연명·공연장 이름 일부를 넣으면 KOPIS 공연 DB와 전국 공연장 목록에서 후보가 뜹니다.', 'Type part of a show or venue name to see candidates from the KOPIS show DB and the national venue list.') + '</p>' : '') +
+    '</div>' +
     '<button class="btn xs" data-act="export-json">' + T('JSON', 'JSON') + '</button></div></div>';
 }
 function nf(path, label, val, unit) {
@@ -880,7 +1195,12 @@ document.addEventListener('click', ev => {
   if (act === 'install') { installApp(); return; }
   if (act === 'open-json') { closeSheet(); pickJson(); return; }
   if (act === 'export-json') { closeSheet(); exportProject(); return; }
-  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { V.venuePick = it; V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null; render(); vSpecAuto(); } return; }
+  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { V.venuePick = it; V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null; wacPushRecent(it.name); render(); vSpecAuto(); } return; }
+  if (act === 'vopen') {
+    const nm = (P() && P().venue.name) || '';
+    location.hash = '#/venue' + (nm ? '?q=' + encodeURIComponent(nm) : '');
+    return;
+  }
   if (act === 'vspec') { vSpecAuto(true); return; }
   if (act === 'vspec-fixtures') {
     if (V.vspecFix) fixPreviewItems(V.vspecFix.items, { via: 'page', name: V.vspecFix.src || '' });
@@ -3106,14 +3426,8 @@ function boot() {
   apiCaps();
   if (!location.hash) location.hash = '#/home';
   render();
-  // 공연장 검색 입력 바인딩 (뷰가 그려질 때마다)
-  document.addEventListener('input', ev => {
-    const q = ev.target.closest('#vsQ');
-    if (q) { clearTimeout(V._vt); V._vt = setTimeout(() => venueSearch(q.value), 220); }
-  });
-  document.addEventListener('keydown', ev => {
-    if (ev.target && ev.target.id === 'vsQ' && ev.key === 'Enter') { ev.preventDefault(); venueSearch(ev.target.value); }
-  });
+  /* 공연장·공연명 자동 추천 — 입력칸은 data-wac 로 스스로 표시된다 */
+  wacBind();
   /* 2단계 — 화면으로 도면 파일을 끌어다 놓아도 연다 */
   ['dragenter', 'dragover'].forEach(function (evn) {
     document.addEventListener(evn, function (e) {
