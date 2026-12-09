@@ -194,19 +194,28 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
   .card.featured:hover .go{color:var(--gold-2)}
  }
 
- .card.soon{opacity:.7;cursor:default;border-style:dashed;background:rgba(255,255,255,.028)}
- .card.soon .ico{opacity:.75}
+ /* 아직 열지 않은 앱 — 카드 전체를 흐리지 않고 점선 테두리와 아이콘 톤으로만 구분한다
+    (상태 배지는 네 카드가 같은 세기로 보이게) */
+ .card.soon{cursor:default;border-style:dashed;background:rgba(255,255,255,.028)}
+ .card.soon .ico{opacity:.8}
+ .card.soon .t{color:#C6D3EC}
+ [data-theme="light"] .card.soon .t{color:#39476A}
+ .card.soon .s{opacity:.92}
  .card.soon:hover{transform:none;border-color:var(--line);box-shadow:none}
 
- .badge{display:inline-flex;align-items:center;gap:4px;font-size:9.6px;font-weight:800;letter-spacing:.02em;
- padding:3px 8px;border-radius:999px;white-space:normal;line-height:1.5;margin-bottom:5px;
- word-break:keep-all;overflow-wrap:break-word}
+ /* 상태 배지 — 네 카드가 같은 규격을 쓴다 (높이 20 · 9.6px/800 · 알약 · 점 5px) */
+ .badge{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:9.6px;font-weight:800;
+ letter-spacing:.02em;padding:0 9px;height:20px;border-radius:999px;white-space:nowrap;line-height:1;
+ margin-bottom:5px;word-break:keep-all;font-family:var(--sans)}
+ .badge::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+ .badge.beta{background:rgba(19,198,214,.14);color:var(--cyan-2);border:1px solid rgba(19,198,214,.34)}
+ .badge.dev{background:rgba(241,184,70,.12);color:#F3CC86;border:1px solid rgba(241,184,70,.3)}
+ .badge.dev::before{animation:pulse 2s ease-in-out infinite}
+ [data-theme="light"] .badge.beta{background:rgba(11,124,150,.08);color:#0B7C96;border-color:rgba(11,124,150,.26)}
+ [data-theme="light"] .badge.dev{background:rgba(166,112,10,.08);color:#8A5C08;border-color:rgba(166,112,10,.26)}
  .badge.free{background:linear-gradient(100deg,var(--gold),var(--gold-2));color:#231603;
  box-shadow:0 4px 14px -6px rgba(241,184,70,.9)}
  .badge.guide{background:rgba(19,198,214,.15);color:var(--cyan-2);border:1px solid rgba(19,198,214,.34)}
- .badge.soon{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid rgba(255,255,255,.1)}
- .badge.soon::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.9;
- animation:pulse 2s ease-in-out infinite}
  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 
  /* ── And more... (계속 연구 중) ──────────── */
@@ -389,14 +398,13 @@ const PROJECTS = [
  sub: [ '사운드 시스템 디자인 AI 플래너',
            'AI Sound System Design Planner' ],
  href: 'https://w-artsound-lab.github.io/w-sound-plot/',
- freeNote: true,
+ state: 'beta',
  featured: true
   },
   {
  icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Talk"><defs><linearGradient id="hubTalW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubTalB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubTalB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubTalW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#071126" stroke="#071126" stroke-width="4.30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/></g></svg>',
  title: [ 'W Stage Talk', 'W Stage Talk' ],
- badge: [ ' 개발 중 · Coming Soon', ' In development' ],
- badgeStyle: 'soon',
+ state: 'beta',
  sub: [ '무대 위의 우리 사이를 가장 빠르고 선명하게 이어주는 현장 소통 도구',
            'Keeping us connected on stage — fast, clear, and eyes-on-the-show' ],
  teaser: 'videos/w-stage-talk-teaser.mp4?v=2',
@@ -405,8 +413,7 @@ const PROJECTS = [
   {
  icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Com Log"><defs><linearGradient id="hubCoW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubCoB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubCoB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubCoW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.8) scale(0.95)"><path d="M -7.0 1.6 V -1.6 A 7.0 7.0 0 0 1 7.0 -1.6 V 1.6" fill="none" stroke="#071126" stroke-width="4.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -10.9 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 7.7 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -8.6 3.2 V 5.0 A 2.4 2.4 0 0 0 -6.2 7.4 H -2.4" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M -2.6 5.9 h 2.9 a 1.7 1.7 0 0 1 1.7 1.7 v 0.2 a 1.7 1.7 0 0 1 -1.7 1.7 h -2.9 a 1.7 1.7 0 0 1 -1.7 -1.7 v -0.2 a 1.7 1.7 0 0 1 1.7 -1.7 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.8) scale(0.95)"><path d="M -7.0 1.6 V -1.6 A 7.0 7.0 0 0 1 7.0 -1.6 V 1.6" fill="none" stroke="#13C6D6" stroke-width="2.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -10.9 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/><path d="M 7.7 -2.8 h 3.2 a 1.3 1.3 0 0 1 1.3 1.3 v 3.8 a 1.3 1.3 0 0 1 -1.3 1.3 h -3.2 a 1.3 1.3 0 0 1 -1.3 -1.3 v -3.8 a 1.3 1.3 0 0 1 1.3 -1.3 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/><path d="M -8.6 3.2 V 5.0 A 2.4 2.4 0 0 0 -6.2 7.4 H -2.4" fill="none" stroke="#13C6D6" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -2.6 5.9 h 2.9 a 1.7 1.7 0 0 1 1.7 1.7 v 0.2 a 1.7 1.7 0 0 1 -1.7 1.7 h -2.9 a 1.7 1.7 0 0 1 -1.7 -1.7 v -0.2 a 1.7 1.7 0 0 1 1.7 -1.7 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
  title: [ 'W Com Log', 'W Com Log' ],
- badge: [ ' 개발 중 · Coming Soon', ' In development' ],
- badgeStyle: 'soon',
+ state: 'dev',
  sub: [ '인터컴 음성을 실시간 텍스트로 기록·화자 구분',
            'Real-time intercom speech-to-text with speaker separation' ],
  teaser: 'videos/w-com-log-teaser.mp4?v=2',
@@ -415,8 +422,7 @@ const PROJECTS = [
   {
  icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Meet"><defs><linearGradient id="hubMeeW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubMeeB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubMeeB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubMeeW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
  title: [ 'W Stage Meet', 'W Stage Meet' ],
- badge: [ ' 개발 중 · Coming Soon', ' In development' ],
- badgeStyle: 'soon',
+ state: 'dev',
  sub: [ '가장 합리적인 스태프 회의 올인원 툴',
            'The most practical all-in-one staff meeting tool' ],
  teaser: 'videos/w-stage-meet-teaser.mp4',
@@ -430,25 +436,29 @@ const PROJECTS = [
 
 function pick(v, lang){ return Array.isArray(v) ? (v[lang === 'en' ? 1 : 0] || v[0]) : v; }
 
-/* 베타 테스트 기간 안내 (앱·설명서와 같은 기준일) */
+/* 상태 배지 문구 — 베타 종료일은 앱·설명서와 같은 기준일 */
 const FREE_OPEN_UNTIL = '2026-12-31T23:59:59+09:00';
-function freeNote(lang){
- const end = Date.parse(FREE_OPEN_UNTIL);
- const now = Date.now();
+function stateBadge(p, lang){
  const en = (lang === 'en');
- if (!(end > 0 && now <= end)) return en ? 'Beta test period ended · a license is required' : '베타 테스트 기간 종료 · 정식 라이선스 필요';
- return en ? 'Beta Test Period: Until Dec 31' : '베타 테스트 기간 12월 31일까지';
+ if (p.state === 'beta'){
+ const end = Date.parse(FREE_OPEN_UNTIL), now = Date.now();
+ const txt = (end > 0 && now <= end)
+   ? (en ? 'Beta Testing · Until Dec 31' : '베타 테스트 중 · 12월 31일까지')
+   : (en ? 'Beta Ended · License required' : '베타 테스트 종료 · 라이선스 필요');
+ return `<span class="badge beta">${txt}</span>`;
+  }
+ if (p.state === 'dev') return `<span class="badge dev">${en ? 'In Development' : '개발 중'}</span>`;
+ return p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
 }
 
 function renderLinks(lang){
  const box = document.getElementById('links');
  box.innerHTML = PROJECTS.map((p, i) => {
- const badge = p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
+ const badge = stateBadge(p, lang);
  const cls = ['card', p.featured ? 'featured' : '', p.soon ? 'soon' : ''].filter(Boolean).join(' ');
  const style = `style="animation-delay:${80 + i * 70}ms"`;
  const inner = `
       <span class="ico" aria-hidden="true">${p.icon}</span> <span class="body"> <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span> <span class="s">${pick(p.sub, lang)}</span> ${p.eco ? `<span class="note">${pick(p.eco, lang)}</span>` : ''}
-        ${p.freeNote ? `<span class="note">${freeNote(lang)}</span>` : ''}
         ${p.teaser ? `<button class="teaser-btn" type="button" data-teaser="${p.teaser}">▶ ${lang === 'en' ? 'Teaser' : '티저 영상'}</button>` : ''}
       </span>`;
  return p.soon
