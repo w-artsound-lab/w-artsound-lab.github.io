@@ -460,7 +460,7 @@ function newShow(o) {
   };
 }
 function defaultState() {
-  return { v: 1, lang: 'ko', theme: 'dark', shows: [], venues: [], lastRoom: '', seen: {} };
+  return { v: 1, lang: 'ko', theme: 'dark', server: 'meet.ffmuc.net', myName: '', shows: [], venues: [], lastRoom: '', seen: {} };
 }
 function loadState() {
   try {
@@ -945,8 +945,16 @@ function bindShowInputs() {
       if (c) { c[el.dataset.c] = el.value; touch(s); }
       if (el.dataset.c === 'owner') {
         const row = el.closest('.chk');
-        const risk = !!row && !c.done && !String(c.owner || '').trim();
+        if (!row) return;
+        const risk = !c.done && !String(c.owner || '').trim();
         row.classList.toggle('risk', risk);
+        const badge = row.querySelector('.owner-warn');
+        if (risk && !badge) {
+          const sp = document.createElement('span');
+          sp.className = 'owner-warn';
+          sp.textContent = T('누락 위험', 'at risk');
+          el.parentNode.appendChild(sp);
+        } else if (!risk && badge) { badge.remove(); }
       }
     });
   });
@@ -1300,6 +1308,18 @@ async function impAdd() {
 /* ═══════════════════════════════════════════════════════════════
    원격 회의 (Jitsi — 무료 · 설치 없음)
    ═══════════════════════════════════════════════════════════════ */
+const MEET_SERVERS = [
+  { host: 'meet.ffmuc.net', short: 'Freifunk', ko: '로그인 없이 바로 되는 공개 서버(독일). 음성·화상 모두 되고 설치가 필요 없습니다.', en: 'Public server with no sign-in (Germany). Voice and video, nothing to install.' },
+  { host: 'meet.jit.si', short: 'Jit.si', ko: '방을 처음 여는 사람이 구글·깃허브 로그인을 해야 합니다. 이미 로그인돼 있다면 이쪽이 가깝습니다.', en: 'The first person to open the room must sign in with Google or GitHub.' }
+];
+function meetHost() {
+  const h = S && S.server;
+  return (h === 'meet.jit.si') ? 'meet.jit.si' : 'meet.ffmuc.net';
+}
+function meetServerNote() {
+  const srv = MEET_SERVERS.find(x => x.host === meetHost()) || MEET_SERVERS[0];
+  return esc(EN() ? srv.en : srv.ko);
+}
 function roomCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
@@ -1322,11 +1342,19 @@ function viewMeet(showId) {
           '<p class="note-line" style="margin-top:6px">' + T('링크만 있으면 스태프가 앱 설치 없이 브라우저로 들어옵니다. 방 코드는 회의마다 새로 만드세요.', 'Staff join in a browser from a link — nothing to install. Make a new code for each meeting.') + '</p>' +
           '<div style="margin-top:11px"><label class="lbl">' + T('공연', 'Show') + '</label>' +
             '<select class="field" id="meetShow"><option value="">' + T('연결 안 함', 'No show') + '</option>' +
-              shows.map(x => '<option value="' + x.id + '"' + (showId === x.id ? ' selected' : '') + '>' + esc(fmtDate(x.date) + ' · ' + (x.title || '')) + '</option>').join('') +
+              shows.map(x => '<option value="' + x.id + '"' + ((showId || UI.meetShow) === x.id ? ' selected' : '') + '>' + esc(fmtDate(x.date) + ' · ' + (x.title || '')) + '</option>').join('') +
             '</select></div>' +
-          '<div style="margin-top:10px"><label class="lbl">' + T('방 코드 (자동)', 'Room code (auto)') + '</label>' +
-            '<div class="row"><input class="field" id="meetRoom" value="' + esc(UI.roomDraft || '') + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" />' +
-            '<button class="btn sm" data-act="meet-newroom">' + T('새 코드', 'New') + '</button></div></div>' +
+          '<div class="row" style="margin-top:10px"><div class="grow"><label class="lbl">' + T('방 코드 (자동)', 'Room code (auto)') + '</label>' +
+            '<input class="field" id="meetRoom" value="' + esc(UI.roomDraft || '') + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" /></div>' +
+            '<button class="btn sm" data-act="meet-newroom" style="margin-top:16px">' + T('새 코드', 'New') + '</button></div>' +
+          '<div style="margin-top:10px"><label class="lbl">' + T('내 이름 (참가자에게 보임)', 'My name (shown to staff)') + '</label>' +
+            '<input class="field" id="meetName" value="' + esc(S.myName || '') + '" placeholder="' + T('예: 우성민 (음향)', 'e.g. Sound director') + '" /></div>' +
+          '<div style="margin-top:10px"><label class="lbl">' + T('회의 서버', 'Meeting server') + '</label>' +
+            '<div class="seg" style="width:100%">' +
+              '<button style="flex:1" class="' + (meetHost() === MEET_SERVERS[0].host ? 'on' : '') + '" data-act="meet-server" data-v="' + MEET_SERVERS[0].host + '">' + MEET_SERVERS[0].short + '</button>' +
+              '<button style="flex:1" class="' + (meetHost() === MEET_SERVERS[1].host ? 'on' : '') + '" data-act="meet-server" data-v="' + MEET_SERVERS[1].host + '">' + MEET_SERVERS[1].short + '</button>' +
+            '</div>' +
+            '<p class="note-line" style="margin-top:6px">' + meetServerNote() + '</p></div>' +
           '<button class="btn primary" style="margin-top:12px" data-act="meet-start">🎧 ' + T('회의 시작', 'Start meeting') + '</button>' +
           '<p class="note-line" style="margin-top:9px">' + T('들어온 스태프에게는 이 앱과 같은 링크를 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the same link to staff. Cameras start off.') + '</p>' +
         '</div>' +
@@ -1340,6 +1368,7 @@ function viewMeet(showId) {
             '<div class="room-code">' + esc(room) + '</div>' +
           '</div></div></div>' +
         '<div class="mt-chips">' +
+          '<span class="mt-chip on" id="chipServer"><i></i>' + esc(meetHost()) + '</span>' +
           '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
           '<span class="mt-chip" id="chipCam"><i></i>' + T('카메라', 'Camera') + '</span>' +
           '<span class="mt-chip" id="chipPeople"><i></i>' + T('참가자 ', 'People ') + '<span id="peopleN">1</span></span>' +
@@ -1367,10 +1396,11 @@ function mountMeet() {
   const start = () => {
     try {
       if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
-      const api = new window.JitsiMeetExternalAPI('meet.jit.si', {
+      const api = new window.JitsiMeetExternalAPI(meetHost(), {
         roomName: UI.room,
         parentNode: host,
         width: '100%', height: '100%',
+        userInfo: { displayName: S.myName || T('스태프', 'Staff') },
         configOverwrite: {
           prejoinPageEnabled: false, startWithVideoMuted: true, disableDeepLinking: true,
           enableWelcomePage: false, prejoinConfig: { enabled: false },
@@ -1393,12 +1423,15 @@ function mountMeet() {
       if (idle) idle.innerHTML = '<div><b>' + T('여기에서는 영상이 열리지 않아요', 'Video did not open here') + '</b><p>' + T('아래 [새 창에서 열기]를 누르면 브라우저 새 창에서 회의가 열립니다.', 'Use [New window] below to open the meeting in a new browser window.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
     }
   };
-  if (window.JitsiMeetExternalAPI) { start(); return; }
+  if (window.JitsiMeetExternalAPI && window.__jitsiApiHost === meetHost()) { start(); return; }
+  const old = document.getElementById('jitsiApiScript');
+  if (old) { try { old.remove(); } catch (e) {} }
+  window.__jitsiApiHost = meetHost();
   if (!document.getElementById('jitsiApiScript')) {
     const sc = document.createElement('script');
     sc.id = 'jitsiApiScript';
-    sc.src = 'https://meet.jit.si/external_api.js';
-    sc.onload = start;
+    sc.src = 'https://' + meetHost() + '/external_api.js';
+    sc.onload = function () { window.__jitsiApiHost = meetHost(); start(); };
     sc.onerror = () => {
       if (idle) idle.innerHTML = '<div><b>' + T('회의 화면을 불러오지 못했어요', 'Could not load the meeting') + '</b><p>' + T('아래 [새 창에서 열기]로 회의를 열 수 있습니다.', 'Use [New window] below.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
     };
@@ -1759,7 +1792,11 @@ document.addEventListener('click', function (ev) {
       copyText(meetLink(UI.room)).then(ok => toast(ok ? T('회의 링크를 복사했어요', 'Meeting link copied') : meetLink(UI.room)));
       return;
     }
-    case 'meet-window': window.open('https://meet.jit.si/' + encodeURIComponent(UI.room) + '#config.prejoinPageEnabled=false', '_blank', 'noopener'); return;
+    case 'meet-window': window.open('https://' + meetHost() + '/' + encodeURIComponent(UI.room) + '#config.prejoinPageEnabled=false', '_blank', 'noopener'); return;
+    case 'meet-server': {
+      S.server = el.dataset.v === 'meet.jit.si' ? 'meet.jit.si' : 'meet.ffmuc.net';
+      save(); render(); return;
+    }
     case 'meet-end': leaveMeet(); return;
     case 'meet-record': reRecordSheet(el.dataset.id); return;
     case 'rec-add': recAdd(el.dataset.p, el.dataset.k); return;
@@ -1828,6 +1865,7 @@ document.addEventListener('input', function (ev) {
   if (t.id === 'impQ') UI.impQ = t.value;
   if (t.id === 'joinRoom') UI.roomJoin = t.value;
   if (t.id === 'meetRoom') UI.roomDraft = t.value;
+  if (t.id === 'meetName') { S.myName = t.value.slice(0, 40); save(); }
 });
 document.addEventListener('click', function (ev) {
   if (ev.target && (ev.target.id === 'scrim')) closeSheet();
