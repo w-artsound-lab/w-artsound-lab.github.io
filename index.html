@@ -213,6 +213,8 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  .badge.dev::before{animation:pulse 2s ease-in-out infinite}
  [data-theme="light"] .badge.beta{background:rgba(11,124,150,.08);color:#0B7C96;border-color:rgba(11,124,150,.26)}
  [data-theme="light"] .badge.dev{background:rgba(166,112,10,.08);color:#8A5C08;border-color:rgba(166,112,10,.26)}
+ .badge.preview{background:rgba(170,188,214,.10);color:#C9D5E7;border:1px solid rgba(170,188,214,.24);padding:0 8px}
+ [data-theme="light"] .badge.preview{background:rgba(58,86,126,.07);color:#4A5C74;border-color:rgba(58,86,126,.20)}
  .badge.free{background:linear-gradient(100deg,var(--gold),var(--gold-2));color:#231603;
  box-shadow:0 4px 14px -6px rgba(241,184,70,.9)}
  .badge.guide{background:rgba(19,198,214,.15);color:var(--cyan-2);border:1px solid rgba(19,198,214,.34)}
@@ -402,6 +404,15 @@ const PROJECTS = [
  featured: true
   },
   {
+ icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W RF Plot"><defs><linearGradient id="hubRfW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubRfB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubRfB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubRfW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 9.0) scale(0.95)"><path d="M -3.2 -7.0 V 5.2" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M 0.2 -5.0 A 5.2 5.2 0 0 1 0.2 4.0" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M 3.2 -6.4 A 9.2 9.2 0 0 1 3.2 5.4" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 9.0) scale(0.95)"><path d="M -3.2 -7.0 V 5.2" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 0.2 -5.0 A 5.2 5.2 0 0 1 0.2 4.0" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 3.2 -6.4 A 9.2 9.2 0 0 1 3.2 5.4" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
+ title: [ 'W RF Plot', 'W RF Plot' ],
+ state: 'preview',
+ sub: [ '무선 RF 통합 관제·주파수 플래너',
+           'Wireless RF monitor & frequency planner' ],
+ href: './w-rf-plot/'
+  },
+
+  {
  icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W Stage Talk"><defs><linearGradient id="hubTalW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubTalB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubTalB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubTalW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#071126" stroke="#071126" stroke-width="4.30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#071126" stroke="#071126" stroke-width="2.20"/></g><g transform="translate(30.6 10.2) scale(1.02)"><path d="M -4.4 -7.2 H 5.4 A 3.7 3.7 0 0 1 9.1 -3.5 V 0.7 A 3.7 3.7 0 0 1 5.4 4.4 H -0.4 L -5.6 8.4 L -4.7 4.4 H -4.4 A 3.7 3.7 0 0 1 -8.1 0.7 V -3.5 A 3.7 3.7 0 0 1 -4.4 -7.2 Z" fill="#13C6D6" stroke="#13C6D6" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-4.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="0.5" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/><circle cx="5.0" cy="-1.45" r="1.15" fill="#F1B846" stroke="#F1B846" stroke-width="0.01"/></g></svg>',
  title: [ 'W Stage Talk', 'W Stage Talk' ],
  state: 'dev',
@@ -454,14 +465,6 @@ const PROJECTS = [
  soon: true
   },
 
-  {
- icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W RF Plot"><defs><linearGradient id="hubRfW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubRfB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubRfB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubRfW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 9.0) scale(0.95)"><path d="M -3.2 -7.0 V 5.2" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M 0.2 -5.0 A 5.2 5.2 0 0 1 0.2 4.0" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M 3.2 -6.4 A 9.2 9.2 0 0 1 3.2 5.4" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 9.0) scale(0.95)"><path d="M -3.2 -7.0 V 5.2" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 0.2 -5.0 A 5.2 5.2 0 0 1 0.2 4.0" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 3.2 -6.4 A 9.2 9.2 0 0 1 3.2 5.4" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
- title: [ 'W RF Plot', 'W RF Plot' ],
- state: 'dev',
- sub: [ '무선 RF 통합 관제·주파수 플래너',
-           'Wireless RF monitor & frequency planner' ],
- href: './w-rf-plot/'
-  },
 
   // ▼ 2탄 예시 ─ 아래 한 줄을 지우고 실제 내용으로 바꾸면 바로 카드가 생깁니다.
   // { icon:'', title:['W Stage Cue','W Stage Cue'], badge:['New','New'], badgeStyle:'guide',
@@ -481,6 +484,7 @@ function stateBadge(p, lang){
    : (en ? 'Beta Ended · License required' : '베타 테스트 종료 · 라이선스 필요');
  return `<span class="badge beta">${txt}</span>`;
   }
+ if (p.state === 'preview') return `<span class="badge preview">${en ? 'Coming Soon (Preview)' : '곧 출시 예정 (미리보기)'}</span>`;
  if (p.state === 'dev') return `<span class="badge dev">${en ? 'In Development' : '개발 중'}</span>`;
  return p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
 }
@@ -603,8 +607,8 @@ function setTheme(t){
    ═══════════════════════════════════════════════════════════ */
 var ABOUT = {
   icon: 'icon-192.png',
-  ver: '2.6',                       /* 허브 버전 — sw 캐시 배포 번호를 따른다 (wals-hub-v26 → v2.6) */
-  build: 'wals-hub-v26',
+  ver: '2.7',                       /* 허브 버전 — sw 캐시 배포 번호를 따른다 (wals-hub-v27 → v2.7) */
+  build: 'wals-hub-v27',
   date: '2026-12-10',
   text: {
     ko: {
@@ -622,7 +626,7 @@ var ABOUT = {
         ['W Stage Plot', '무대 기계·장치·도면', '준비 중'],
         ['W Stage Master', '무대 진행·총괄', '준비 중'],
         ['W Light Plot', '조명 배치·DMX', '준비 중'],
-        ['W RF Plot', '무선 RF 통합 관제', '준비 중']
+        ['W RF Plot', '무선 RF 통합 관제', '미리보기']
       ],
       updL: '업데이트 정보',
       verL: '버전', dateL: '최종 업데이트', buildL: '빌드',
@@ -643,7 +647,7 @@ var ABOUT = {
         ['W Stage Plot', 'Stage mechanics · plot', 'In development'],
         ['W Stage Master', 'Stage management console', 'In development'],
         ['W Light Plot', 'Lighting · DMX', 'In development'],
-        ['W RF Plot', 'Wireless RF monitor', 'In development']
+        ['W RF Plot', 'Wireless RF monitor', 'Preview']
       ],
       updL: 'Update info',
       verL: 'Version', dateL: 'Last updated', buildL: 'Build',

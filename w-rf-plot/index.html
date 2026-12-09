@@ -103,6 +103,20 @@ h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:
 .dot.off{background:var(--danger)}
 .dot.warn{background:var(--warn)}
 
+/* ── W Sound Plot 연동 바 ────────────────────────────────
+   진행 중인 공연의 무선 채널을 당겨온 상태를 한 줄로 보여 준다. */
+.syncbar{display:flex;align-items:center;gap:8px;margin:-2px 0 16px;padding:7px 8px 7px 12px;
+  background:var(--group);border-radius:12px;min-height:40px}
+.syncbar .sk{font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--label2);flex:none;white-space:nowrap}
+.syncbar .st{font-size:13px;font-weight:700;letter-spacing:-.01em;flex:1 1 auto;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.syncbar .sn{font-size:11px;font-weight:700;color:var(--label2);flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sync-btn{width:28px;height:28px;border-radius:8px;background:var(--fill);display:grid;place-items:center;
+  color:var(--label2);flex:none}
+.sync-btn:active{background:var(--fill2)}
+.sync-btn svg{display:block;pointer-events:none}
+@media(max-width:430px){.syncbar{gap:6px;padding-left:10px}.syncbar .sk{font-size:9.5px}.syncbar .sn{font-size:10.5px}}
+
 /* 세그먼트 컨트롤 */
 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
 .seg button{height:30px;padding:0 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--label2);
@@ -161,6 +175,11 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .c-warn .w{color:var(--warn)}
 .c-warn .d{color:var(--danger)}
 .c-warn .o{color:var(--label2)}
+/* 공연에서 당겨온 채널 — TX/IEM 구분 · 장비(브랜드 모델) 한 줄 */
+.c-kind{font-size:9px;font-weight:800;letter-spacing:.04em;color:var(--label2);border:1px solid var(--sep);
+  border-radius:4px;padding:1px 4px;flex:none;margin-left:auto;line-height:1.35}
+.c-gear{display:block;margin:-1px 0 6px;font-size:11px;font-weight:600;color:var(--label2);letter-spacing:-.005em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ── 스트립 (WWB · WSM 스타일 세로 채널 스트립) ───────────────
    한 채널 = 폭을 최소로 줄인 좁고 긴 세로 칸. 안쪽 RF·배터리 미터가
@@ -188,6 +207,10 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .s-name{font-size:9.5px;font-weight:700;line-height:1.18;letter-spacing:-.01em;text-align:center;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   min-height:2.36em;word-break:break-word;overflow-wrap:anywhere;padding:0 1px}
+.s-kind{font-size:7.5px;font-weight:800;letter-spacing:.05em;color:var(--label2);text-align:center;line-height:1;margin-top:-1px}
+.s-gear{font-size:7px;font-weight:700;color:var(--label3);text-align:center;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 1px}
+@media(min-width:900px){.s-kind{font-size:8px}.s-gear{font-size:7.5px}}
 @media(min-width:900px){.s-name{font-size:10.5px}}
 .s-meters{display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--sth);margin:0}
 .mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -371,6 +394,16 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
     <div class="conn" id="connChip"><span class="dot demo"></span><span id="connText">데모 신호</span></div>
   </div>
 
+  <!-- W Sound Plot에 진행 중인 공연이 있으면 그 무선 채널을 당겨온다 -->
+  <div class="syncbar" id="syncBox" hidden>
+    <span class="sk" data-i18n="syncLabel">W Sound Plot 연동</span>
+    <span class="st" id="syncTitle">—</span>
+    <span class="sn" id="syncN"></span>
+    <button class="sync-btn" id="syncNow" type="button" aria-label="W Sound Plot에서 다시 당겨오기" title="W Sound Plot에서 다시 당겨오기">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11a8.5 8.5 0 0 0-15.6-2.2"/><path d="M4.6 4.6v4.6h4.6"/><path d="M3.5 13a8.5 8.5 0 0 0 15.6 2.2"/><path d="M19.4 19.4v-4.6h-4.6"/></svg>
+    </button>
+  </div>
+
   <div class="tabs">
     <div class="seg" id="tabSeg" role="tablist">
       <button type="button" role="tab" data-tab="mon" class="on" data-i18n="tabMonitor">모니터</button>
@@ -478,6 +511,6 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

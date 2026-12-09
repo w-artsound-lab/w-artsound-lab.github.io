@@ -11,7 +11,11 @@
   var K = {
     lang: 'wal_lang_v1', theme: 'wal_theme_v1',
     bridge: 'wrf_bridge_v1', sheet: 'wrf_sheet_v1', dtv: 'wrf_dtv_v1',
-    demo: 'wrf_demo_v1', project: 'wrf_project_v1', view: 'wrf_view_v1'
+    demo: 'wrf_demo_v1', project: 'wrf_project_v1', view: 'wrf_view_v1',
+    /* W Sound Plot → W RF Plot : 공연 채널시트 (읽기) */
+    spProj: 'sdt_projects_v1', spActive: 'sdt_active_proj_v1', spTouch: 'wal_proj_touch_v1',
+    /* W RF Plot → W Sound Plot : 실측 RF·배터리 스냅샷 (쓰기) */
+    live: 'wrf_live_v1'
   };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -74,7 +78,12 @@
       toastDemoOn: '데모 신호를 켰습니다.', toastDemoOff: '데모 신호를 껐습니다.',
       demoBadge: '데모', sample: '표시 예시', shure: 'Shure', sennheiser: 'Sennheiser',
       stState: '상태', ok: '정상', warnS: '주의', dangerS: '경고',
-      battLeft: '잔여', rfShort: 'RF', battShort: 'BT'
+      battLeft: '잔여', rfShort: 'RF', battShort: 'BT',
+      syncLabel: 'W Sound Plot 연동', syncCh: '무선 {n}ch', syncNone: '무선 채널 없음',
+      syncNoName: '이름 없는 공연', syncRefresh: 'W Sound Plot에서 다시 당겨오기',
+      syncToast: 'W Sound Plot의 공연 채널을 당겨왔습니다.', syncToastNone: 'W Sound Plot에 진행 중인 공연이 없습니다.',
+      syncSource: 'W Sound Plot', gearNone: '장비 미지정',
+      connSp: '공연 연동', fmtIn: 'IN', fmtOut: 'OUT'
     },
     en: {
       subtitle: 'RF monitoring · by W ArtSound Lab',
@@ -131,7 +140,12 @@
       toastDemoOn: 'Demo signal on.', toastDemoOff: 'Demo signal off.',
       demoBadge: 'Demo', sample: 'Sample', shure: 'Shure', sennheiser: 'Sennheiser',
       stState: 'State', ok: 'Normal', warnS: 'Caution', dangerS: 'Warning',
-      battLeft: 'LEFT', rfShort: 'RF', battShort: 'BT'
+      battLeft: 'LEFT', rfShort: 'RF', battShort: 'BT',
+      syncLabel: 'W Sound Plot link', syncCh: '{n} RF ch', syncNone: 'No wireless channels',
+      syncNoName: 'Untitled show', syncRefresh: 'Pull again from W Sound Plot',
+      syncToast: 'Pulled the show channels from W Sound Plot.', syncToastNone: 'No current show in W Sound Plot.',
+      syncSource: 'W Sound Plot', gearNone: 'No gear',
+      connSp: 'Show linked', fmtIn: 'IN', fmtOut: 'OUT'
     }
   };
   function t(k) { var d = T[S.lang] || T.ko; return d[k] != null ? d[k] : (T.ko[k] != null ? T.ko[k] : k); }
@@ -146,7 +160,9 @@
     bridge: lsJSON(K.bridge, { ws: '', http: '' }),
     bridgeState: 'demo',
     channels: [], sheet: [], dtv: [], project: { title: '', date: '', venue: '' },
-    selected: null, ws: null, timer: null, detailTick: 0, installPrompt: null
+    selected: null, ws: null, timer: null, detailTick: 0, installPrompt: null,
+    /* W Sound Plot 연동 상태 */
+    sp: null, spBase: null, spSig: '', liveSaved: 0
   };
 
   /* ── 데모 채널 (제조사 통합) ─────────────────────────────
@@ -251,6 +267,229 @@
     return s;
   }
 
+  /* ── W Sound Plot 연동 ───────────────────────────────────
+     W Sound Plot은 같은 주소(w-artsound-lab.github.io)의 브라우저 저장소에
+     공연별 채널시트를 남깁니다.
+       · sdt_projects_v1    : 공연 목록 (inputs[] = 입력, outputs[] = 출력)
+       · sdt_active_proj_v1 : 지금 열어 둔 공연 id
+       · wal_proj_touch_v1  : 마지막으로 손댄 공연 (id → 시각)
+     그 공연의 무선 마이크(TX)와 인이어(IEM) 채널만 골라 모니터의 기본
+     채널로 당겨옵니다. 주파수는 이 앱의 배정표(wrf_sheet_v1)에 같은 이름으로
+     적혀 있으면 함께 가져옵니다.
+     반대로 브리지에서 받은 실측값은 wrf_live_v1 에 남겨, W Sound Plot이
+     채널 이름으로 이어 볼 수 있게 합니다. */
+  var SP_IN = /(무선|wireless|\brf\b|skm|sk\s?6212|ulxd|qlxd|slxd|ad4|adx|axient|ur4d|ur2\b|ur1m|ew[\s\-]?dx|ew[\s\-]?d\b|ew\s?\d|em\s?6000|sr\s?2050|psm|wisycom|mipro|act-?\d|atw-?|dms|handheld|bodypack|beltpack)/i;
+  var SP_OUT = /(인이어|iem|in[\s\-]?ear|psm|ew[\s\-]?g4|sr\s?2050|p10t|p10r)/i;
+
+  function normName(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/[\(\)\[\]\{\}\-_·.,/]/g, '');
+  }
+
+  function spBrandOf(brand, gear) {
+    var b = String(brand || '').trim();
+    if (b) {
+      var bl = b.toLowerCase();
+      if (bl.indexOf('shure') >= 0 || b === '슈어') return 'Shure';
+      if (bl.indexOf('senn') >= 0 || b === '젠하이저') return 'Sennheiser';
+      if (bl.indexOf('wisycom') >= 0) return 'Wisycom';
+      if (bl.indexOf('mipro') >= 0) return 'MIPRO';
+      if (bl.indexOf('audio') >= 0 || bl === 'at') return 'Audio-Technica';
+      if (bl.indexOf('akg') >= 0) return 'AKG';
+      if (bl.indexOf('jts') >= 0) return 'JTS';
+      if (bl.indexOf('sony') >= 0) return 'Sony';
+      if (bl.indexOf('lectro') >= 0) return 'Lectrosonics';
+      if (bl.indexOf('line') >= 0) return 'Line 6';
+      return b;
+    }
+    var g = String(gear || '').toLowerCase();
+    if (/(ulxd|qlxd|slxd|axient|ad4|adx|psm|ur4d|ur2|ur1m|sm58|beta58)/.test(g)) return 'Shure';
+    if (/(skm|sk\s?6212|ew[\s\-]?d|em\s?6000|sr\s?2050)/.test(g)) return 'Sennheiser';
+    if (/wisycom|mtk/.test(g)) return 'Wisycom';
+    if (/mipro|act-?5/.test(g)) return 'MIPRO';
+    if (/atw|audio-technica/.test(g)) return 'Audio-Technica';
+    if (/\bakg\b|dms/.test(g)) return 'AKG';
+    if (/(sony|dwz)/.test(g)) return 'Sony';
+    return '';
+  }
+
+  function spBrandShort(b) {
+    var s = String(b || '').trim();
+    if (!s) return '';
+    var map = { 'Sennheiser': 'Senn', 'Audio-Technica': 'AT', 'Wisycom': 'Wisy', 'Line 6': 'Line6', 'Lectrosonics': 'Lectro' };
+    if (map[s]) return map[s];
+    return s.length > 6 ? s.slice(0, 6) : s;
+  }
+
+  /* W Sound Plot이 저장해 둔 공연을 읽는다 — 없으면 null */
+  function spRead() {
+    var projects = lsJSON(K.spProj, null);
+    if (!Array.isArray(projects) || !projects.length) return null;
+    var id = '';
+    try { id = localStorage.getItem(K.spActive) || ''; } catch (e) {}
+    var proj = id ? projects.filter(function (p) { return p && p.id === id; })[0] : null;
+    if (!proj) {
+      var touch = lsJSON(K.spTouch, {}) || {};
+      var cand = projects.filter(function (p) { return p && p.id; });
+      cand.sort(function (a, b) { return (touch[b.id] || 0) - (touch[a.id] || 0); });
+      proj = cand[0] || null;
+    }
+    return proj;
+  }
+
+  function spChannelOf(p, c, kind, idx) {
+    var gear = String((c && (c.mic || c.gear)) || '').trim();
+    var brand = spBrandOf(c && c.brand, gear);
+    var no = (c && c.ch != null && c.ch !== '') ? c.ch : null;
+    var nm = String((c && c.name) || '').trim();
+    if (!nm) nm = (kind === 'IEM' ? 'IEM ' : 'CH ') + (no != null ? no : idx + 1);
+    return {
+      id: 'sp-' + (p.id || 'p') + '-' + (kind === 'IEM' ? 'o' : 'i') + '-' + (no != null ? no : 'x' + idx),
+      brand: brand, model: gear, kind: kind, no: no, slot: kind,
+      name: nm, role: String((c && c.note) || '').trim(),
+      freq: 0, group: '', ch: (no != null ? String(no) : ''),
+      proto: 'W Sound Plot', ip: '',
+      batt: { pct: null, min: null, type: '', known: false },
+      rf: { a: null, b: null, active: null, q: null },
+      interf: false, link: 'ok', last: 0, hist: [], a0: null, b0: null, drift: 0,
+      sp: true, manual: false, offline: false
+    };
+  }
+
+  /* 공연의 무선 채널만 골라낸다 — 유선 마이크·모니터(웨지)는 제외 */
+  function spChannels(proj) {
+    var out = [];
+    if (!proj) return out;
+    (proj.inputs || []).forEach(function (c, i) {
+      if (!c) return;
+      var probe = [c.name, c.mic, c.gear, c.brand, c.note, c.loc].join(' ');
+      if (!c.wireless && !SP_IN.test(probe)) return;
+      out.push(spChannelOf(proj, c, 'TX', i));
+    });
+    (proj.outputs || []).forEach(function (c, i) {
+      if (!c) return;
+      var probe = [c.name, c.gear, c.mic, c.note].join(' ');
+      if (!c.iem && !SP_OUT.test(probe)) return;
+      out.push(spChannelOf(proj, c, 'IEM', i));
+    });
+    return out;
+  }
+
+  /* 배정표에 같은 이름으로 적어 둔 주파수·그룹을 이어 붙인다 */
+  function spMergeSaved(list) {
+    var saved = lsJSON(K.sheet, null);
+    if (!Array.isArray(saved)) return;
+    list.forEach(function (c) {
+      for (var i = 0; i < saved.length; i++) {
+        var r = saved[i];
+        if (!r || normName(r.name) !== normName(c.name)) continue;
+        if (r.freq) c.freq = Math.round(Number(r.freq)) || 0;
+        if (r.group) c.group = String(r.group);
+        if (r.ch) c.ch = String(r.ch);
+        break;
+      }
+    });
+  }
+
+  function spSheetRows() {
+    return S.channels.map(function (c) {
+      var grp = c.group || (c.kind === 'IEM' ? t('fmtOut') : t('fmtIn'));
+      return {
+        name: c.name, role: c.kind || c.role || '',
+        freq: c.freq || 0, group: grp, ch: c.ch || '',
+        model: [c.brand, c.model].filter(Boolean).join(' '), notes: ''
+      };
+    });
+  }
+
+  function spPaint() {
+    var box = document.getElementById('syncBox');
+    if (!box) return;
+    if (!S.sp) { box.hidden = true; return; }
+    box.hidden = false;
+    var ttl = document.getElementById('syncTitle'), nn = document.getElementById('syncN');
+    if (ttl) ttl.textContent = S.sp.title || t('syncNoName');
+    if (nn) nn.textContent = S.sp.n ? t('syncCh').replace('{n}', S.sp.n) : t('syncNone');
+    var btn = document.getElementById('syncNow');
+    if (btn) btn.setAttribute('aria-label', t('syncRefresh'));
+  }
+
+  /* 공연을 다시 읽어 채널을 맞춘다. force = 수동 새로고침 */
+  function spSync(force) {
+    var proj = spRead();
+    var list = spChannels(proj);
+    var sig = proj ? [proj.id, proj.title || '', list.length, list.map(function (c) { return c.id + ':' + c.name; }).join(',')].join('|') : '';
+    S.sp = proj ? {
+      id: proj.id, title: String(proj.title || '').trim(),
+      venue: String(proj.venue || ''), date: String(proj.date || ''), n: list.length
+    } : null;
+    if (!force && sig === S.spSig) { spPaint(); return false; }
+    S.spSig = sig;
+    if (!list.length) {
+      S.spBase = null;
+      if (S.bridgeState !== 'live') S.channels = cloneDemo();
+      spPaint();
+      return true;
+    }
+    spMergeSaved(list);
+    S.spBase = list;
+    if (S.bridgeState !== 'live') S.channels = JSON.parse(JSON.stringify(list));
+    S.sheet = spSheetRows();
+    spPaint();
+    return true;
+  }
+
+  /* 실측 RF·배터리 스냅샷 — W Sound Plot이 채널 이름으로 이어 읽는다 */
+  function saveLive() {
+    var now = Date.now();
+    if (now - (S.liveSaved || 0) < 3000) return;
+    S.liveSaved = now;
+    var live = S.bridgeState === 'live';
+    var out = { at: live ? now : 0, source: live ? 'bridge' : 'none', channels: [] };
+    if (live) {
+      S.channels.forEach(function (c) {
+        out.channels.push({
+          name: c.name, freq: c.freq || 0, rssi: bestRf(c),
+          battery: (c.batt && c.batt.known) ? c.batt.pct : null,
+          model: c.model || '', brand: c.brand || '', kind: c.kind || ''
+        });
+      });
+    }
+    lsSet(K.live, JSON.stringify(out));
+  }
+
+  /* 브리지 채널을 공연 채널 위에 이름으로 얹는다 (없는 채널은 뒤에 붙임) */
+  function mergeBridge(list) {
+    if (!S.spBase) return list;
+    var base = JSON.parse(JSON.stringify(S.spBase));
+    var used = {};
+    base.forEach(function (c) {
+      var m = null, i;
+      for (i = 0; i < list.length; i++) {
+        if (used[i]) continue;
+        if (normName(list[i].name) === normName(c.name)) { m = list[i]; used[i] = 1; break; }
+      }
+      if (!m) {
+        for (i = 0; i < list.length; i++) {
+          if (used[i]) continue;
+          if (c.freq && list[i].freq && Math.abs(list[i].freq - c.freq) < 1000) { m = list[i]; used[i] = 1; break; }
+        }
+      }
+      if (!m) return;
+      c.freq = m.freq || c.freq;
+      c.batt = m.batt;
+      c.rf = m.rf;
+      c.link = m.link;
+      c.proto = m.proto;
+      c.ip = m.ip;
+      c.model = c.model || m.model;
+      c.brand = c.brand || m.brand;
+      c.last = m.last;
+      c.hist = m.hist || [];
+    });
+    list.forEach(function (b, i) { if (!used[i]) base.push(b); });
+    return base;
+  }
+
   /* ── 경고 판정 ─────────────────────────────────────────── */
   function statusOf(c) {
     var w = [], level = 0;
@@ -260,7 +499,7 @@
     if (c.link === 'stale') {
       w.push({ l: 'w', t: t('stStale') }); level = Math.max(level, 1);
     }
-    if (c.batt && !c.batt.known) {
+    if (c.batt && !c.batt.known && !c.sp) {
       w.push({ l: 'o', t: t('stNoBatt') });
     }
     if (c.batt && c.batt.known) {
@@ -324,19 +563,40 @@
   }
 
   /* ── 카드 ──────────────────────────────────────────────── */
+  /* 주파수를 모르는 공연 채널은 콘솔 채널 번호를 큰 글자로 보여 준다 */
+  function freqCell(c) {
+    if (c.freq > 0) {
+      return {
+        big: mhz(c.freq), unit: 'MHz',
+        side: (c.group || c.ch) ? ((c.group || '—') + ' · ' + (c.ch || '—')) : ''
+      };
+    }
+    if (c.no != null && c.no !== '') {
+      return { big: (c.kind === 'IEM' ? t('fmtOut') : t('fmtIn')) + ' ' + c.no, unit: '', side: '' };
+    }
+    return { big: '—', unit: 'MHz', side: '' };
+  }
+  function gearLine(c) {
+    return [c.brand, c.model].filter(Boolean).join(' ');
+  }
+
   function cardHTML(c) {
     var st = statusOf(c), b = bestRf(c);
     var q = c.rf.q == null ? '—' : 'Q' + c.rf.q;
     var warn = st.items.map(function (i) { return '<span class="' + i.l + '">' + esc(i.t) + '</span>'; }).join('');
     var aTxt = c.rf.a == null ? '—' : dbm(c.rf.a);
     var bTxt = c.rf.b == null ? '—' : dbm(c.rf.b);
+    var fc = freqCell(c), gl = gearLine(c);
     return '<button class="card ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
       '<span class="c-head"><span class="c-name">' + esc(c.name) + '</span>' +
       '<span class="c-role">' + esc(c.role || '') + '</span>' +
       (c.manual ? '<span class="c-man">' + t('manualTag') + '</span>' : '') +
-      '<span class="c-slot">' + esc(c.slot) + '</span></span>' +
-      '<span class="c-freq"><b data-f="freq">' + mhz(c.freq) + '</b><span class="u">MHz</span>' +
-      '<span class="g" data-f="grp">' + esc((c.group || '—') + ' · ' + (c.ch || '—')) + '</span></span>' +
+      (c.sp ? '<span class="c-kind">' + esc(c.kind) + '</span>' : '<span class="c-slot">' + esc(c.slot) + '</span>') +
+      '</span>' +
+      '<span class="c-freq"><b data-f="freq">' + esc(fc.big) + '</b>' +
+      (fc.unit ? '<span class="u">' + fc.unit + '</span>' : '') +
+      (fc.side ? '<span class="g" data-f="grp">' + esc(fc.side) + '</span>' : '') + '</span>' +
+      (c.sp && gl ? '<span class="c-gear">' + esc(gl) + '</span>' : '') +
       '<span class="c-batt">' + battBars(c, st) +
       '<span class="p" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</span>' +
       '<span class="t" data-f="time">' + (c.batt && c.batt.known ? mins(c.batt.min) : '—') + '</span></span>' +
@@ -381,8 +641,11 @@
     var n = off ? 0 : battSteps(c);
     var cells = '';
     for (var i = 0; i < 5; i++) cells += '<i' + (i < n ? ' class="f ' + bt + '"' : '') + '></i>';
+    var gl = gearLine(c);
     return '<button class="strip ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
       '<span class="s-name">' + esc(c.name) + '</span>' +
+      (c.sp ? '<span class="s-kind">' + esc(c.kind) + (c.no != null && c.no !== '' ? ' ' + esc(c.no) : '') + '</span>' : '') +
+      (c.sp && gl ? '<span class="s-gear" title="' + esc(gl) + '">' + esc(spBrandShort(c.brand) + (c.brand && c.model ? ' ' : '') + c.model) + '</span>' : '') +
       '<span class="s-meters">' +
         '<span class="mcol"><span class="mk">' + t('rfShort') + '</span>' +
           '<span class="vtrk"><i class="' + rt + '" data-f="rffill" style="height:' + (p == null ? 0 : p) + '%"></i></span>' +
@@ -893,7 +1156,8 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       modalTitle(c.name + ' · ' + c.slot) +
       '<div class="sheet-body">' +
       '<div class="det-big">' +
-      '<div><div class="k">' + t('dFreq') + '</div><div class="v num">' + mhz(c.freq) + ' <small>MHz</small></div></div>' +
+      '<div><div class="k">' + t('dFreq') + '</div><div class="v num">' +
+      (c.freq > 0 ? mhz(c.freq) + ' <small>MHz</small>' : (c.no != null && c.no !== '' ? esc(c.kind) + ' ' + esc(c.no) : '—')) + '</div></div>' +
       '<div><div class="k">' + t('dBatt') + '</div><div class="v num">' +
       (c.batt.known ? c.batt.pct + '<small>%</small> ' + mins(c.batt.min) : '—') + '</div></div>' +
       '<div><div class="k">' + t('dRf') + '</div><div class="v num">' + dbm(bestRf(c)) + ' <small>dBm</small></div></div>' +
@@ -914,7 +1178,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       '<div class="kv"><span class="k">' + t('dProto') + '</span><span class="v">' + esc(c.proto) + (c.ip ? ' · ' + esc(c.ip) : '') + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dAntenna') + '</span><span class="v">A ' + dbm(c.rf.a) + ' · B ' + dbm(c.rf.b) + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dQuality') + '</span><span class="v">' + q + '</span></div>' +
-      '<div class="kv"><span class="k">' + t('dLast') + '</span><span class="v num">' + clock(c.last) + '</span></div>' +
+      '<div class="kv"><span class="k">' + t('dLast') + '</span><span class="v num">' + (c.last ? clock(c.last) : '—') + '</span></div>' +
       '<div class="btn-row" style="border-top:0;padding:10px 0 4px">' +
       '<button class="btn small" type="button" data-tosheet="' + esc(c.id) + '">' + t('toSheet') + '</button>' +
       '<button class="btn small" type="button" data-close="1">' + t('close') + '</button>' +
@@ -1018,6 +1282,8 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   function setBridge(state, msg) {
     S.bridgeState = state;
     paintConn();
+    /* 브리지가 끊기면 실측 스냅샷을 비워 W Sound Plot에 지난 값이 남지 않게 한다 */
+    if (state !== 'live') { S.liveSaved = 0; saveLive(); }
     var b = document.getElementById('banner');
     if (state === 'off' && msg) {
       b.hidden = false;
@@ -1061,22 +1327,25 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     try { d = JSON.parse(raw); } catch (e) { return; }
     if (!d || !Array.isArray(d.channels)) return;
     if (d.type === 'snapshot') {
-      S.channels = d.channels.map(fromBridge);
+      S.channels = mergeBridge(d.channels.map(fromBridge));
     } else {
       d.channels.forEach(function (p) {
         var c = S.channels.filter(function (x) { return x.id === p.id; })[0];
+        if (!c && p.name) c = S.channels.filter(function (x) { return normName(x.name) === normName(p.name); })[0];
         if (!c) { S.channels.push(fromBridge(p)); return; }
+        if (c.sp) { c.sp = true; if (p.id) c.bridgeId = p.id; }
         if (p.freqHz) c.freq = p.freqHz;
         if (p.battery) { c.batt.pct = p.battery.percent; c.batt.min = p.battery.minutes; c.batt.known = p.battery.known !== false && p.battery.percent != null; }
         if (p.rf) { c.rf.a = p.rf.aDbm; c.rf.b = p.rf.bDbm; c.rf.active = p.rf.active; c.rf.q = p.rf.quality; }
         c.link = p.link || 'ok';
         c.last = Date.now();
-        var bv = bestRf(c);
-        if (bv != null) c.hist.push(bv);
-        if (c.hist.length > 60) c.hist.shift();
-      });
+      var bv = bestRf(c);
+      if (bv != null) c.hist.push(bv);
+      if (c.hist.length > 60) c.hist.shift();
+    });
     }
     renderMonitor(); renderMap();
+    saveLive();
   }
 
   function fromBridge(p) {
@@ -1100,7 +1369,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     if (!S.demo || S.bridgeState === 'live') return;
     var now = Date.now();
     S.channels.forEach(function (c) {
-      if (c.manual || c.offline) { if (c.offline) c.last = now - 5000 * 60; return; }
+      if (c.sp || c.manual || c.offline) { if (c.offline) c.last = now - 5000 * 60; return; }
       c.drift = Math.max(-3, Math.min(3, c.drift + (Math.random() - 0.5) * 0.9));
       if (c.a0 != null) c.rf.a = Math.round(c.a0 + c.drift);
       if (c.b0 != null) c.rf.b = Math.round(c.b0 + c.drift * 0.8);
@@ -1198,6 +1467,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     renderMonitor(); renderMap(); renderSheet();
     if (S.tab === 'coord') setSub(S.sub);
     paintConn();
+    spPaint();
   }
   function applyTheme() {
     var dark = S.theme === 'dark';
@@ -1222,6 +1492,12 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     document.getElementById('btnMenu').addEventListener('click', openMenu);
     document.getElementById('brandChip').addEventListener('click', openBrand);
     document.getElementById('bridgeChip').addEventListener('click', openBridge);
+    var sb = document.getElementById('syncNow');
+    if (sb) sb.addEventListener('click', function () {
+      spSync(true);
+      renderMonitor(); renderMap(); if (S.tab === 'coord') renderSheet();
+      toast(S.sp && S.sp.n ? t('syncToast') : t('syncToastNone'));
+    });
 
     document.getElementById('tabSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-tab]');
@@ -1414,8 +1690,11 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     var savedDtv = lsJSON(K.dtv, null);
     S.dtv = savedDtv || DTV_PRESET.slice();
     S.project = lsJSON(K.project, { title: '', date: '', venue: '' });
+    /* W Sound Plot에 진행 중인 공연이 있으면 그 무선 채널을 먼저 채운다 */
+    try { spSync(false); } catch (e) {}
     applyTheme();
     S.bridgeState = S.demo ? 'demo' : 'off';
+    try { S.liveSaved = 0; saveLive(); } catch (e) {}
     bind();
     applyLang();
     var qtab = '';
@@ -1427,6 +1706,16 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { clearInterval(S.timer); S.timer = null; }
       else if (!S.timer) { S.timer = setInterval(tick, 1000); }
+      if (!document.hidden && spSync(false)) { renderMonitor(); renderMap(); if (S.tab === 'coord') renderSheet(); }
+    });
+    /* W Sound Plot을 다른 탭에서 고치면 storage 이벤트로 바로 따라간다 */
+    window.addEventListener('storage', function (e) {
+      if (!e || !e.key) return;
+      if (e.key !== K.spProj && e.key !== K.spActive && e.key !== K.spTouch) return;
+      if (spSync(false)) { renderMonitor(); renderMap(); if (S.tab === 'coord') renderSheet(); }
+    });
+    window.addEventListener('focus', function () {
+      if (spSync(false)) { renderMonitor(); renderMap(); if (S.tab === 'coord') renderSheet(); }
     });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
