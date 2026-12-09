@@ -701,13 +701,15 @@
   function updateCards() {
     var grid = document.getElementById('grid');
     filtered().forEach(function (c) {
+      if (c.sp) return; /* 공연에서 당겨온 채널은 브리지 값을 받을 때 전체를 다시 그린다 */
       var el = grid.querySelector('[data-id="' + c.id + '"]');
       if (!el) return;
       var st = statusOf(c);
       if (S.view === 'strip') { updateStrip(el, c); return; }
       el.className = 'card ' + st.cls;
-      var f = el.querySelector('[data-f="freq"]'); if (f) f.textContent = mhz(c.freq);
-      var g = el.querySelector('[data-f="grp"]'); if (g) g.textContent = (c.group || '—') + ' · ' + (c.ch || '—');
+      var fc = freqCell(c);
+      var f = el.querySelector('[data-f="freq"]'); if (f) f.textContent = fc.big;
+      var g = el.querySelector('[data-f="grp"]'); if (g) g.textContent = fc.side;
       var p = el.querySelector('[data-f="pct"]'); if (p) p.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
       var tm = el.querySelector('[data-f="time"]');
       if (tm) tm.textContent = (c.batt && c.batt.known ? mins(c.batt.min) : '—');
