@@ -5328,10 +5328,10 @@ function briefNormalize(text, src, show) {
     }
     const part = brfPartOf(line);
     if (part && line.length >= 5 && !/^[([{]/.test(line)) {
-      rq.push({ part: part, text: line.slice(0, 200), src: (src && src.name) || '' });
+      rq.push({ part: part, text: line.replace(/\t+/g, ' · ').slice(0, 200), src: (src && src.name) || '' });
       return;
     }
-    const kvLabel = /^(공연\s*명|공연\s*일시|공연\s*장소|공연\s*정보|공연\s*시간|담당자|담당자\s*연락처|주최|주관|연락처|장소|일시)\s*[:：]/.test(line);
+    const kvLabel = /^(공연\s*명|공연\s*일|공연\s*일시|공연\s*장소|공연\s*정보|공연\s*시간|공연\s*일자|담당자|담당자\s*연락처|주최|주관|연락처|장소|일시)\s*[:：]/.test(line);
     const headRow = /^(구분|번호|연번)\s/.test(line) && /(내용|비고|담당|시간)/.test(line) && line.length < 46;
     if (line.length >= 12 && !kvLabel && !headRow) nt.push({ kind: 'note', text: line.slice(0, 160) });
   });
