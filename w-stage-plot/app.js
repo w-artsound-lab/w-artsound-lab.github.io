@@ -21,7 +21,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1', venStock: 'wsp_venstock_v1' };
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
-const VER = { ver: '1.3', build: 'wsp-v4', date: '2026-12-10' };
+const VER = { ver: '1.4', build: 'wsp-v5', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
@@ -197,16 +197,18 @@ function route() {
   (qs || '').split('&').forEach(kv => { if (!kv) return; const i = kv.indexOf('='); q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   return { v: v || 'home', q };
 }
-const VIEWS = ['home', 'venue', 's1', 's2', 's3', 's4'];
+const VIEWS = ['home', 'import', 'venue', 's1', 's2', 's3', 's4'];
 function go(v) { location.hash = '#/' + v; }
 function render() {
   const r = route();
   const view = VIEWS.indexOf(r.v) >= 0 ? r.v : 'home';
   if (VIEWS.indexOf(r.v) < 0) { go('home'); return; }
-  if (!P() && view !== 'home') { go('home'); return; }
+  /* 공연장 일정 가져오기는 공연이 없어도 열린다 */
+  if (!P() && view !== 'home' && view !== 'import') { go('home'); return; }
   paintSteps(view);
   const app = $('#app');
   if (view === 'home') app.innerHTML = viewHome();
+  else if (view === 'import') app.innerHTML = viewImport();
   else if (view === 'venue') app.innerHTML = viewVenue(r.q);
   else if (view === 's1') app.innerHTML = viewS1();
   else if (view === 's2') app.innerHTML = viewS2();
@@ -236,6 +238,8 @@ function openMenu() {
   openSheet('<div class="grip"></div><h3>' + T('메뉴', 'Menu') + '</h3>' +
     '<div style="display:flex;flex-direction:column;gap:8px">' +
       '<button class="btn" data-act="new" style="justify-content:flex-start">' + T('새 공연', 'New show') + '</button>' +
+      '<button class="btn" data-act="imp-venue" style="justify-content:flex-start">' + T('공연장 일정에서', 'From venue calendar') + '</button>' +
+      '<button class="btn" data-act="imp-show" style="justify-content:flex-start">' + T('공연명으로', 'By show name') + '</button>' +
       '<button class="btn" data-act="go" data-v="venue" style="justify-content:flex-start">' + T('공연장 기술 자료', 'Venue data') + '</button>' +
       '<button class="btn" data-act="open-json" style="justify-content:flex-start">' + T('프로젝트 JSON 불러오기', 'Import project JSON') + '</button>' +
       '<button class="btn" data-act="export-json" style="justify-content:flex-start">' + T('프로젝트 JSON 내보내기', 'Export project JSON') + '</button>' +
@@ -249,6 +253,8 @@ function openMenu() {
 function openAbout() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
+    '공연장 일정에서 — 공연장 이름만 넣으면 그 공연장 홈페이지의 공연 일정을 긁어와 날짜·공연명·공연장 카드로 보여 줍니다. KOPIS에 등록되지 않은 대관·기획 공연도 여기서 들어오고, 한 건을 고르면 새 공연이 만들어지며 [공연장 자료]의 무대 제원 조회로 이어집니다.',
+    '공연명으로 — KOPIS 공연 DB에서 찾은 공연 중 한 건을 고르면 제목·날짜·공연장이 채워진 새 공연이 만들어집니다.',
     '공연명·공연장 자동 추천 — 공연명을 넣으면 KOPIS 공연 DB에서 후보가 떠 날짜와 공연장을 함께 채우고, 공연장 이름을 넣으면 전국 목록에서 후보가 떠 고른 공연장의 무대 제원 조회로 이어집니다.',
     '무대 비품 가져오기 — 공연장 페이지·무대비품내역 문서(엑셀·CSV·HTML·PDF)에서 덧마루·보면대·의자 목록을 읽어 보유 설비로 등록하고, 공연장별로 저장합니다.',
     '공연장 제원 자동 조회 — 공연장을 고르면 공개 자료에서 프로시니엄·무대·피트·반입구·바튼 값을 찾아 입력칸을 채우고, 조회한 값은 기기에 저장합니다.',
@@ -259,6 +265,8 @@ function openAbout() {
     '3단계 — 바튼 행잉 스케줄과 하중 사용률(80% 주의·100% 초과), 장면별 트림 표를 만들고 CSV로 내보냅니다.',
     '4단계 — 평면도와 단면도를 오가며 막·라이저·비품·대도구·치수선·동선을 배치하고 밑도면 JSON을 발행합니다.'
   ] : [
+    'From venue calendar — the venue name alone pulls that venue’s own performance calendar into date, title and venue cards. Rentals and in-house shows that KOPIS never lists come in here too, and picking one creates the show and leads into the stage spec lookup in [Venue data].',
+    'By show name — pick a show found in the KOPIS show DB and its title, date and venue become a new show.',
     'Show and venue suggestions — typing a show title lists candidates from the KOPIS show DB and fills the date and venue with it; typing a venue lists the national venue index and leads into the stage spec lookup.',
     'Fixture import — read decks, music stands and chairs from a venue page or fixture document (Excel, CSV, HTML, PDF), register them as stock and keep them per venue.',
     'Venue spec lookup — picking a venue fills proscenium, stage, pit, load-in and batten values from published data and stores the result on the device.',
@@ -350,14 +358,14 @@ function viewHome() {
 
     '<div class="home-grid">' +
       '<div class="card gold"><h3>' + T('이번 공연 준비', 'Prepare this show') + '</h3>' +
-        '<p class="hint">' + T('공연명을 넣으면 KOPIS 공연 DB에서 찾아 날짜·공연장을 함께 채웁니다. 공연장 이름만 넣으면 규격·바튼·도면 출처가 모입니다.', 'A show title fills the date and venue from the KOPIS show DB; a venue name brings its spec, battens and drawing sources.') + '</p>' +
-        '<div class="search-box" style="margin-top:12px">' +
-          '<input class="field grow" id="homeShowQ" data-wac="show" data-wac-use="show-home" autocomplete="off" placeholder="' + T('공연명으로 시작 — KOPIS에서 찾기', 'Start by show name — search KOPIS') + '" />' +
+        '<p class="hint">' + T('공연장 이름만 넣으면 그 공연장 홈페이지의 공연 일정을 긁어와 KOPIS에 없는 대관·기획 공연까지 보여 줍니다. 공연명으로는 KOPIS 공연 DB에서 찾습니다.', 'The venue name brings that venue’s own calendar, including rentals and in-house shows KOPIS never lists; the show name searches the KOPIS show DB.') + '</p>' +
+        '<div class="acts" style="margin-top:12px">' +
+          '<button class="btn primary" data-act="imp-venue" style="min-height:64px"><span class="wrap2"><span>' + T('공연장 일정에서', 'From venue calendar') + '</span><span class="sub">' + T('공연장 이름만 넣으면', 'Just the venue name') + '</span></span></button>' +
+          '<button class="btn primary" data-act="imp-show" style="min-height:64px"><span class="wrap2"><span>' + T('공연명으로', 'By show name') + '</span><span class="sub">' + T('KOPIS 제목으로 찾기', 'Search KOPIS titles') + '</span></span></button>' +
+          '<button class="btn" data-act="new">' + T('새 공연', 'New show') + '</button>' +
+          '<button class="btn" data-act="go" data-v="venue">' + T('공연장 기술 자료', 'Venue data') + '</button>' +
         '</div>' +
-        '<p class="note-line" style="margin-top:6px">' + T('후보를 고르면 날짜·공연장이 채워진 [새 공연] 창이 열립니다.', 'Picking a show opens [New show] with the date and venue filled.') + '</p>' +
-        '<div class="row wrap-r" style="margin-top:12px;gap:8px">' +
-          '<button class="btn primary sm" data-act="new">' + T('새 공연', 'New show') + '</button>' +
-          '<button class="btn sm" data-act="go" data-v="venue">' + T('공연장 기술 자료', 'Venue data') + '</button></div></div>' +
+        '<p class="note-line" style="margin-top:9px">' + T('공연을 고르면 제목·날짜·공연장이 채워진 새 공연이 만들어지고, [공연장 자료]의 무대 제원 조회로 이어집니다.', 'Picking a show creates it with the title, date and venue, then goes on to the stage spec lookup in [Venue data].') + '</p></div>' +
       '<div class="card"><h3>' + T('최근 공연', 'Recent shows') + '</h3>' +
         (list.length ? list.map(p => '<div class="li"><span class="pdot" style="--c:var(--stage)"></span>' +
             '<span class="nm" data-act="open" data-id="' + p.id + '" style="cursor:pointer"><b>' + esc(p.title || T('이름 없는 공연', 'Untitled')) + '</b>' +
@@ -656,6 +664,14 @@ function wacUseVenue(it, use) {
     venuePickApply(pick);
     return;
   }
+  /* 공연장 일정에서 — 입력칸을 채우고 그 공연장의 홈페이지 일정을 부른다 */
+  if (use === 'imp-venue') {
+    if (WAC.inp) WAC.inp.value = name;
+    const s = impS();
+    s.mode = 'venue'; s.q = name;
+    impFindVenue(name);
+    return;
+  }
   /* 새 공연 창 — 입력칸만 채운다 */
   if (use === 'venue-new') {
     V.npPick = Object.assign({}, V.npPick, pick);
@@ -687,6 +703,14 @@ function wacUseShow(it, use) {
     p.kopis = { id: it.id || '', detail: it.detail || '', hall: it.hall || '' };
     save(); render();
     toast(T('KOPIS에서 공연 정보를 채웠습니다. [공연장 자료]에서 무대 제원을 확인하세요.', 'Filled from the KOPIS show DB — check the stage spec under [Venue data].'));
+    return;
+  }
+  /* 공연명으로 — 입력칸에 넣고 KOPIS 목록을 보여 준다 */
+  if (use === 'imp-show') {
+    if (WAC.inp) WAC.inp.value = title;
+    const s = impS();
+    s.mode = 'show'; s.showQ = title;
+    impFindShow();
     return;
   }
   /* 새 공연 창 — 홈에서 골랐으면 창을 먼저 연다 */
@@ -788,6 +812,288 @@ function wacBind() {
   window.addEventListener('resize', () => { if (wacIsOpen()) wacPlace(); });
   document.addEventListener('scroll', () => { if (wacIsOpen()) wacPlace(); }, true);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   공연장 일정에서 · 공연명으로 (2026-12-10)
+   -------------------------------------------------------------
+   W Sound Plot · W Stage Meet과 같은 구조로 맞춘 입구.
+     · 공연장 일정에서 — 공연장 이름만 넣으면 그 공연장 홈페이지의 공연 일정을
+       서버가 긁어와(/api/venue-events) 날짜·공연명·공연장으로 보여 준다.
+       KOPIS에 등록되지 않은 대관·기획 공연도 여기서 들어온다.
+     · 공연명으로 — /api/show-search (KOPIS 공연 DB)
+   한 건을 고르면 제목·날짜·공연장이 채워진 새 공연이 만들어지고
+   [공연장 자료](0단계)의 무대 제원 조회로 이어진다.
+   ═══════════════════════════════════════════════════════ */
+function impS() {
+  if (!V.imp) V.imp = { mode: 'venue', q: '', loading: false, events: null, venue: null, cands: null, err: '', ym: null,
+    showQ: '', showList: null, showRes: null, showLoading: false, showErr: '' };
+  return V.imp;
+}
+function impYM() { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1 }; }
+function impPost(path, body) {
+  return fetch(API + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}), cache: 'no-store'
+  }).then(r => r.json()).catch(() => null);
+}
+function impOpen(mode) {
+  const s = impS();
+  s.mode = mode === 'show' ? 'show' : 'venue';
+  if (!s.ym) s.ym = impYM();
+  closeSheet(); closeModal();
+  if (location.hash === '#/import') render(); else go('import');
+}
+/* 기기에 이미 있는 공연장 — 최근 찾은 곳과 내 공연·비품에 저장된 곳 */
+function impVenueChips() {
+  const out = [], seen = {};
+  const add = (n, recent) => {
+    const k = normName(n);
+    if (!k || seen[k]) return;
+    seen[k] = 1; out.push({ q: String(n).trim(), recent: !!recent });
+  };
+  wacRecent().forEach(n => add(n, true));
+  wacSavedVenues().forEach(n => add(n, false));
+  return out.slice(0, 8);
+}
+function impSourceText(e) {
+  const list = (e.checked && e.checked.length ? e.checked : [e.source || 'official']) || [];
+  return list.filter(Boolean).map(x => x === 'official' ? T('공식', 'official') : x).join(' · ');
+}
+/* 일정 한 건 — 날짜 배지 · 공연명 · 시간·공연장 · 출처 (W Stage Meet과 같은 카드) */
+function impEventRow(e, i, act) {
+  const d = String(e.date || '');
+  const when = [e.time || T('시간 확인 필요', 'time TBC'), e.venue || ''].filter(Boolean).join(' · ');
+  const more = [impSourceText(e), (e.end && e.end !== e.date) ? String(e.end).slice(5).replace('-', '.') + T('까지', '') : ''].filter(Boolean).join(' · ');
+  return '<div class="ev">' +
+    '<div class="dt"><b>' + esc(d.slice(8, 10)) + '</b><span>' + esc(d.slice(5, 7)) + T('월', '') + '</span></div>' +
+    '<div class="bd"><b>' + esc(e.title || T('(제목 없음)', '(untitled)')) + '</b>' +
+      '<span>' + esc(when) + '</span>' +
+      '<span style="font-size:10px;color:var(--dim)">' + esc(more) + '</span></div>' +
+    '<button class="add" data-act="' + (act || 'imp-pick') + '" data-i="' + i + '" aria-label="' + T('이 공연으로 시작', 'Start this show') + '" title="' + T('이 공연으로 시작', 'Start this show') + '">＋</button></div>';
+}
+function impNotFound(s) {
+  const cands = (s.cands || []).slice(0, 8);
+  return '<div class="card" style="border-color:rgba(255,176,32,.35)">' +
+    '<b style="font-size:13px;font-weight:900;color:#FFC861">' + T('공연일정 페이지를 자동으로 찾지 못했어요', 'Could not find the calendar automatically') + '</b>' +
+    '<p class="hint" style="margin-top:6px">' + T('다른 후보를 눌러 보거나, 공식 공연일정 주소를 한 번만 넣어 주세요. 그 공연장은 다음부터 이름으로 바로 불러옵니다.', 'Try another candidate, or link the official calendar address once — next time the name alone works.') + '</p>' +
+    (s.err ? '<p class="note-line" style="margin-top:6px">' + esc(s.err) + '</p>' : '') +
+    (cands.length ? '<div style="display:flex;flex-direction:column;gap:6px;margin-top:9px">' + cands.map(u =>
+      '<button class="btn sm" style="justify-content:flex-start;overflow:hidden" data-act="imp-cand" data-v="' + esc(u) + '">' +
+        '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">' + esc(String(u).replace(/^https?:\/\//, '').replace(/&amp;/g, '&').slice(0, 52)) + '</span></button>').join('') + '</div>' : '') +
+    '</div>';
+}
+function viewImport() {
+  const s = impS();
+  const mode = s.mode === 'show' ? 'show' : 'venue';
+  return '<div class="page">' +
+    '<div class="row" style="margin-bottom:10px"><button class="back" data-act="imp-home">‹ ' + T('홈', 'Home') + '</button>' +
+      '<span class="grow"></span><span class="badge">' + esc(VER.build) + '</span></div>' +
+    '<div class="imp-hero"><div class="eyebrow">W ART SOUND LAB · ' + T('일정에서 시작', 'START FROM THE CALENDAR') + '</div>' +
+      '<h1>' + (mode === 'show'
+        ? T('공연명으로 찾아보세요', 'Search by show name')
+        : T('공연장 이름만 넣어 주세요', 'Just the venue name')) + '</h1>' +
+      '<p>' + (mode === 'show'
+        ? T('KOPIS 공연 DB에서 찾습니다. 한 건을 고르면 제목·날짜·공연장이 채워진 새 공연이 만들어집니다.', 'Searches the KOPIS show DB. Picking one creates a show with its title, date and venue.')
+        : T('공연장 공식 공연일정 페이지를 찾아 공연 목록을 가져옵니다. 주소를 몰라도 되고, KOPIS에 없는 대관·기획 공연도 함께 나옵니다.', 'It finds the venue’s official calendar for you — no address needed — and shows rentals and in-house shows KOPIS never lists.')) + '</p></div>' +
+    '<div class="tabs">' +
+      '<button class="tab ' + (mode === 'venue' ? 'on' : '') + '" data-act="imp-tab" data-v="venue">' + T('공연장 이름으로', 'By venue') + '</button>' +
+      '<button class="tab ' + (mode === 'show' ? 'on' : '') + '" data-act="imp-tab" data-v="show">' + T('공연명으로', 'By show name') + '</button>' +
+    '</div>' +
+    (mode === 'venue' ? impVenuePane(s) : impShowPane(s)) +
+    '</div>';
+}
+function impVenuePane(s) {
+  const ym = s.ym || (s.ym = impYM());
+  const chips = impVenueChips();
+  const all = s.events || [];
+  const evs = all.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  return '<div class="search-box">' +
+      '<input class="field grow" id="impQ" data-wac="venue" data-wac-use="imp-venue" autocomplete="off" autocapitalize="off" value="' + esc(s.q || '') + '" placeholder="' + T('공연장 이름', 'Venue name') + '" />' +
+      '<button class="btn primary" data-act="imp-find">' + T('찾기', 'Find') + '</button></div>' +
+    (chips.length ? '<div class="venues">' + chips.map(c =>
+      '<button class="chip' + (normName(s.q) === normName(c.q) ? ' on' : '') + '" data-act="imp-chip" data-v="' + esc(c.q) + '">' +
+        (c.recent ? '<span class="pdot" style="--c:var(--cyan)"></span>' : '') + esc(c.q) + '</button>').join('') + '</div>' : '') +
+    (s.loading ? '<div class="loading"><span class="spin"></span>' + T('공연 일정을 찾는 중…', 'Looking for shows…') + '</div>' : '') +
+    ((s.venue || s.loading) ? '<div class="months">' +
+      '<button data-act="imp-month" data-v="-1" aria-label="' + T('이전 달', 'Previous month') + '">‹</button>' +
+      '<b>' + ym.y + T('년 ', ' / ') + ym.m + T('월', '') + '</b>' +
+      '<button data-act="imp-month" data-v="1" aria-label="' + T('다음 달', 'Next month') + '">›</button></div>' : '') +
+    (s.venue ? '<div class="card flat" style="display:flex;align-items:center;gap:9px">' +
+        '<div class="grow" style="min-width:0"><b style="font-size:13px;font-weight:900">' + esc(s.venue.name || s.q) + '</b>' +
+          '<div style="font-size:10.5px;color:var(--dim);margin-top:2px;word-break:break-all">' + esc(s.venue.url || '') + '</div></div>' +
+        '<span class="badge ' + (s.venue.source === 'preset' || s.venue.source === 'manual' ? 'gold' : '') + '">' +
+          (s.venue.source === 'preset' ? T('확인된 공연장', 'known venue') : s.venue.source === 'manual' ? T('직접 연결', 'linked') : T('자동 탐색', 'auto-found')) + '</span></div>' : '') +
+    (s.events ? (evs.length
+      ? '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + evs.length + '</h2><span class="line"></span><span class="cnt">' + T('가까운 날짜순', 'nearest first') + '</span></div>' +
+        evs.map(e => impEventRow(e, all.indexOf(e), 'imp-pick')).join('')
+      : '<div class="empty"><b>' + T('이 달에는 공연이 없어요', 'No shows this month') + '</b>' + T('다른 달을 눌러 보세요.', 'Try another month.') + '</div>') : '') +
+    ((s.err || (s.cands && !s.events)) ? impNotFound(s) : '') +
+    '<div class="sec-t"><h2>' + T('다른 방법', 'OTHER WAYS') + '</h2><span class="line"></span></div>' +
+    '<div class="card"><h3>' + T('공연일정 주소를 직접 넣기', 'Paste the calendar address') + '</h3>' +
+      '<p class="hint">' + T('공연장 이름으로 찾지 못했을 때만 쓰세요. 공연장 홈페이지의 공연일정 페이지 주소를 넣으면 같은 방식으로 읽습니다.', 'Use this only when the name search fails — the venue’s own calendar page is read the same way.') + '</p>' +
+      '<input class="field" id="impUrl" style="margin-top:9px" placeholder="https://…/calendar.do" />' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="imp-url">' + T('이 주소로 불러오기', 'Load this address') + '</button></div></div>';
+}
+function impShowPane(s) {
+  const shows = s.showList || [];
+  return '<div class="search-box">' +
+      '<input class="field grow" id="showQ" data-wac="show" data-wac-use="imp-show" autocomplete="off" autocapitalize="off" value="' + esc(s.showQ || '') + '" placeholder="' + T('공연명 일부', 'Part of the show title') + '" />' +
+      '<button class="btn primary" data-act="imp-showfind">' + T('검색', 'Search') + '</button></div>' +
+    (s.showLoading ? '<div class="loading"><span class="spin"></span>' + T('KOPIS 공연 DB에서 찾는 중…', 'Searching the KOPIS database…') + '</div>' : '') +
+    (shows.length
+      ? '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + shows.length + '</h2><span class="line"></span><span class="cnt">' + T('가까운 날짜순', 'nearest first') + '</span></div>' +
+        shows.map((e, i) => impEventRow(e, i, 'imp-show-pick')).join('')
+      : '') +
+    ((s.showRes && !shows.length && !s.showLoading)
+      ? '<div class="card" style="border-color:rgba(255,176,32,.35)">' +
+          '<b style="font-size:13px;font-weight:900;color:#FFC861">' + T('공연을 찾지 못했어요', 'No show found') + '</b>' +
+          '<p class="hint" style="margin-top:6px">' + T('공연명을 조금 줄여 다시 찾거나, [공연장 일정에서]로 그 공연장의 홈페이지 일정을 확인해 보세요.', 'Try a shorter title, or look at the venue’s own calendar in [From venue calendar].') + '</p></div>'
+      : '') +
+    (s.showErr && !shows.length ? '<p class="note-line" style="margin-top:6px">' + esc(s.showErr) + '</p>' : '');
+}
+/* ── 공연장 이름 → 그 공연장 홈페이지 일정 ── */
+async function impFindVenue(name) {
+  const s = impS();
+  const q = String(name || s.q || ($('#impQ') ? $('#impQ').value : '') || '').trim();
+  if (!q) { toast(T('공연장 이름을 넣어 주세요', 'Type a venue name')); return; }
+  s.mode = 'venue'; s.q = q;
+  if (!s.ym) s.ym = impYM();
+  wacPushRecent(q);
+  s.loading = true; s.events = null; s.venue = null; s.cands = null; s.err = '';
+  render();
+  const r = await impPost('/api/venue-events', { venue: q, year: s.ym.y, month: s.ym.m });
+  s.loading = false;
+  if (r && r.ok && Array.isArray(r.events)) {
+    s.events = r.events;
+    s.venue = r.venue || { name: q, url: '', city: '', source: 'search' };
+    render();
+    toast(T(s.events.length + '개 공연을 불러왔습니다', s.events.length + ' shows loaded'));
+    return;
+  }
+  s.err = (r && r.message) || '';
+  const sr = await impPost('/api/venue-search', { q: q });
+  const list = [].concat((r && r.candidates) || [], (sr && sr.candidates) || []).filter(Boolean);
+  s.cands = Array.from(new Set(list)).slice(0, 12);
+  render();
+}
+/* ── 공연일정 주소를 직접 넣어 불러오기 ── */
+async function impByUrl(url, name) {
+  const s = impS();
+  const u = String(url || '').replace(/&amp;/g, '&').trim();
+  if (!u) { toast(T('공연일정 주소를 넣어 주세요', 'Paste the calendar address')); return; }
+  if (!s.ym) s.ym = impYM();
+  s.mode = 'venue';
+  s.loading = true; s.events = null; s.cands = null; s.err = '';
+  render();
+  const r = await impPost('/api/venue-events', { url: u, year: s.ym.y, month: s.ym.m });
+  s.loading = false;
+  if (r && r.ok && Array.isArray(r.events)) {
+    s.events = r.events;
+    s.venue = r.venue || { name: name || s.q || u, url: u, city: '', source: 'manual' };
+    render();
+    toast(T(s.events.length + '개 공연을 불러왔습니다', s.events.length + ' shows loaded'));
+    return;
+  }
+  s.err = (r && r.message) || T('공연 일정을 불러오지 못했어요', 'Could not load the calendar');
+  s.cands = (r && r.candidates) || [];
+  render();
+}
+/* ── 보는 달 바꾸기 ── */
+function impMonth(delta) {
+  const s = impS();
+  const ym = s.ym || (s.ym = impYM());
+  let y = ym.y, m = ym.m + delta;
+  if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+  s.ym = { y: y, m: m };
+  if (s.venue && s.venue.source === 'manual' && s.venue.url) { impByUrl(s.venue.url, s.venue.name || s.q); return; }
+  const q = s.q || (s.venue && s.venue.name) || '';
+  if (q) { impFindVenue(q); return; }
+  render();
+}
+/* ── 공연명 → KOPIS 공연 DB ── */
+async function impFindShow() {
+  const s = impS();
+  const q = String(s.showQ || ($('#showQ') ? $('#showQ').value : '') || '').trim();
+  if (q.length < 2) { toast(T('공연명을 2자 이상 넣어 주세요', 'Type at least 2 characters')); return; }
+  s.mode = 'show'; s.showQ = q;
+  if (!s.ym) s.ym = impYM();
+  s.showLoading = true; s.showRes = null; s.showList = null; s.showErr = '';
+  render();
+  const r = await impPost('/api/show-search', { query: q, year: s.ym.y, month: s.ym.m, limit: 40 });
+  s.showLoading = false;
+  const all = (r && Array.isArray(r.shows)) ? r.shows : [];
+  const t0 = today();
+  const fut = all.filter(e => e && e.date && ((e.end && e.end > e.date ? e.end : e.date) >= t0));
+  s.showList = (fut.length ? fut : all).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  s.showRes = { shows: s.showList, kopisUrl: (r && r.kopisUrl) || '' };
+  s.showErr = s.showList.length ? '' : ((r && r.message) || T('공연을 찾지 못했어요', 'No show found'));
+  render();
+}
+/* ── 고른 한 건 → 새 공연 (제목·날짜·공연장) + 0단계 공연장 자료 연결 ── */
+function impCreate(o) {
+  const title = String(o.title || '').trim();
+  const date = String(o.date || '');
+  const venueName = String(o.venueName || '').trim();
+  const dup = DB.order.map(id => DB.projects[id])
+    .find(p => p && p.date === date && normName(p.title) === normName(title));
+  if (dup) {
+    DB.cur = dup.id; save(true); closeModal();
+    impLinkVenue(dup, o);
+    go('venue');
+    toast(T('이미 있는 공연입니다. 그 공연을 엽니다.', 'Already added — opening that show.'));
+    return;
+  }
+  const p = blankProject(title);
+  p.date = date;
+  p.venue.name = venueName;
+  p.venue.region = o.region || '';
+  p.stage.venuePreset.name = venueName;
+  if (o.kopis) p.kopis = o.kopis;
+  DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
+  save(true); closeModal();
+  impLinkVenue(p, o);
+  go('venue');
+  toast(T('공연을 만들었습니다 · 공연장 제원을 찾는 중입니다', 'Show created · looking up the venue spec'));
+  if (V.venuePick && V.venuePick.name) setTimeout(() => { if (V.venuePick) vSpecAuto(); }, 120);
+}
+/* 공연에 공연장을 붙이고, [공연장 자료]가 그 공연장 카드로 열리게 한다 */
+function impLinkVenue(p, o) {
+  const name = String((p && p.venue.name) || o.venueName || '').trim();
+  V.venueSpec = {};
+  V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null;
+  V.venuePick = name ? { name: name, city: (p && p.venue.region) || o.region || '', url: o.venueUrl || '', source: 'calendar' } : null;
+  if (name) wacPushRecent(name);
+}
+function impPickEvent(i) {
+  const s = impS();
+  const e = (s.events || [])[Number(i)];
+  if (!e) return;
+  const v = s.venue || {};
+  impCreate({
+    title: e.title || '', date: e.date || '',
+    venueName: e.venue || v.name || s.q || '',
+    region: v.city || '', venueUrl: v.url || ''
+  });
+}
+function impPickShow(i) {
+  const s = impS();
+  const e = (s.showList || [])[Number(i)];
+  if (!e) return;
+  impCreate({
+    title: e.title || '', date: e.date || '',
+    venueName: e.venue || '', region: '', venueUrl: '',
+    kopis: { id: e.id || '', detail: e.detail || '', hall: e.hall || '' }
+  });
+}
+/* 입력칸에서 Enter — 자동 추천 후보를 고르지 않았으면 바로 찾는다 */
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return;
+  const t = ev.target;
+  if (!t || !t.id) return;
+  if (t.id === 'impQ') { ev.preventDefault(); impFindVenue(); }
+  else if (t.id === 'showQ') { ev.preventDefault(); impFindShow(); }
+  else if (t.id === 'impUrl') { ev.preventDefault(); impByUrl(t.value); }
+});
 
 /* ── 공연장 제원 자동 조회 (서버 캐시 → 공개 자료 페이지) ──
    공연장을 고르면 프로시니엄·무대·그리드·반입구·바튼 값을 찾아 채운다.
@@ -1202,6 +1508,18 @@ document.addEventListener('click', ev => {
     save(true); closeModal(); render(); toast(T('삭제했습니다.', 'Deleted.')); return;
   }
   if (act === 'np-create') { createProject(); return; }
+  if (act === 'imp-home') { go('home'); return; }
+  if (act === 'imp-venue') { impOpen('venue'); return; }
+  if (act === 'imp-show') { impOpen('show'); return; }
+  if (act === 'imp-tab') { impS().mode = a.dataset.v === 'show' ? 'show' : 'venue'; render(); return; }
+  if (act === 'imp-find') { impFindVenue(); return; }
+  if (act === 'imp-chip') { impS().q = a.dataset.v; impFindVenue(a.dataset.v); return; }
+  if (act === 'imp-month') { impMonth(+a.dataset.v); return; }
+  if (act === 'imp-pick') { impPickEvent(a.dataset.i); return; }
+  if (act === 'imp-show-pick') { impPickShow(a.dataset.i); return; }
+  if (act === 'imp-cand') { impByUrl(a.dataset.v); return; }
+  if (act === 'imp-url') { impByUrl(($('#impUrl') || {}).value); return; }
+  if (act === 'imp-showfind') { impFindShow(); return; }
   if (act === 'close-modal') { closeModal(); return; }
   if (act === 'close-sheet') { closeSheet(); return; }
   if (act === 'about') { closeSheet(); openAbout(); return; }
