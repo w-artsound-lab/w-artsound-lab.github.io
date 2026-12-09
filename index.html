@@ -181,20 +181,6 @@
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);line-height:1;transition:.18s}
  .install-pill:hover{border-color:var(--gold);color:#fff}
  .install-pill .ip-ico{font-size:12px;line-height:1}
- .install-card{padding:16px 18px 0}
- .install-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 15px;border-radius:18px;cursor:pointer;
-  text-align:left;color:#F6EEDD;font-family:var(--sans);
-  background:linear-gradient(140deg,rgba(241,184,70,.22),rgba(19,198,214,.10) 72%,rgba(255,255,255,.02));
-  border:1px solid rgba(241,184,70,.42);box-shadow:0 0 0 1px rgba(241,184,70,.07),0 18px 40px -26px rgba(241,184,70,.7);
-  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
- .install-btn:hover{transform:translateY(-2px);border-color:rgba(241,184,70,.72);box-shadow:0 0 0 1px rgba(241,184,70,.14),0 22px 46px -24px rgba(241,184,70,.85)}
- .install-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
- .install-btn .ib-ico{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:19px;
-  background:rgba(3,12,41,.55);border:1px solid rgba(241,184,70,.3)}
- .install-btn .ib-body{flex:1;min-width:0;display:block;word-break:keep-all;overflow-wrap:break-word}
- .install-btn b{display:block;font-size:13.6px;font-weight:800;letter-spacing:-.015em}
- .install-btn small{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--muted)}
- .install-btn .go{flex:none;color:rgba(241,184,70,.78);font-size:15px}
 
  /* 설치 안내 시트 — 화면 정가운데 카드로 */
  .inst-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;
@@ -269,17 +255,7 @@
   <!-- ── 링크 허브 ─────────────────────────── -->
   <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav>
 
-  <!-- ── 앱 설치 (홈 화면에 추가) ───────────── -->
-  <section class="install-card" id="installCard" hidden aria-label="앱 설치">
-    <button class="install-btn" id="installBtn" type="button">
-      <span class="ib-ico" aria-hidden="true">📲</span>
-      <span class="ib-body">
-        <b data-ko="홈 화면에 추가" data-en="Add to Home Screen">홈 화면에 추가</b>
-        <small data-ko="앱처럼 전체 화면으로 열립니다 · Android · iPhone · PC" data-en="Opens full screen like an app · Android · iPhone · PC">앱처럼 전체 화면으로 열립니다 · Android · iPhone · PC</small>
-      </span>
-      <span class="go" aria-hidden="true">＋</span>
-    </button>
-  </section>
+  <!-- ── 앱 설치 (홈 화면에 추가)는 히어로 상단 좌측 [📲 앱 설치] 알약만 둔다 (2026-12-09 사용자 요청: 하단 카드 제거) -->
 
   <!-- ── SNS ──────────────────────────────── -->
   <div class="social">
@@ -425,10 +401,8 @@ function setLang(lang){
    ══════════════════════════════════════════════════════════ */
 (function initInstall(){
   const pill = document.getElementById('installPill');
-  const card = document.getElementById('installCard');
-  const btn = document.getElementById('installBtn');
   const modal = document.getElementById('instModal');
-  if (!pill || !card || !btn || !modal) return;
+  if (!pill || !modal) return;
 
   const ua = navigator.userAgent || '';
   const isStandalone = () =>
@@ -440,7 +414,7 @@ function setLang(lang){
   let deferred = null;
 
   const L = (ko, en) => (document.documentElement.lang === 'en' ? en : ko);
-  const show = (on) => { pill.hidden = !on; card.hidden = !on; };
+  const show = (on) => { pill.hidden = !on; };
   show(!isStandalone());
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -507,7 +481,6 @@ function setLang(lang){
     openGuide();
   };
   pill.addEventListener('click', onInstall);
-  btn.addEventListener('click', onInstall);
 })();
 
 /* 서비스 워커 — 오프라인에서도 대문이 열리도록 */
