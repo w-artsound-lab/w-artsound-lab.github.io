@@ -184,6 +184,8 @@ h1,h2,h3,h4,p{margin:0}
 .app-row:first-of-type{border-top:0}
 .app-row .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none;
   background:var(--panel2);border:1px solid var(--line)}
+/* 이모지 장식 제거 뒤 빈 아이콘 자리는 아예 그리지 않는다 (빈 사각형 방지) */
+.ic:empty{display:none}
 .app-row .tx{flex:1;min-width:0}
 .app-row .tx b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.01em}
 .app-row .tx span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px;line-height:1.5}
