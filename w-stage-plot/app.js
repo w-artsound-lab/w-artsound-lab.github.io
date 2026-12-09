@@ -1609,7 +1609,7 @@ function meetRowHTML(m, i, inModal) {
     (n ? '<span class="badge gold">' + T('무대 비품 ', 'Fixtures ') + n + '</span>' : '<span class="badge">' + T('비품 없음', 'No fixtures') + '</span>') +
     (inModal
       ? '<button class="btn xs" data-act="meet-pick" data-i="' + i + '">' + T('가져오기', 'Use') + '</button>'
-      : '<button class="btn xs" data-act="meet-import" data-i="' + i + '" data-mode="new"' + (n ? '' : ' disabled') + '>' + T('새 공연', 'New show') + '</button>' +
+      : '<button class="btn xs" data-act="meet-import" data-i="' + i + '" data-mode="new">' + T('새 공연', 'New show') + '</button>' +
         (P() ? '<button class="btn xs" data-act="meet-import" data-i="' + i + '" data-mode="cur"' + (n ? '' : ' disabled') + '>' + T('현재 공연에', 'Into the open show') + '</button>' : '')) +
     '</div>';
 }
@@ -1645,7 +1645,9 @@ function meetImport(i, mode) {
   const n = wsmImportInto(p, m);
   DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
   save(true); closeModal(); closeSheet(); go('s1');
-  toast(T('회의에서 공연을 만들었습니다 · 무대 비품 ' + n + '종', 'Show created from the meeting · ' + n + ' fixtures'));
+  toast(n ? T('회의에서 공연을 만들었습니다 · 무대 비품 ' + n + '종', 'Show created from the meeting · ' + n + ' fixtures')
+          : T('회의에서 공연을 만들었습니다. 무대 비품은 회의 앱에서 무대 항목을 정리하면 함께 들어옵니다.',
+              'Show created from the meeting. Stage fixtures come in once the stage items are structured in the meeting app.'));
 }
 function meetPickIntoModal(i) {
   const m = wsmMeetings()[i];
