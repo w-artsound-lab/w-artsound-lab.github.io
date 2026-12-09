@@ -3366,6 +3366,8 @@ function leaveMeet() {
   const api = window.__jitsiApi;
   if (api) { try { api.executeCommand('hangup'); } catch (e) {} }
   releaseRoom();
+  /* 다른 화면에서 미니 창으로 나갔으면 그 화면에 그대로 머문다 */
+  if (parseRoute().v !== 'meet') { try { presStop(); presPaint(); } catch (e) {} return; }
   /* 주소창에도 방 코드를 남기지 않는다 — 다시 [원격 회의]로 들어오면 새 방 화면부터 */
   const base = location.origin + location.pathname + location.search;
   if (location.hash.indexOf('#/meet/') === 0) {
