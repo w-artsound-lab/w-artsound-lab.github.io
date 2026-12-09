@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="W Stage Meet" />
 <meta name="format-detection" content="telephone=no" />
 <link rel="canonical" href="https://w-artsound-lab.github.io/w-stage-meet/" />
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
-<link rel="manifest" href="manifest.webmanifest?v=4" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=3" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3" />
+<link rel="manifest" href="manifest.webmanifest?v=5" />
 <style>
 /* ═══════════════════════════════════════════════════════
    W Stage Meet — 회의는 한 번, 확인은 다섯 파트
@@ -1159,7 +1159,7 @@ let UI = {
   filter: 'all', q: '', part: 'all',
   impQ: '', impYear: 0, impMonth: 0, impEvents: null, impLoading: false,
   impVenue: null, impPicked: {}, impCands: null, impNote: '', impTab: 'venue',
-  impMode: 'venue', impSkip: [], impRemaining: 0,
+  impMode: 'venue', impSkip: [], impRemaining: 0, impPastShown: false,
   showQ: '', showRes: null, showLoading: false, showErr: '',
   room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false, stOpen: false,
   meetPart: 'all', meetFolded: undefined, changes: null, popular: null, showSpan: 0, showMoreNote: '',
@@ -1564,6 +1564,11 @@ const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function todayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+/* 오늘(Asia/Seoul) — 기기 시간대와 상관없이 같은 날짜를 쓴다 (지난 공연 판단 기준) */
+function kstTodayStr() {
+  const d = new Date(Date.now() + 9 * 3600 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 }
 function parseDate(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 function fmtDate(s, withWd) {
@@ -3815,24 +3820,60 @@ function srcLabel(e) {
   const list = (e.checked && e.checked.length ? e.checked : [e.source || 'official']).filter(Boolean);
   return list.map(x => x === 'official' ? T('공식', 'official') : x).join(' · ');
 }
-function impList() {
-  const evs = (UI.impEvents || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+/* 공연장 일정 — 오늘(Asia/Seoul) 남은 공연과 지난 공연을 나눈다.
+   기간 공연은 끝나는 날(end)이 지나야 지난 공연이다. */
+function impSplit() {
+  const evs = (UI.impEvents || []).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   const ym = curYM();
   const inMonth = evs.filter(e => String(e.date || '').slice(0, 7) === ym.y + '-' + String(ym.m).padStart(2, '0'));
-  const show = inMonth.length ? inMonth : evs;
-  if (!evs.length) return '<div class="empty"><b>' + T('이 달에는 공연이 없어요', 'No shows this month') + '</b>' + T('다른 달을 눌러 보세요.', 'Try another month.') + '</div>';
-  return '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + show.length + '</h2><span class="line"></span>' +
-    '<button data-act="imp-pickall">' + T('전체 선택', 'Select all') + '</button></div>' +
-    show.map(e => {
-      const k = evKey(e);
-      const on = !!UI.impPicked[k];
-      return '<div class="ev ' + (on ? 'picked' : '') + '">' +
-        '<div class="dt"><b>' + esc(String(e.date || '').slice(8, 10)) + '</b><span>' + esc(String(e.date || '').slice(5, 7)) + T('월', '') + '</span></div>' +
-        '<div class="bd"><b>' + esc(e.title || T('(제목 없음)', '(untitled)')) + '</b>' +
-          '<span>' + esc([e.time || T('시간 확인 필요', 'time TBC'), e.venue || impPlace(e)].filter(Boolean).join(' · ') + ' · ' + srcLabel(e)) + '</span></div>' +
-        '<button class="add" data-act="imp-pick" data-k="' + esc(k) + '" aria-label="' + T('추가', 'Add') + '">' + (on ? '✓' : '＋') + '</button>' +
-      '</div>';
-    }).join('');
+  const base = inMonth.length ? inMonth : evs;
+  const t0 = kstTodayStr();
+  const endOf = e => { const d = String(e.date || ''), en = String(e.end || ''); return (en && en > d) ? en : d; };
+  const up = base.filter(e => { const d = endOf(e); return !d || d >= t0; });
+  const past = base.filter(e => { const d = endOf(e); return !!d && d < t0; });
+  return { evs: evs, up: up, past: past };
+}
+function impPastBtn(label) {
+  return '<div style="text-align:center;margin:2px 0 4px">' +
+    '<button class="btn xs ghost" data-act="imp-past" style="color:var(--dim);font-weight:600">' + esc(label) + '</button></div>';
+}
+/* 불러온 결과 알림 — 지난 공연을 숨겼을 때는 숨긴 건수도 말한다 */
+function impLoadToast() {
+  const s = impSplit();
+  const n = s.past.length;
+  if (!n) { toast(T('공연 ' + s.up.length + '개를 불러왔어요', s.up.length + ' shows loaded')); return; }
+  if (!s.up.length) { toast(T('이 달은 지난 공연 ' + n + '건뿐이에요', 'Only ' + n + ' past shows this month')); return; }
+  toast(T('공연 ' + s.up.length + '개를 불러왔어요 (지난 ' + n + '건은 숨김)', s.up.length + ' shows loaded (' + n + ' past hidden)'));
+}
+function impList() {
+  const s = impSplit();
+  if (!s.evs.length) return '<div class="empty"><b>' + T('이 달에는 공연이 없어요', 'No shows this month') + '</b>' + T('다른 달을 눌러 보세요.', 'Try another month.') + '</div>';
+  const row = e => {
+    const k = evKey(e);
+    const on = !!UI.impPicked[k];
+    return '<div class="ev ' + (on ? 'picked' : '') + '">' +
+      '<div class="dt"><b>' + esc(String(e.date || '').slice(8, 10)) + '</b><span>' + esc(String(e.date || '').slice(5, 7)) + T('월', '') + '</span></div>' +
+      '<div class="bd"><b>' + esc(e.title || T('(제목 없음)', '(untitled)')) + '</b>' +
+        '<span>' + esc([e.time || T('시간 확인 필요', 'time TBC'), e.venue || impPlace(e)].filter(Boolean).join(' · ') + ' · ' + srcLabel(e)) + '</span></div>' +
+      '<button class="add" data-act="imp-pick" data-k="' + esc(k) + '" aria-label="' + T('추가', 'Add') + '">' + (on ? '✓' : '＋') + '</button>' +
+    '</div>';
+  };
+  const head = n => '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + n + '</h2><span class="line"></span>' +
+    '<button data-act="imp-pickall">' + T('전체 선택', 'Select all') + '</button></div>';
+  const n = s.past.length;
+  /* 남은 공연은 하나도 없고 지난 공연만 있는 달 */
+  if (!s.up.length && n) {
+    return '<div class="empty" style="border-style:solid"><b>' + T('남은 예정 공연이 없습니다', 'No upcoming shows') + '</b>' +
+      T('지난 공연 ' + n + '건', n + ' past') + '</div>' +
+      (UI.impPastShown
+        ? head(n) + s.past.map(row).join('') + impPastBtn(T('지난 공연 접기', 'Hide past'))
+        : impPastBtn(T('지난 공연 ' + n + '건 보기', 'Show ' + n + ' past')));
+  }
+  return head(s.up.length) + s.up.map(row).join('') +
+    (n ? (UI.impPastShown
+      ? '<div style="padding:8px 2px 3px;font-size:10.5px;font-weight:900;letter-spacing:.03em;color:var(--dim)">' + T('지난 공연 ' + n + '건', n + ' past') + '</div>' +
+        s.past.map(row).join('') + impPastBtn(T('지난 공연 접기', 'Hide past'))
+      : impPastBtn(T('지난 공연 ' + n + '건 숨김 · 보기', n + ' past hidden · Show'))) : '');
 }
 function evKey(e) { return (e.date || '') + '|' + (e.title || ''); }
 function impNotFound() {
@@ -3876,7 +3917,7 @@ async function impByUrl(url, name) {
   UI.impQ = String(name || UI.impQ || '').trim();
   const ym = curYM();
   UI.impLoading = true; UI.impEvents = null; UI.impCands = null; UI.impErr = '';
-  UI.impSkip = []; UI.impRemaining = 0;
+  UI.impSkip = []; UI.impRemaining = 0; UI.impPastShown = false;
   render();
   const r = await apiPost('/api/venue-events', { url: u, year: ym.y, month: ym.m });
   UI.impLoading = false;
@@ -3886,7 +3927,7 @@ async function impByUrl(url, name) {
     UI.impPicked = {};
     UI.impRemaining = r.remaining || 0;
     render();
-    toast(T('공연 ' + UI.impEvents.length + '개를 불러왔어요', UI.impEvents.length + ' shows loaded'));
+    impLoadToast();
   } else {
     UI.impCands = (r && r.candidates) || [];
     UI.impRemaining = (r && r.remaining) || 0;
@@ -3902,7 +3943,7 @@ async function impSearch(name) {
   pushRecent('venue', q);
   const ym = curYM();
   UI.impLoading = true; UI.impEvents = null; UI.impCands = null; UI.impVenue = null; UI.impErr = '';
-  UI.impSkip = []; UI.impRemaining = 0;
+  UI.impSkip = []; UI.impRemaining = 0; UI.impPastShown = false;
   render();
   const learned = S.venues.find(v => v.name === q);
   const body = learned ? { url: learned.url, year: ym.y, month: ym.m, venue: q } : { venue: q, year: ym.y, month: ym.m };
@@ -3924,7 +3965,7 @@ async function impSearch(name) {
   }
   UI.impLoading = false;
   render();
-  if (UI.impEvents) toast(T('공연 ' + UI.impEvents.length + '개를 불러왔어요', UI.impEvents.length + ' shows loaded'));
+  if (UI.impEvents) impLoadToast();
 }
 /* 다른 후보로 다시 찾기 — 이미 시도한 주소는 빼고 다음 후보부터 */
 async function impMore() {
@@ -3934,7 +3975,7 @@ async function impMore() {
   const tried = (UI.impCands || []).slice(0, 1);
   if (UI.impVenue && UI.impVenue.url) tried.push(UI.impVenue.url);
   UI.impSkip = (UI.impSkip || []).concat(tried);
-  UI.impLoading = true; UI.impCands = null; render();
+  UI.impLoading = true; UI.impCands = null; UI.impPastShown = false; render();
   const r = await apiPost('/api/venue-events', { venue: q, year: ym.y, month: ym.m, skip: UI.impSkip });
   UI.impLoading = false;
   if (r && r.ok && r.events) {
@@ -3943,7 +3984,7 @@ async function impMore() {
     UI.impPicked = {};
     UI.impRemaining = r.remaining || 0;
     render();
-    toast(T('공연 ' + r.events.length + '개를 불러왔어요', r.events.length + ' shows loaded'));
+    impLoadToast();
   } else {
     UI.impCands = (r && r.candidates) || [];
     UI.impRemaining = (r && r.remaining) || 0;
@@ -8162,12 +8203,12 @@ document.addEventListener('click', function (ev) {
       render(); return;
     }
     case 'imp-pickall': {
-      const ym = curYM();
-      const evs = (UI.impEvents || []).filter(e => String(e.date || '').slice(0, 7) === ym.y + '-' + String(ym.m).padStart(2, '0'));
-      const list = evs.length ? evs : (UI.impEvents || []);
-      list.forEach(e => { UI.impPicked[evKey(e)] = true; });
+      /* 화면에 보이는 목록(남은 공연 + 펼친 지난 공연)만 선택한다 */
+      const s = impSplit();
+      (UI.impPastShown ? s.up.concat(s.past) : s.up).forEach(e => { UI.impPicked[evKey(e)] = true; });
       render(); return;
     }
+    case 'imp-past': UI.impPastShown = !UI.impPastShown; render(); return;
     case 'imp-add': impAdd(); return;
     case 'imp-cand': impByUrl(el.dataset.v, UI.impQ); return;
     case 'imp-url': {
@@ -8185,7 +8226,7 @@ document.addEventListener('click', function (ev) {
         if (r && r.ok && r.events) {
           UI.impEvents = r.events.map(e => ({ title: e.title, date: e.date, end: e.end, time: e.time, venue: e.location, detail: '' }));
           UI.impVenue = { name: T('내 캘린더', 'My calendar'), url: url, source: 'ics' };
-          UI.impPicked = {};
+          UI.impPicked = {}; UI.impPastShown = false;
           render();
           toast(T('일정 ' + r.events.length + '개를 불러왔어요', r.events.length + ' events loaded'));
         } else { render(); toast(T('캘린더를 불러오지 못했어요', 'Could not load the calendar')); }
@@ -8518,7 +8559,7 @@ async function impByUrlKeep(url, y, m) {
   UI.impLoading = true; render();
   const r = await apiPost('/api/venue-events', { url: url, year: y, month: m });
   UI.impLoading = false;
-  if (r && r.ok && r.events) { UI.impEvents = r.events; UI.impPicked = {}; }
+  if (r && r.ok && r.events) { UI.impEvents = r.events; UI.impPicked = {}; UI.impPastShown = false; }
   render();
 }
 

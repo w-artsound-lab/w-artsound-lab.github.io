@@ -3,7 +3,9 @@
    - 아이콘·매니페스트는 캐시 우선.
    - 외부(CDN pdf.js · xlsx · API)는 캐시하지 않는다.
    고칠 때마다 CACHE_VERSION 을 올려 주세요.
-   (wsp-v5: 공연장 일정에서 — 공연장 이름만 넣으면 그 공연장 홈페이지의 공연 일정을 서버가 긁어와(/api/venue-events)
+   (wsp-v6: 공연장 일정에서 지난 공연은 기본으로 숨기고 오늘(Asia/Seoul) 이후 남은 공연부터 가까운 날짜순으로.
+            기간 공연은 종료일이 지나야 지난 공연 · [지난 공연 N건 보기] 토글 · 그 달에 남은 공연이 없으면 안내와 함께 바로 펼침
+    wsp-v5: 공연장 일정에서 — 공연장 이름만 넣으면 그 공연장 홈페이지의 공연 일정을 서버가 긁어와(/api/venue-events)
             날짜·공연명·공연장 카드로 보여 주고, 한 건을 고르면 제목·날짜·공연장이 채워진 새 공연이 만들어지며
             공연장 자료(0단계)의 무대 제원 조회로 이어짐. KOPIS에 없는 대관·기획 공연 포함.
             공연명으로 — KOPIS 공연 DB(/api/show-search)에서 골라 새 공연 생성.
@@ -18,19 +20,19 @@
             공연장 비품 DB, 4단계 배치의 실제 규격·잔여 수량 연동
     wsp-v1: 첫 배포 — 공연장 자료 · 1단계 보유 설비 · 2단계 도면·대조 · 3단계 바튼 스케줄·하중 · 4단계 평면/단면 배치도 · 밑도면 JSON)
 */
-const CACHE_VERSION = 'wsp-v5';
+const CACHE_VERSION = 'wsp-v6';
 const CACHE_NAME = 'w-stage-plot-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
-  './app.js?v=5',
+  './app.js?v=6',
   './guide.html',
-  './manifest.webmanifest?v=5',
-  './icon.svg?v=5',
-  './icon-192.png?v=5',
-  './icon-512.png?v=5',
-  './apple-touch-icon.png?v=5'
+  './manifest.webmanifest?v=6',
+  './icon.svg?v=6',
+  './icon-192.png?v=6',
+  './icon-512.png?v=6',
+  './apple-touch-icon.png?v=6'
 ];
 
 self.addEventListener('install', (event) => {

@@ -17,11 +17,13 @@ const uid = (p) => (p || 'x') + '_' + Math.random().toString(36).slice(2, 8);
 const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : (d == null ? 0 : d); };
 const fmt = (n, d) => { const v = num(n); return v.toLocaleString('ko-KR', { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }); };
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+/* 오늘(Asia/Seoul) — 지난 공연 판단은 기기 시간대와 상관없이 이 기준 */
+const kstToday = () => { const d = new Date(Date.now() + 9 * 3600 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1', venStock: 'wsp_venstock_v1' };
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
-const VER = { ver: '1.4', build: 'wsp-v5', date: '2026-12-10' };
+const VER = { ver: '1.4', build: 'wsp-v6', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
@@ -828,7 +830,7 @@ function wacBind() {
    [공연장 자료](0단계)의 무대 제원 조회로 이어진다.
    ═══════════════════════════════════════════════════════ */
 function impS() {
-  if (!V.imp) V.imp = { mode: 'venue', q: '', loading: false, events: null, venue: null, cands: null, err: '', ym: null,
+  if (!V.imp) V.imp = { mode: 'venue', q: '', loading: false, events: null, venue: null, cands: null, err: '', ym: null, pastShown: false,
     showQ: '', showList: null, showRes: null, showLoading: false, showErr: '' };
   return V.imp;
 }
@@ -905,6 +907,28 @@ function viewImport() {
     (mode === 'venue' ? impVenuePane(s) : impShowPane(s)) +
     '</div>';
 }
+/* 지난 공연 접기 — 오늘(Asia/Seoul) 남은 공연부터 보여 주고 지난 공연은 토글로만.
+   기간 공연은 끝나는 날(end)이 지나야 지난 공연이다. */
+function impSplitPast(evs) {
+  const t0 = kstToday();
+  const endOf = e => { const d = String(e.date || ''), en = String(e.end || ''); return (en && en > d) ? en : d; };
+  const up = [], past = [];
+  evs.forEach(e => { const d = endOf(e); (d && d < t0 ? past : up).push(e); });
+  return { up: up, past: past };
+}
+function impPastBtn(label, show) {
+  return '<div style="text-align:center;margin:2px 0 4px">' +
+    '<button class="btn sm ghost" data-act="imp-past" data-v="' + (show ? '1' : '0') + '" style="height:30px;font-size:11.5px;font-weight:600;color:var(--dim)">' + esc(label) + '</button></div>';
+}
+/* 불러온 결과 알림 — 지난 공연을 숨겼을 때는 숨긴 건수도 말한다 */
+function impLoadToast() {
+  const s = impS();
+  const sp = impSplitPast(s.events || []);
+  const n = sp.past.length;
+  if (!n) { toast(T(sp.up.length + '개 공연을 불러왔습니다', sp.up.length + ' shows loaded')); return; }
+  if (!sp.up.length) { toast(T('이 달은 지난 공연 ' + n + '건뿐입니다', 'Only ' + n + ' past shows this month')); return; }
+  toast(T(sp.up.length + '개 공연을 불러왔습니다 (지난 ' + n + '건은 숨김)', sp.up.length + ' shows loaded (' + n + ' past hidden)'));
+}
 function impVenuePane(s) {
   const ym = s.ym || (s.ym = impYM());
   const chips = impVenueChips();
@@ -927,8 +951,17 @@ function impVenuePane(s) {
         '<span class="badge ' + (s.venue.source === 'preset' || s.venue.source === 'manual' ? 'gold' : '') + '">' +
           (s.venue.source === 'preset' ? T('확인된 공연장', 'known venue') : s.venue.source === 'manual' ? T('직접 연결', 'linked') : T('자동 탐색', 'auto-found')) + '</span></div>' : '') +
     (s.events ? (evs.length
-      ? '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + evs.length + '</h2><span class="line"></span><span class="cnt">' + T('가까운 날짜순', 'nearest first') + '</span></div>' +
-        evs.map(e => impEventRow(e, all.indexOf(e), 'imp-pick')).join('')
+      ? (function () {
+          const sp = impSplitPast(evs);
+          const rows = arr => arr.map(e => impEventRow(e, all.indexOf(e), 'imp-pick')).join('');
+          const n = sp.past.length;
+          return (sp.up.length
+              ? '<div class="sec-t"><h2>' + T('공연 ', 'SHOWS ') + sp.up.length + '</h2><span class="line"></span><span class="cnt">' + T('가까운 날짜순', 'nearest first') + '</span></div>' + rows(sp.up)
+              : '<div class="empty" style="border-style:solid"><b>' + T('남은 예정 공연이 없습니다', 'No upcoming shows') + '</b>' + T('지난 공연 ' + n + '건', n + ' past') + '</div>') +
+            (n ? (s.pastShown
+              ? '<div class="sec-t"><h2>' + T('지난 공연 ', 'PAST ') + n + '</h2><span class="line"></span></div>' + rows(sp.past) + impPastBtn(T('지난 공연 접기', 'Hide past'), false)
+              : impPastBtn(sp.up.length ? T('지난 공연 ' + n + '건 숨김 · 보기', n + ' past hidden · Show') : T('지난 공연 ' + n + '건 보기', 'Show ' + n + ' past'), true)) : '');
+        })()
       : '<div class="empty"><b>' + T('이 달에는 공연이 없어요', 'No shows this month') + '</b>' + T('다른 달을 눌러 보세요.', 'Try another month.') + '</div>') : '') +
     ((s.err || (s.cands && !s.events)) ? impNotFound(s) : '') +
     '<div class="sec-t"><h2>' + T('다른 방법', 'OTHER WAYS') + '</h2><span class="line"></span></div>' +
@@ -964,7 +997,7 @@ async function impFindVenue(name) {
   s.mode = 'venue'; s.q = q;
   if (!s.ym) s.ym = impYM();
   wacPushRecent(q);
-  s.loading = true; s.events = null; s.venue = null; s.cands = null; s.err = '';
+  s.loading = true; s.events = null; s.venue = null; s.cands = null; s.err = ''; s.pastShown = false;
   render();
   const r = await impPost('/api/venue-events', { venue: q, year: s.ym.y, month: s.ym.m });
   s.loading = false;
@@ -972,7 +1005,7 @@ async function impFindVenue(name) {
     s.events = r.events;
     s.venue = r.venue || { name: q, url: '', city: '', source: 'search' };
     render();
-    toast(T(s.events.length + '개 공연을 불러왔습니다', s.events.length + ' shows loaded'));
+    impLoadToast();
     return;
   }
   s.err = (r && r.message) || '';
@@ -988,7 +1021,7 @@ async function impByUrl(url, name) {
   if (!u) { toast(T('공연일정 주소를 넣어 주세요', 'Paste the calendar address')); return; }
   if (!s.ym) s.ym = impYM();
   s.mode = 'venue';
-  s.loading = true; s.events = null; s.cands = null; s.err = '';
+  s.loading = true; s.events = null; s.cands = null; s.err = ''; s.pastShown = false;
   render();
   const r = await impPost('/api/venue-events', { url: u, year: s.ym.y, month: s.ym.m });
   s.loading = false;
@@ -996,7 +1029,7 @@ async function impByUrl(url, name) {
     s.events = r.events;
     s.venue = r.venue || { name: name || s.q || u, url: u, city: '', source: 'manual' };
     render();
-    toast(T(s.events.length + '개 공연을 불러왔습니다', s.events.length + ' shows loaded'));
+    impLoadToast();
     return;
   }
   s.err = (r && r.message) || T('공연 일정을 불러오지 못했어요', 'Could not load the calendar');
@@ -1540,6 +1573,7 @@ document.addEventListener('click', ev => {
   if (act === 'imp-find') { impFindVenue(); return; }
   if (act === 'imp-chip') { impS().q = a.dataset.v; impFindVenue(a.dataset.v); return; }
   if (act === 'imp-month') { impMonth(+a.dataset.v); return; }
+  if (act === 'imp-past') { impS().pastShown = a.dataset.v === '1'; render(); return; }
   if (act === 'imp-pick') { impPickEvent(a.dataset.i); return; }
   if (act === 'imp-show-pick') { impPickShow(a.dataset.i); return; }
   if (act === 'imp-cand') { impByUrl(a.dataset.v); return; }
