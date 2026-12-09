@@ -524,18 +524,18 @@ function battenTable(st) {
     const pct = b.swl > 0 ? (load / b.swl) * 100 : 0;
     const cls = pct > 100 ? 'bad' : pct >= 80 ? 'warn' : 'ok';
     return '<tr><td class="first num"><input class="cell-in" style="width:44px" type="number" value="' + b.no + '" onchange="bset(' + i + ',\'no\',this.value)" /></td>' +
-      '<td><input class="cell-in txt" style="width:88px" value="' + esc(b.name) + '" onchange="bset(' + i + ',\'name\',this.value)" placeholder="' + T('바튼', 'Batten') + '" /></td>' +
+      '<td class="col-name"><input class="cell-in txt" style="width:88px" value="' + esc(b.name) + '" onchange="bset(' + i + ',\'name\',this.value)" placeholder="' + T('바튼', 'Batten') + '" /></td>' +
       '<td><input class="cell-in" style="width:58px" type="number" step="0.1" value="' + (b.zl || '') + '" onchange="bset(' + i + ',\'zl\',this.value)" /></td>' +
       '<td><input class="cell-in" style="width:58px" type="number" step="0.1" value="' + (b.len || '') + '" onchange="bset(' + i + ',\'len\',this.value)" /></td>' +
       '<td><input class="cell-in" style="width:64px" type="number" value="' + (b.swl || '') + '" onchange="bset(' + i + ',\'swl\',this.value)" /></td>' +
-      '<td><input class="cell-in txt" style="width:74px" value="' + esc(b.drive) + '" onchange="bset(' + i + ',\'drive\',this.value)" placeholder="P(WW)" /></td>' +
+      '<td class="col-drive"><input class="cell-in txt" style="width:74px" value="' + esc(b.drive) + '" onchange="bset(' + i + ',\'drive\',this.value)" placeholder="P(WW)" /></td>' +
       '<td><input class="cell-in" style="width:56px" type="number" step="0.1" value="' + (b.trim || '') + '" onchange="bset(' + i + ',\'trim\',this.value)" /></td>' +
       '<td class="num"><span class="chip ' + cls + '"><b>' + fmt(pct, 0) + '%</b></span></td>' +
       '<td><button class="del" data-act="bdel" data-i="' + i + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></td></tr>';
   }).join('');
   return '<div class="tbl-scroll"><table class="tbl"><thead><tr>' +
-    '<th class="first">No</th><th>' + T('이름', 'Name') + '</th><th>ZL<span class="unit">m</span></th><th>' + T('길이', 'Len') + '<span class="unit">m</span></th>' +
-    '<th>S.W.L.<span class="unit">kg</span></th><th>' + T('구동', 'Drive') + '</th><th>' + T('트림', 'Trim') + '<span class="unit">m</span></th><th>' + T('하중', 'Load') + '</th><th></th></tr></thead>' +
+    '<th class="first">No</th><th class="col-name">' + T('이름', 'Name') + '</th><th>ZL<span class="unit">m</span></th><th>' + T('길이', 'Len') + '<span class="unit">m</span></th>' +
+    '<th>S.W.L.<span class="unit">kg</span></th><th class="col-drive">' + T('구동', 'Drive') + '</th><th>' + T('트림', 'Trim') + '<span class="unit">m</span></th><th>' + T('하중', 'Load') + '</th><th></th></tr></thead>' +
     '<tbody>' + rows + '</tbody></table></div>' +
     '<p class="note-line" style="padding:6px 2px 0">' + T('ZL = 프로시니엄(영점선)에서 무대 쪽으로 잰 중심 위치. 구동 예: P(W) 수동, P(CW) 카운터웨이트, P(WW) 전동.', 'ZL = centre-line distance from the proscenium towards upstage. Drive: P(W) manual, P(CW) counterweight, P(WW) motorised.') + '</p>';
 }
