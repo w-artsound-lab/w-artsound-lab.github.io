@@ -1715,7 +1715,8 @@ function viewMeet(showId) {
         '</div>' +
         '<div class="card flat"><b style="font-size:12.5px;font-weight:900">' + T('이미 있는 방에 들어가기', 'Join an existing room') + '</b>' +
           '<div class="row" style="margin-top:8px"><input class="field" id="joinRoom" placeholder="WArtSound-XXXXXX" value="' + esc(UI.roomJoin) + '" />' +
-          '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div></div>'
+          '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div></div>' +
+          selfTestCard()
       : (meetEmbeddable()
         ? '<div class="meet-stage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
             '<div class="meet-idle" id="meetIdle"><div>' +
