@@ -957,7 +957,9 @@ function impShowPane(s) {
 /* ── 공연장 이름 → 그 공연장 홈페이지 일정 ── */
 async function impFindVenue(name) {
   const s = impS();
-  const q = String(name || s.q || ($('#impQ') ? $('#impQ').value : '') || '').trim();
+  const inp = $('#impQ');
+  /* 이름을 넘기지 않았으면 지금 입력칸에 적힌 값을 쓴다 (앞서 찾은 말이 남아 있지 않게) */
+  const q = String(name || (inp && inp.value) || s.q || '').trim();
   if (!q) { toast(T('공연장 이름을 넣어 주세요', 'Type a venue name')); return; }
   s.mode = 'venue'; s.q = q;
   if (!s.ym) s.ym = impYM();
@@ -1016,7 +1018,9 @@ function impMonth(delta) {
 /* ── 공연명 → KOPIS 공연 DB ── */
 async function impFindShow() {
   const s = impS();
-  const q = String(s.showQ || ($('#showQ') ? $('#showQ').value : '') || '').trim();
+  const inp = $('#showQ');
+  /* 입력칸에 적힌 값이 있으면 그것으로 찾는다 (앞서 찾은 말이 남아 있지 않게) */
+  const q = String((inp && inp.value) || s.showQ || '').trim();
   if (q.length < 2) { toast(T('공연명을 2자 이상 넣어 주세요', 'Type at least 2 characters')); return; }
   s.mode = 'show'; s.showQ = q;
   if (!s.ym) s.ym = impYM();
