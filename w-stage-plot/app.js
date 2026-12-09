@@ -25,7 +25,7 @@ const VER = { ver: '1.1', build: 'wsp-v2', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
-let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null, stockOpen: false, fix: null, vspecMsg: '', vspecSrc: '', vspecFix: null, vspecBusy: false };
+let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null, stockOpen: false, fix: null, vspecMsg: '', vspecSrc: '', vspecFix: null, vspecBusy: false, apiCaps: null, apiCapsTried: false, readerBusy: 0 };
 
 function blankStage() {
   return {
@@ -566,11 +566,13 @@ function vSpecFromPages(name, url) {
     return { fields: best.fields, src: best.url, title: '', at: Date.now(), via: 'page', fixtures: fixtures.length >= 2 ? fixtures : [] };
   });
 }
-function vSpecLookup(name, url) {
+function vSpecLookup(name, url, force) {
   const key = normName(name);
   if (!key) return Promise.resolve(null);
-  const hit = vSpecCached(key);
-  if (hit) return Promise.resolve(Object.assign({}, hit, { cached: true }));
+  if (!force) {
+    const hit = vSpecCached(key);
+    if (hit) return Promise.resolve(Object.assign({}, hit, { cached: true }));
+  }
   return vSpecFromServer(name).then(r => r || vSpecFromPages(name, url)).then(r => {
     if (r) vSpecCacheSet(key, r);
     return r;
@@ -587,10 +589,12 @@ function vSpecAuto(force) {
   V.vspecFix = null;
   render();
   const t0 = Date.now();
-  vSpecLookup(name, v && v.url).then(r => {
+  vSpecLookup(name, v && v.url, force).then(r => {
     V.vspecBusy = false;
     if (!r) {
-      V.vspecMsg = T('무대 제원을 찾지 못했습니다. 공연장 기술 자료에서 직접 옮겨 적으세요.', 'No spec found — copy the values from the venue data.');
+      V.vspecMsg = V.readerBusy
+        ? T('자료를 읽는 서비스가 잠시 요청을 막았습니다. 1분 뒤 [무대 제원 찾기]를 다시 선택하거나, 표를 복사해 직접 입력하세요.', 'The page reader is rate-limiting requests. Try [Find stage spec] again in a minute, or copy the table and enter it directly.')
+        : T('무대 제원을 찾지 못했습니다. 공연장 기술 자료에서 직접 옮겨 적으세요.', 'No spec found — copy the values from the venue data.');
       render(); return;
     }
     const sp = V.venueSpec || (V.venueSpec = {});
@@ -2381,10 +2385,12 @@ function fixFetch(url) {
     let done = false;
     const t = setTimeout(() => { if (!done) { done = true; res(null); } }, 10000);
     fetch(target, { cache: 'no-store' }).then(r => {
+      if (r && r.status === 429) { V.readerBusy = Date.now(); throw new Error('429'); }
       if (!r || !r.ok) throw new Error('http');
       return kind === 'json' ? r.json() : r.text();
     }).then(v => {
       if (done) return; done = true; clearTimeout(t);
+      V.readerBusy = 0;
       const out = kind === 'json' ? (v && (v.text || v.html || v.body)) : v;
       const s = out == null ? '' : String(out);
       /* 판독 서비스가 실패하면 오류 JSON 을 돌려준다 — 글로 보지 않는다 */
@@ -2397,7 +2403,8 @@ function fixFetch(url) {
   const viaOwn = () => (V.apiCaps && V.apiCaps.pageText)
     ? get(API + '/api/page-text?url=' + encodeURIComponent(u), 'json').then(t => t ? { text: t, via: 'proxy' } : null)
     : Promise.resolve(null);
-  return viaOwn().then(r => r || get('https://r.jina.ai/' + u, 'text').then(t => t ? { text: t, via: 'reader' } : null));
+  const viaReader = () => get('https://r.jina.ai/' + u, 'text').then(t => t ? { text: t, via: 'reader' } : null);
+  return viaOwn().then(r => r || viaReader());
 }
 function fixLoadXlsx() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
