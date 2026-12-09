@@ -1593,14 +1593,16 @@ async function impShowAdd(i) {
 /* 오류 제보 — 공연장명·후보 주소·메모를 보여 주고 [보내기]를 눌러야 전송 */
 function impReportSheet(showMode) {
   const q = showMode ? (UI.showQ || '') : (UI.impQ || '');
-  const cands = ((UI.impCands || []).slice(0, 5)).join('\n');
-  const summary = T('공연명', 'Show') + ': ' + q + '\n' + T('후보 주소', 'Candidates') + ': ' + (cands || '—');
+  const tried = (UI.impCands || []).slice(0, 5);
+  if (!tried.length && UI.impVenue && UI.impVenue.url) tried.push(UI.impVenue.url);
+  const cands = tried.join('\n');
+  const summary = T(showMode ? '공연명' : '공연장명', showMode ? 'Show' : 'Venue') + ': ' + q + '\n' + T('후보 주소', 'Candidates') + ': ' + (cands || '—');
   openSheet('<div class="grip"></div><h3>' + T('일정 오류 제보', 'Report a calendar problem') + '</h3>' +
     '<p class="note-line">' + T('아래 내용이 함께 전송됩니다. 메모를 더해 주세요.', 'This is sent with your note.') + '</p>' +
     '<div class="card flat" style="font-size:11px;color:var(--dim);white-space:pre-wrap;word-break:break-all">' + esc(summary) + '</div>' +
     '<label class="lbl" style="margin-top:9px">' + T('메모 (선택)', 'Note (optional)') + '</label>' +
     '<textarea class="field" id="repMemo" placeholder="' + T('예: 다른 공연장 일정이 같이 나와요 / 시간이 비어 있어요', 'e.g. shows from another hall are included / time is missing') + '"></textarea>' +
-    '<button class="close" data-act="rep-send" data-v="' + (showMode ? 'show' : 'venue') + '" style="margin-top:12px">' + T('보내기', 'Send') + '</button>' +
+    '<button class="btn primary" data-act="rep-send" data-v="' + (showMode ? 'show' : 'venue') + '" style="width:100%;margin-top:12px">' + T('보내기', 'Send') + '</button>' +
     '<button class="btn sm ghost" data-act="close-sheet" style="margin-top:8px;width:100%">' + T('취소', 'Cancel') + '</button>');
 }
 async function sendReport(mode) {
