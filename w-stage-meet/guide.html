@@ -283,6 +283,14 @@
  .install-modal-foot button.primary { background:var(--accent); border-color:var(--accent); color:#04202e; }
  html[data-theme="light"] .install-modal-foot button.primary { color:#ffffff; }
 
+/* PRO · BASIC 등급 — 괄호 대신 다는 풍선 배지 (Apple 스타일 · W RF Plot과 동일) */
+.pill.pro,.pill.basic{display:inline-block;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:800;
+ letter-spacing:.08em;text-transform:uppercase;line-height:1.45;vertical-align:1px;white-space:nowrap}
+.pill.pro{color:#F1B846;background:rgba(241,184,70,.15);border:1px solid rgba(241,184,70,.40)}
+.pill.basic{color:var(--muted);background:rgba(235,235,245,.08);border:1px solid var(--border)}
+html[data-theme="light"] .pill.pro{color:#8A5A00;background:rgba(241,184,70,.20);border-color:rgba(150,102,14,.35)}
+html[data-theme="light"] .pill.basic{color:#5A5A60;background:rgba(60,60,67,.06);border-color:rgba(60,60,67,.16)}
+
 /* ── 모바일 프레임 보정 (2026.12.10) — 390px에서 오른쪽 잘림·가로 넘침 없음 ── */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
 body{overflow-x:hidden}
@@ -318,6 +326,7 @@ table{max-width:100%}
  <h2 class="section">주요 기능</h2> <div class="feat-grid">
  <div class="feat"><h3>1. 일정 불러오기</h3> <p>공연장의 공식 공연일정 페이지에서 그 달의 공연 목록을 가져옵니다. 주소를 입력하지 않아도 됩니다.
  공연명으로는 <b>KOPIS 공연 DB</b>를 조회하며 시작 시간 · 러닝타임 · 관람연령을 함께 가져옵니다. 결과에는 <b>공식 · KOPIS</b> 출처가 표시됩니다.
+ <br>공연장 · 공연 검색은 국내에 그치지 않습니다. <b>MusicBrainz · Wikidata · OpenStreetMap</b> 공개 데이터로 전 세계 공연장(예: Carnegie Hall · Royal Albert Hall · Suntory Hall)을 정식명 · 도시 · 국가 · 공식 홈페이지와 함께 추천하고, 고른 공연장의 영문 공연 일정(What's On · Events)까지 읽어 옵니다. <span class="pill pro">PRO</span>
  <br>공연장 입력칸에 두 글자 이상을 입력하면 <b>추천 공연장</b>이 표시되고, 선택하면 해당 공연장 일정을 조회합니다. 공연명도 두 글자 이상에서 날짜 · 공연장과 함께 추천됩니다.</p></div>
  <div class="feat"><h3>2. 확보된 기본 정보</h3> <p>일정에서 가져온 <b>공연명 · 날짜 · 시간 · 장소</b>는 공연 화면 위 <b>✓ 확보된 기본 정보</b>에 모입니다. 회의에서 같은 항목을 다시 확인하지 않고, 정해지지 않은 항목부터 채웁니다.</p></div>
  <div class="feat"><h3>3. 다섯 파트 회의록</h3> <p>파트마다 <b>요청사항 · 반입 장비 · 주의점 · 결정사항</b>을 구분해 기록합니다. 회의 <b>일시 · 장소 · 진행 · 참석 · 메모</b>도 같은 화면에 남습니다.</p></div>
@@ -362,16 +371,16 @@ table{max-width:100%}
  <div class="tip"><b>표준 대여 항목 채우기</b>로 다섯 파트에 기본 항목이 한 번에 들어갑니다. 단가는 국내 주요 공연장의 부속설비 사용료 표를 참고한 <b>참고값</b>이며, 항목마다 직접 고칩니다. 0원 항목은 공연장이 기본으로 제공하는 것입니다.</div>
  <div class="tip warn"><b>개발 중 · 무료 사용</b> — 실제 공연장 회의의 의견을 반영해 개선 중입니다. 회의록과 대여 항목은 이 기기 브라우저에 저장되므로, 공연 종료 후 <b>JSON 백업</b>을 남깁니다.</div>
 
- <h2 class="section">이용 조건 — Basic 버전(기본 기능)과 Pro 버전(고급 기능)</h2>
+ <h2 class="section">이용 조건 — <span class="pill basic">BASIC</span> 기본 기능과 <span class="pill pro">PRO</span> 고급 기능</h2>
  <div class="card"><ul class="tight">
  <li><b>2026년 12월 31일까지</b> 모든 기능을 무료로 사용합니다.</li>
- <li><b>Basic 버전 (기본 기능 · 무료)</b> — 12월 31일 이후에도 기간 제한 없이 계속 무료입니다. 회의록을 쓰고 대여 항목과 예상 사용료를 정리하는 기본 작업은 이 버전에서 계속합니다.</li>
- <li><b>Pro 버전 (고급 기능) · 1주일 렌트</b> — 필요한 주에만 1주일 단위로 대여하며, 자동 갱신은 없습니다.</li>
- <li><b>Pro 버전 (고급 기능) · 평생 소장</b> — 한 번 구매로 평생 사용합니다. 단기 렌트와 평생 소장 중 필요한 방식을 선택할 수 있습니다.</li>
+ <li><b><span class="pill basic">BASIC</span> 기본 기능 · 무료</b> — 12월 31일 이후에도 기간 제한 없이 계속 무료입니다. 회의록을 쓰고 대여 항목과 예상 사용료를 정리하는 기본 작업은 이 버전에서 계속합니다.</li>
+ <li><b><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트</b> — 필요한 주에만 1주일 단위로 대여하며, 자동 갱신은 없습니다.</li>
+ <li><b><span class="pill pro">PRO</span> 고급 기능 · 평생 소장</b> — 한 번 구매로 평생 사용합니다. 단기 렌트와 평생 소장 중 필요한 방식을 선택할 수 있습니다.</li>
  <li>플랜 방식과 금액은 전환 전에 공지하며, 금액이 정해지기 전에는 결제를 받지 않습니다.</li>
  </ul></div>
 
- <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Basic 버전 (기본 기능 · 무료)</span><span class="lang-en" hidden>Basic version (basic features · free)</span></h3><ul class="tight">
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill basic">BASIC</span> 기본 기능 · 무료</span><span class="lang-en" hidden><span class="pill basic">BASIC</span> basic features · free</span></h3><ul class="tight">
  <li>공연 · 회의 프로젝트 직접 만들기, 다섯 파트 회의록과 참석자 · 메모 기록</li>
  <li>부대설비 · 비품 대여 체크리스트 — 사용 여부 · 수량 · 단위 · 단가 · 비고, 표준 항목 채우기</li>
  <li>예상 사용료 계산 — 직접 입력한 단가와 회차 · 요율 기준으로 계산</li>
@@ -379,9 +388,9 @@ table{max-width:100%}
  <li>회의록 텍스트 · JSON 내보내기, 지난 공연 아카이브, 기기 안 저장(공연 수 제한 없음)</li>
  </ul></div>
 
- <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Pro 버전 (고급 기능 · 1주일 렌트 · 평생 소장)</span><span class="lang-en" hidden>Pro version (advanced features · one-week rental · lifetime)</span></h3><ul class="tight">
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트 · 평생 소장</span><span class="lang-en" hidden><span class="pill pro">PRO</span> advanced features · one-week rental · lifetime</span></h3><ul class="tight">
  <li><b>W ArtSound Lab 앱 간 상호 연동</b> — 실시간 데이터 · 채널 · 회의 결과를 앱 사이에서 이어 받기 (W Sound Plot · W Stage Plot · W Light Plot)</li>
- <li><b>공연장 DB · 클라우드 연동</b> — 공연장 일정 자동 불러오기와 KOPIS 연계, 공연장별 요금표로 대관 · 부대설비 사용료 자동 산출, 클라우드 동기화</li>
+ <li><b>공연장 DB · 클라우드 연동</b> — 공연장 일정 자동 불러오기와 KOPIS 연계, 해외 글로벌 공연장 · 공연 검색(MusicBrainz · Wikidata · OpenStreetMap), 공연장별 요금표로 대관 · 부대설비 사용료 자동 산출, 클라우드 동기화</li>
  <li><b>AI 자동 분석 · 변환</b> — 외부팀 PDF · HWP · 스캔 이미지 회의 자료의 표준 DB 변환, 회의 녹음 AI 전사 · 요약</li>
  <li><b>실시간 공유</b> — 원격 · 분할 회의, 클라우드 30일 PIN 공유, LIVE 쪽지</li>
  </ul></div>
@@ -390,7 +399,7 @@ table{max-width:100%}
  <h2 class="section">자주 묻는 질문</h2>
  <details><summary>스태프 입장에 인증이 필요합니까?</summary> <p>방마다 <b>4자리 PIN</b>이 있습니다. <b>[회의실 초대하기]</b>로 보낸 링크에는 PIN이 포함되어 한 번의 선택으로 입장합니다. 링크를 다시 보낼 수 없으면 주최자가 화면의 PIN을 전달합니다. 한 번 입장한 기기는 기억되어 다시 묻지 않습니다.</p></details>
  <details><summary>스태프도 앱을 설치해야 합니까?</summary> <p>아닙니다. 회의는 <b>링크</b>로 입장하므로 설치와 가입이 필요하지 않습니다. 회의록을 함께 볼 사람은 각자 기기에서 같은 공연을 열어 확인합니다.</p></details>
- <details><summary>공연장 이름으로 일정을 찾지 못하는 경우는 어떻게 합니까?</summary> <p><b>공연일정 주소를 직접 넣기</b>로 한 번 연결하면 이후에는 이름으로 조회됩니다. 공연명 조회는 KOPIS 공연 DB를 사용하므로 제목을 줄여 다시 검색합니다.</p></details>
+ <details><summary>공연장 이름으로 일정을 찾지 못하는 경우는 어떻게 합니까?</summary> <p><b>공연일정 주소를 직접 넣기</b>로 한 번 연결하면 이후에는 이름으로 조회됩니다. 국내 목록에 없는 해외 공연장은 영문 이름으로 넣으면 <b>MusicBrainz · Wikidata · OpenStreetMap</b> 기반 전 세계 공연장 목록에서 찾습니다. <span class="pill pro">PRO</span> 공연명 조회는 KOPIS 공연 DB를 사용하므로 제목을 줄여 다시 검색합니다.</p></details>
  <details><summary>데이터는 어디에 저장됩니까?</summary> <p>공연과 회의록 · 대여 항목 · 저장한 요금표는 <b>이 기기 브라우저</b>에 저장됩니다. 기기 변경 또는 브라우저 데이터 삭제 시 사라지므로, <b>설정 · 백업</b>에서 모든 공연의 JSON을 저장합니다.</p></details>
  <details><summary>외부 문서를 그대로 열 수 있습니까?</summary> <p>PDF · Excel · Word · CSV · 텍스트 · 사진을 앱이 읽어 <b>기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항</b>으로 정리합니다. 원문은 자료로 함께 보관하며, 참석자는 회의 자료 화면에서 변환된 내용을 봅니다. 글자가 없는 스캔 이미지는 원본만 첨부되므로 항목을 직접 입력합니다.</p></details>
  <details><summary>회의에서 정리한 음향 내용을 플롯으로 전송할 수 있습니까?</summary> <p>가능합니다. 공연 화면의 <b>W Sound Plot</b> 또는 파트 화면의 <b>이 파트를 플롯으로</b>를 선택하면 플롯 앱이 여는 JSON이 저장되고 복사됩니다. 플롯 앱에서 <b>공연 불러오기(JSON)</b>으로 파일을 선택합니다.</p></details>
@@ -411,6 +420,7 @@ table{max-width:100%}
     <div class="maker">© W ArtSound Lab</div> </div>
  <h2 class="section">Main features</h2> <div class="feat-grid">
  <div class="feat"><h3>1. Import a schedule</h3> <p>The venue's official calendar brings in the month's shows; no address is required. A show name searches the <b>KOPIS database</b> and takes start time, running time and age limit with it, labelled <b>official · KOPIS</b>.
+ <br>Venue and show search does not stop at Korea: public data from <b>MusicBrainz, Wikidata and OpenStreetMap</b> suggests venues worldwide (Carnegie Hall, Royal Albert Hall, Suntory Hall) with official name, city, country and homepage, and reads the English calendar (What's On, Events) of the one you pick. <span class="pill pro">PRO</span>
  <br>Two letters in the venue field show <b>suggested venues</b>; selecting one reads that calendar. Two letters of a show name bring suggestions with date and venue.</p></div>
  <div class="feat"><h3>2. Known details</h3> <p>Title, date, time and venue from the listing collect as <b>✓ Already known</b> at the top of the show, so the meeting does not confirm them again and spends its time on open items.</p></div>
  <div class="feat"><h3>3. Minutes for five parts</h3> <p>Each part holds <b>requests · gear in · watch out · decisions</b>, together with the meeting's <b>time, place, host, attendees and memo</b>.</p></div>
@@ -452,16 +462,16 @@ table{max-width:100%}
  <div class="tip"><b>Fill standard items</b> puts these into all five parts at once. Prices are <b>references</b> taken from the equipment rate cards of major Korean venues — edit each one for your hall. A 0 item is something the venue provides.</div>
  <div class="tip warn"><b>In development · free to use</b> — improvements follow feedback from real venue meetings. Minutes and rental items are stored in this browser, so keep a <b>JSON backup</b> after each show.</div>
 
- <h2 class="section"><span class="lang-ko">이용 조건 — Basic 버전(기본 기능)과 Pro 버전(고급 기능)</span><span class="lang-en" hidden>Terms — Basic version (basic features) and Pro version (advanced features)</span></h2>
+ <h2 class="section"><span class="lang-ko">이용 조건 — <span class="pill basic">BASIC</span> 기본 기능과 <span class="pill pro">PRO</span> 고급 기능</span><span class="lang-en" hidden>Terms — <span class="pill basic">BASIC</span> basic features and <span class="pill pro">PRO</span> advanced features</span></h2>
  <div class="card"><ul class="tight">
  <li><b>Every feature is free to use until 31 December 2026.</b></li>
- <li><b>Basic version (basic features · free)</b> — free with no time limit, also after 31 December. Writing minutes and working out rental items and the estimated fee stay in this version.</li>
- <li><b>Pro version (advanced features) · one-week rental</b> — rented a week at a time, only for the weeks you need, with no automatic renewal.</li>
- <li><b>Pro version (advanced features) · lifetime</b> — buy once and use it for life — choose a short rental or lifetime ownership, whichever the job needs.</li>
+ <li><b><span class="pill basic">BASIC</span> basic features · free</b> — free with no time limit, also after 31 December. Writing minutes and working out rental items and the estimated fee stay in this version.</li>
+ <li><b><span class="pill pro">PRO</span> advanced features · one-week rental</b> — rented a week at a time, only for the weeks you need, with no automatic renewal.</li>
+ <li><b><span class="pill pro">PRO</span> advanced features · lifetime</b> — buy once and use it for life — choose a short rental or lifetime ownership, whichever the job needs.</li>
  <li>Plan terms and prices will be announced before the transition; no payment is taken before the prices are set.</li>
  </ul></div>
 
- <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Basic 버전 (기본 기능 · 무료)</span><span class="lang-en" hidden>Basic version (basic features · free)</span></h3><ul class="tight">
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill basic">BASIC</span> 기본 기능 · 무료</span><span class="lang-en" hidden><span class="pill basic">BASIC</span> basic features · free</span></h3><ul class="tight">
  <li>Creating a show or meeting project, five-part minutes with attendees and notes</li>
  <li>Facilities and equipment rental checklist — use, quantity, unit, unit price, note, plus the standard items</li>
  <li>Estimated fee from the unit prices, session and rates you enter</li>
@@ -469,9 +479,9 @@ table{max-width:100%}
  <li>Minutes as text or JSON, past-show archive, stored on this device with no limit on shows</li>
  </ul></div>
 
- <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Pro 버전 (고급 기능 · 1주일 렌트 · 평생 소장)</span><span class="lang-en" hidden>Pro version (advanced features · one-week rental · lifetime)</span></h3><ul class="tight">
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트 · 평생 소장</span><span class="lang-en" hidden><span class="pill pro">PRO</span> advanced features · one-week rental · lifetime</span></h3><ul class="tight">
  <li><b>Cross-app link across W ArtSound Lab apps</b> — live data, channels and meeting results carry over between apps (W Sound Plot · W Stage Plot · W Light Plot)</li>
- <li><b>Venue DB and cloud</b> — automatic venue calendar import and KOPIS linkage, automatic hall and facilities fee from each venue’s price table, cloud sync</li>
+ <li><b>Venue DB and cloud</b> — automatic venue calendar import and KOPIS linkage, worldwide venue and show search (MusicBrainz, Wikidata and OpenStreetMap), automatic hall and facilities fee from each venue’s price table, cloud sync</li>
  <li><b>AI analysis and conversion</b> — outside teams’ PDF · HWP · scanned meeting material converted to the standard DB, meeting recording transcribed and summarised by AI</li>
  <li><b>Live sharing</b> — remote and split meetings, 30-day cloud PIN sharing, LIVE notes</li>
  </ul></div>
@@ -480,7 +490,7 @@ table{max-width:100%}
  <h2 class="section">FAQ</h2>
  <details><summary>Is authentication required for staff to enter?</summary> <p>Each room has a <b>4-digit PIN</b>. The link sent with <b>[Invite to room]</b> carries the PIN, so one selection enters. If the link cannot be resent, the host passes on the PIN shown on screen. A device that entered once is remembered.</p></details>
  <details><summary>Does staff need to install the app?</summary> <p>No. A meeting is joined by <b>link</b>, with no install and no account. People who read the minutes together open the same show on their own devices.</p></details>
- <details><summary>What if the venue name does not find the schedule?</summary> <p>Connect the <b>venue calendar address</b> once and the name resolves afterwards. Show search uses the KOPIS database, so shorten the title and search again.</p></details>
+ <details><summary>What if the venue name does not find the schedule?</summary> <p>Connect the <b>venue calendar address</b> once and the name resolves afterwards. A venue outside Korea is found by typing its English name in the <b>MusicBrainz · Wikidata · OpenStreetMap</b> worldwide venue list. <span class="pill pro">PRO</span> Show search uses the KOPIS database, so shorten the title and search again.</p></details>
  <details><summary>Where is the data stored?</summary> <p>Shows, minutes and checks live <b>in this browser</b>. Changing devices or clearing browser data removes them, so save all shows as JSON from <b>Settings · Backup</b>.</p></details>
  <details><summary>Can an outside document be opened as it is?</summary> <p>The app reads PDF, Excel, Word, CSV, text and photos and sorts them into <b>details, timeline, part requests, crew and notes</b>. The original is kept with the materials, and attendees read the converted content in the meeting materials screen. A scan without text is attached as the original only, and the items are entered by hand.</p></details>
  <details><summary>Can sound notes be sent to a plot?</summary> <p>Yes. <b>W Sound Plot</b> on the show or <b>Send this part to Plot</b> in a part saves and copies the JSON that Plot opens; in Plot, choose <b>import project (JSON)</b> and select the file.</p></details>
@@ -504,6 +514,7 @@ table{max-width:100%}
  <div class="step"><div class="step-num">1</div><div><div class="step-title">공연장 이름으로</div> <ul class="tight">
    <li>홈의 <b class="k">공연장 일정에서 가져오기</b>를 누르고 공연장 이름을 입력합니다.</li>
    <li>공식 공연일정 페이지의 해당 월 공연이 <b>날짜 · 공연명 · 시간 · 장소</b>로 표시됩니다. <b>‹ ›</b>로 월을 이동합니다.</li>
+   <li>국내 목록에 그치지 않고 <b>MusicBrainz · Wikidata · OpenStreetMap</b> 공개 데이터로 전 세계 공연장(예: Carnegie Hall · Royal Albert Hall · Suntory Hall)을 정식명 · 도시 · 국가 · 공식 홈페이지와 함께 찾습니다. 고른 공연장의 영문 공연 일정(What's On · Events)에서 이어집니다. <span class="pill pro">PRO</span></li>
    <li>공연을 눌러 <b>＋</b>로 선택하고, 아래 <b>선택한 공연 N개 추가</b>를 누르면 프로젝트가 생성됩니다.</li></ul></div></div>
  <div class="step"><div class="step-num">2</div><div><div class="step-title">공연명으로</div> <ul class="tight">
    <li><b>공연명으로</b> 탭에서 제목을 입력하면 <b>KOPIS 공연 DB</b>를 조회하며 시작 시간 · 러닝타임 · 관람연령을 함께 가져옵니다.</li>
@@ -699,7 +710,7 @@ table{max-width:100%}
  </div>
 
  <h2 class="section" id="km-help">막혔을 때</h2>
- <details><summary>공연장 이름으로 일정이 조회되지 않습니다</summary> <p>이름 표기가 다르거나 공식 일정 페이지가 없는 공연장입니다. <b>공연일정 주소를 직접 넣기</b>로 한 번 연결하면 이후에는 이름으로 조회됩니다.</p></details>
+ <details><summary>공연장 이름으로 일정이 조회되지 않습니다</summary> <p>이름 표기가 다르거나 공식 일정 페이지가 없는 공연장입니다. <b>공연일정 주소를 직접 넣기</b>로 한 번 연결하면 이후에는 이름으로 조회됩니다. 국내 목록에 없는 해외 공연장은 영문 이름으로 넣으면 <b>MusicBrainz · Wikidata · OpenStreetMap</b> 기반 전 세계 공연장 목록에서 찾습니다. <span class="pill pro">PRO</span></p></details>
  <details><summary>공연명 검색 결과가 없습니다</summary> <p>제목을 줄여 다시 검색하거나 공연장 이름으로 조회합니다. 결과 카드에서 <b>KOPIS · NOL 티켓</b>으로 직접 확인할 수도 있습니다.</p></details>
  <details><summary>마이크 · 카메라 권한이 거부되었습니다</summary> <p>주소창의 권한 아이콘에서 마이크 · 카메라를 허용한 뒤 다시 실행합니다. 카카오톡 · 인스타그램 안의 브라우저에서는 제한될 수 있으므로 크롬 · 사파리로 엽니다.</p></details>
  <details><summary>기기를 바꾸면 회의록이 사라집니까?</summary> <p>이 기기 브라우저에 저장되므로 그대로는 이동하지 않습니다. <b>설정 · 백업</b>에서 JSON을 저장하고 새 기기에서 <b>백업 JSON 불러오기</b>로 복원합니다.</p></details>
@@ -725,6 +736,7 @@ table{max-width:100%}
  <div class="step"><div class="step-num">1</div><div><div class="step-title">By venue name</div> <ul class="tight">
    <li>On the home screen press <b class="k">Import from venue calendar</b> and type the venue name.</li>
    <li>The month's shows appear with <b>date · title · time · venue</b>; <b>‹ ›</b> moves between months.</li>
+   <li>Beyond the Korean list, public data from <b>MusicBrainz, Wikidata and OpenStreetMap</b> finds venues worldwide (Carnegie Hall, Royal Albert Hall, Suntory Hall) with official name, city, country and homepage. The venue you pick leads on to its English calendar (What's On, Events). <span class="pill pro">PRO</span></li>
    <li>Select a show with <b>＋</b>, then press <b>Add N shows</b> to create the projects.</li></ul></div></div>
  <div class="step"><div class="step-num">2</div><div><div class="step-title">By show name</div> <ul class="tight">
    <li>On <b>By show name</b> the title is searched in <b>KOPIS</b>, with start time, running time and age limit.</li>

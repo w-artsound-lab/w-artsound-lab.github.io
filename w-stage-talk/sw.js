@@ -13,8 +13,9 @@
    - v25: 설명서 모바일 390px 프레임 보정 — 긴 URL·헤더 도구·표 가로 넘침 0 · 기본 기능(무료)과 고급 기능(Pro) 안내
    - v20: 이름·공연장 입력칸의 예시 이름을 빈칸으로 · 설명서 이름 예시를 중립적으로 · 데모 라이더 공연장 비우기
    - v21: 설명서(guide.html) 한·영 문체를 공식 매뉴얼 문체로 정리(구어체·홍보 표현 제거)
+   - v28: 설명서 이용 조건 — Basic/Pro 괄호 표기를 BASIC/PRO 풍선 배지로 (W RF Plot과 동일)
 */
-const CACHE_VERSION = 'wst-v27';
+const CACHE_VERSION = 'wst-v28';
 /* v12: 공통 토글 스위치·설명서 알약·헤더 by W ArtSound Lab */
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [

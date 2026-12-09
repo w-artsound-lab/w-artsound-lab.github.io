@@ -283,6 +283,14 @@
  .install-modal-foot button.primary { background:var(--accent); border-color:var(--accent); color:#04202e; }
  html[data-theme="light"] .install-modal-foot button.primary { color:#ffffff; }
 
+/* PRO · BASIC 등급 — 괄호 대신 다는 풍선 배지 (Apple 스타일 · W RF Plot과 동일) */
+.pill.pro,.pill.basic{display:inline-block;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:800;
+ letter-spacing:.08em;text-transform:uppercase;line-height:1.45;vertical-align:1px;white-space:nowrap}
+.pill.pro{color:#F1B846;background:rgba(241,184,70,.15);border:1px solid rgba(241,184,70,.40)}
+.pill.basic{color:var(--muted);background:rgba(235,235,245,.08);border:1px solid var(--border)}
+html[data-theme="light"] .pill.pro{color:#8A5A00;background:rgba(241,184,70,.20);border-color:rgba(150,102,14,.35)}
+html[data-theme="light"] .pill.basic{color:#5A5A60;background:rgba(60,60,67,.06);border-color:rgba(60,60,67,.16)}
+
 /* ── 모바일 프레임 보정 (2026.12.10) — 390px에서 오른쪽 잘림·가로 넘침 없음 ── */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
 body{overflow-x:hidden}
@@ -382,7 +390,7 @@ table{max-width:100%}
    <div class="step"><div class="step-num">2</div><div><div class="step-title">사진 · 파일 첨부</div>
     <ul class="tight"><li><b></b> 버튼으로 사진과 파일을 붙입니다. 사진은 <b>최대 폭 1280px · JPEG 0.8</b>로 자동 압축되고, 파일은 <b>2MB까지</b>.</li>
     <li>받는 쪽은 사진 썸네일을 누르면 전체 화면으로 보고 저장할 수 있고, 문서는 파일명·용량과 함께 <b>저장</b> 버튼이 뜹니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">W Sound Plot 공연과 연결 (Pro)</div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">W Sound Plot 공연과 연결 <span class="pill pro">PRO</span></div>
     <ul class="tight"><li>W Sound Plot에서 내보낸 공연 <b>.json</b>을 불러오면 <b>출력(모니터) = 대상 버튼</b>, <b>입력(마이크) = MIC n 버튼</b>이 자동으로 생깁니다.</li>
     <li>플롯을 다시 만들 필요 없이, 그 공연의 모니터 이름으로 바로 요청을 보낼 수 있습니다.</li></ul></div></div>
   </div>
@@ -390,16 +398,16 @@ table{max-width:100%}
   <div class="tip warn"><b>개발 중 · 무료 사용</b> — 실제 공연장에서 사용하며 받은 의견을 반영합니다.
    불편 사항이나 필요한 문구를 전달하면 다음 업데이트에 반영합니다.</div>
 
-  <h2 class="section">이용 조건 — Basic 버전(기본 기능)과 Pro 버전(고급 기능)</h2>
+  <h2 class="section">이용 조건 — <span class="pill basic">BASIC</span> 기본 기능과 <span class="pill pro">PRO</span> 고급 기능</h2>
   <div class="card"><ul class="tight">
    <li><b>2026년 12월 31일까지</b> 모든 기능을 무료로 사용합니다.</li>
-   <li><b>Basic 버전 (기본 기능 · 무료)</b> — 12월 31일 이후에도 기간 제한 없이 계속 무료입니다. 공연 중 요청과 확인을 주고받는 기본 작업은 이 버전에서 계속합니다.</li>
-   <li><b>Pro 버전 (고급 기능) · 1주일 렌트</b> — 필요한 주에만 1주일 단위로 대여하며, 자동 갱신은 없습니다.</li>
-   <li><b>Pro 버전 (고급 기능) · 평생 소장</b> — 한 번 구매로 평생 사용합니다. 단기 렌트와 평생 소장 중 필요한 방식을 선택할 수 있습니다.</li>
+   <li><b><span class="pill basic">BASIC</span> 기본 기능 · 무료</b> — 12월 31일 이후에도 기간 제한 없이 계속 무료입니다. 공연 중 요청과 확인을 주고받는 기본 작업은 이 버전에서 계속합니다.</li>
+   <li><b><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트</b> — 필요한 주에만 1주일 단위로 대여하며, 자동 갱신은 없습니다.</li>
+   <li><b><span class="pill pro">PRO</span> 고급 기능 · 평생 소장</b> — 한 번 구매로 평생 사용합니다. 단기 렌트와 평생 소장 중 필요한 방식을 선택할 수 있습니다.</li>
    <li>플랜 방식과 금액은 전환 전에 공지하며, 금액이 정해지기 전에는 결제를 받지 않습니다.</li>
   </ul></div>
 
-  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Basic 버전 (기본 기능 · 무료)</span><span class="lang-en" hidden>Basic version (basic features · free)</span></h3><ul class="tight">
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill basic">BASIC</span> 기본 기능 · 무료</span><span class="lang-en" hidden><span class="pill basic">BASIC</span> basic features · free</span></h3><ul class="tight">
    <li>6자리 방 코드 · 초대 링크 · QR로 입장 — 계정 · 비밀번호 · 앱 설치 없음</li>
    <li>3탭 전송, 자주 쓰는 문장, 음성 받아쓰기(확인 후 전송)</li>
    <li>초대형 수신 화면, 색 · 번쩍임 · 진동, 확인 한 번, 백그라운드 알림</li>
@@ -407,7 +415,7 @@ table{max-width:100%}
    <li>공연 중 방은 기간 제한 없이 사용하며, 대화는 기기 밖 서버에 보관되어 LTE에서도 그대로 전달됩니다.</li>
   </ul></div>
 
-  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Pro 버전 (고급 기능 · 1주일 렌트 · 평생 소장)</span><span class="lang-en" hidden>Pro version (advanced features · one-week rental · lifetime)</span></h3><ul class="tight">
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트 · 평생 소장</span><span class="lang-en" hidden><span class="pill pro">PRO</span> advanced features · one-week rental · lifetime</span></h3><ul class="tight">
    <li><b>W ArtSound Lab 앱 간 상호 연동</b> — 실시간 데이터 · 채널 · 회의 결과를 앱 사이에서 이어 받기 (W Sound Plot 공연 JSON 연동 포함)</li>
    <li><b>실시간 공유</b> — 공연 종료 후 클라우드 30일 PIN 공유로 방 기록을 다시 열기, 여러 파트 방을 함께 보는 분할 회의</li>
    <li><b>AI 자동 분석 · 변환</b> — 방에서 오간 요청과 음성 받아쓰기를 AI로 전사 · 요약해 공연 기록으로 정리</li>
@@ -487,7 +495,7 @@ table{max-width:100%}
    <div class="step"><div class="step-num">2</div><div><div class="step-title">Photos and files</div>
     <ul class="tight"><li><b></b> attaches photos and files. Photos are compressed to <b>1280 px wide · JPEG 0.8</b>; files up to <b>2 MB</b>.</li>
     <li>The receiver taps a thumbnail for full screen and can save it; a document shows its name, size and a <b>save</b> button.</li></ul></div></div>
-   <div class="step"><div class="step-num">3</div><div><div class="step-title">Linked to a W Sound Plot show (Pro)</div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">Linked to a W Sound Plot show <span class="pill pro">PRO</span></div>
     <ul class="tight"><li>Load a show <b>.json</b> exported from W Sound Plot and <b>outputs (monitors) become targets</b>, while <b>inputs (mics) become MIC n buttons</b>.</li>
     <li>No rebuilding the plot — request straight into the monitor names of that show.</li></ul></div></div>
   </div>
@@ -495,16 +503,16 @@ table{max-width:100%}
   <div class="tip warn"><b>In development · free to try</b> — feedback from real venues is applied directly to the app.
    Missing or awkward points reported to us are reflected in the next update.</div>
 
-  <h2 class="section"><span class="lang-ko">이용 조건 — Basic 버전(기본 기능)과 Pro 버전(고급 기능)</span><span class="lang-en" hidden>Terms — Basic version (basic features) and Pro version (advanced features)</span></h2>
+  <h2 class="section"><span class="lang-ko">이용 조건 — <span class="pill basic">BASIC</span> 기본 기능과 <span class="pill pro">PRO</span> 고급 기능</span><span class="lang-en" hidden>Terms — <span class="pill basic">BASIC</span> basic features and <span class="pill pro">PRO</span> advanced features</span></h2>
   <div class="card"><ul class="tight">
    <li><b>Every feature is free to use until 31 December 2026.</b></li>
-   <li><b>Basic version (basic features · free)</b> — free with no time limit, also after 31 December. Sending and confirming requests during a show stays in this version.</li>
-   <li><b>Pro version (advanced features) · one-week rental</b> — rented a week at a time, only for the weeks you need, with no automatic renewal.</li>
-   <li><b>Pro version (advanced features) · lifetime</b> — buy once and use it for life — choose a short rental or lifetime ownership, whichever the job needs.</li>
+   <li><b><span class="pill basic">BASIC</span> basic features · free</b> — free with no time limit, also after 31 December. Sending and confirming requests during a show stays in this version.</li>
+   <li><b><span class="pill pro">PRO</span> advanced features · one-week rental</b> — rented a week at a time, only for the weeks you need, with no automatic renewal.</li>
+   <li><b><span class="pill pro">PRO</span> advanced features · lifetime</b> — buy once and use it for life — choose a short rental or lifetime ownership, whichever the job needs.</li>
    <li>Plan terms and prices will be announced before the transition; no payment is taken before the prices are set.</li>
   </ul></div>
 
-  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Basic 버전 (기본 기능 · 무료)</span><span class="lang-en" hidden>Basic version (basic features · free)</span></h3><ul class="tight">
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill basic">BASIC</span> 기본 기능 · 무료</span><span class="lang-en" hidden><span class="pill basic">BASIC</span> basic features · free</span></h3><ul class="tight">
    <li>Join with a 6-character room code, invite link or QR — no account, password or install</li>
    <li>Three-tap sending, quick phrases, dictation with a confirmation step</li>
    <li>Oversized receive screen, colour · flash · vibration, one-tap OK, background alerts</li>
@@ -512,7 +520,7 @@ table{max-width:100%}
    <li>Rooms run with no time limit during a show, and messages are kept on the server so LTE works as well as venue Wi-Fi.</li>
   </ul></div>
 
-  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">Pro 버전 (고급 기능 · 1주일 렌트 · 평생 소장)</span><span class="lang-en" hidden>Pro version (advanced features · one-week rental · lifetime)</span></h3><ul class="tight">
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko"><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트 · 평생 소장</span><span class="lang-en" hidden><span class="pill pro">PRO</span> advanced features · one-week rental · lifetime</span></h3><ul class="tight">
    <li><b>Cross-app link across W ArtSound Lab apps</b> — live data, channels and meeting results carry over between apps, including the W Sound Plot show JSON link</li>
    <li><b>Live sharing</b> — reopen a room after the show with 30-day cloud PIN sharing, split meetings showing several part rooms together</li>
    <li><b>AI analysis and conversion</b> — requests and dictation from the room transcribed and summarised by AI into a show record</li>
@@ -618,7 +626,7 @@ table{max-width:100%}
    <li>받는 쪽은 사진을 눌러 크게 보고 저장할 수 있고, 문서는 <b>파일 내려받기</b>로 저장합니다.</li></ul></div></div>
   </div>
 
-  <h2 class="section" id="kt-step7">STEP 7 · W Sound Plot 공연 연결 (Pro)</h2>
+  <h2 class="section" id="kt-step7">STEP 7 · W Sound Plot 공연 연결 <span class="pill pro">PRO</span></h2>
   <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">공연 JSON 불러오기</div>
    <ul class="tight"><li>메뉴의 <b> 플롯 불러오기</b>에서 W Sound Plot으로 저장한 공연 <b>.json</b>을 고릅니다.</li>
    <li><b>출력(모니터)</b>이 대상 버튼으로, <b>입력(마이크)</b>이 <b>MIC n</b> 버튼으로 자동 생성됩니다.</li>
@@ -726,7 +734,7 @@ table{max-width:100%}
    <li>The receiver taps a photo to view and save it, or downloads a document.</li></ul></div></div>
   </div>
 
-  <h2 class="section" id="ktE-step7">STEP 7 · Link a W Sound Plot show (Pro)</h2>
+  <h2 class="section" id="ktE-step7">STEP 7 · Link a W Sound Plot show <span class="pill pro">PRO</span></h2>
   <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Load the show JSON</div>
    <ul class="tight"><li>In the menu, <b> Load plot</b> takes a show <b>.json</b> saved from W Sound Plot.</li>
    <li><b>Outputs (monitors)</b> become target buttons and <b>inputs (mics)</b> become <b>MIC n</b> buttons.</li></ul></div></div>
