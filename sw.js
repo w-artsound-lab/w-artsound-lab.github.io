@@ -3,9 +3,9 @@
    - 화면(HTML)은 '네트워크 우선': 인터넷이 있으면 항상 최신 대문을 보여 주고,
      오프라인일 때만 캐시를 씁니다.
    - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 표시.
-   고칠 때마다 아래 CACHE_VERSION 을 올려 주세요. (v8: W Sound Plot 카드 아이콘 굵기 확정)
+   고칠 때마다 아래 CACHE_VERSION 을 올려 주세요. (v10: W Stage Meet 카드 추가 · v9: 앱 카드 아이콘 마스터 W 통일)
 */
-const CACHE_VERSION = 'wals-hub-v9';
+const CACHE_VERSION = 'wals-hub-v10';
 const CACHE_NAME = 'w-artsound-lab-hub-' + CACHE_VERSION;
 
 const PRECACHE = [

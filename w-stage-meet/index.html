@@ -617,7 +617,12 @@ function render() {
 function afterRender(r) {
   if (r.v === 'show') bindShowInputs();
   if (r.v === 'meet') {
-    if (r.id && r.id !== UI.room) { UI.room = r.id; if (getShow(r.id)) UI.meetShow = r.id; render(); return; }
+    if (r.id && r.id !== UI.room) {
+      UI.room = r.id; UI.roomJoin = r.id;
+      if (getShow(r.id)) UI.meetShow = r.id;            /* 옛 링크(#/meet/<공연id>)도 열리게 */
+      else { const hit = S.shows.find(x => x.room === r.id); if (hit) UI.meetShow = hit.id; }
+      render(); return;
+    }
     mountMeet();
   }
 }
@@ -1263,9 +1268,18 @@ async function impByUrl(url, rememberName) {
     toast((r && r.message) || T('일정을 불러오지 못했어요', 'Could not load the shows'));
   }
 }
-function impAdd() {
+async function impAdd() {
   const evs = (UI.impEvents || []).filter(e => UI.impPicked[evKey(e)]);
   if (!evs.length) { toast(T('추가할 공연을 골라 주세요', 'Pick the shows to add')); return; }
+  /* 목록에 시작 시간이 없으면 상세 페이지에서 한 번 더 확인한다 (최대 4건 동시) */
+  const need = evs.filter(e => !e.time && e.detail).slice(0, 4);
+  if (need.length) {
+    toast(T('공연 시작 시간을 확인하는 중…', 'Checking start times…'));
+    await Promise.all(need.map(async (e) => {
+      const r = await apiPost('/api/venue-events', { url: e.detail, detail: true });
+      if (r && r.ok && r.event && r.event.time) { e.time = r.event.time; if (!e.venue && r.event.venue) e.venue = r.event.venue; }
+    }));
+  }
   let added = 0, skipped = 0;
   evs.forEach(e => {
     const dup = S.shows.find(s => s.date === e.date && (s.title || '') === (e.title || ''));
@@ -1365,7 +1379,11 @@ function mountMeet() {
         interfaceConfigOverwrite: { SHOW_JITSI_WATERMARK: false, MOBILE_APP_PROMO: false, DISABLE_JOIN_LEAVE_NOTIFICATIONS: false }
       });
       window.__jitsiApi = api;
-      api.addEventListener('videoConferenceJoined', () => { if (idle) idle.style.display = 'none'; setChip('chipMic', true); setChip('chipCam', false); });
+      ['videoConferenceJoined', 'participantJoined', 'audioMuteStatusChanged', 'videoMuteStatusChanged'].forEach(function (evName) {
+        api.addEventListener(evName, function () { if (idle) idle.style.display = 'none'; });
+      });
+      /* iframe 이 실제로 뜨면 안내 오버레이는 치운다 (이벤트가 늦게 오는 경우 대비) */
+      setTimeout(function () { if (host.querySelector('iframe') && idle) idle.style.display = 'none'; }, 1800);
       api.addEventListener('audioMuteStatusChanged', (e) => setChip('chipMic', !e.muted));
       api.addEventListener('videoMuteStatusChanged', (e) => setChip('chipCam', !e.muted));
       api.addEventListener('participantJoined', () => bumpPeople(1));
@@ -1423,7 +1441,8 @@ function startMeet() {
   }
   S.lastRoom = UI.room;
   save();
-  render();
+  if (location.hash.indexOf('#/meet/' + encodeURIComponent(UI.room)) !== 0) go('#/meet/' + encodeURIComponent(UI.room));
+  else render();
 }
 function openRecordSheet(showId) {
   const shows = S.shows.filter(x => !x.archived);
@@ -1719,9 +1738,8 @@ document.addEventListener('click', function (ev) {
     case 'meet-open': {
       const s = getShow(el.dataset.id);
       UI.meetShow = s ? s.id : '';
-      if (s && s.room) UI.room = s.room;
-      go('#/meet' + (s ? '/' + encodeURIComponent(s.id) : ''));
-      if (s && s.room) return;
+      if (s && s.room) { UI.room = s.room; go('#/meet/' + encodeURIComponent(s.room)); }
+      else { UI.room = ''; go('#/meet'); }
       return;
     }
     case 'meet-start': startMeet(); return;

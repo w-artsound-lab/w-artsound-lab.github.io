@@ -47,6 +47,12 @@
       "url": "./w-sound-plot/"
     },
     {
+      "name": "W Stage Meet",
+      "short_name": "Stage Meet",
+      "description": "공연장 일정 · 스태프 회의 · 파트별 크로스체크",
+      "url": "./w-stage-meet/"
+    },
+    {
       "name": "W Stage Talk",
       "short_name": "Stage Talk",
       "description": "무대 · FOH 현장 소통 도구",
