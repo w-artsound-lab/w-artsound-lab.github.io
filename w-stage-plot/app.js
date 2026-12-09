@@ -292,6 +292,8 @@ function openAbout() {
 /* ── 프로젝트 ─────────────────────────────────────────── */
 function newProject() {
   V.npPick = null;
+  /* 메뉴 시트에서 열었을 때 시트가 입력 창을 가리지 않게 */
+  if ($('#sheetHost').innerHTML) closeSheet();
   openModal('<h3>' + T('새 공연', 'New show') + '</h3>' +
     '<p class="sub">' + T('공연명을 넣으면 KOPIS 공연 DB에서 찾아 날짜·공연장까지 채웁니다. 나중에 고칠 수 있습니다.', 'Type a show title to fill the date and venue from the KOPIS show DB. All of it can be changed later.') + '</p>' +
     '<label class="lbl">' + T('공연명', 'Show title') + '</label>' +
