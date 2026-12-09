@@ -330,6 +330,7 @@ table.tbl th.first{background:var(--panel3);z-index:3}
 
 /* ── 홈 ─────────────────────────────────── */
 .home-grid{display:grid;gap:10px}
+.home-grid>*{min-width:0}
 @media (min-width:700px){ .home-grid{grid-template-columns:1fr 1fr} }
 .quick{display:flex;flex-direction:column;gap:6px}
 .quick a{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:var(--panel2);
