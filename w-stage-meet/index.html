@@ -5086,11 +5086,11 @@ async function brfPdfContentText(content, fonts, cmapOf) {
         }
       } else if (op === 'T*') {
         flush();
-      } else if (op === 'Tm') {
+      } else if (op === 'Tm' || op === 'cm') {
         const nums = stack.filter(function (t) { return t.n !== undefined; });
         if (nums.length >= 6) {
           const y = nums[nums.length - 1].n;
-          if (lastY !== null && Math.abs(y - lastY) > 0.5) flush();
+          if (lastY !== null && Math.abs(y - lastY) > 1) flush();
           lastY = y;
         }
       } else if (op === 'ET') {
@@ -5223,7 +5223,7 @@ function briefNormalize(text, src, show) {
   ln = tryMeta(/주최|주관|기획|제작|공연\s*단체|단체\s*명|Hosted|Presented/i);
   if (ln) b.meta.hostTeam = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim() || ln;
   ln = tryMeta(/담당|연락|문의|Contact|Phone|E-?mail/i);
-  if (ln) b.meta.contact = brfPhoneIn(ln) || ln.replace(/^.*?[:：]/, '').trim();
+  if (ln) b.meta.contact = brfPhoneIn(ln);
   if (!b.meta.venue) {
     for (let i = 0; i < lines.length && i < 120; i++) {
       const hit = PRESET_VENUES.find(function (v) { return lines[i].indexOf(v) >= 0; });
@@ -5233,8 +5233,14 @@ function briefNormalize(text, src, show) {
   if (!b.meta.title && srcShow.title) b.meta.title = srcShow.title;
   /* 줄 분류 */
   const tl = [], rq = [], cr = [], nt = [];
+  const NAME_STOP = ['담당자', '연락처', '문의', '전화', '휴대폰', '핸드폰', '공연명', '공연장', '주최', '주관', '일시', '장소'];
   lines.forEach(function (line) {
     const cells = brfSplitCells(line);
+    const letters = (line.match(/[가-힣A-Za-z]/g) || []).length;
+    if (/^https?:\/\//i.test(line)) return;
+    if (/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(line)) return;
+    if (/^[\s()\-+.]*0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}[\s()\-+.]*$/.test(line)) return;
+    if (letters < 2) return;
     const tHit = BRF_TIME_RE.exec(line);
     const hasRange = /[~\-–—]/.test(line.slice(Math.max(0, (tHit ? tHit.index : 0)), (tHit ? tHit.index : 0) + 20));
     if (tHit && /[:시]/.test(tHit[0])) {
@@ -5249,8 +5255,9 @@ function briefNormalize(text, src, show) {
           if (all.length > 1) { const e2 = brfTimeNorm(all[1]); if (e2) end = e2; }
         }
         const label = brfStripTime(line).replace(/\t+/g, ' · ').slice(0, 90);
-        if (label || BRF_TIMELINE_WORDS.test(line)) {
-          tl.push({ time: time, end: end, label: label || (T('일정', 'Slot')), part: brfPartOf(line), note: '' });
+        const hasWord = /[가-힣A-Za-z]/.test(label);
+        if (hasWord || BRF_TIMELINE_WORDS.test(line)) {
+          tl.push({ time: time, end: end, label: hasWord ? label : '', part: brfPartOf(line), note: '' });
           return;
         }
       }
@@ -5260,20 +5267,24 @@ function briefNormalize(text, src, show) {
       return;
     }
     const ph = brfPhoneIn(line);
-    if (ph && line.length <= 70 && /감독|기사|매니저|오퍼레이터|스태프|PD|기획|연출|디자이너|담당|진행|팀장|실장|대표/.test(line)) {
-      const roleM = /(감독|기사|매니저|오퍼레이터|스태프|PD|기획|연출|디자이너|담당|진행|팀장|실장|대표)/.exec(line);
+    if (ph && line.length <= 70) {
+      const roleM = /(감독|기사|매니저|오퍼레이터|스태프|PD|기획|연출|디자이너|팀장|실장|대표)/.exec(line);
       const role = roleM ? roleM[0] : '';
-      let name = cells.length > 1 ? cells.filter(function (c) { return c !== ph && c.indexOf(role) < 0; })[0] : '';
-      name = String(name || '').replace(ph, '').replace(role, '').replace(/[:：\/·,]/g, ' ').trim().slice(0, 24);
-      cr.push({ role: role, name: name, contact: ph });
-      return;
+      let name = cells.length > 1 ? cells.filter(function (c) { return c !== ph && c.indexOf(role || '\u0000') < 0; })[0] : '';
+      name = String(name || '').replace(ph, '').replace(/(담당자|연락처|문의|전화|휴대폰)/g, ' ')
+        .replace(role ? role : '', '').replace(/[:：\/·,()]/g, ' ').trim().slice(0, 24);
+      const hangul = (name.match(/[가-힣]/g) || []).length;
+      if (role || hangul >= 3) {
+        if (NAME_STOP.indexOf(name) < 0) cr.push({ role: role, name: name, contact: ph });
+        return;
+      }
     }
     if (BRF_NOTE_WORDS.test(line) && line.length >= 4) {
       nt.push({ kind: /금지|불가|금연/.test(line) ? 'ban' : 'note', text: line.slice(0, 160) });
       return;
     }
     const part = brfPartOf(line);
-    if (part && line.length >= 3) {
+    if (part && line.length >= 5 && !/^[([{]/.test(line)) {
       rq.push({ part: part, text: line.slice(0, 200), src: (src && src.name) || '' });
       return;
     }
