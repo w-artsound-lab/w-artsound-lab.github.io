@@ -1340,7 +1340,7 @@ function impVenuePane(ym, picked) {
         '<button data-act="imp-month" data-v="1" aria-label="' + T('다음 달', 'Next month') + '">›</button>' +
       '</div>' : '') +
     (UI.impEvents ? impList() : '') +
-    (UI.impCands ? impNotFound() : '') +
+    ((UI.impCands && !UI.impEvents) ? impNotFound() : '') +
     impReportRow();
 }
 
@@ -1450,7 +1450,6 @@ async function impSearch(name) {
     UI.impVenue = r.venue || { name: q, url: learned ? learned.url : '', source: learned ? 'preset' : '' };
     UI.impPicked = {};
     UI.impRemaining = r.remaining || 0;
-    if (r.candidates && r.candidates.length) UI.impCands = r.candidates;
   } else {
     const s = await apiPost('/api/venue-search', { q: q });
     UI.impCands = (s && (s.candidates || s.web)) || [];
