@@ -435,25 +435,34 @@
     if (S.bridgeState !== 'live') S.channels = JSON.parse(JSON.stringify(list));
     S.sheet = spSheetRows();
     spPaint();
+    S.liveSaved = 0;
+    saveLive();
     return true;
   }
 
-  /* 실측 RF·배터리 스냅샷 — W Sound Plot이 채널 이름으로 이어 읽는다 */
+  /* 실측 RF·배터리 스냅샷 — W Sound Plot이 채널 이름으로 이어 읽는다
+     (wrf_live_v1 = { at, source, channels:[{name, freq, rssi, battery}] })
+     브리지 연결 중에는 실측값, 데모 신호일 때는 표시 예시가 들어가고,
+     공연에서 당겨온 채널은 이름만 남겨 두어 W Sound Plot이 이어 볼 수 있게 한다. */
   function saveLive() {
     var now = Date.now();
     if (now - (S.liveSaved || 0) < 3000) return;
     S.liveSaved = now;
     var live = S.bridgeState === 'live';
-    var out = { at: live ? now : 0, source: live ? 'bridge' : 'none', channels: [] };
-    if (live) {
-      S.channels.forEach(function (c) {
-        out.channels.push({
-          name: c.name, freq: c.freq || 0, rssi: bestRf(c),
-          battery: (c.batt && c.batt.known) ? c.batt.pct : null,
-          model: c.model || '', brand: c.brand || '', kind: c.kind || ''
-        });
+    var out = { at: now, source: live ? 'bridge' : (S.demo ? 'demo' : 'none'), channels: [] };
+    S.channels.forEach(function (c) {
+      var rssi = bestRf(c);
+      var pct = (c.batt && c.batt.known) ? c.batt.pct : null;
+      /* 값이 하나도 없는 수신기 채널은 뺀다 (공연 채널은 이름을 남긴다) */
+      if (!live && !c.sp && rssi == null && pct == null) return;
+      out.channels.push({
+        name: c.name, freq: c.freq || 0, rssi: rssi, battery: pct,
+        model: c.model || '', brand: c.brand || '', kind: c.kind || '',
+        demo: !live && !!S.demo
       });
-    }
+    });
+    /* 데모도 브리지도 아니면 지난 값을 남기지 않는다 */
+    if (!live && !S.demo) out.channels = [];
     lsSet(K.live, JSON.stringify(out));
   }
 
@@ -1393,6 +1402,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     });
     updateCards();
     paintConn();
+    saveLive();
     if (document.getElementById('modalRoot').children.length && S.selected && (++S.detailTick % 3 === 0)) paintDetail();
     if (S.tab === 'coord') renderIMD();
   }
