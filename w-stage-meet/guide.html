@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>W Stage Meet · 소개와 사용 설명서</title>
+<meta name="description" content="W Stage Meet — 공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 다섯 파트 회의록과 당일 크로스체크, 로그인 없는 원격 회의와 장비 테스트, 공연별 아카이브. 앱 소개와 단계별 사용 설명서." />
+<meta name="theme-color" content="#0b0f17" />
+<link rel="manifest" href="manifest.webmanifest?v=4" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="W Stage Meet" />
+<style>
+
+ :root {
+  --bg:#0b0f17; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
+  --border:rgba(255,255,255,0.09); --text:#f3f6fc; --muted:#93a1ba;
+  --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.14);
+  --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.14);
+  --green:#34d399; --green-dim:rgba(52,211,153,0.14);
+  --purple:#a78bfa; --purple-dim:rgba(167,139,250,0.14);
+  --red:#f87171; --red-dim:rgba(248,113,113,0.14);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius:16px;
+ }
+ @media (prefers-color-scheme: light) {
+  :root {
+   --bg:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --surface-3:#e8edf5;
+   --border:rgba(15,23,42,0.10); --text:#0f172a; --muted:#475569;
+   --accent:#0284c7; --accent-dim:rgba(2,132,199,0.10);
+   --amber:#b45309; --amber-dim:rgba(180,83,9,0.10);
+   --green:#047857; --green-dim:rgba(4,120,87,0.10);
+   --purple:#6d28d9; --purple-dim:rgba(109,40,217,0.10);
+   --red:#dc2626; --red-dim:rgba(220,38,38,0.10);
+  }
+ }
+ /* ---------- 테마 (앱과 같은 저장 키 sdt_theme_v1 공유) ---------- */
+ html[data-theme="dark"] {
+  --bg:#0b0f17; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
+  --border:rgba(255,255,255,0.09); --text:#f3f6fc; --muted:#93a1ba;
+  --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.14);
+  --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.14);
+  --green:#34d399; --green-dim:rgba(52,211,153,0.14);
+  --purple:#a78bfa; --purple-dim:rgba(167,139,250,0.14);
+  --red:#f87171; --red-dim:rgba(248,113,113,0.14);
+ }
+ html[data-theme="light"] {
+  --bg:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --surface-3:#e8edf5;
+  --border:rgba(15,23,42,0.10); --text:#0f172a; --muted:#475569;
+  --accent:#0284c7; --accent-dim:rgba(2,132,199,0.10);
+  --amber:#b45309; --amber-dim:rgba(180,83,9,0.10);
+  --green:#047857; --green-dim:rgba(4,120,87,0.10);
+  --purple:#6d28d9; --purple-dim:rgba(109,40,217,0.10);
+  --red:#dc2626; --red-dim:rgba(220,38,38,0.10);
+ }
+ /* 강조색 바탕 위 글자 — 라이트·다크 모두 대비 확보 */
+ html[data-theme="dark"] .open-app,
+ html[data-theme="dark"] .tab.active,
+ html[data-theme="dark"] .cta a { color:#04202e; }
+ html[data-theme="light"] .open-app,
+ html[data-theme="light"] .tab.active,
+ html[data-theme="light"] .cta a { color:#ffffff; }
+ .theme-switch.is-dark .theme-switch-thumb { transform: translateX(16px); }
+ * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+ html { scroll-behavior:smooth; }
+ body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:15px; line-height:1.68; padding:14px 14px 70px;
+ }
+ .wrap { max-width:900px; margin:0 auto; }
+
+ /* ---------- header ---------- */
+ .head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:6px 0 14px; border-bottom:1px solid var(--border); }
+ .brand { display:flex; align-items:center; gap:11px; min-width:0; }
+ .logo { width:46px; height:46px; border-radius:13px; flex-shrink:0; display:grid; place-items:center;
+     background:#030C29; border:1px solid rgba(255,255,255,0.10);
+     box-shadow:0 3px 12px rgba(3,12,41,0.55); padding:0; overflow:hidden; }
+ .logo svg { border-radius:12px; }
+ .brand-title { font-size:16.5px; font-weight:800; letter-spacing:-0.02em; }
+ .brand-sub { font-size:11.5px; color:var(--muted); font-family:var(--mono); }
+ .open-app { text-decoration:none; background:var(--accent); color:#04202e; font-weight:800; font-size:13px;
+       padding:10px 15px; border-radius:11px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+ @media (prefers-color-scheme: light) { .open-app { color:#fff; } }
+
+ /* ---------- tabs ---------- */
+ .tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--surface-2);
+     border:1.5px solid rgba(148,163,184,0.28); border-radius:14px; padding:5px; margin:16px 0 20px; }
+ .tab { border:none; background:transparent; color:var(--muted); font-family:inherit; font-size:14px;
+     font-weight:800; padding:12px 6px; border-radius:10px; cursor:pointer; }
+ .tab.active { background:var(--accent); color:#04202e; box-shadow:0 2px 8px rgba(2,132,199,0.3); }
+ @media (prefers-color-scheme: light) { .tab.active { color:#fff; } }
+ .pane[hidden] { display:none; }
+
+ /* ---------- 공통 ---------- */
+ h2.section { font-size:15px; margin:26px 0 12px; color:var(--muted); letter-spacing:.01em; display:flex; align-items:center; gap:8px; }
+ h2.section::before { content:""; width:4px; height:16px; border-radius:999px; background:var(--accent); display:inline-block; }
+ .card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:12px; }
+ .muted { color:var(--muted); }
+ .small { font-size:12.5px; line-height:1.65; }
+ .accent { color:var(--accent); }
+ b.k { color:var(--text); background:var(--surface-3); border-radius:6px; padding:1px 6px; font-size:0.94em; }
+ .tag { display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; }
+ .tag.free { background:var(--surface-3); color:var(--muted); }
+ .tag.pro { background:var(--amber-dim); color:var(--amber); }
+ .tag.beta { background:var(--purple-dim); color:var(--purple); }
+
+ /* ---------- hero ---------- */
+ .hero { border-radius:20px; padding:26px 20px; margin-bottom:16px; border:1.5px solid rgba(56,189,248,0.32);
+     background:
+      radial-gradient(120% 130% at 0% 0%, rgba(56,189,248,0.20), transparent 55%),
+      radial-gradient(120% 130% at 100% 100%, rgba(167,139,250,0.20), transparent 55%),
+      var(--surface); }
+ .hero h1 { font-size:24px; line-height:1.32; margin:0 0 8px; letter-spacing:-0.025em; }
+ .hero .lead { font-size:14.5px; color:var(--muted); margin:0; word-break:keep-all; overflow-wrap:break-word; }
+ .hero .lead strong { color:var(--text); font-weight:700; }
+ .hero .lead .wmark { font-family:var(--mono); font-weight:800; color:var(--amber); }
+ .hero .maker { margin-top:12px; font-size:12.5px; color:var(--muted); font-family:var(--mono); }
+
+ /* ---------- 특징 카드 ---------- */
+ .feat-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+ @media (min-width:700px) { .feat-grid { grid-template-columns:1fr 1fr; } }
+ .feat { background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:14px; }
+ .feat .ico { font-size:22px; }
+ .feat h3 { font-size:14.5px; margin:6px 0 5px; }
+ .feat p { margin:0; font-size:12.8px; color:var(--muted); line-height:1.62; }
+
+ /* ---------- 비교표 ---------- */
+ .table-wrap { overflow-x:auto; border-radius:14px; border:1.5px solid var(--border); }
+ table { width:100%; border-collapse:collapse; font-size:13px; min-width:520px; }
+ th, td { padding:11px 12px; text-align:left; border-bottom:1px solid var(--border); }
+ thead th { background:var(--surface-2); font-size:12px; color:var(--muted); white-space:nowrap; }
+ tbody tr:last-child td { border-bottom:none; }
+ td.c { text-align:center; font-weight:800; white-space:nowrap; }
+ .yes { color:var(--green); }
+ .no { color:var(--red); }
+ .col-pro { background:rgba(251,191,36,0.06); }
+
+ /* ---------- STEP ---------- */
+ .step { display:flex; gap:12px; align-items:flex-start; margin-bottom:8px; }
+ .step-num { flex-shrink:0; width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+       font-weight:800; font-size:14px; background:var(--accent-dim); color:var(--accent);
+       border:1.5px solid rgba(56,189,248,0.4); }
+ .step-title { font-size:15.5px; font-weight:800; margin:4px 0 0; }
+ ul.tight { margin:8px 0 0; padding-left:20px; font-size:13px; line-height:1.78; color:var(--muted); }
+ ul.tight b { color:var(--text); }
+ .tip { margin-top:10px; border-left:3px solid var(--accent); background:var(--accent-dim);
+     border-radius:0 10px 10px 0; padding:9px 12px; font-size:12.5px; line-height:1.65; }
+ .tip.warn { border-left-color:var(--amber); background:var(--amber-dim); }
+
+ /* ---------- CTA / footer ---------- */
+ .cta { text-align:center; padding:22px 16px; }
+ .cta a { display:inline-block; text-decoration:none; background:var(--accent); color:#04202e; font-weight:800;
+      font-size:15px; padding:14px 24px; border-radius:13px; box-shadow:0 4px 14px rgba(2,132,199,0.32); }
+ @media (prefers-color-scheme: light) { .cta a { color:#fff; } }
+ footer { margin-top:24px; padding-top:14px; border-top:1px solid var(--border); text-align:center; font-size:12px; color:var(--muted); line-height:1.9; }
+ .kbd { font-family:var(--mono); font-size:12px; background:var(--surface-3); border-radius:6px; padding:2px 7px; border:1px solid var(--border); }
+ details { border:1.5px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:8px; background:var(--surface); }
+ details summary { cursor:pointer; font-weight:800; font-size:13.5px; }
+ details p { margin:8px 0 0; font-size:12.8px; color:var(--muted); line-height:1.7; }
+
+ /* ---------- 언어 토글 / 헤더 도구 ---------- */
+ .head-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+ .theme-switch { display:inline-flex; align-items:center; gap:5px; padding:0 2px; border-radius:999px;
+     background:transparent; border:none; color:var(--text); cursor:pointer; flex-shrink:0;
+     user-select:none; align-self:center; margin:0; line-height:1; font-family:inherit; }
+ .theme-switch-track { position:relative; width:36px; height:20px; border-radius:999px; background:var(--surface-3);
+     border:1px solid var(--border); transition:background .2s; }
+ .theme-switch-thumb { position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+     background:var(--accent); transition:transform .2s ease; box-shadow:0 1px 3px rgba(0,0,0,0.3); }
+ .theme-switch.is-en .theme-switch-thumb { transform: translateX(16px); }
+ .theme-switch-ico { font-size:10.5px; font-weight:800; line-height:1; color:var(--text); }
+
+ /* ---------- 사용 설명서 목차 · 업데이트 기록 (2026.12.09) ---------- */
+ .toc { display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 16px; }
+ .toc a { text-decoration:none; font-size:12px; font-weight:800; color:var(--text); background:var(--surface);
+     border:1.5px solid var(--border); border-radius:999px; padding:6px 11px; line-height:1.2; }
+ .toc a:hover { border-color:var(--accent); color:var(--accent); }
+ .toc a.clog-on { background:var(--accent-dim); border-color:rgba(56,189,248,0.5); color:var(--accent); }
+ h2.section[id] { scroll-margin-top:14px; }
+ .clog { margin:0; padding:0; list-style:none; }
+ .clog li.item { position:relative; padding:0 0 14px 26px; }
+ .clog li.item::before { content:""; position:absolute; left:5px; top:24px; bottom:-4px; width:2px; background:var(--border); }
+ .clog li.item:last-child::before { display:none; }
+ .clog li.item::after { content:""; position:absolute; left:0; top:10px; width:12px; height:12px; border-radius:50%;
+     background:var(--surface-3); border:2px solid var(--muted); box-sizing:border-box; }
+ .clog li.item.new::after { background:var(--accent); border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-dim); }
+ .clog-card { background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px; }
+ .clog li.item.new .clog-card { border-color:rgba(56,189,248,0.55); }
+ .clog-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+ .clog-ver { font-family:var(--mono); font-size:12.5px; font-weight:800; color:var(--accent);
+     background:var(--accent-dim); border-radius:7px; padding:2px 8px; }
+ .clog-date { font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+ .clog-badge { font-size:10.5px; font-weight:800; color:var(--accent); border:1px solid rgba(56,189,248,0.5);
+     border-radius:999px; padding:1px 7px; }
+ .clog-title { font-size:14px; font-weight:800; margin:5px 0 4px; line-height:1.42; }
+ .clog-list { margin:5px 0 0; padding-left:18px; font-size:12.5px; line-height:1.72; color:var(--muted); }
+ .clog-list b { color:var(--text); }
+ .clog-rule { font-size:11.5px; color:var(--muted); line-height:1.6; margin:2px 0 12px; }
+ .clog-more { display:inline-block; margin-top:2px; font-size:12px; font-weight:800; color:var(--accent); text-decoration:none; }
+ .clog-more:hover { text-decoration:underline; }
+
+ [hidden] { display:none !important; }
+
+ /* ---------- 앱 설치 CTA (2026.12.09) ---------- */
+ .install-cta { position:relative; margin:24px 0 4px; padding:18px 16px 15px; border-radius:20px;
+   border:1.5px solid rgba(56,189,248,0.42);
+   background:
+    radial-gradient(120% 130% at 100% 0%, rgba(167,139,250,0.18), transparent 55%),
+    radial-gradient(120% 130% at 0% 100%, rgba(56,189,248,0.22), transparent 55%),
+    var(--surface); }
+ .install-cta-head { display:flex; align-items:center; gap:11px; }
+ .install-cta-ico { width:44px; height:44px; flex:none; border-radius:13px; display:grid; place-items:center; font-size:21px;
+   background:var(--accent-dim); border:1.5px solid rgba(56,189,248,0.4); }
+ .install-cta-t { min-width:0; }
+ .install-cta-t b { display:block; font-size:15.5px; font-weight:800; letter-spacing:-0.01em; }
+ .install-cta-t span { display:block; font-size:12px; color:var(--muted); margin-top:2px; line-height:1.5; }
+ .install-cta-note { margin:13px 0 11px; padding:11px 12px; border-radius:0 10px 10px 0; font-size:12.5px; line-height:1.64;
+   color:var(--text); background:var(--amber-dim); border-left:3px solid var(--amber); word-break:keep-all; }
+ .install-cta-btn { display:flex; width:100%; align-items:center; justify-content:center; gap:8px; border:0; cursor:pointer;
+   font-family:inherit; font-size:16.5px; font-weight:800; letter-spacing:-0.01em; color:#04202e;
+   padding:16px 14px; border-radius:14px; background:var(--accent); box-shadow:0 6px 18px rgba(2,132,199,0.34);
+   -webkit-tap-highlight-color:transparent; }
+ .install-cta-btn:active { transform:scale(.99); }
+ .install-cta-btn .ib-ico { font-size:19px; line-height:1; }
+ .install-cta-btn .ib-tag { font-size:11.5px; font-weight:800; padding:3px 8px; border-radius:999px;
+   background:rgba(0,0,0,0.13); color:#04202e; white-space:nowrap; }
+ html[data-theme="light"] .install-cta-btn { color:#ffffff; }
+ html[data-theme="light"] .install-cta-btn .ib-tag { background:rgba(255,255,255,0.24); color:#ffffff; }
+ .install-cta-foot { margin:8px 0 0; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.5; }
+ .install-cta.is-installed .install-cta-btn { background:var(--surface-3); color:var(--text); box-shadow:none; cursor:default; font-size:14px; }
+ .install-cta.is-installed .install-cta-btn .ib-tag { display:none; }
+
+ /* ---------- 앱 설치 안내 (화면 정가운데 카드) ---------- */
+ .install-modal { position:fixed; inset:0; z-index:300; display:grid; place-items:center; padding:16px;
+   background:rgba(3,8,20,0.62); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+ .install-modal-card { width:100%; max-width:420px; max-height:86vh; overflow:auto; background:var(--surface);
+   border:1.5px solid var(--border); border-radius:20px; padding:20px 18px 16px;
+   box-shadow:0 26px 60px -22px rgba(0,0,0,0.75); }
+ .install-modal-card h3 { margin:0 0 6px; font-size:17px; letter-spacing:-0.01em; }
+ .install-modal-card p.sub { margin:0 0 13px; font-size:12.8px; color:var(--muted); line-height:1.66; word-break:keep-all; }
+ .install-steps { display:grid; gap:8px; margin:0 0 14px; }
+ .install-step { display:flex; gap:9px; align-items:flex-start; padding:10px 11px; border-radius:12px;
+   background:var(--surface-2); border:1px solid var(--border); }
+ .install-step i { flex:none; width:19px; height:19px; border-radius:50%; display:grid; place-items:center; font-style:normal;
+   font-size:10.5px; font-weight:800; background:var(--accent); color:#04202e; margin-top:1px; }
+ .install-step div { min-width:0; font-size:12.5px; line-height:1.62; word-break:keep-all; }
+ .install-modal-foot { display:flex; gap:8px; justify-content:flex-end; }
+ .install-modal-foot button { font-family:inherit; font-size:13.5px; font-weight:800; padding:11px 18px; border-radius:11px;
+   border:1.5px solid var(--border); background:var(--surface-2); color:var(--text); cursor:pointer; }
+ .install-modal-foot button.primary { background:var(--accent); border-color:var(--accent); color:#04202e; }
+ html[data-theme="light"] .install-modal-foot button.primary { color:#ffffff; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="head">
+  <div class="brand">
+   <a class="logo" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab 공식 홈페이지" aria-label="W ArtSound Lab 공식 홈페이지로 이동" style="text-decoration:none">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="46" height="46" role="img" aria-label="W Stage Meet" style="display:block;border-radius:12px"><defs><linearGradient id="meetWg" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="meetBg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#meetBg)"/><g transform="translate(44.8 44.8) scale(9.6)"><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#meetWg)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#071126" stroke-width="4.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#071126" stroke-width="3.70" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#071126" stroke="#071126" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 10.0) scale(1.0)"><path d="M -9.2 -4.6 A 1.9 1.9 0 0 1 -7.3 -6.5 H 2.2 A 1.9 1.9 0 0 1 4.1 -4.6 V 5.6 A 1.9 1.9 0 0 1 2.2 7.5 H -7.3 A 1.9 1.9 0 0 1 -9.2 5.6 Z" fill="none" stroke="#13C6D6" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -3.4 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 -0.2 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -6.6 3.0 H 1.2" fill="none" stroke="#13C6D6" stroke-width="1.50" stroke-linecap="round" stroke-linejoin="round"/><path d="M -1.4 8.6 L 6.2 1.0 L 8.6 3.4 L 1.0 11.0 Z" fill="#F1B846" stroke="#F1B846" stroke-width="0.01" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+   </a>
+   <div>
+    <div class="brand-title">W Stage Meet</div>
+    <div class="brand-sub"><span class="lang-ko">스태프 회의 · 크로스체크 · 아카이브 · by W ArtSound Lab</span><span class="lang-en" hidden>Staff meeting · crosscheck · archive · by W ArtSound Lab</span></div>
+   </div>
+  </div>
+  <div class="head-tools">
+   <button class="theme-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/화이트 모드 전환" title="라이트 / 다크 전환">
+    <span class="theme-switch-ico">☀️</span>
+    <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+    <span class="theme-switch-ico">🌙</span>
+   </button>
+   <button class="theme-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
+    <span class="theme-switch-ico">KOR</span>
+    <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
+    <span class="theme-switch-ico">EN</span>
+   </button>
+   <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span></a>
+  </div>
+ </div>
+
+ <div class="tabs" role="tablist">
+  <button class="tab active" id="tabIntro" role="tab" type="button"><span class="lang-ko">앱 소개</span><span class="lang-en" hidden>App Intro</span></button>
+  <button class="tab" id="tabManual" role="tab" type="button"><span class="lang-ko">사용 설명서</span><span class="lang-en" hidden>User Guide</span></button>
+ </div>
+
+ <section class="pane" id="paneIntro"><div class="lang-ko">
+  <div class="hero">
+   <h1>회의는 한 번,<br>확인은 <span class="wmark">다섯 파트</span>.</h1>
+   <p class="lead">공연장 일정을 그대로 <strong>회의 프로젝트</strong>로 만듭니다. 공연장 이름이나 공연명만 넣으면 공연이 들어오고,
+    <strong>무대 · 음향 · 조명 · 영상 · 하우스</strong> 다섯 파트가 함께 확인하는 <strong>당일 크로스체크</strong>까지 한곳에서.
+    끝난 공연은 <strong>아카이브</strong>에 차곡차곡 쌓입니다.</p>
+   <div class="maker">— W ArtSound Lab</div>
+  </div>
+
+  <h2 class="section">핵심 장점 7가지</h2>
+  <div class="feat-grid">
+   <div class="feat"><h3>1. 공연장 이름 또는 공연명으로 일정 불러오기</h3>
+    <p>공연장 <b>공식 공연일정 페이지</b>를 찾아 그 달의 공연 목록을 가져옵니다. 주소를 몰라도 됩니다.
+     공연명으로는 <b>KOPIS 공연 DB</b>에서 찾고, <b>시작 시간·러닝타임·관람연령</b>까지 함께 가져옵니다. 결과에는 <b>공식 · KOPIS</b> 출처가 표시됩니다.</p></div>
+   <div class="feat"><h3>2. 확보된 기본 정보는 다시 묻지 않습니다</h3>
+    <p>일정에서 가져온 <b>공연명 · 날짜 · 시간 · 장소</b>는 공연 화면 위에 <b>✓ 확보된 기본 정보</b>로 모여 있습니다.
+     회의에서 같은 것을 또 확인하지 않고, 정해지지 않은 것부터 채웁니다.</p></div>
+   <div class="feat"><h3>3. 다섯 파트 회의록</h3>
+    <p>파트마다 <b>요청사항 · 반입 장비 · 주의점 · 결정사항</b>을 나눠 적습니다.
+     회의 <b>일시 · 장소 · 진행 · 참석 · 메모</b>도 한 화면에 남아, 회의록이 그 자리에서 완성됩니다.</p></div>
+   <div class="feat"><h3>4. 표준 크로스체크 <span class="tag pro">CORE</span></h3>
+    <p>국내 주요 공연장의 <b>대관 규약 · 기술회의 제출서류</b>에서 실제로 공연을 막는 지점만 남겨
+     <b>파트당 3항목</b>으로 정리했습니다. 항목마다 <b>담당자</b>를 붙이고, 확인되지 않은 항목은 <b>미확인</b>,
+     담당자가 비어 있으면 <b>담당자 없음</b>으로 눈에 띄게 표시됩니다.</p></div>
+   <div class="feat"><h3>5. 통합 뷰에서 한눈에</h3>
+    <p><b>확인 완료 · 미확인 · 담당자 없음</b> 숫자를 맨 위에 세우고, <b>누락 위험 목록</b>을 한 화면에 모읍니다.
+     크로스체크가 비어 있는 파트도 경고로 알려 줍니다. 현장에 들어가기 전에 무엇이 남았는지 바로 보입니다.</p></div>
+   <div class="feat"><h3>6. 로그인 없는 원격 회의 · 장비 테스트</h3>
+    <p>회의 방을 만들면 <b>방 코드</b>가 나오고, 링크만 있으면 스태프가 <b>앱 설치 없이</b> 브라우저로 들어옵니다.
+     <b>마이크 레벨 · 4초 녹음 다시 듣기 · 카메라</b>로 무대에 올라가기 전에 장비를 미리 확인합니다.
+     회의하면서 바로 회의록에 기록할 수 있습니다.</p></div>
+   <div class="feat"><h3>7. W Sound Plot으로, 그리고 아카이브로</h3>
+    <p>회의에서 정한 음향 내용을 <b>W Sound Plot이 바로 여는 JSON</b>으로 만들어 넘깁니다(파일 저장 + 복사).
+     회의록은 <b>텍스트 · JSON</b>으로 내보내고, 끝난 공연은 <b>아카이브</b>로 넘겨 지난 공연을 다시 꺼내 봅니다.</p></div>
+  </div>
+
+  <h2 class="section">표준 크로스체크는 이렇게 생겼습니다</h2>
+  <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table>
+   <thead><tr><th>파트</th><th>당일 확인하는 핵심 3항목</th></tr></thead>
+   <tbody>
+    <tr><td><b>🎭 무대</b></td><td>반입·셋업·철수 동선과 작업 시간 · 세트 방염 서류·무대배치도·배튼리스트 · 화기·특수효과·고하중 장치 사전 승인</td></tr>
+    <tr><td><b>🔊 음향</b></td><td>라이더 채널 패치와 하우스·모니터 구성 · 무선 주파수(RF) 조율과 무선 마이크 담당 · 반입 장비 전원·접지와 케이블 동선</td></tr>
+    <tr><td><b>💡 조명</b></td><td>큐시트·회로(DMX) 패치 확정 · 팔로우 스팟·추가 조명과 운용 인력 · 포그·헤이저 승인과 암전 타이밍</td></tr>
+    <tr><td><b>🎬 영상</b></td><td>프로젝터·LED 위치와 시야제한석 홀드 · 영상·자막 파일과 재생 담당 · 촬영·중계 승인과 카메라 위치</td></tr>
+    <tr><td><b>🏛️ 하우스</b></td><td>객석 오픈·러닝타임·인터미션 · 관람권 검인과 현장 매표 담당 · 출입증 명부와 안전교육 수료증</td></tr>
+   </tbody>
+  </table></div></div>
+  <div class="tip">표준 항목은 <b>표준 체크리스트 채우기</b> 한 번으로 다섯 파트에 모두 들어갑니다. 우리 공연장 사정에 맞게 고치거나 지우면 됩니다.</div>
+
+  <div class="tip warn"><b>지금은 개발 중 · 무료로 써 볼 수 있습니다</b> — 실제 공연장 회의에 쓰면서 받은 의견을 반영하고 있습니다.
+   회의록·크로스체크는 이 기기 브라우저에 저장되니, 공연이 끝나면 <b>JSON 백업</b>을 꼭 남겨 두세요.</div>
+
+  <div class="cta"><a href="index.html">공연장 일정 불러오고 시작하기</a>
+   <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 데이터는 내 브라우저에만</div></div>
+
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
+  </div>
+  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
+  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
+ </section>
+
+  <h2 class="section">자주 묻는 질문</h2>
+  <details><summary>스태프도 같은 앱을 설치해야 하나요?</summary>
+   <p>아닙니다. 회의는 <b>링크</b>로 들어오므로 스태프는 앱 설치도 가입도 필요 없습니다.
+    회의록을 함께 볼 사람은 같은 공연을 각자 기기에서 열어 확인하는 방식이 편합니다.</p></details>
+  <details><summary>공연장 이름으로 찾지 못해요</summary>
+   <p>공연일정 주소를 직접 넣어 한 번 연결해 두면, 다음부터는 이름으로 바로 불러옵니다.
+    공연명으로 찾을 때는 KOPIS 공연 DB를 쓰므로 제목을 조금 줄여 다시 검색해 보세요.</p></details>
+  <details><summary>데이터는 어디에 저장되나요?</summary>
+   <p>공연·회의록·크로스체크는 <b>이 기기 브라우저</b>에 저장됩니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로,
+     <b>설정 → 백업</b>에서 모든 공연 JSON을 저장해 두시길 권합니다.</p></details>
+  <details><summary>회의에서 나온 음향 내용을 플롯으로 바로 넘길 수 있나요?</summary>
+   <p>됩니다. 공연 화면의 <b>🎚 W Sound Plot</b> 또는 파트 화면의 <b>이 파트를 플롯으로</b>를 누르면
+    플롯 앱이 바로 여는 JSON이 저장·복사됩니다. 플롯 앱에서 <b>공연 불러오기(JSON)</b>로 그 파일을 고르면 됩니다.</p></details>
+  <footer>
+   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
+   문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
+  </footer>
+ </div><div class="lang-en" hidden>
+  <div class="hero">
+   <h1>One meeting,<br>checked across <span class="wmark">five parts</span>.</h1>
+   <p class="lead">Turn a venue calendar straight into a <strong>meeting project</strong>. Type a venue or a show name and the shows come in,
+    then <strong>stage · sound · light · video · house</strong> confirm the day together — the <strong>day-of crosscheck</strong> — in one place.
+    Finished shows settle into the <strong>archive</strong>.</p>
+   <div class="maker">— W ArtSound Lab</div>
+  </div>
+
+  <h2 class="section">Seven key strengths</h2>
+  <div class="feat-grid">
+   <div class="feat"><h3>1. Import by venue or show name</h3>
+    <p>It finds the venue's <b>official calendar</b> and brings the month's shows in — no address needed.
+     By show name it searches the <b>KOPIS database</b> and takes the <b>start time, running time and age limit</b> with it, labelled <b>official · KOPIS</b>.</p></div>
+   <div class="feat"><h3>2. Known information is never asked twice</h3>
+    <p>Title, date, time and venue from the listing sit at the top as <b>✓ Already known</b>, so the meeting spends its time on what is still open.</p></div>
+   <div class="feat"><h3>3. Minutes for five parts</h3>
+    <p>Each part holds <b>requests · gear in · watch out · decisions</b>, plus the meeting's <b>time, place, host, attendees and memo</b>.</p></div>
+   <div class="feat"><h3>4. Standard crosscheck <span class="tag pro">CORE</span></h3>
+    <p>Three items per part, kept from the rental rules and technical-meeting documents of major Korean venues — only what actually stops a show.
+     Give each item an <b>owner</b>; unchecked items show as <b>open</b> and missing owners as <b>no owner</b>.</p></div>
+   <div class="feat"><h3>5. One screen for what is left</h3>
+    <p><b>Checked · open · no owner</b> counts sit at the top with an <b>at-risk list</b>, and parts with no checks are flagged.
+     You see what is still missing before you walk on stage.</p></div>
+   <div class="feat"><h3>6. Remote meeting without sign-in · gear test</h3>
+    <p>A room code is created with one link staff open in a browser — <b>nothing to install</b>.
+     <b>Mic level, a 4-second recording played back, and camera</b> let you check gear before the show, and notes can be taken during the call.</p></div>
+   <div class="feat"><h3>7. Into W Sound Plot, and into the archive</h3>
+    <p>Sound notes become <b>JSON that W Sound Plot opens directly</b> (saved and copied).
+     Minutes export as <b>text or JSON</b>, and finished shows move to the <b>archive</b>.</p></div>
+  </div>
+
+  <h2 class="section">What the standard crosscheck looks like</h2>
+  <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table>
+   <thead><tr><th>Part</th><th>Three items checked on the day</th></tr></thead>
+   <tbody>
+    <tr><td><b>🎭 Stage</b></td><td>Load-in, setup and strike routes and hours · Flame-proof docs, stage plan and batten list · Flame, SFX and heavy-load approvals</td></tr>
+    <tr><td><b>🔊 Sound</b></td><td>Rider patch, house and monitor setup · RF coordination and who owns the wireless · Power, ground and cable runs for our gear</td></tr>
+    <tr><td><b>💡 Light</b></td><td>Cue sheet and DMX patch locked · Follow spot, extra fixtures and operators · Fog/hazer approval and blackout timing</td></tr>
+    <tr><td><b>🎬 Video</b></td><td>Projector/LED position and sightline holds · Video and caption files with a playback owner · Recording and camera positions approved</td></tr>
+    <tr><td><b>🏛️ House</b></td><td>House open, running time, interval · Ticket validation and box office staff · Backstage pass list and safety certificates</td></tr>
+   </tbody>
+  </table></div></div>
+  <div class="tip"><b>Fill standard checklist</b> puts all five parts in at once. Edit or delete anything that does not fit your venue.</div>
+
+  <div class="tip warn"><b>In development · free to try</b> — feedback from real venue meetings goes straight into the app.
+   Minutes and checks are stored <b>in this browser</b>, so keep a <b>JSON backup</b> after each show.</div>
+
+  <div class="cta"><a href="index.html">Import a venue calendar and start</a>
+   <div class="small muted" style="margin-top:10px">No install to try · no sign-up · data stays in your browser</div></div>
+
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
+  </div>
+  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
+  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
+ </section>
+
+  <h2 class="section">FAQ</h2>
+  <details><summary>Does the crew need the app too?</summary>
+   <p>No. A meeting is joined by <b>link</b> — no install and no account for staff.</p></details>
+  <details><summary>The venue name is not found</summary>
+   <p>Paste the calendar address once and it is remembered by name from then on. For a show title, shorten it and search the KOPIS data again.</p></details>
+  <details><summary>Where is the data stored?</summary>
+   <p>Shows, minutes and checks live <b>in this browser</b>. Changing devices or clearing browser data removes them,
+    so save a full JSON backup from <b>Settings → Backup</b>.</p></details>
+  <details><summary>Can the sound notes go straight into a plot?</summary>
+   <p>Yes. <b>🎚 W Sound Plot</b> on the show, or <b>Send this part to Plot</b> in a part, saves and copies JSON that Plot opens directly.</p></details>
+  <footer>
+   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
+   Contact · this app is in development — send your notes to <b>W ArtSound Lab</b>
+  </footer>
+ </div></section>
+
+ <section class="pane" id="paneManual" hidden><div class="lang-ko">
+  <div class="hero" style="padding:20px"><h1 style="font-size:20px">사용 설명서</h1>
+   <p class="lead">공연장 일정을 불러와 회의를 만들고, 다섯 파트를 확인하는 순서입니다. 공연 하나를 끝까지 해 보면 손에 익습니다.</p></div>
+  <nav class="toc" aria-label="사용 설명서 목차">
+   <a href="#km-step1">STEP 1 · 일정 불러오기</a>
+   <a href="#km-step2">STEP 2 · 공연 정보</a>
+   <a href="#km-step3">STEP 3 · 파트 회의록</a>
+   <a href="#km-step4">STEP 4 · 표준 체크·담당자</a>
+   <a href="#km-step5">STEP 5 · 통합 뷰</a>
+   <a href="#km-step6">STEP 6 · 원격 회의·장비</a>
+   <a href="#km-step7">STEP 7 · 플롯으로</a>
+   <a href="#km-install">📲 아카이브·백업·설치</a>
+   <a href="#km-help">막혔을 때</a>
+  </nav>
+
+  <h2 class="section" id="km-step1">STEP 1 · 공연장 일정 불러오기</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">공연장 이름으로</div>
+   <ul class="tight"><li>홈의 <b class="k">📅 공연장 일정에서 가져오기</b>를 누르고 공연장 이름을 넣습니다. (예: <b>구미문화예술회관</b>)</li>
+   <li>공식 공연일정 페이지를 찾아 그 달의 공연이 <b>날짜 · 공연명 · 시간 · 장소</b>로 나옵니다. <b>‹ ›</b>로 달을 넘깁니다.</li>
+   <li>공연을 눌러 <b>＋</b>로 고르고, 아래 <b>선택한 공연 N개 추가</b>를 누르면 프로젝트가 만들어집니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">공연명으로</div>
+    <ul class="tight"><li><b>🎭 공연명으로</b> 탭에서 제목을 넣으면 <b>KOPIS 공연 DB</b>에서 찾습니다. 시작 시간·러닝타임·관람연령까지 함께 옵니다.</li>
+    <li>결과 카드 아래에 <b>공식 · KOPIS</b> 출처가 표시됩니다. 결과가 틀리면 <b>⚑ 오류 제보</b>로 알려 주세요.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">다른 방법</div>
+    <ul class="tight"><li><b>🔗 공연일정 주소를 직접 넣기</b> — 이름으로 못 찾았을 때만. 한 번 연결하면 다음부터 이름으로 불러옵니다.</li>
+    <li><b>📆 구글 캘린더(.ics)</b> — 구글 캘린더 → 설정 → 캘린더 통합 → <b>iCal 형식의 비공개 주소</b>를 붙여 넣습니다.</li>
+    <li><b>✚ 직접 만들기</b> — 공연명 · 날짜 · 시간 · 장소만 넣고 바로 만듭니다.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-step2">STEP 2 · 공연 정보와 확보된 기본 정보</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">기본 정보는 자동으로</div>
+   <ul class="tight"><li>일정에서 가져온 값은 공연 화면 위 <b>✓ 확보된 기본 정보</b>에 모입니다. 회의에서 같은 것을 다시 묻지 않습니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">빠진 것은 🖊 공연 정보에서</div>
+    <ul class="tight"><li>공연명 · 날짜 · 시간 · 장소를 고치거나 채웁니다.</li>
+    <li>화면 위 도구줄 — <b>🎧 원격 회의 · 🖊 공연 정보 · ⤓ 내보내기 · 🎚 W Sound Plot · 🗄 아카이브</b>.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-step3">STEP 3 · 다섯 파트로 회의록 적기</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">파트 탭</div>
+   <ul class="tight"><li><b>통합 · 🎭 무대 · 🔊 음향 · 💡 조명 · 🎬 영상 · 🏛️ 하우스</b>. 탭의 숫자는 그 파트의 <b>미확인</b> 개수입니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">네 칸에 나눠 적기</div>
+   <ul class="tight"><li><b>요청사항 · 반입 장비 · 주의점 · 결정사항</b> — 칸 아래 입력줄에 적고 <b>추가</b>를 누르면 한 줄씩 쌓입니다.</li>
+   <li>줄을 눌러 그 자리에서 고치고, <b>✕</b>로 지웁니다. 회의가 끝나면 이 내용이 그대로 회의록이 됩니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">회의 정보</div>
+    <ul class="tight"><li><b>통합</b> 탭의 <b>회의 정보</b>에 회의 일시 · 장소 · 진행 · 참석 · 메모를 적습니다.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-step4">STEP 4 · 표준 체크리스트와 담당자</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">표준 항목 채우기</div>
+   <ul class="tight"><li><b>통합</b> 탭 아래 <b>✚ 표준 체크리스트 채우기</b>를 누르면 다섯 파트에 핵심 3항목씩 들어갑니다.</li>
+   <li>파트 화면의 <b>당일 크로스체크</b>에서 항목을 더하거나 고칩니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">담당자를 붙이고 확인하기</div>
+    <ul class="tight"><li>항목마다 <b>담당자</b>를 적습니다. 확인했으면 체크.</li>
+   <li>체크하지 않은 항목은 <b>미확인</b>, 담당자가 비면 <b>담당자 없음</b>으로 표시되고 파트 탭 숫자에 잡힙니다.</li></ul></div></div>
+   <div class="tip warn">담당자 없는 항목이 가장 위험합니다. 회의 끝에 <b>담당자 없음</b> 숫자가 <b>0</b>인지 꼭 확인하세요.</div>
+  </div>
+
+  <h2 class="section" id="km-step5">STEP 5 · 통합 뷰에서 누락 확인</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">숫자 세 개</div>
+   <ul class="tight"><li><b>확인 완료 / 미확인 / 담당자 없음</b> — 공연에 들어가면 맨 위에 이 셋이 서 있습니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">누락 위험 목록</div>
+    <ul class="tight"><li>아직 확인되지 않은 항목이 파트 이름과 함께 모입니다. <b>가기</b>를 누르면 그 파트로 이동합니다.</li>
+    <li>크로스체크가 아예 비어 있는 파트는 아래에 경고로 따로 알려 줍니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">회의록 공유</div>
+    <ul class="tight"><li><b>📋 텍스트 복사</b>로 회의록 전체를 메신저에 붙여 넣거나, <b>⤓ 내보내기</b>에서 텍스트·JSON·전체 백업을 고릅니다.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-step6">STEP 6 · 원격 회의와 장비 테스트</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">회의 방 만들기</div>
+   <ul class="tight"><li><b>🎧 원격 회의</b>에서 공연을 고르고 <b>회의 시작</b>을 누르면 <b>방 코드</b>(예: <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>)가 만들어집니다.</li>
+   <li><b>로그인 없이</b> 서버는 방을 처음 여는 사람도 계정 없이 들어옵니다. <b>Jit.si</b>는 처음 여는 한 사람만 구글·깃허브 로그인이 필요합니다.</li>
+   <li>이름을 적어 두면 참가자에게 그 이름으로 보이고, 카메라는 <b>꺼진 채로</b> 시작합니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">스태프 부르기</div>
+    <ul class="tight"><li><b>🔗 링크 복사</b>로 같은 링크를 보내면, 스태프는 <b>앱 설치 없이</b> 브라우저로 들어옵니다.</li>
+    <li>이미 있는 방은 <b>방 코드</b>로 입장합니다. 회의마다 새 코드를 쓰세요.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">회의하면서 기록</div>
+    <ul class="tight"><li>화면 아래 <b>＋ 기록</b>을 누르고 공연을 고르면, 회의 중에 적은 메모와 체크가 <b>그 공연에</b> 쌓입니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">4</div><div><div class="step-title">장비 자가 테스트</div>
+    <ul class="tight"><li><b>마이크</b> — 권한을 허용하면 <b>레벨 미터</b>가 움직입니다. 말해 보며 확인하세요.</li>
+    <li><b>4초 녹음 → 다시 듣기</b> — 그 자리에서 녹음해 들어 보며 잡음과 레벨을 확인합니다.</li>
+    <li><b>카메라</b> — 화면에 미리보기가 뜹니다. 무대에 올라가기 전에 한 번씩 확인하세요.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-step7">STEP 7 · W Sound Plot으로 넘기기</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">한 번에 넘기기</div>
+   <ul class="tight"><li>공연 화면의 <b>🎚 W Sound Plot</b>을 누르면 이 공연의 음향 메모·체크가 담긴 JSON이 <b>저장되고 복사</b>됩니다.</li>
+   <li>파트 화면의 <b>🎚 이 파트를 플롯으로</b>는 그 파트만 넘깁니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">플롯 앱에서 열기</div>
+    <ul class="tight"><li>안내 창의 <b>[플롯 앱 열기]</b>를 누르고, 플롯 앱에서 <b>공연 불러오기(JSON)</b>로 저장된 파일을 고릅니다.</li>
+    <li>공연명 · 날짜 · 장소와 음향 메모·체크가 그대로 들어갑니다.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-install">📲 아카이브 · 백업 · 앱 설치</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">아카이브</div>
+   <ul class="tight"><li>끝난 공연은 <b>🗄 아카이브</b>로 넘깁니다. 지난 공연은 다시 열어 <b>↩ 아카이브 해제</b>할 수 있습니다.</li>
+   <li><b>공연 아카이브</b> 화면에서 <b>전체 · 예정 · 진행중 · 지난 · 아카이브</b>로 걸러 보고, 공연명·공연장으로 찾습니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">백업</div>
+    <ul class="tight"><li><b>⚙ 설정 → 백업</b>에서 <b>모든 공연 JSON</b> 또는 <b>텍스트</b>로 저장하고, JSON은 <b>다시 불러올</b> 수 있습니다.</li>
+    <li>회의록·크로스체크는 이 기기 브라우저에만 있으니, 공연이 끝나면 백업을 남겨 두세요.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">앱으로 설치</div>
+    <ul class="tight"><li>상단 <b>📲</b> 또는 <b>설정 → 홈 화면에 추가</b>를 누르면 설치 창이 뜹니다.</li>
+    <li>설치하면 주소창 없이 전체 화면으로 열립니다.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="km-help">막혔을 때</h2>
+  <details><summary>공연장 이름으로 일정이 안 나와요</summary>
+   <p>이름 표기가 다르거나 공식 일정 페이지가 없는 공연장일 수 있습니다. <b>🔗 공연일정 주소를 직접 넣기</b>로 한 번 연결해 두면 다음부터 이름으로 불러옵니다.</p></details>
+  <details><summary>공연명 검색 결과가 비어 있어요</summary>
+   <p>제목을 조금 줄여 다시 검색하거나, 공연장 이름으로 찾아보세요. 결과 카드에서 <b>KOPIS · NOL 티켓</b>으로 직접 확인할 수도 있습니다.</p></details>
+  <details><summary>마이크·카메라 권한이 거부됐어요</summary>
+   <p>주소창의 권한 아이콘에서 마이크·카메라를 허용한 뒤 다시 눌러 주세요. 카톡·인스타 안의 브라우저에서는 제한될 수 있으니 크롬·사파리로 열어 주세요.</p></details>
+  <details><summary>기기를 바꾸면 회의록이 사라지나요?</summary>
+   <p>이 기기 브라우저에 저장되므로 그대로는 옮겨지지 않습니다. <b>설정 → 백업</b>에서 JSON을 저장해 새 기기에서 <b>백업 JSON 불러오기</b>로 복원하세요.</p></details>
+  <details><summary>회의가 앱 안에서 안 열려요</summary>
+   <p>서버에 따라 새 창으로 열립니다. 안내 창의 <b>회의 창 열기</b>를 누르고, 앱은 옆에 두고 기록하세요.</p></details>
+
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
+  </div>
+  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
+  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
+ </section>
+
+  <footer>
+   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
+   문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
+  </footer>
+ </div><div class="lang-en" hidden>
+  <div class="hero" style="padding:20px"><h1 style="font-size:20px">User Guide</h1>
+   <p class="lead">Import a venue calendar, open the meeting, and confirm the five parts. One show end to end and it becomes habit.</p></div>
+  <nav class="toc" aria-label="User guide contents">
+   <a href="#kmE-step1">STEP 1 · Import</a>
+   <a href="#kmE-step2">STEP 2 · Show details</a>
+   <a href="#kmE-step3">STEP 3 · Minutes</a>
+   <a href="#kmE-step4">STEP 4 · Checks · owners</a>
+   <a href="#kmE-step5">STEP 5 · All parts</a>
+   <a href="#kmE-step6">STEP 6 · Remote · gear</a>
+   <a href="#kmE-step7">STEP 7 · To Plot</a>
+   <a href="#kmE-install">📲 Archive · backup · install</a>
+   <a href="#kmE-help">When stuck</a>
+  </nav>
+
+  <h2 class="section" id="kmE-step1">STEP 1 · Import a venue calendar</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">By venue name</div>
+   <ul class="tight"><li>On the home screen tap <b class="k">📅 Import from venue calendar</b> and type the venue name.</li>
+   <li>The month's shows appear with <b>date · title · time · venue</b>; <b>‹ ›</b> moves between months.</li>
+   <li>Tap a show to add it, then <b>Add N shows</b> at the bottom to create the projects.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">By show name</div>
+    <ul class="tight"><li>On <b>🎭 By show name</b> it searches <b>KOPIS</b> and brings the start time, running time and age limit.</li>
+    <li>Each card shows its <b>official · KOPIS</b> source; <b>⚑ Report</b> flags a wrong result.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">Other ways</div>
+    <ul class="tight"><li><b>🔗 Paste the calendar address</b> — only when the name search fails; it is remembered afterwards.</li>
+    <li><b>📆 Google Calendar (.ics)</b> — Settings → Integrate calendar → copy the secret iCal address.</li>
+    <li><b>✚ Create manually</b> — title, date, time and venue.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-step2">STEP 2 · Show details and what is already known</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Filled in for you</div>
+   <ul class="tight"><li>Values from the listing collect as <b>✓ Already known</b> at the top — the meeting never asks again.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Fill the gaps with 🖊 Details</div>
+    <ul class="tight"><li>The toolbar — <b>🎧 Remote · 🖊 Details · ⤓ Export · 🎚 W Sound Plot · 🗄 Archive</b>.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-step3">STEP 3 · Minutes across five parts</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Part tabs</div>
+   <ul class="tight"><li><b>All · 🎭 Stage · 🔊 Sound · 💡 Light · 🎬 Video · 🏛️ House</b>. The number on a tab is that part's <b>open</b> count.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Four boxes per part</div>
+    <ul class="tight"><li><b>Requests · Gear in · Watch out · Decisions</b> — type in the line below and press <b>Add</b>; edit a line in place, <b>✕</b> deletes it.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">Meeting details</div>
+    <ul class="tight"><li>On <b>All</b>, the <b>Meeting</b> card takes time, place, host, attendees and a memo.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-step4">STEP 4 · Standard checklist and owners</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Fill the standard items</div>
+   <ul class="tight"><li><b>✚ Fill standard checklist</b> on the All tab puts three core items into each of the five parts.</li>
+   <li>Add or edit items under <b>Day-of crosscheck</b> in a part.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Owners and ticks</div>
+    <ul class="tight"><li>Give each item an <b>owner</b>, then tick it when confirmed.</li>
+    <li>Unticked items read <b>open</b>; empty owners read <b>no owner</b> and count on the tab.</li></ul></div></div>
+   <div class="tip warn">Items with no owner are the real risk. End the meeting with <b>no owner</b> at <b>0</b>.</div>
+  </div>
+
+  <h2 class="section" id="kmE-step5">STEP 5 · Check what is missing</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Three numbers</div>
+   <ul class="tight"><li><b>Checked / open / no owner</b> sit at the top of every show.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">At-risk list</div>
+    <ul class="tight"><li>Unchecked items are grouped by part; <b>Open</b> jumps to that part.</li>
+    <li>Parts with no checks are flagged below.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">Share the minutes</div>
+    <ul class="tight"><li><b>📋 Copy text</b> pastes the whole record into a messenger; <b>⤓ Export</b> offers text, JSON or a full backup.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-step6">STEP 6 · Remote meeting and gear test</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Create the room</div>
+   <ul class="tight"><li><b>🎧 Remote</b> → pick the show → <b>Start meeting</b>; a <b>room code</b> such as <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span> is created.</li>
+   <li>On the <b>no sign-in</b> server even the first person joins without an account; on <b>Jit.si</b> the first person signs in once with Google or GitHub.</li>
+   <li>Cameras start <b>off</b>.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Bring the crew in</div>
+    <ul class="tight"><li><b>🔗 Copy link</b> and staff join in a browser — <b>nothing to install</b>.</li>
+    <li>An existing room is joined by its <b>room code</b>. Use a new code each meeting.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">Take notes while talking</div>
+    <ul class="tight"><li><b>＋ Note</b>, pick a show, and notes and checks land on that show.</li></ul></div></div>
+   <div class="step"><div class="step-num">4</div><div><div class="step-title">Gear self test</div>
+    <ul class="tight"><li><b>Mic</b> — allow permission and the <b>level meter</b> moves as you speak.</li>
+    <li><b>Four-second record → play back</b> to check level and noise on the spot.</li>
+    <li><b>Camera</b> — a preview appears. Check both before you walk on stage.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-step7">STEP 7 · Send it to W Sound Plot</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">One tap</div>
+   <ul class="tight"><li><b>🎚 W Sound Plot</b> on the show saves and copies JSON with this show's sound notes and checks.</li>
+   <li><b>🎚 Send this part to Plot</b> in a part sends just that part.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Open it in Plot</div>
+    <ul class="tight"><li>Press <b>Open Plot</b> in the dialog, then choose <b>import project (JSON)</b> and pick the saved file.</li>
+    <li>Title, date, venue, sound notes and checks come in as they are.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-install">📲 Archive · backup · install</h2>
+  <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Archive</div>
+   <ul class="tight"><li><b>🗄 Archive</b> moves a finished show out; <b>↩ Unarchive</b> brings it back.</li>
+   <li>The archive screen filters <b>All · Upcoming · Live · Past · Archived</b> and searches title or venue.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Backup</div>
+    <ul class="tight"><li><b>⚙ Settings → Backup</b> saves all shows as JSON or text, and JSON can be <b>restored</b>.</li>
+    <li>Everything lives in this browser, so keep a backup after each show.</li></ul></div></div>
+   <div class="step"><div class="step-num">3</div><div><div class="step-title">Install as an app</div>
+    <ul class="tight"><li><b>📲</b> in the top bar, or <b>Settings → Add to Home Screen</b>.</li>
+    <li>It then opens full screen with no address bar.</li></ul></div></div>
+  </div>
+
+  <h2 class="section" id="kmE-help">When you are stuck</h2>
+  <details><summary>No shows for that venue</summary>
+   <p>The name may be written differently or the venue may have no calendar page. Paste the <b>calendar address</b> once and it is remembered by name.</p></details>
+  <details><summary>The show search is empty</summary>
+   <p>Shorten the title, search by venue, or check <b>KOPIS / NOL</b> from the result card.</p></details>
+  <details><summary>Mic or camera permission denied</summary>
+   <p>Allow mic and camera from the address bar and try again. In-app browsers such as KakaoTalk may block them — open in Chrome or Safari.</p></details>
+  <details><summary>Does everything move to a new device?</summary>
+   <p>It is stored in this browser. Save JSON from <b>Settings → Backup</b> and restore it with <b>Restore from JSON</b>.</p></details>
+  <details><summary>The meeting does not open inside the app</summary>
+   <p>Some servers open in their own window. Press <b>Open the meeting window</b> and keep this app beside it for notes.</p></details>
+
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
+  </div>
+  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
+  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
+ </section>
+
+  <footer>
+   <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
+   Contact · this app is in development — send your notes to <b>W ArtSound Lab</b>
+  </footer>
+ </div></section>
+</div>
+
+<div class="install-modal" id="installModal" hidden></div>
+<script>
+(function () {
+ /* ---------- 탭 전환 ---------- */
+ var tabIntro = document.getElementById('tabIntro');
+ var tabManual = document.getElementById('tabManual');
+ var paneIntro = document.getElementById('paneIntro');
+ var paneManual = document.getElementById('paneManual');
+ function show(which, scroll) {
+  var intro = which !== 'manual';
+  tabIntro.className = 'tab' + (intro ? ' active' : '');
+  tabManual.className = 'tab' + (intro ? '' : ' active');
+  paneIntro.hidden = !intro;
+  paneManual.hidden = intro;
+  try { history.replaceState(null, '', intro ? '#intro' : '#manual'); } catch (e) {}
+  if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+ }
+ tabIntro.onclick = function () { show('intro', true); };
+ tabManual.onclick = function () { show('manual', true); };
+
+ /* 소개 탭의 링크에서 설명서의 한 섹션으로 바로 이동 */
+ document.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
+  if (!a) return;
+  var id = a.getAttribute('data-goto');
+  var el = document.getElementById(id);
+  if (!el) return;
+  e.preventDefault();
+  show('manual', false);
+  setTimeout(function () {
+   try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { el.scrollIntoView(); }
+   try { history.replaceState(null, '', '#manual'); } catch (err) {}
+  }, 60);
+ });
+
+ /* ---------- 한 / 영 전환 (앱과 같은 저장 키 wal_lang_v1) ---------- */
+ var LANG_KEY = 'wal_lang_v1';
+ var curLang = 'ko';
+ try { if (localStorage.getItem(LANG_KEY) === 'en') curLang = 'en'; } catch (e) {}
+
+ var META = {
+ "ko": {
+  "title": "W Stage Meet · 소개와 사용 설명서",
+  "desc": "W Stage Meet — 공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 다섯 파트 회의록과 당일 크로스체크, 로그인 없는 원격 회의와 장비 테스트, 공연별 아카이브. 앱 소개와 단계별 사용 설명서.",
+  "label": "한영 전환",
+  "tip": "한국어 / English 전환"
+ },
+ "en": {
+  "title": "W Stage Meet · Intro & User Guide",
+  "desc": "W Stage Meet — a venue calendar becomes a meeting project. Minutes across stage, sound, light, video and house, a day-of crosscheck, sign-in-free remote meetings and gear tests, and a per-show archive. Product intro and step-by-step guide.",
+  "label": "Language",
+  "tip": "English / 한국어"
+ }
+};
+
+ function applyLang() {
+  var en = curLang === 'en';
+  var koEls = document.querySelectorAll('.lang-ko');
+  var enEls = document.querySelectorAll('.lang-en');
+  for (var i = 0; i < koEls.length; i++) koEls[i].hidden = en;
+  for (var i = 0; i < enEls.length; i++) enEls[i].hidden = !en;
+  var btn = document.getElementById('langBtn');
+  if (btn) {
+   btn.classList.toggle('is-en', en);
+   btn.setAttribute('aria-checked', en ? 'true' : 'false');
+   btn.setAttribute('aria-label', (en ? META.en : META.ko).label);
+   btn.setAttribute('title', (en ? META.en : META.ko).tip);
+  }
+  document.documentElement.lang = en ? 'en' : 'ko';
+  document.title = (en ? META.en : META.ko).title;
+  var md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute('content', (en ? META.en : META.ko).desc);
+ }
+
+ /* ---------- 테마 (앱과 같은 저장 키 sdt_theme_v1 공유) ---------- */
+ var THEME_KEY = 'sdt_theme_v1';
+ function applyTheme(mode) {
+  var dark = (mode === 'dark');
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  var tb = document.getElementById('themeBtn');
+  if (tb) {
+   tb.classList.toggle('is-dark', dark);
+   tb.setAttribute('aria-checked', dark ? 'true' : 'false');
+  }
+  var mc = document.querySelector('meta[name="theme-color"]');
+  if (mc) mc.setAttribute('content', dark ? '#0b0f17' : '#f1f5f9');
+ }
+ var initTheme = 'light';
+ try { var savedTheme = localStorage.getItem(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') initTheme = savedTheme; } catch (e) {}
+ applyTheme(initTheme);
+
+ document.getElementById('themeBtn').onclick = function () {
+  var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+ };
+ window.addEventListener('storage', function (e) {
+  if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue);
+ });
+
+ document.getElementById('langBtn').onclick = function () {
+  curLang = curLang === 'ko' ? 'en' : 'ko';
+  try { localStorage.setItem(LANG_KEY, curLang); } catch (e) {}
+  applyLang();
+ };
+ window.addEventListener('focus', function () {
+  try {
+   var v = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ko';
+   if (v !== curLang) { curLang = v; applyLang(); }
+  } catch (e) {}
+ });
+
+ var h = (location.hash || '').replace('#', '');
+ show(h === 'manual' ? 'manual' : 'intro', false);
+ applyLang();
+
+ if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
+  window.addEventListener('load', function () {
+   try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  });
+ }
+
+ /* ---------- 앱 설치 (홈 화면 · 바탕화면) ----------
+    · 안드로이드 크롬·삼성 인터넷, PC 크롬·엣지: beforeinstallprompt 가 잡혀 있으면 OS 설치 창을 띄운다.
+    · 아이폰 사파리·인앱 브라우저·기타: 화면 정가운데에 단계별 설치 안내 카드를 띄운다. */
+ var PROMPT = null;
+ function isEn() { return document.documentElement.lang === 'en'; }
+ function T(ko, en) { return isEn() ? en : ko; }
+ function isStandalone() {
+  try {
+   return window.matchMedia('(display-mode: standalone)').matches
+     || window.matchMedia('(display-mode: minimal-ui)').matches
+     || window.navigator.standalone === true;
+  } catch (e) { return false; }
+ }
+ function sync() {
+  var boxes = document.querySelectorAll('.install-cta');
+  for (var i = 0; i < boxes.length; i++) {
+   var b = boxes[i].querySelector('[data-install]');
+   if (!b) continue;
+   if (isStandalone()) {
+    boxes[i].classList.add('is-installed');
+    b.disabled = true;
+    b.innerHTML = '<span class="ib-ico">✓</span>' + T('이미 앱으로 설치되어 열려 있습니다', 'Already running as an app');
+   } else {
+    boxes[i].classList.remove('is-installed');
+    b.disabled = false;
+    b.innerHTML = '<span class="ib-ico">📲</span>' + T('앱 설치하기', 'Install the app')
+      + ' <span class="ib-tag">' + T('홈 화면 · 바탕화면', 'Home screen · Desktop') + '</span>';
+   }
+  }
+ }
+ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PROMPT = e; });
+ window.addEventListener('appinstalled', function () { PROMPT = null; sync(); });
+
+ function closeModal() {
+  var host = document.getElementById('installModal');
+  if (!host) return;
+  host.hidden = true;
+  host.innerHTML = '';
+  document.body.style.overflow = '';
+ }
+ function openModal() {
+  var ua = navigator.userAgent || '';
+  var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(|DaumApps|everytimeApp|Twitter|Snapchat|Pinterest/i.test(ua);
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var title, sub, steps;
+  if (inApp) {
+   title = T('앱 안의 브라우저예요', 'You are inside another app’s browser');
+   sub = T('카카오톡·인스타그램 같은 앱 안에서 연 화면은 바로 설치할 수 없습니다.', 'Pages opened inside apps like KakaoTalk or Instagram cannot be installed directly.');
+   steps = [
+    T('오른쪽 위 ⋮ (또는 공유 버튼)을 누릅니다.', 'Tap ⋮ (or the share button) at the top right.'),
+    T('‘다른 브라우저로 열기’를 고릅니다. (Chrome · Samsung Internet · Safari)', 'Choose “Open in another browser” (Chrome · Samsung Internet · Safari).'),
+    T('열린 브라우저에서 주소창의 설치 아이콘이나 브라우저 메뉴 → ‘앱 설치’를 누릅니다.', 'In that browser, tap the install icon in the address bar or the menu → “Install app”.')
+   ];
+  } else if (isIOS) {
+   title = T('iPhone · iPad에서 추가하기', 'Add to Home Screen on iPhone · iPad');
+   sub = T('Safari의 공유 버튼으로 홈 화면에 추가할 수 있습니다.', 'Use Safari’s share button to add it to your Home Screen.');
+   steps = [
+    T('하단(또는 상단)의 공유 버튼 □↑을 누릅니다.', 'Tap the Share button □↑ at the bottom (or top).'),
+    T('목록에서 ‘홈 화면에 추가’를 고릅니다.', 'Choose “Add to Home Screen”.'),
+    T('오른쪽 위 ‘추가’를 누르면 홈 화면에 앱이 생깁니다.', 'Tap “Add” and the app appears on your Home Screen.')
+   ];
+  } else {
+   title = T('브라우저에서 설치하기', 'Install from your browser');
+   sub = T('주소창 오른쪽의 설치 아이콘을 누르거나, 브라우저 메뉴를 이용하세요.', 'Tap the install icon at the right of the address bar, or use the browser menu.');
+   steps = [
+    T('주소창 오른쪽의 설치 아이콘 ⊕ (또는 모니터 모양)을 누릅니다.', 'Tap the install icon ⊕ (or monitor icon) at the right of the address bar.'),
+    T('아이콘이 없으면 브라우저 메뉴 ⋮ → ‘앱 설치’ / ‘홈 화면에 추가’.', 'If there is no icon, open the browser menu ⋮ → “Install app” / “Add to Home Screen”.'),
+    T('설치하면 주소창 없이 앱처럼 열립니다.', 'Once installed it opens full screen, like an app.')
+   ];
+  }
+  var host = document.getElementById('installModal');
+  if (!host) return;
+  host.innerHTML = '<div class="install-modal-card" role="dialog" aria-modal="true">'
+   + '<h3>📲 ' + title + '</h3>'
+   + '<p class="sub">' + sub + '</p>'
+   + '<div class="install-steps">'
+   + steps.map(function (s, i) {
+      return '<div class="install-step"><i>' + (i + 1) + '</i><div>' + s + '</div></div>';
+     }).join('')
+   + '</div>'
+   + '<div class="install-modal-foot"><button type="button" class="primary" data-close>' + T('확인', 'Got it') + '</button></div>'
+   + '</div>';
+  host.hidden = false;
+  document.body.style.overflow = 'hidden';
+  host.onclick = function (e) {
+   if (e.target === host || (e.target.closest && e.target.closest('[data-close]'))) closeModal();
+  };
+  var ok = host.querySelector('[data-close]');
+  if (ok && ok.focus) { try { ok.focus(); } catch (e) {} }
+ }
+ function run() {
+  if (PROMPT) {
+   var ev = PROMPT;
+   PROMPT = null;
+   try {
+    ev.prompt();
+    Promise.resolve(ev.userChoice).then(sync).catch(function () {});
+   } catch (e) { openModal(); }
+   return;
+  }
+  openModal();
+ }
+ var btns = document.querySelectorAll('[data-install]');
+ for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', run);
+ document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { var host = document.getElementById('installModal'); if (host && !host.hidden) closeModal(); }
+ });
+ sync();
+ try {
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+ } catch (e) {}
+})();
+
+</script>
+</body>
+</html>

@@ -494,6 +494,7 @@ body.display .exit-display{display:grid}
         <b>W ArtSound Lab</b>
       </a>
       <div class="toggles">
+        <a class="tgl" id="btnGuide" href="guide.html" aria-label="사용 설명서" title="사용 설명서" style="text-decoration:none">📖</a>
         <button class="tgl" id="btnLang" type="button">KOR</button>
         <button class="tgl" id="btnTheme" type="button">🌙</button>
       </div>
@@ -536,6 +537,7 @@ body.display .exit-display{display:grid}
 
     <div class="home-foot">
       <p id="footNote">소리를 내지 않습니다 · 화면 번쩍 + 진동만<br/>로그인·비밀번호 없이 방 코드만으로 입장</p>
+      <a href="guide.html" id="footGuide" data-i18n="guideLink">📖 사용 설명서 · 앱 소개</a>
       <a href="https://w-artsound-lab.github.io/" id="footLink">W ArtSound Lab 프로젝트 대문 →</a>
     </div>
   </div>
@@ -679,6 +681,7 @@ const I18N = {
   ko: {
     newRoom: '＋ 새 방 만들기', join: '입장',
     installHome: '홈 화면에 추가', installHomeSub: '앱처럼 전체 화면으로 열립니다',
+    guide: '사용 설명서', guideSub: '앱 소개 · 단계별 사용법 · 설치', guideLink: '📖 사용 설명서 · 앱 소개',
     heroSub: '말 대신 화면 한 번. 공연 중 시선은 무대에 두세요.',
     h1t: '<b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.',
     h2t: '<b>대상 → 동작 → 정도</b> 세 번이면 현장 문장 그대로 전송. 자주 쓰는 문장은 <b>1탭 추천</b>(전체 팬텀 빼주세요 · 사회자 등장 · 뮤트해 주세요)으로 바로.',
@@ -753,6 +756,7 @@ const I18N = {
   en: {
     newRoom: '+ New room', join: 'Join',
     installHome: 'Add to Home Screen', installHomeSub: 'Opens full screen like an app',
+    guide: 'User guide', guideSub: 'Intro · step by step · install', guideLink: '📖 User guide · app intro',
     heroSub: 'One glance instead of a shout. Keep your eyes on the stage.',
     h1t: '<b>Create a room</b> for a 6-character code. Send it to the crew.',
     h2t: '<b>Target → Action → Amount</b>: three taps and the sentence sends as you say it. Frequent lines are one tap above.',
@@ -841,6 +845,8 @@ function applyLang() {
   if (sheetX) sheetX.setAttribute('aria-label', T('close'));
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.setAttribute('aria-label', LANG === 'ko' ? '초대' : 'Invite');
+  const gb = $('#btnGuide');
+  if (gb) { gb.setAttribute('aria-label', T('guide')); gb.title = T('guide'); }
   $('#btnLang').classList.toggle('on', LANG === 'en');
   $('#btnTheme').textContent = THEME === 'dark' ? '🌙' : '☀️';
   const ab = $('#iosBannerTitle'); if (ab) ab.textContent = T('iosTitle');
@@ -2704,6 +2710,7 @@ $('#btnMenu').addEventListener('click', () => {
       <button class="list-row" id="mTheme" type="button" style="flex:1"><span class="av">${THEME === 'dark' ? '🌙' : '☀️'}</span><span class="r"><b>${esc(THEME === 'dark' ? T('themeDark') : T('themeLight'))}</b><span>${LANG === 'ko' ? '눌러서 바꾸기' : 'tap to switch'}</span></span></button>
       <button class="list-row" id="mLang" type="button" style="flex:1"><span class="av">${LANG === 'ko' ? 'KR' : 'EN'}</span><span class="r"><b>${LANG === 'ko' ? '한국어' : 'English'}</b><span>${LANG === 'ko' ? 'KOR / EN' : 'KOR / EN'}</span></span></button>
     </div>
+    <a class="list-row" id="mGuide" href="guide.html" style="text-decoration:none;color:inherit"><span class="av">📖</span><span class="r"><b>${esc(T('guide'))}</b><span>${esc(T('guideSub'))}</span></span></a>
     ${installRowHtml()}
     <button class="list-row" id="mLeave" type="button" style="border-color:rgba(255,77,77,.35)"><span class="av" style="background:rgba(255,77,77,.14);color:#FF8A8A">🚪</span><span class="r"><b style="color:#FF8A8A">${esc(T('leave'))}</b></span></button>
   `, (b) => {

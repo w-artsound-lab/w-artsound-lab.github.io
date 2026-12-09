@@ -7,11 +7,12 @@
    - v5: PWA 설치(manifest.webmanifest · PNG 아이콘) 캐시 추가
    - v6: 자주 쓰는 문장 머리줄 · 최근 10개 목록 · 사진 카드 높이 조정
    - v7: 앱 설치 안내를 화면 정가운데 카드로
+   - v11: 설명서 guide.html 추가 · 앱·메뉴에서 사용 설명서 연결
 */
-const CACHE_VERSION = 'wst-v10';
+const CACHE_VERSION = 'wst-v11';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './manifest.webmanifest?v=3.5',
+  './', './index.html', './guide.html', './manifest.webmanifest?v=3.5',
   './icon.svg?v=3.4', './icon-192.png?v=3.4', './icon-512.png?v=3.4', './icon-maskable-512.png?v=3.4', './apple-touch-icon.png?v=3.4'
 ];
 

@@ -767,6 +767,7 @@ function viewHome() {
       '<button class="btn primary span2" data-act="go" data-v="#/import"><span class="ic">📅</span><span class="wrap2"><span>' + T('공연장 일정에서 가져오기', 'Import from venue calendar') + '</span><span class="sub">' + T('이름만 넣으면 일정을 찾아 옵니다', 'Type the venue name — the shows come in') + '</span></span></button>' +
       '<button class="btn" data-act="new-show"><span class="ic">✚</span>' + T('새 공연', 'New show') + '</button>' +
       '<button class="btn" data-act="go" data-v="#/meet"><span class="ic">🎧</span>' + T('원격 회의', 'Remote meeting') + '</button>' +
+      '<a class="btn span2" href="guide.html" style="text-decoration:none;justify-content:center"><span class="ic">📖</span><span class="wrap2"><span style="text-align:center">' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</span><span class="sub" style="font-size:10.5px;font-weight:700;opacity:.72;margin-top:3px">' + T('일정 → 회의 → 크로스체크 → 아카이브, 단계별로', 'Calendar → meeting → crosscheck → archive, step by step') + '</span></span></a>' +
     '</div>' +
     (upcoming
       ? '<button class="next" data-act="go" data-v="#/show/' + encodeURIComponent(upcoming.id) + '">' +
@@ -2085,6 +2086,8 @@ function viewSettings() {
         '<button class="' + (theme === 'light' ? 'on' : '') + '" data-act="theme" data-v="light">☀</button></div></div>' +
       '<div class="set-row"><div class="t"><b>' + T('홈 화면에 추가', 'Add to Home Screen') + '</b><span>' + T('앱처럼 전체 화면으로 열립니다', 'Opens full screen like an app') + '</span></div>' +
         '<button class="btn xs" data-act="install">📲 ' + T('설치', 'Install') + '</button></div>' +
+      '<div class="set-row"><div class="t"><b>' + T('사용 설명서', 'User guide') + '</b><span>' + T('앱 소개 · 단계별 사용법 · 설치', 'Intro · step by step · install') + '</span></div>' +
+        '<a class="btn xs" href="guide.html" style="text-decoration:none">📖 ' + T('열기', 'Open') + '</a></div>' +
     '</div>' +
     '<div class="sec-t"><h2>' + T('백업', 'BACKUP') + '</h2><span class="line"></span></div>' +
     '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
@@ -2102,6 +2105,7 @@ function viewSettings() {
       '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">🏠 W ArtSound Lab 대문</a>' +
       '<a class="btn sm" style="justify-content:flex-start" href="' + SP_URL + '" target="_blank" rel="noopener">🎚 W Sound Plot — 사운드 시스템 디자인</a>' +
       '<a class="btn sm" style="justify-content:flex-start" href="https://w-artsound-lab.github.io/w-stage-talk/" target="_blank" rel="noopener">📣 W Stage Talk — 무대 소통</a>' +
+      '<a class="btn sm" style="justify-content:flex-start" href="guide.html">📖 W Stage Meet — 사용 설명서</a>' +
     '</div>' +
     '<div class="sec-t"><h2>' + T('데이터', 'DATA') + '</h2><span class="line"></span></div>' +
     '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +

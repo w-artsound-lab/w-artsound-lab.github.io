@@ -4,6 +4,7 @@
    - API(wal-license-api)와 Jitsi 요청은 캐시하지 않는다.
    고칠 때마다 CACHE_VERSION 을 올려 주세요. (v1: 첫 배포 — 공연장 이름 검색·크로스체크·원격 회의)
    (v3: 표준 크로스체크를 국내 주요 공연장 대관규약·기술회의 제출서류 기준 3항목×5파트로 정비)
+   (v9: 설명서 guide.html 추가)
 */
 const CACHE_VERSION = 'wsm-v9';
 const CACHE_NAME = 'w-stage-meet-' + CACHE_VERSION;
@@ -11,6 +12,7 @@ const CACHE_NAME = 'w-stage-meet-' + CACHE_VERSION;
 const PRECACHE = [
   './',
   './index.html',
+  './guide.html',
   './manifest.webmanifest?v=4',
   './icon.svg?v=2',
   './icon-192.png?v=2',
