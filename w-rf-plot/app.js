@@ -43,7 +43,7 @@
       addRow: '채널 추가', seedRow: '모니터에서 채우기', csvOut: 'CSV 내보내기', jsonOut: 'JSON 내보내기',
       importBtn: '가져오기', sheetNote: 'JSON은 W Sound Plot 인풋 시트와 같은 공연 데이터 형식(w_artsound_project)을 따릅니다.',
       emptySheet: '배정된 채널이 없습니다.',
-      stOffline: '응답 없음', stStale: '지연', stNoBatt: '배터리 정보 없음', stManual: '수동 입력',
+      stOffline: '응답 없음', stStale: '지연', stNoBatt: '배터리 정보 없음', stManual: '수동 입력', manualTag: '수동',
       warnBattDanger: '배터리 교체', warnBattWarn: '배터리 주의', warnRfDanger: 'RF 경고',
       warnRfWarn: 'RF 약함', warnImb: '안테나 편차', warnQual: '품질 낮음', warnInterf: '간섭 감지', warnDrop: '드롭아웃 의심',
       menuTitle: '메뉴', menuBridge: '브리지 연결', menuDemo: '데모 신호', menuDemoSub: '브리지 없이 화면 시험',
@@ -98,7 +98,7 @@
       addRow: 'Add channel', seedRow: 'Fill from monitor', csvOut: 'Export CSV', jsonOut: 'Export JSON',
       importBtn: 'Import', sheetNote: 'JSON follows the w_artsound_project format used by W Sound Plot input sheets.',
       emptySheet: 'No channel assigned.',
-      stOffline: 'No response', stStale: 'Stale', stNoBatt: 'Battery unknown', stManual: 'Manual entry',
+      stOffline: 'No response', stStale: 'Stale', stNoBatt: 'Battery unknown', stManual: 'Manual entry', manualTag: 'Manual',
       warnBattDanger: 'Replace battery', warnBattWarn: 'Battery low', warnRfDanger: 'RF low',
       warnRfWarn: 'RF weak', warnImb: 'Antenna imbalance', warnQual: 'Low quality', warnInterf: 'Interference', warnDrop: 'Dropout suspected',
       menuTitle: 'Menu', menuBridge: 'Bridge connection', menuDemo: 'Demo signal', menuDemoSub: 'Test the screen without a bridge',
@@ -740,6 +740,8 @@
   function paintDetail() {
     var c = S.channels.filter(function (x) { return x.id === S.selected; })[0];
     if (!c) { closeModal(); return; }
+    var prev = document.querySelector('#modalRoot .sheet');
+    var keepScroll = prev ? prev.scrollTop : 0;
     var st = statusOf(c);
     var hist = c.hist.filter(function (v) { return typeof v === 'number'; }).slice(-60);
     var pts = hist.map(function (v, i) {
@@ -781,6 +783,8 @@
       '<button class="btn small" type="button" data-close="1">' + t('close') + '</button>' +
       '</div></div>'
     );
+    var now = document.querySelector('#modalRoot .sheet');
+    if (now && keepScroll) now.scrollTop = keepScroll;
   }
 
   /* 메뉴 */
