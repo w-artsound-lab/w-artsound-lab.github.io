@@ -3383,10 +3383,13 @@ function viewMeet(showId) {
               '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
                 esc(profileChip() || T('내 프로필에서 직책과 이름을 넣어 주세요', 'Set your role and name in My profile')) + '</span>' +
               '<span style="color:var(--dim);font-size:12px"></span></button></div>' +
-          '<button class="btn primary" style="margin-top:12px" data-act="meet-start"> ' + T('회의 시작', 'Start meeting') + '</button>' +
-          '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>' +
+          (currentMeetMode() === 'offline'
+            ? '<button class="btn gold" style="margin-top:12px" data-act="offline-start">' + T('오프라인 회의 시작 · 현장 녹음', 'Start in-person meeting · record') + '</button>' +
+              '<p class="note-line" style="margin-top:9px">' + T('마이크만 허용하면 바로 녹음·전사가 시작됩니다. 영상 연결은 열지 않아요.', 'Allow the mic and recording starts — no video call opens.') + '</p>'
+            : '<button class="btn primary" style="margin-top:12px" data-act="meet-start"> ' + T('회의 시작', 'Start meeting') + '</button>' +
+              '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>') +
           '<div class="off-start-row">' +
-            '<button class="btn gold" type="button" data-act="offline-start">' + T('오프라인 회의 시작 · 현장 녹음', 'Start in-person meeting · record') + '</button>' +
+            (currentMeetMode() === 'offline' ? '' : '<button class="btn gold" type="button" data-act="offline-start">' + T('오프라인 회의 시작 · 현장 녹음', 'Start in-person meeting · record') + '</button>') +
             '<p class="meet-mode-note">' + T('회의실에 모여 진행할 때 누르세요. 영상 연결 없이 이 기기 마이크로 녹음·전사가 시작되고, 위 초대 링크·QR 로 스태프가 각자 기기에서 회의록을 봅니다.', 'Use this when the crew meets in the room. Recording and transcription start on this device with no video call, and the invite link or QR lets staff follow the minutes on their own devices.') + '</p>' +
           '</div>' +
         '</div>' +
@@ -5120,14 +5123,18 @@ document.addEventListener('click', function (ev) {
     }
     case 'meet-pop-close': leaveMeet(); return;
     case 'meet-mode': {
-      const v = el.dataset.v === 'audio' ? 'audio' : 'video';
+      const v = el.dataset.v === 'audio' ? 'audio' : (el.dataset.v === 'offline' ? 'offline' : 'video');
       UI.meetMode = v; S.meetMode = v; save();
       paintModePicker();
       paintModeChips();
       if (!window.__jitsiApi) paintMeetIdle();
+      /* 방을 만들기 전 화면이면 버튼도 그 방식에 맞춰 다시 그린다 */
+      if (!UI.room && parseRoute().v === 'meet') { render(); return; }
       toast(v === 'audio'
         ? T('음성 회의로 연결합니다 · 카메라 권한을 묻지 않아요', 'Audio meeting — no camera permission')
-        : T('영상 회의로 연결합니다', 'Video meeting'));
+        : (v === 'offline'
+          ? T('오프라인 회의를 골랐어요 · [오프라인 회의 시작]을 누르면 현장 녹음이 시작됩니다', 'In-person meeting selected — press [Start in-person meeting] to record the room')
+          : T('영상 회의로 연결합니다', 'Video meeting')));
       return;
     }
     case 'mp-tab': UI.meetPart = el.dataset.v || 'all'; paintMeetPanel(); return;
