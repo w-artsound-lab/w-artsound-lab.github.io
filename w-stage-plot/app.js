@@ -1057,8 +1057,14 @@ function impCreate(o) {
   save(true); closeModal();
   impLinkVenue(p, o);
   go('venue');
-  toast(T('공연을 만들었습니다 · 공연장 제원을 찾는 중입니다', 'Show created · looking up the venue spec'));
-  if (V.venuePick && V.venuePick.name) setTimeout(() => { if (V.venuePick) vSpecAuto(); }, 120);
+  toast(T('공연을 만들었습니다 · 공연장 자료로 이어집니다', 'Show created · continuing to the venue data'));
+  /* 이 기기에 제원을 이미 찾아 둔 공연장이면 바로 채운다 — 아니면 한 번 누를 때 찾는다 */
+  const cached = V.venuePick && V.venuePick.name && vSpecCached(normName(V.venuePick.name));
+  if (cached) setTimeout(() => { if (V.venuePick) vSpecAuto(); }, 120);
+  else if (V.venuePick && V.venuePick.name) {
+    V.vspecMsg = T('공연장을 연결했습니다 · [무대 제원 찾기]로 제원을 채우세요.', 'Venue linked — press [Find stage spec] to fill the values.');
+    setTimeout(() => render(), 120);
+  }
 }
 /* 공연에 공연장을 붙이고, [공연장 자료]가 그 공연장 카드로 열리게 한다 */
 function impLinkVenue(p, o) {
