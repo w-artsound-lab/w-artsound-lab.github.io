@@ -432,7 +432,38 @@ const FIELDS = [
   { k:'risk',     ko:'주의점',   en:'Watch out' },
   { k:'decision', ko:'결정사항', en:'Decisions' }
 ];
+/* 표준 크로스체크 — 국내 주요 공연장 대관규약·기술(스태프)회의 제출서류에서
+   실제로 공연을 막는 지점만 남긴 3항목 × 5파트.
+   (예술의전당·세종문화회관·국립극장·구미문화예술회관·부산문화회관·대구콘서트하우스) */
 const TEMPLATE = {
+  stage: [
+    { ko:'반입·셋업·철수 동선과 작업 시간', en:'Load-in, setup, strike routes and hours' },
+    { ko:'세트 방염 서류·무대배치도·배튼리스트', en:'Flame-proof docs, stage plan, batten list' },
+    { ko:'화기·특수효과·고하중 장치 사전 승인', en:'Flame, SFX and heavy-load approvals' }
+  ],
+  sound: [
+    { ko:'라이더 채널 패치와 하우스·모니터 구성', en:'Rider patch, house and monitor setup' },
+    { ko:'무선 주파수(RF) 조율과 무선 마이크 담당', en:'RF coordination and wireless mic owner' },
+    { ko:'반입 장비 전원·접지와 케이블 동선', en:'Power, ground and cable runs for our gear' }
+  ],
+  light: [
+    { ko:'큐시트·회로(DMX) 패치 확정', en:'Cue sheet and circuit (DMX) patch' },
+    { ko:'팔로우 스팟·추가 조명과 운용 인력', en:'Follow spot, extra fixtures and operators' },
+    { ko:'포그·헤이저 승인과 암전 타이밍', en:'Fog/hazer approval and blackout timing' }
+  ],
+  video: [
+    { ko:'프로젝터·LED 위치와 시야제한석 홀드', en:'Projector/LED position, sightline holds' },
+    { ko:'영상·자막 파일과 재생 담당', en:'Video/caption files and playback operator' },
+    { ko:'촬영·중계 승인과 카메라 위치', en:'Recording/broadcast approval, camera spots' }
+  ],
+  house: [
+    { ko:'객석 오픈·러닝타임·인터미션', en:'House open, running time, interval' },
+    { ko:'관람권 검인과 현장 매표 담당', en:'Ticket validation and box office staff' },
+    { ko:'출입증 명부와 안전교육 수료증', en:'Backstage pass list, safety certificates' }
+  ]
+};
+/* 예전 표준 항목 — 손대지 않은 채 남아 있으면 새 표준으로 바꿔 준다 */
+const LEGACY_TEMPLATE = {
   stage: ['무대 리셋·전환 순서 확인', '소품·가구 위치와 이동 동선', '세트 고정과 날카로운 모서리 안전'],
   sound: ['무선 마이크 주파수 스캔·배터리', '모니터·IEM 세팅 확인', 'FOH·모니터 최종 게인과 인터컴 채널'],
   light: ['큐시트·판넬 번호 확인', '암전·반암전 타이밍', '특수 조명·연기 장비 안전'],
@@ -1009,18 +1040,33 @@ function addCheck(s, pid, text, inputEl) {
   const el = $('[data-addchk][data-p="' + pid + '"]');
   if (el) el.focus();
 }
+function stdText(t) { return typeof t === 'string' ? t : T(t.ko, t.en); }
 function applyTemplate(s, pid) {
   const list = pid ? [pid] : PARTS.map(p => p.id);
-  let added = 0;
+  let added = 0, swapped = 0;
   list.forEach(id => {
     const pp = s.parts[id];
-    (TEMPLATE[id] || []).forEach(tx => {
-      if (!pp.checks.some(c => c.text === tx)) { pp.checks.push({ id: uid('c'), text: tx, owner: '', done: false }); added++; }
+    const items = TEMPLATE[id] || [];
+    const next = items.map(stdText);
+    const variants = items.map(t => [stdText(t), t.ko, t.en]);
+    const legacy = LEGACY_TEMPLATE[id] || [];
+    const untouched = c => !c.done && !String(c.owner || '').trim();
+    /* 예전 표준 항목만 그대로 남아 있으면(직접 고친·체크한 것이 없으면) 새 표준으로 교체 */
+    if (pp.checks.length && pp.checks.every(c => untouched(c) && (legacy.indexOf(c.text) >= 0 || variants.some(v => v.indexOf(c.text) >= 0)))
+        && pp.checks.some(c => legacy.indexOf(c.text) >= 0)) {
+      pp.checks = next.map(tx => ({ id: uid('c'), text: tx, owner: '', done: false }));
+      swapped++;
+      return;
+    }
+    next.forEach((tx, i) => {
+      if (!pp.checks.some(c => variants[i].indexOf(c.text) >= 0)) { pp.checks.push({ id: uid('c'), text: tx, owner: '', done: false }); added++; }
     });
   });
   touch(s);
   render();
-  toast(added ? T(added + '개 항목을 채웠어요', added + ' items added') : T('이미 모두 들어 있어요', 'Already there'));
+  toast(added ? T(added + '개 항목을 채웠어요', added + ' items added')
+    : swapped ? T('표준 항목을 최신 기준으로 바꿨어요', 'Standard items updated')
+    : T('이미 모두 들어 있어요', 'Already there'));
 }
 
 /* ── 텍스트 · JSON ─────────────────────── */
