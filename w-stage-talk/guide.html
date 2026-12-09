@@ -283,6 +283,18 @@
  .install-modal-foot button.primary { background:var(--accent); border-color:var(--accent); color:#04202e; }
  html[data-theme="light"] .install-modal-foot button.primary { color:#ffffff; }
 
+/* ── 모바일 프레임 보정 (2026.12.10) — 390px에서 오른쪽 잘림·가로 넘침 없음 ── */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden}
+img,svg,video,canvas,iframe{max-width:100%}
+.wrap,.head,.brand,.head-tools,.card,.feat,.feat-grid,.table-wrap,.hero,.install-card,.install-cta,.step,section,.pane,.tabs,footer{max-width:100%;min-width:0}
+.head-tools{display:flex;flex-wrap:wrap;row-gap:8px}
+p,li,summary,dd,figcaption,blockquote,h1,h2,h3,h4,div,span{overflow-wrap:anywhere}
+p,li,td,th{word-break:keep-all}
+td,th{overflow-wrap:break-word}
+table{max-width:100%}
+@media (max-width:430px){ table{min-width:0!important} .head-tools{gap:6px 10px} }
+
 </style>
 </head>
 <body>
@@ -378,6 +390,27 @@
   <div class="tip warn"><b>개발 중 · 무료 사용</b> — 실제 공연장에서 사용하며 받은 의견을 반영합니다.
    불편 사항이나 필요한 문구를 전달하면 다음 업데이트에 반영합니다.</div>
 
+  <h2 class="section">이용 조건 — 기본 기능과 고급 기능(Pro)</h2>
+  <div class="card"><ul class="tight">
+   <li><b>2026년 12월 31일까지</b> 모든 기능을 무료로 사용합니다.</li>
+   <li>유료 전환 후에도 <b>기본 기능</b>은 계속 무료입니다. 공연 중 요청과 확인을 주고받는 기본 작업은 기간 제한 없이 사용합니다.</li>
+   <li><b>고급 기능(Pro)</b>만 유료 라이선스로 제공합니다. 라이선스는 현장 일정에 맞추어 <b>단기 대여 · 구독 · 영구 라이선스</b> 가운데에서 고를 수 있도록 준비하며, 방식과 금액은 전환 전에 공지합니다.</li>
+  </ul></div>
+
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">기본 기능 (무료)</span><span class="lang-en" hidden>Basic features (free)</span></h3><ul class="tight">
+   <li>6자리 방 코드 · 초대 링크 · QR로 입장 — 계정 · 비밀번호 · 앱 설치 없음</li>
+   <li>3탭 전송, 자주 쓰는 문장, 음성 받아쓰기(확인 후 전송)</li>
+   <li>초대형 수신 화면, 색 · 번쩍임 · 진동, 확인 한 번, 백그라운드 알림</li>
+   <li>사진 · 파일 첨부, W Sound Plot 공연 JSON 연동</li>
+   <li>공연 중 방은 기간 제한 없이 사용하며, 대화는 기기 밖 서버에 보관되어 LTE에서도 그대로 전달됩니다.</li>
+  </ul></div>
+
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">고급 기능 (Pro)</span><span class="lang-en" hidden>Advanced features (Pro)</span></h3><ul class="tight">
+   <li><b>실시간 공유</b> — 공연 종료 후 클라우드 30일 PIN 공유로 방 기록을 다시 열기, 여러 파트 방을 함께 보는 분할 회의</li>
+   <li><b>AI 자동 분석 · 변환</b> — 방에서 오간 요청과 음성 받아쓰기를 AI로 전사 · 요약해 공연 기록으로 정리</li>
+   <li><b>공연장 DB 연동</b> — 공연별 방 기록을 공연 아카이브와 연결해 이전 공연의 같은 요청을 다시 불러오기</li>
+  </ul></div>
+
   <div class="cta"><a href="index.html">방 만들고 시작하기</a>
    <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 코드만 알면 입장</div></div>
 
@@ -458,6 +491,27 @@
 
   <div class="tip warn"><b>In development · free to try</b> — feedback from real venues is applied directly to the app.
    Missing or awkward points reported to us are reflected in the next update.</div>
+
+  <h2 class="section"><span class="lang-ko">이용 조건 — 기본 기능과 고급 기능(Pro)</span><span class="lang-en" hidden>Terms — basic and advanced (Pro) features</span></h2>
+  <div class="card"><ul class="tight">
+   <li><b>Every feature is free to use until 31 December 2026.</b></li>
+   <li>After the paid transition the <b>basic features</b> remain free. Sending and confirming requests during a show stays available with no time limit.</li>
+   <li>Only the <b>advanced (Pro) features</b> move to a paid licence. The licence is being prepared so that <b>short-term rental · subscription · perpetual</b> options are available to suit the show calendar; terms and prices will be announced before the transition.</li>
+  </ul></div>
+
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">기본 기능 (무료)</span><span class="lang-en" hidden>Basic features (free)</span></h3><ul class="tight">
+   <li>Join with a 6-character room code, invite link or QR — no account, password or install</li>
+   <li>Three-tap sending, quick phrases, dictation with a confirmation step</li>
+   <li>Oversized receive screen, colour · flash · vibration, one-tap OK, background alerts</li>
+   <li>Photos and files, W Sound Plot show JSON linkage</li>
+   <li>Rooms run with no time limit during a show, and messages are kept on the server so LTE works as well as venue Wi-Fi.</li>
+  </ul></div>
+
+  <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">고급 기능 (Pro)</span><span class="lang-en" hidden>Advanced features (Pro)</span></h3><ul class="tight">
+   <li><b>Live sharing</b> — reopen a room after the show with 30-day cloud PIN sharing, split meetings showing several part rooms together</li>
+   <li><b>AI analysis and conversion</b> — requests and dictation from the room transcribed and summarised by AI into a show record</li>
+   <li><b>Venue DB</b> — link each show’s room record to the show archive and bring back the same requests next season</li>
+  </ul></div>
 
   <div class="cta"><a href="index.html">Create a room and start</a>
    <div class="small muted" style="margin-top:10px">No install to try · no sign-up · join with a code</div></div>

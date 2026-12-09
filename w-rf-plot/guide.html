@@ -109,6 +109,21 @@ tr:last-child td{border-bottom:0}
 footer{margin-top:26px;padding:18px 16px 28px;border-top:1px solid var(--sep);text-align:center;color:var(--label3);font-size:11px}
 footer .mk{font-weight:700;color:var(--label2);font-size:11.5px}
 footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
+
+/* ── 모바일 프레임 보정 (2026.12.10) — 390px에서 오른쪽 잘림·가로 넘침 없음 ── */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden}
+img,svg,video,canvas,iframe{max-width:100%}
+.wrap,.head,.brand,.tools,.card,.grid2,.block,.row,.tbl-wrap,.install-cta,section,footer,.tabs{max-width:100%;min-width:0}
+.head-tools,.tools{display:flex;flex-wrap:wrap;row-gap:8px}
+p,li,summary,dd,figcaption,blockquote,h1,h2,h3,h4,div,span{overflow-wrap:anywhere}
+p,li,td,th{word-break:keep-all}
+td,th{overflow-wrap:break-word}
+table{max-width:100%}
+@media (max-width:430px){
+  .head,.tools{row-gap:8px}
+  table{min-width:0!important}
+}
 </style>
 </head>
 <body>
@@ -206,6 +221,25 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
         <div class="row"><div><b>v0.1 · 프로토타입</b><span class="d">모니터 · 주파수 지도 · 혼변조 검사 · 배정표 · 설명서. 브리지 연결부는 준비되어 있고 실제 수신기 검증 전입니다.</span></div></div>
         <div class="row"><div><b>계정 없음</b><span class="d">로그인 없이 동작합니다. 설정과 배정표는 이 기기에만 저장됩니다.</span></div></div>
       </div>
+
+      <h2>이용 조건 — 기본 기능과 고급 기능(Pro)</h2>
+      <div class="block">
+        <div class="row"><div class="n">1</div><div><b>2026년 12월 31일까지 모든 기능을 무료로 사용합니다.</b><span class="d">베타 테스트 기간에는 라이선스 키 없이 모든 화면을 사용합니다.</span></div></div>
+        <div class="row"><div class="n">2</div><div><b>유료 전환 후에도 기본 기능은 계속 무료입니다.</b><span class="d">채널 배정표를 만들고 주파수 지도와 혼변조를 확인하는 기본 작업은 기간 제한 없이 사용합니다.</span></div></div>
+        <div class="row"><div class="n">3</div><div><b>고급 기능(Pro)만 유료 라이선스로 제공합니다.</b><span class="d">라이선스는 현장 일정에 맞추어 단기 대여 · 구독 · 영구 라이선스 가운데에서 고를 수 있도록 준비하며, 방식과 금액은 전환 전에 공지합니다.</span></div></div>
+      </div>
+
+      <h2>기본 기능 (무료)</h2>
+      <div class="card"><b>채널 · 배정표 직접 작성</b><span>수신기마다 주파수 · 그룹/채널 · 역할 · 배터리를 직접 입력하고 공연별 배정표를 관리합니다. CSV · JSON으로 내보냅니다.</span></div>
+      <div class="card" style="margin-top:8px"><b>주파수 지도 · 혼변조 검사</b><span>470–698 MHz 축에 우리 채널과 회피 방송 채널을 그리고, 3차 · 5차 혼변조 생성물의 이격을 계산합니다.</span></div>
+      <div class="card" style="margin-top:8px"><b>카드 · 스트립 보기 · 데모 신호</b><span>주파수 · 배터리 · RF 세 값만 크게 보는 화면과, 수신기 없이 화면을 시험하는 데모 신호를 사용합니다.</span></div>
+      <div class="card" style="margin-top:8px"><b>기기 안 저장</b><span>설정과 배정표는 이 기기 브라우저에 저장되며, 저장된 공연 수에 제한이 없습니다.</span></div>
+
+      <h2>고급 기능 (Pro)</h2>
+      <div class="card"><b>브리지 실시간 관제</b><span>수신기 상태를 브리지로 자동 수집하고, 채널 배터리 · RF 경고를 실시간으로 받습니다.</span></div>
+      <div class="card" style="margin-top:8px"><b>실시간 공유</b><span>공연 중 스태프 화면에 같은 채널 상태를 공유하고, 쪽지와 클라우드 30일 PIN 공유로 이어서 확인합니다.</span></div>
+      <div class="card" style="margin-top:8px"><b>공연장 DB · 클라우드 연동</b><span>공연장별 RF 이력과 이전 공연 배정표를 클라우드에서 불러오고 동기화합니다.</span></div>
+      <div class="card" style="margin-top:8px"><b>AI 자동 분석 · 변환</b><span>스캔한 배정표 · 라이더 PDF · HWP 이미지를 읽어 채널 목록으로 정리합니다.</span></div>
     </div>
 
     <div class="lang-en" hidden>
@@ -253,6 +287,25 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
         <div class="row"><div><b>v0.1 · prototype</b><span class="d">Monitor, frequency map, IMD check, assignment sheet and this guide. The bridge connection is prepared; it has not been verified against physical receivers.</span></div></div>
         <div class="row"><div><b>No account</b><span class="d">Runs without sign-in. Settings and sheets are stored on this device only.</span></div></div>
       </div>
+
+      <h2>Terms — basic and advanced (Pro) features</h2>
+      <div class="block">
+        <div class="row"><div class="n">1</div><div><b>Every feature is free to use until 31 December 2026.</b><span class="d">During the beta period every screen is used without a licence key.</span></div></div>
+        <div class="row"><div class="n">2</div><div><b>After the paid transition the basic features remain free.</b><span class="d">Building an assignment sheet and checking the frequency map and intermodulation stay available with no time limit.</span></div></div>
+        <div class="row"><div class="n">3</div><div><b>Only the advanced (Pro) features move to a paid licence.</b><span class="d">The licence is being prepared so that short-term rental, subscription and perpetual options are available to suit the show calendar; terms and prices will be announced before the transition.</span></div></div>
+      </div>
+
+      <h2>Basic features (free)</h2>
+      <div class="card"><b>Channels and assignment sheet by hand</b><span>Enter frequency, group/channel, role and battery for each receiver and keep a sheet per show. Export as CSV or JSON.</span></div>
+      <div class="card" style="margin-top:8px"><b>Frequency map and IMD check</b><span>Draw our channels and the broadcast channels to avoid on a 470–698 MHz axis and calculate the spacing of 3rd and 5th order products.</span></div>
+      <div class="card" style="margin-top:8px"><b>Card and strip views, demo signal</b><span>Frequency, battery and RF large, plus a demo signal to test the screen without receivers.</span></div>
+      <div class="card" style="margin-top:8px"><b>Stored on this device</b><span>Settings and sheets stay in this device’s browser, with no limit on the number of shows.</span></div>
+
+      <h2>Advanced features (Pro)</h2>
+      <div class="card"><b>Live monitoring through the bridge</b><span>Receiver state is collected by the bridge, with battery and RF warnings as they change.</span></div>
+      <div class="card" style="margin-top:8px"><b>Live sharing</b><span>Share the same channel state with crew screens during a show, with notes and 30-day cloud PIN sharing to pick it up later.</span></div>
+      <div class="card" style="margin-top:8px"><b>Venue DB and cloud</b><span>Load and sync each venue’s RF history and earlier assignment sheets from the cloud.</span></div>
+      <div class="card" style="margin-top:8px"><b>AI analysis and conversion</b><span>Read a scanned assignment sheet, rider PDF or HWP image and turn it into a channel list.</span></div>
     </div>
   </section>
 

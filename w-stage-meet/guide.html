@@ -283,6 +283,18 @@
  .install-modal-foot button.primary { background:var(--accent); border-color:var(--accent); color:#04202e; }
  html[data-theme="light"] .install-modal-foot button.primary { color:#ffffff; }
 
+/* ── 모바일 프레임 보정 (2026.12.10) — 390px에서 오른쪽 잘림·가로 넘침 없음 ── */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden}
+img,svg,video,canvas,iframe{max-width:100%}
+.wrap,.head,.brand,.head-tools,.card,.feat,.feat-grid,.table-wrap,.hero,.install-card,.install-cta,.step,section,.pane,.tabs,footer{max-width:100%;min-width:0}
+.head-tools{display:flex;flex-wrap:wrap;row-gap:8px}
+p,li,summary,dd,figcaption,blockquote,h1,h2,h3,h4,div,span{overflow-wrap:anywhere}
+p,li,td,th{word-break:keep-all}
+td,th{overflow-wrap:break-word}
+table{max-width:100%}
+@media (max-width:430px){ table{min-width:0!important} .head-tools{gap:6px 10px} }
+
 </style>
 </head>
 <body>
@@ -309,7 +321,7 @@
  <br>공연장 입력칸에 두 글자 이상을 입력하면 <b>추천 공연장</b>이 표시되고, 선택하면 해당 공연장 일정을 조회합니다. 공연명도 두 글자 이상에서 날짜 · 공연장과 함께 추천됩니다.</p></div>
  <div class="feat"><h3>2. 확보된 기본 정보</h3> <p>일정에서 가져온 <b>공연명 · 날짜 · 시간 · 장소</b>는 공연 화면 위 <b>✓ 확보된 기본 정보</b>에 모입니다. 회의에서 같은 항목을 다시 확인하지 않고, 정해지지 않은 항목부터 채웁니다.</p></div>
  <div class="feat"><h3>3. 다섯 파트 회의록</h3> <p>파트마다 <b>요청사항 · 반입 장비 · 주의점 · 결정사항</b>을 구분해 기록합니다. 회의 <b>일시 · 장소 · 진행 · 참석 · 메모</b>도 같은 화면에 남습니다.</p></div>
- <div class="feat"><h3>4. 부대설비 · 비품 대여 <span class="tag pro">CORE</span></h3> <p>공연장 <b>대관 부대설비 사용 신청 내역서</b> 형식입니다. 항목마다 <b>사용 여부 · 수량 · 단위 · 단가 · 비고</b>를 적고, 표준 항목 외에는 직접 추가 · 수정 · 삭제합니다. 무대의 음향반사판 · 그랜드 피아노부터 음향의 무선/유선 마이크 대수, 조명의 무빙 라이트 · 팔로우 스팟 수량까지 회의에서 정하는 그대로 적습니다.</p></div>
+ <div class="feat"><h3>4. 부대설비 · 비품 대여 <span class="tag free">기본</span></h3> <p>공연장 <b>대관 부대설비 사용 신청 내역서</b> 형식입니다. 항목마다 <b>사용 여부 · 수량 · 단위 · 단가 · 비고</b>를 적고, 표준 항목 외에는 직접 추가 · 수정 · 삭제합니다. 무대의 음향반사판 · 그랜드 피아노부터 음향의 무선/유선 마이크 대수, 조명의 무빙 라이트 · 팔로우 스팟 수량까지 회의에서 정하는 그대로 적습니다.</p></div>
  <div class="feat"><h3>5. 예상 사용료 산출</h3> <p>체크한 항목의 <b>단가 × 수량 × 사용 일수·회차</b>와, 공연 날짜·시간으로 정한 <b>대관 회차(오전·오후·야간) · 평일/공휴일 할증 · 준비·철수 요율</b>을 합쳐 <b>총 예상 사용료</b>를 실시간으로 보여 줍니다. 금액은 공연장별 조례에 따라 달라질 수 있는 참고값입니다.</p></div>
  <div class="feat"><h3>6. 원격 · 오프라인 회의 · 녹음·전사</h3> <p>회의 방을 만들면 <b>방 코드</b>가 생성되며, 링크만으로 스태프가 앱 설치 없이 브라우저에서 입장합니다. <b>마이크 레벨 · 4초 녹음 재생 · 카메라</b>로 장비를 확인하고, 회의를 녹음하면 <b>오디오 · 전사 원본 · 요약</b>이 해당 공연의 회의록에 저장됩니다.</p></div>
  <div class="feat"><h3>7. 외부 문서의 표준 규격 변환</h3> <p><b>PDF · XLSX · XLS · CSV · DOCX · TXT · 이미지</b>를 앱이 읽어 기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항으로 나눕니다(<code>w_stage_meet_brief_v1</code>). 변환 결과는 앱 화면의 카드와 표로 표시되며, 항목은 그 자리에서 수정합니다. 요청사항은 해당 파트의 대여 항목으로 바로 넘깁니다. 전화번호가 있는 담당자 · 스태프 연락처는 눌러서 바로 전화를 걸거나 연락처 파일(<code>.vcf</code>)로 저장합니다.</p></div>
@@ -349,6 +361,27 @@
  </tbody> </table></div></div>
  <div class="tip"><b>표준 대여 항목 채우기</b>로 다섯 파트에 기본 항목이 한 번에 들어갑니다. 단가는 국내 주요 공연장의 부속설비 사용료 표를 참고한 <b>참고값</b>이며, 항목마다 직접 고칩니다. 0원 항목은 공연장이 기본으로 제공하는 것입니다.</div>
  <div class="tip warn"><b>개발 중 · 무료 사용</b> — 실제 공연장 회의의 의견을 반영해 개선 중입니다. 회의록과 대여 항목은 이 기기 브라우저에 저장되므로, 공연 종료 후 <b>JSON 백업</b>을 남깁니다.</div>
+
+ <h2 class="section">이용 조건 — 기본 기능과 고급 기능(Pro)</h2>
+ <div class="card"><ul class="tight">
+ <li><b>2026년 12월 31일까지</b> 모든 기능을 무료로 사용합니다.</li>
+ <li>유료 전환 후에도 <b>기본 기능</b>은 계속 무료입니다. 회의록을 쓰고 대여 항목과 예상 사용료를 정리하는 기본 작업은 기간 제한 없이 사용합니다.</li>
+ <li><b>고급 기능(Pro)</b>만 유료 라이선스로 제공합니다. 라이선스는 현장 일정에 맞추어 <b>단기 대여 · 구독 · 영구 라이선스</b> 가운데에서 고를 수 있도록 준비하며, 방식과 금액은 전환 전에 공지합니다.</li>
+ </ul></div>
+
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">기본 기능 (무료)</span><span class="lang-en" hidden>Basic features (free)</span></h3><ul class="tight">
+ <li>공연 · 회의 프로젝트 직접 만들기, 다섯 파트 회의록과 참석자 · 메모 기록</li>
+ <li>부대설비 · 비품 대여 체크리스트 — 사용 여부 · 수량 · 단위 · 단가 · 비고, 표준 항목 채우기</li>
+ <li>예상 사용료 계산 — 직접 입력한 단가와 회차 · 요율 기준으로 계산</li>
+ <li>담당자 · 스태프 연락처 바로 걸기와 연락처 파일(<code>.vcf</code>) 저장</li>
+ <li>회의록 텍스트 · JSON 내보내기, 지난 공연 아카이브, 기기 안 저장(공연 수 제한 없음)</li>
+ </ul></div>
+
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">고급 기능 (Pro)</span><span class="lang-en" hidden>Advanced features (Pro)</span></h3><ul class="tight">
+ <li><b>공연장 DB · 클라우드 연동</b> — 공연장 일정 자동 불러오기와 KOPIS 연계, 공연장별 요금표로 대관 · 부대설비 사용료 자동 산출, 클라우드 동기화</li>
+ <li><b>AI 자동 분석 · 변환</b> — 외부팀 PDF · HWP · 스캔 이미지 회의 자료의 표준 DB 변환, 회의 녹음 AI 전사 · 요약</li>
+ <li><b>실시간 공유</b> — 원격 · 분할 회의, 클라우드 30일 PIN 공유, LIVE 쪽지</li>
+ </ul></div>
  <div class="cta"><a href="index.html">공연장 일정 불러오기</a> <div class="small muted" style="margin-top:10px">설치 없이 실행 · 회원가입 없음 · 데이터는 브라우저에 저장</div></div>
 
  <h2 class="section">자주 묻는 질문</h2>
@@ -378,7 +411,7 @@
  <br>Two letters in the venue field show <b>suggested venues</b>; selecting one reads that calendar. Two letters of a show name bring suggestions with date and venue.</p></div>
  <div class="feat"><h3>2. Known details</h3> <p>Title, date, time and venue from the listing collect as <b>✓ Already known</b> at the top of the show, so the meeting does not confirm them again and spends its time on open items.</p></div>
  <div class="feat"><h3>3. Minutes for five parts</h3> <p>Each part holds <b>requests · gear in · watch out · decisions</b>, together with the meeting's <b>time, place, host, attendees and memo</b>.</p></div>
- <div class="feat"><h3>4. Facilities &amp; equipment rental <span class="tag pro">CORE</span></h3> <p>In the form of a venue equipment request sheet: <b>use, quantity, unit, unit price and note</b> per item, with items you add, edit and delete yourself. Acoustic shell and grand piano on stage, wireless and wired mic counts for sound, moving lights and follow spots for light — exactly what the meeting decides.</p></div>
+ <div class="feat"><h3>4. Facilities &amp; equipment rental <span class="tag free">Basic</span></h3> <p>In the form of a venue equipment request sheet: <b>use, quantity, unit, unit price and note</b> per item, with items you add, edit and delete yourself. Acoustic shell and grand piano on stage, wireless and wired mic counts for sound, moving lights and follow spots for light — exactly what the meeting decides.</p></div>
  <div class="feat"><h3>5. Estimated fee</h3> <p>The ticked items (price × quantity × days/sessions) plus the hall sessions set from the show date and time (morning, afternoon, evening; weekday versus holiday uplift; show versus prep rate) add up to a live <b>total estimate</b> — a reference figure that venue ordinances change.</p></div>
  <div class="feat"><h3>6. Remote and in-person meetings · recording</h3> <p>A room code is created with the room, and staff join in a browser with the link and nothing to install. <b>Mic level, a four-second recording playback and the camera</b> check the gear; recording a meeting keeps <b>audio, transcript and summary</b> in that show's minutes.</p></div>
  <div class="feat"><h3>7. Standard form for outside documents</h3> <p>The app reads <b>PDF · XLSX · XLS · CSV · DOCX · TXT · images</b> and sorts them into details, timeline, part requests, crew and notes (<code>w_stage_meet_brief_v1</code>). The result is shown as cards and tables in the app, editable in place. Requests are handed to that part's rental list. A contact or crew number with a phone number dials on tap or saves as a contact file (<code>.vcf</code>).</p></div>
@@ -415,6 +448,27 @@
  </tbody> </table></div></div>
  <div class="tip"><b>Fill standard items</b> puts these into all five parts at once. Prices are <b>references</b> taken from the equipment rate cards of major Korean venues — edit each one for your hall. A 0 item is something the venue provides.</div>
  <div class="tip warn"><b>In development · free to use</b> — improvements follow feedback from real venue meetings. Minutes and rental items are stored in this browser, so keep a <b>JSON backup</b> after each show.</div>
+
+ <h2 class="section"><span class="lang-ko">이용 조건 — 기본 기능과 고급 기능(Pro)</span><span class="lang-en" hidden>Terms — basic and advanced (Pro) features</span></h2>
+ <div class="card"><ul class="tight">
+ <li><b>Every feature is free to use until 31 December 2026.</b></li>
+ <li>After the paid transition the <b>basic features</b> remain free. Writing minutes and working out rental items and the estimated fee stay available with no time limit.</li>
+ <li>Only the <b>advanced (Pro) features</b> move to a paid licence. The licence is being prepared so that <b>short-term rental · subscription · perpetual</b> options are available to suit the show calendar; terms and prices will be announced before the transition.</li>
+ </ul></div>
+
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">기본 기능 (무료)</span><span class="lang-en" hidden>Basic features (free)</span></h3><ul class="tight">
+ <li>Creating a show or meeting project, five-part minutes with attendees and notes</li>
+ <li>Facilities and equipment rental checklist — use, quantity, unit, unit price, note, plus the standard items</li>
+ <li>Estimated fee from the unit prices, session and rates you enter</li>
+ <li>Call a contact or staff member directly, save a contact file (<code>.vcf</code>)</li>
+ <li>Minutes as text or JSON, past-show archive, stored on this device with no limit on shows</li>
+ </ul></div>
+
+ <div class="card"><h3 style="font-size:14.5px;font-weight:800;margin:0 0 6px"><span class="lang-ko">고급 기능 (Pro)</span><span class="lang-en" hidden>Advanced features (Pro)</span></h3><ul class="tight">
+ <li><b>Venue DB and cloud</b> — automatic venue calendar import and KOPIS linkage, automatic hall and facilities fee from each venue’s price table, cloud sync</li>
+ <li><b>AI analysis and conversion</b> — outside teams’ PDF · HWP · scanned meeting material converted to the standard DB, meeting recording transcribed and summarised by AI</li>
+ <li><b>Live sharing</b> — remote and split meetings, 30-day cloud PIN sharing, LIVE notes</li>
+ </ul></div>
  <div class="cta"><a href="index.html">Open a venue calendar</a> <div class="small muted" style="margin-top:10px">No install to try · no sign-up · data stays in the browser</div></div>
 
  <h2 class="section">FAQ</h2>
