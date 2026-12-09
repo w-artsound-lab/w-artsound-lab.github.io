@@ -2158,7 +2158,8 @@ function transcriptText(s) {
   const r = recOf(s) || {};
   const L = [];
   L.push('■ ' + T('회의 전사 원본', 'Meeting transcript') + ' — ' + (s.title || ''));
-  L.push(T('일시: ', 'When: ') + [s.meeting.date, s.meeting.place].filter(Boolean).join(' · '));
+  const when = [s.meeting.date, s.meeting.place].filter(Boolean).join(' · ');
+  if (when) L.push(T('일시: ', 'When: ') + when);
   if (s.meeting.host) L.push(T('진행: ', 'Led by: ') + s.meeting.host);
   if (s.meeting.attendees) L.push(T('참석: ', 'With: ') + s.meeting.attendees);
   L.push(T('녹음: ', 'Recorded: ') + fmtClock((r.sec || 0) * 1000) + ' · ' + recStamp(s));
@@ -2197,14 +2198,15 @@ function summaryText(s) {
   const L = [];
   L.push('■ ' + T('회의 요약본', 'Meeting summary') + ' — ' + (s.title || ''));
   L.push(T('공연: ', 'Show: ') + [fmtDate(s.date, true), s.time, s.venue].filter(Boolean).join(' · '));
-  L.push(T('회의: ', 'Meeting: ') + [s.meeting.date, s.meeting.place].filter(Boolean).join(' · '));
+  const whenS = [s.meeting.date, s.meeting.place].filter(Boolean).join(' · ');
+  if (whenS) L.push(T('회의: ', 'Meeting: ') + whenS);
   if (s.meeting.host) L.push(T('진행: ', 'Led by: ') + s.meeting.host);
   if (s.meeting.attendees) L.push(T('참석: ', 'With: ') + s.meeting.attendees);
   if (r.sec) L.push(T('녹음 ', 'Recording ') + fmtClock(r.sec * 1000) + ' · ' + T('전사 ' + lines.length + '문장', lines.length + ' lines'));
   L.push('');
   L.push('── ' + T('핵심 논의', 'Key points') + ' ──');
-  const key = keySentences(lines, 8);
-  if (key.length) key.forEach(k => L.push('· [' + fmtClock(k.ms) + '] ' + k.t));
+  const key = keySentences(lines.length ? lines : (r.manual ? String(r.manual).split('\n').map(t => ({ ms: 0, t: t })) : []), 8);
+  if (key.length) key.forEach(k => L.push('· ' + (k.ms ? '[' + fmtClock(k.ms) + '] ' : '') + k.t));
   else L.push('· ' + T('(전사가 비어 있습니다. 아래 파트별 정리를 보세요.)', '(No transcript — see the part-by-part notes below.)'));
   if (r.manual) { L.push(''); L.push(T('메모: ', 'Notes: ') + r.manual.replace(/\n+/g, ' / ')); }
   if (s.meeting.memo) { L.push(T('메모: ', 'Notes: ') + s.meeting.memo.replace(/\n+/g, ' / ')); }
