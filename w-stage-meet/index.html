@@ -4607,7 +4607,7 @@ async function openArchiveSheet(room) {
     if (!box) return;
     if (!j || !j.ok) {
       /* 만료·삭제된 자료는 기기에 남은 공유 표시도 지운다 */
-      if (j && (j.code === 'no_archive' || j.code === 'expired')) {
+      if (j && (j.code === 'no_archive' || j.code === 'no_room' || j.code === 'expired')) {
         const rr = (S.rooms && S.rooms[room]) ? S.rooms[room] : null;
         if (rr && rr.archive) { delete rr.archive; save(); }
         const rc = document.getElementById('archRoomCard');
