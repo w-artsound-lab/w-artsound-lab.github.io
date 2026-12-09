@@ -582,7 +582,7 @@
     function tick() {
       ui.cooldown--;
       if (ui.cooldown <= 0) { resend.disabled = false; resend.textContent = t('resend'); clearInterval(ui.timer); }
-      else resend.textContent = ui.cooldown + ' ' + t('resendIn');
+      else resend.textContent = ui.cooldown + t('resendIn');
     }
 
     function verify() {
