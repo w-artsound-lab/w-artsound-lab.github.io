@@ -4220,7 +4220,7 @@ function summaryText(s) {
     const cks = pp.checks || [];
     if (!rows.length && !cks.length) return;
     L.push('');
-    L.push('── ' + p.ic + ' ' + (EN() ? p.en : p.ko) + ' ──');
+    L.push('── ' + (EN() ? p.en : p.ko) + ' ──');
     rows.forEach(x => { L.push('· ' + (EN() ? x.f.en : x.f.ko)); x.arr.forEach(it => L.push('   - ' + it.text)); });
     if (cks.length) {
       const open = cks.filter(c => !c.done);
@@ -4510,7 +4510,7 @@ function archShareLine(s, room) {
   const st = (UI.archState || {})[room] || {};
   if (st.state === 'up') return '<p class="note-line" style="margin-top:8px">' + T('참석자에게 회의록·전사·오디오·현장 자료를 올리는 중입니다…', 'Uploading the minutes, transcript, audio and photos…') + '</p>';
   if (st.state === 'error') return '<p class="note-line" style="margin-top:8px;color:#FFC861">' + esc(st.message || '') + '</p>';
-  if (a) return '<p class="note-line" style="margin-top:8px"><b style="color:var(--cyan2)">' + T('참석자 전용 회의록 · 오디오 열람 가능', 'Minutes and audio open for attendees') + '</b> · ' +
+  if (a) return '<p class="note-line" style="margin-top:8px"><b style="color:var(--cyan2)">' + T(a.audio ? '참석자 전용 회의록 · 오디오 열람 가능' : '참석자 전용 회의록 열람 가능', a.audio ? 'Minutes and audio open for attendees' : 'Minutes open for attendees') + '</b> · ' +
     T('보관 기한 ' + archExpText(a.expires) + '까지', 'until ' + archExpText(a.expires)) + (a.audio ? ' · ' + T('오디오 포함', 'audio included') : '') +
     (a.files ? ' · ' + T('현장 자료 ' + a.files + '장', a.files + ' photos') : '') + '</p>';
   return '';
@@ -4607,7 +4607,7 @@ function archiveBody(j, room, pin) {
   let h = '<div class="row wrap-r" style="gap:6px"><span class="badge up">' + T('보관 ' + (j.days_left || 0) + '일 남음', (j.days_left || 0) + ' days left') + '</span>' +
     (j.expires_at ? '<span class="badge mute">' + T('기한 ', 'Until ') + archExpText(j.expires_at) + '</span>' : '') + '</div>';
   h += '<div style="margin-top:9px"><b style="font-size:14px;font-weight:900">' + esc(m.title || j.title || '') + '</b>' +
-    '<div class="note-line" style="margin-top:3px">' + esc([m.date || j.date, m.time, m.venue || j.venue].filter(Boolean).join(' · ')) + '</div></div>';
+    '<div class="note-line" style="margin-top:3px">' + esc([(m.date && /^\d{4}-\d{2}-\d{2}$/.test(m.date)) ? fmtDate(m.date, true) : (m.date || j.date), m.time, m.venue || j.venue].filter(Boolean).join(' · ')) + '</div></div>';
   if (mt.date || mt.place || mt.host || mt.attendees || mt.memo) {
     h += '<div class="arch-part"><b>' + T('회의 정보', 'Meeting') + '</b>' +
       (mt.date ? '<div class="ln">' + esc(mt.date + (mt.place ? ' · ' + mt.place : '')) + '</div>' : (mt.place ? '<div class="ln">' + esc(mt.place) + '</div>' : '')) +
