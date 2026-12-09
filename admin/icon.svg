@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="W ArtSound Lab">
+  <defs>
+    <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0">
+      <stop offset="0%" stop-color="#F1B846"/>
+      <stop offset="12%" stop-color="#E7AC3F"/>
+      <stop offset="25%" stop-color="#DFA53B"/>
+      <stop offset="38%" stop-color="#E9B950"/>
+      <stop offset="50%" stop-color="#A8BE83"/>
+      <stop offset="62%" stop-color="#12BFCD"/>
+      <stop offset="75%" stop-color="#10B7C5"/>
+      <stop offset="88%" stop-color="#12BDCC"/>
+      <stop offset="100%" stop-color="#13C6D6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112.6" fill="#030C29"/>
+  <g transform="translate(76.43 172.74) scale(0.55404)">
+    <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
