@@ -1195,6 +1195,8 @@ function afterRender(r) {
   if (r.v === 'meet' && UI.room) recBadgeWatch(UI.room);
   else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) recBadgeWatch(getShow(r.id).room);
   else recBadgeStop();
+  /* 다시 그린 뒤에도 녹음 중 배지가 바로 보이게(테마·언어 전환 포함) */
+  recBadgePaint();
   if (r.v === 'meet' && UI.room) probeArchive(UI.room);
   if (r.v === 'show') {
     const sx = getShow(r.id);
@@ -3418,7 +3420,7 @@ function viewMeet(showId) {
     (room ? '<div data-recst="' + esc(room) + '" hidden></div>' : '') +
     (room ? '<div class="onair" data-onair data-room="' + esc(room) + '"></div>' : '') +
     (room ? '<div id="archRoomCard">' + roomArchiveCard(room) + '</div>' : '') +
-    (room ? materialCard(meetPanelShow()) : '') +
+    (room ? materialCard(isRoomHost(room) ? meetPanelShow() : null) : '') +
     (UI.meetShow && getShow(UI.meetShow) && meetWhen(getShow(UI.meetShow))
       ? '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + esc(getShow(UI.meetShow).title || '') + '</b><span class="grow"></span>' + meetDdayChip(getShow(UI.meetShow), true) + '</div>' +
         '<p class="note-line" style="margin-top:6px">' + T('약속한 회의 시간을 기준으로 표시합니다. 회의 일시는 공연 상세의 [회의 정보]에서 고칠 수 있어요.', 'Shown against the agreed meeting time — edit it in the show’s meeting info.') + '</p></div>'
@@ -4281,10 +4283,10 @@ function materialCard(s) {
   }).join('');
   return '<div class="card flat mat-card" id="matCard" data-id="' + esc(s.id) + '">' +
     '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('현장 회의 자료', 'Room material photos') + '</b><span class="grow"></span>' +
-      '<span class="badge ' + (arr.length ? 'up' : 'mute') + '">' + T(arr.length + '장', arr.length + ' photos') + '</span></div>' +
+      '<span class="badge ' + (arr.length ? 'up' : 'mute') + '">' + T(arr.length + '장', arr.length + (arr.length === 1 ? ' photo' : ' photos')) + '</span></div>' +
     '<p class="note-line" style="margin-top:5px">' + T('외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 그 자리에서 찍어 오늘 회의록에 붙입니다. 회의를 마치면 참석자에게 30일간 함께 공개됩니다.', 'Photograph the run of show, program or meeting sheets the visiting team brings — they attach to today’s minutes and are shared with attendees for 30 days.') + '</p>' +
     '<div class="mat-labels">' + chips + '</div>' +
-    '<div class="row" style="margin-top:8px"><input class="field" id="matLabelIn" maxlength="24" value="' + esc(cur) + '" placeholder="' + T('라벨 직접 입력', 'Custom label') + '" />' +
+    '<div class="row wrap-r" style="margin-top:8px"><input class="field" id="matLabelIn" maxlength="24" value="' + esc(cur) + '" placeholder="' + T('라벨 직접 입력', 'Custom label') + '" />' +
       '<label class="btn sm primary" for="matIn" style="cursor:pointer">' + T('자료 촬영 · 첨부', 'Capture / attach') + '</label></div>' +
     '<input type="file" id="matIn" accept="image/*,application/pdf" capture="environment" multiple hidden />' +
     (arr.length
@@ -4528,6 +4530,7 @@ function archShareBoxHTML(s, room) {
     '<div class="row wrap-r" style="margin-top:8px">' +
       '<button class="btn sm primary" data-act="arch-open" data-v="' + esc(room) + '">' + T('자료 열람', 'Open materials') + '</button>' +
       '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + (a ? T('다시 공유', 'Share again') : T('참석자에게 공유 (30일)', 'Share with attendees (30 days)')) + '</button>' +
+      '<button class="btn sm" data-act="arch-qr" data-v="' + esc(room) + '">QR</button>' +
       '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button>' +
     '</div></div>';
 }
@@ -4553,6 +4556,7 @@ function archiveCard(s) {
     '<p class="note-line" style="margin-top:6px">' + T('참석자는 방 코드와 PIN 으로 회의록·전사 원본·요약·오디오·현장 자료를 열람합니다.' + (a.audio ? '' : ' 이번 공유에는 오디오가 없습니다.'), 'Attendees open the minutes, transcript, summary, audio and photos with the room code and PIN.' + (a.audio ? '' : ' This share has no audio.')) + '</p>' +
     '<div class="row wrap-r" style="margin-top:8px"><button class="btn sm primary" data-act="arch-open" data-v="' + esc(room) + '">' + T('자료 열람', 'Open materials') + '</button>' +
       '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('다시 공유', 'Share again') + '</button>' +
+      '<button class="btn sm" data-act="arch-qr" data-v="' + esc(room) + '">QR</button>' +
       '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button></div>';
   else body = '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사 원본·오디오·현장 자료를 참석자가 30일 동안 볼 수 있게 올립니다.', 'When the meeting ends, the minutes, transcript, audio and photos go up for attendees to open for 30 days.') + '</p>' +
     '<button class="btn sm primary" style="margin-top:8px" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('참석자에게 공유 (30일)', 'Share with attendees (30 days)') + '</button>';
@@ -5185,8 +5189,8 @@ function drawQr(id, text) {
     if (q.m[r][c]) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
   }
 }
-function openQrSheet() {
-  const room = UI.room;
+function openQrSheet(roomArg) {
+  const room = cleanCode(roomArg) || UI.room;
   if (!room) { toast(T('회의를 먼저 시작해 주세요', 'Start the meeting first')); return; }
   const pin = roomPin(room);
   const url = meetLink(room, pin);
@@ -6011,6 +6015,7 @@ document.addEventListener('click', function (ev) {
       return;
     }
     case 'arch-open': openArchiveSheet(el.dataset.v); return;
+    case 'arch-qr': openQrSheet(el.dataset.v); return;
     case 'arch-txt':
     case 'arch-sum': {
       const dm = (ARCH.data && ARCH.data.minutes) ? ARCH.data.minutes : null;
