@@ -1172,7 +1172,7 @@
       if (it.dbM > 0) sub.push(t('dbRefV', { v: fnum(it.dbM) + ' m' }));
       if (it.manM != null && it.a && it.b) { var a2 = distM(it.a, it.b); if (a2 != null) sub.push(t('auto') + ' ' + toFixed2(a2) + ' m'); }
       return '<button class="pm-li" data-pm="val-edit" data-id="' + it.id + '">' +
-        '<span class="nm"><b>' + esc(labelOf(it)) + '</b><span>' + esc(sub.join(' · ') || '—') + '</span></span>' +
+        '<span class="nm"><b>' + esc(labelOf(it)) + '</b>' + (sub.length ? '<span>' + esc(sub.join(' · ')) + '</span>' : '') + '</span>' +
         badge + '<span class="vv' + (it.manM != null ? ' conf' : (v == null ? ' db' : '')) + '">' + (v == null ? '—' : toFixed2(v)) + ' m</span></button>';
     }).join('') : '<p class="sub">' + esc(t('listEmpty')) + '</p>';
     openSheet('<h3>' + esc(t('listT')) + ' · ' + S.items.length + '</h3>' +
