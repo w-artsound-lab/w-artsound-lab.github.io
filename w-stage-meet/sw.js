@@ -4,17 +4,17 @@
    - API(wal-license-api)와 Jitsi 요청은 캐시하지 않는다.
    고칠 때마다 CACHE_VERSION 을 올려 주세요. (v1: 첫 배포 — 공연장 이름 검색·크로스체크·원격 회의)
 */
-const CACHE_VERSION = 'wsm-v1';
+const CACHE_VERSION = 'wsm-v2';
 const CACHE_NAME = 'w-stage-meet-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
-  './manifest.webmanifest?v=1',
-  './icon.svg?v=1',
-  './icon-192.png?v=1',
-  './icon-512.png?v=1',
-  './apple-touch-icon.png?v=1'
+  './manifest.webmanifest?v=2',
+  './icon.svg?v=2',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2',
+  './apple-touch-icon.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
