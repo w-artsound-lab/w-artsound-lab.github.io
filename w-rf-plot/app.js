@@ -73,7 +73,8 @@
       importFail: '파일을 읽을 수 없습니다. 형식을 확인합니다.',
       toastDemoOn: '데모 신호를 켰습니다.', toastDemoOff: '데모 신호를 껐습니다.',
       demoBadge: '데모', sample: '표시 예시', shure: 'Shure', sennheiser: 'Sennheiser',
-      stState: '상태', ok: '정상', warnS: '주의', dangerS: '경고'
+      stState: '상태', ok: '정상', warnS: '주의', dangerS: '경고',
+      battLeft: '잔여', rfShort: 'RF', battShort: 'BT'
     },
     en: {
       subtitle: 'RF monitoring · by W ArtSound Lab',
@@ -129,7 +130,8 @@
       importFail: 'Cannot read the file. Check the format.',
       toastDemoOn: 'Demo signal on.', toastDemoOff: 'Demo signal off.',
       demoBadge: 'Demo', sample: 'Sample', shure: 'Shure', sennheiser: 'Sennheiser',
-      stState: 'State', ok: 'Normal', warnS: 'Caution', dangerS: 'Warning'
+      stState: 'State', ok: 'Normal', warnS: 'Caution', dangerS: 'Warning',
+      battLeft: 'LEFT', rfShort: 'RF', battShort: 'BT'
     }
   };
   function t(k) { var d = T[S.lang] || T.ko; return d[k] != null ? d[k] : (T.ko[k] != null ? T.ko[k] : k); }
@@ -345,41 +347,74 @@
       '<span class="c-warn" data-f="warn">' + warn + '</span></button>';
   }
 
-  /* ── 스트립 (WWB · WSM 스타일 컴팩트 뷰) ─────────────────
-     한 칸에 상태 색 띠 · 채널명 · RF · 배터리 시간만 남깁니다.
-     주파수 · 그룹 · 브랜드 · IP는 상세 시트에서 봅니다. */
+  /* ── 스트립 (WWB · WSM 스타일 세로 채널 스트립) ────────────
+     폭을 최소로 줄인 세로 칸 하나에 상태 색 띠 · 채널명 · 세로 RF 미터 ·
+     세로 배터리 미터 · 잔여 시간을 담습니다. 두 미터는 가로가 아니라
+     아래에서 위로 차오르고, 정상 녹색 / 주의 주황 / 경고 빨강으로 읽힙니다. */
   function rfPct(c) {
     var b = bestRf(c);
     if (b == null) return null;
     return Math.max(0, Math.min(100, Math.round((100 + b) * 2)));
   }
+  function rfTone(b) {
+    if (b == null) return 't-off';
+    if (b <= -85) return 't-danger';
+    if (b <= -75) return 't-warn';
+    return 't-ok';
+  }
+  function battTone(c) {
+    if (!c.batt || !c.batt.known) return 't-off';
+    if (c.batt.pct <= 10) return 't-danger';
+    if (c.batt.pct <= 20) return 't-warn';
+    return 't-ok';
+  }
+  function battSteps(c) {
+    if (!c.batt || !c.batt.known) return 0;
+    return Math.max(0, Math.min(5, Math.ceil(c.batt.pct / 20)));
+  }
+  function battTime(c) { return (c.batt && c.batt.known) ? mins(c.batt.min) : '—'; }
 
   function stripHTML(c) {
-    var st = statusOf(c), b = bestRf(c), p = rfPct(c);
+    var st = statusOf(c), b = bestRf(c), p = rfPct(c), off = c.link === 'offline';
+    var rt = off ? 't-off' : rfTone(b);
+    var bt = off ? 't-off' : battTone(c);
+    var n = off ? 0 : battSteps(c);
+    var cells = '';
+    for (var i = 0; i < 5; i++) cells += '<i' + (i < n ? ' class="f ' + bt + '"' : '') + '></i>';
     return '<button class="strip ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
       '<span class="s-name">' + esc(c.name) + '</span>' +
-      '<span class="s-rf"><span class="rfbar"><i style="width:' + (p == null ? 0 : p) + '%"></i></span>' +
-      '<b data-f="rf">' + dbm(b) + '</b></span>' +
-      '<span class="s-bt">' + battBars(c, st) +
-      '<b data-f="time">' + (c.batt && c.batt.known ? mins(c.batt.min) : '—') + '</b></span></button>';
+      '<span class="s-meters">' +
+        '<span class="mcol"><span class="mk">' + t('rfShort') + '</span>' +
+          '<span class="vtrk"><i class="' + rt + '" data-f="rffill" style="height:' + (p == null ? 0 : p) + '%"></i></span>' +
+          '<b class="mval" data-f="rf">' + dbm(b) + '</b></span>' +
+        '<span class="mcol"><span class="mk">' + t('battShort') + '</span>' +
+          '<span class="vbt" data-f="vbt">' + cells + '</span>' +
+          '<b class="mval" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</b></span>' +
+      '</span>' +
+      '<span class="s-foot ' + bt + '"><span class="s-k">' + t('battLeft') + '</span>' +
+      '<b data-f="time">' + battTime(c) + '</b></span></button>';
   }
 
   function updateStrip(el, c) {
-    var st = statusOf(c), b = bestRf(c), p = rfPct(c);
+    var st = statusOf(c), b = bestRf(c), p = rfPct(c), off = c.link === 'offline';
+    var rt = off ? 't-off' : rfTone(b);
+    var bt = off ? 't-off' : battTone(c);
     el.className = 'strip ' + st.cls;
-    var fill = el.querySelector('.rfbar i');
-    if (fill) fill.style.width = (p == null ? 0 : p) + '%';
+    var fill = el.querySelector('[data-f="rffill"]');
+    if (fill) { fill.style.height = (p == null ? 0 : p) + '%'; fill.className = rt; }
     var rf = el.querySelector('[data-f="rf"]');
     if (rf) rf.textContent = dbm(b);
+    var pc = el.querySelector('[data-f="pct"]');
+    if (pc) pc.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
     var tm = el.querySelector('[data-f="time"]');
-    if (tm) tm.textContent = (c.batt && c.batt.known ? mins(c.batt.min) : '—');
-    var bt = el.querySelector('.s-bt');
-    if (bt) {
-      var tmp = document.createElement('span');
-      tmp.innerHTML = battBars(c, st);
-      var old = bt.querySelector('.bbar');
-      if (old && tmp.firstChild) bt.replaceChild(tmp.firstChild, old);
+    if (tm) tm.textContent = battTime(c);
+    var vb = el.querySelector('[data-f="vbt"]');
+    if (vb) {
+      var n = off ? 0 : battSteps(c), cs = vb.children, ci;
+      for (ci = 0; ci < cs.length; ci++) cs[ci].className = ci < n ? 'f ' + bt : '';
     }
+    var ft = el.querySelector('.s-foot');
+    if (ft) ft.className = 's-foot ' + bt;
   }
 
   function renderMonitor() {

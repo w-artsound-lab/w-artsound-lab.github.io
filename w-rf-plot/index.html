@@ -162,41 +162,66 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .c-warn .d{color:var(--danger)}
 .c-warn .o{color:var(--label2)}
 
-/* ── 스트립 (WWB · WSM 스타일 컴팩트 뷰) ────────────────── */
-.grid.strip-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
-@media(min-width:620px){.grid.strip-mode{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}}
-@media(min-width:1000px){.grid.strip-mode{grid-template-columns:repeat(8,minmax(0,1fr))}}
-@media(min-width:1320px){.grid.strip-mode{grid-template-columns:repeat(10,minmax(0,1fr))}}
-.strip{position:relative;background:var(--group);border-radius:10px;padding:11px 8px 8px;
-  text-align:left;display:flex;flex-direction:column;gap:5px;overflow:hidden;
-  transition:transform .12s ease;min-width:0}
+/* ── 스트립 (WWB · WSM 스타일 세로 채널 스트립) ───────────────
+   한 채널 = 폭을 최소로 줄인 좁고 긴 세로 칸. 안쪽 RF·배터리 미터가
+   아래에서 위로 차오릅니다(가로 막대 아님). 스트립은 가로로 나란히. */
+.grid.strip-mode{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
+@media(min-width:430px){.grid.strip-mode{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}}
+@media(min-width:620px){.grid.strip-mode{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}}
+@media(min-width:900px){.grid.strip-mode{grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}}
+@media(min-width:1180px){.grid.strip-mode{grid-template-columns:repeat(15,minmax(0,1fr));gap:6px}}
+@media(min-width:1500px){.grid.strip-mode{grid-template-columns:repeat(16,minmax(0,1fr))}}
+.strip{position:relative;background:var(--group);border-radius:8px;padding:7px 3px 4px;
+  text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden;
+  transition:transform .12s ease;min-width:0;--sth:66px}
+@media(min-width:430px){.strip{--sth:74px;padding:8px 3px 4px}}
+@media(min-width:620px){.strip{--sth:84px}}
+@media(min-width:900px){.strip{--sth:94px;padding:9px 4px 5px}}
+@media(min-width:1180px){.strip{--sth:100px}}
 .strip:active{transform:scale(.985)}
-.strip::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:transparent}
+.strip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:transparent}
 .strip.s-ok::before{background:var(--ok)}
 .strip.s-warn::before{background:var(--warn)}
 .strip.s-danger::before{background:var(--danger)}
-.strip.s-offline{opacity:.45}
+.strip.s-offline{opacity:.42}
 .strip.s-offline::before{background:var(--label3)}
-.s-name{font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s-rf{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--label2);min-width:0}
-.s-rf b{font-weight:700;font-variant-numeric:tabular-nums;flex:none;margin-left:auto}
-.rfbar{flex:1 1 auto;min-width:9px;height:5px;border-radius:3px;background:var(--fill2);overflow:hidden}
-.rfbar i{display:block;height:100%;border-radius:3px;background:var(--label3);transition:width .35s ease}
-.strip.s-ok .rfbar i{background:var(--ok)}
-.strip.s-warn .rfbar i{background:var(--warn)}
-.strip.s-danger .rfbar i{background:var(--danger)}
-.s-bt{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--label2)}
-.s-bt .bbar i{width:6px}
-.s-bt b{font-weight:700;color:var(--label);font-variant-numeric:tabular-nums;flex:none;margin-left:auto}
+.s-name{font-size:9.5px;font-weight:700;line-height:1.18;letter-spacing:-.01em;text-align:center;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:2.36em;word-break:break-word;overflow-wrap:anywhere;padding:0 1px}
+@media(min-width:900px){.s-name{font-size:10.5px}}
+.s-meters{display:flex;gap:3px;justify-content:center;align-items:stretch;height:var(--sth);margin:0}
+.mcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mk{font-size:6.5px;font-weight:800;letter-spacing:.03em;color:var(--label3);line-height:1;flex:none}
+.vtrk{position:relative;flex:1 1 auto;width:100%;max-width:19px;min-height:12px;border-radius:3px;
+  background:var(--fill2);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.vtrk i{display:block;width:100%;border-radius:2px 2px 0 0;background:var(--label3);
+  transition:height .4s cubic-bezier(.4,0,.2,1),background .25s ease}
+.vtrk::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:repeating-linear-gradient(to top,rgba(0,0,0,.26) 0 1px,transparent 1px 20%)}
+html[data-theme="light"] .vtrk::after{background:repeating-linear-gradient(to top,rgba(255,255,255,.42) 0 1px,transparent 1px 20%)}
+.vbt{flex:1 1 auto;width:100%;max-width:19px;display:flex;flex-direction:column-reverse;gap:2px}
+.vbt i{flex:1 1 0;min-height:0;border-radius:2px;background:var(--fill2);transition:background .25s ease}
+@media(min-width:900px){.vtrk,.vbt{max-width:21px}}
+.mval{font-size:9px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--label);
+  white-space:nowrap;flex:none;letter-spacing:-.02em}
+@media(min-width:900px){.mval{font-size:10px}}
+/* 미터 색 — 정상 녹색 · 주의 주황 · 경고 빨강 · 정보 없음 회색 */
+.vtrk i.t-ok,.vbt i.f.t-ok{background:var(--ok)}
+.vtrk i.t-warn,.vbt i.f.t-warn{background:var(--warn)}
+.vtrk i.t-danger,.vbt i.f.t-danger{background:var(--danger)}
+.vtrk i.t-off,.vbt i.f.t-off{background:var(--label3)}
+.s-foot{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:auto;
+  border-top:1px solid var(--sep);padding-top:3px;min-height:13px;
+  font-size:9.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--label2);white-space:nowrap}
+.s-foot b{font-weight:800;color:var(--label)}
+.s-foot.t-warn b{color:var(--warn)}
+.s-foot.t-danger b{color:var(--danger)}
+.s-foot .s-k{font-size:6.5px;font-weight:800;letter-spacing:.02em;color:var(--label3)}
 @media(max-width:430px){
   .toolbar{gap:8px 6px}
   .toolbar .left{gap:6px}
   .toolbar .seg button{padding:0 9px;font-size:12.5px}
   .toolbar .chip{padding:0 10px;font-size:12px}
-  .grid.strip-mode{gap:5px}
-  .strip{padding:10px 7px 7px;gap:4px;border-radius:9px}
-  .s-name{font-size:10.5px}
-  .s-rf,.s-bt{font-size:9.5px;gap:4px}
 }
 .empty{padding:34px 8px;text-align:center;color:var(--label2);font-size:13.5px}
 
@@ -451,6 +476,6 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
