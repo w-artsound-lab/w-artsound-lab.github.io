@@ -5305,7 +5305,8 @@ function briefNormalize(text, src, show) {
         }
       }
     }
-    if (BRF_TIMELINE_WORDS.test(line) && /반입|셋업|리허설|하우스\s*오픈|철수|종료|인터미션/.test(line) && line.length <= 40) {
+    if (BRF_TIMELINE_WORDS.test(line) && /반입|셋업|리허설|하우스\s*오픈|철수|종료|인터미션/.test(line) &&
+        line.length <= 24 && !/금지|불가|주의|유의|제한/.test(line)) {
       tl.push({ time: '', end: '', label: line, part: brfPartOf(line), note: '' });
       return;
     }
