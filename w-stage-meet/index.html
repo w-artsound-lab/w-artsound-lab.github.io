@@ -748,6 +748,26 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .brf-part{margin-top:7px;padding:8px 10px;border:1px solid var(--line2);border-radius:11px;background:var(--panel2)}
 .brf-part>b{font-size:11px;font-weight:900;display:block;margin-bottom:2px}
 .brf-part .note-line{font-size:10.5px}
+/* 외부 연락처 — 전화 걸기(tel:) · 연락처 저장(.vcf) */
+.telc{color:var(--cyan2);font-weight:800;text-decoration:none;font-variant-numeric:tabular-nums;word-break:break-all}
+.telc:active{opacity:.6}
+.vcfb{height:22px;padding:0 8px;margin-left:5px;border-radius:7px;border:1px solid var(--line2);background:transparent;
+  color:var(--muted);font-family:inherit;font-size:10px;font-weight:900;line-height:1;vertical-align:middle;white-space:nowrap}
+.vcfb:active{transform:scale(.97)}
+.brf-chip.tel{display:inline-flex;align-items:center;gap:1px}
+.brf-act{display:flex;gap:5px;justify-content:flex-end;align-items:center;margin:4px 0 0}
+.brf-act .telc,.brf-act .vcfb{display:inline-flex;align-items:center;justify-content:center;height:24px;margin:0;
+  padding:0 10px;border-radius:8px;border:1px solid var(--line2);font-size:10.5px;font-weight:900;line-height:1}
+.brf-act .telc{background:rgba(19,198,214,.10);border-color:rgba(19,198,214,.34);color:var(--cyan2)}
+.brf-ct{margin-top:8px;border:1px solid var(--line2);border-radius:11px;background:var(--panel2);overflow:hidden}
+.brf-ct .r{display:flex;align-items:center;gap:7px;padding:6px 10px;border-top:1px solid var(--line2);font-size:11.5px}
+.brf-ct .r:first-child{border-top:none}
+.brf-ct .r b{font-size:10.5px;font-weight:900;color:var(--muted);flex:none}
+.brf-ct .r span{font-weight:800;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brf-ct .r .grow{flex:1 1 auto}
+.brf-ct .r .telc,.brf-ct .r .vcfb{flex:none}
+[data-theme="light"] .telc{color:#0E8FAB}
+[data-theme="light"] .brf-act .telc{background:rgba(14,143,171,.08);border-color:rgba(14,143,171,.28);color:#0E8FAB}
 details.brf-sec>summary{font-size:11px;font-weight:900;color:var(--muted);cursor:pointer}
 details.brf-sec>pre{margin-top:6px}
 
@@ -1770,10 +1790,11 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.3', build: 'wsm-v34', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.4', build: 'wsm-v35', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
+    '회의 자료의 스태프 · 출연진 연락처와 담당자 연락처를 눌러 바로 전화를 걸고, [저장]으로 이름 · 직책 · 휴대폰 · 공연명 · 공연일을 담은 연락처 파일(.vcf)을 내려받아 휴대폰 연락처에 넣습니다.',
     '외부팀이 파일로 보내온 진행 스케줄표·테크니컬 라이더·스태프 명단(PDF · Excel · Word · CSV · 텍스트 · 사진)을 앱이 직접 읽어, 기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항으로 나눈 표준 규격(w_stage_meet_brief_v1)으로 정리합니다. 참석자는 원문 PDF 뷰어 없이 앱 화면으로 열람합니다.',
     '회의 자료의 보관 기한을 공연이 끝난 날 기준으로 바꿨습니다 — 공연 종료일 23:59:59(KST)부터 30일입니다.',
     '회의를 마치면 회의록·전사 원본·요약본과 녹음 오디오를 서버에 올려, 같은 방 코드와 4자리 PIN 을 아는 참석자가 공연이 끝난 뒤 30일 동안 다시 열람합니다.',
@@ -1781,6 +1802,7 @@ function openAboutSheet() {
     '외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 휴대폰 카메라로 찍어 라벨을 붙이고, 당일 회의록과 함께 참석자에게 공개합니다.',
     '오프라인 회의 화면과 공연 회의록에 현장 자료 촬영·첨부와 참석자 공유(공연 종료 후 30일) 카드를 더했습니다.'
   ] : [
+    'Tap a crew or contact phone number in the meeting documents to call right away, or press [Save] to download a contact file (.vcf) with the name, role, mobile, show and show date for the phone’s contacts app.',
     'The app reads the run of show, technical rider or crew list the visiting team sends (PDF, Excel, Word, CSV, text, photo) and sorts it into a standard form (w_stage_meet_brief_v1): details, timeline, part requests, crew and notes. Attendees read it in the app with no PDF viewer.',
     'The retention window now counts from the show: 30 days from 23:59:59 KST of the closing night.',
     'When the meeting ends, the minutes, transcript, summary and audio go to the server so attendees with the room code and 4-digit PIN can open them again for 30 days after the show.',
@@ -4521,6 +4543,84 @@ function brfCount(b) {
   };
 }
 
+/* ── 외부 스태프 연락처 — 전화 걸기 · 연락처(.vcf) 저장 ──────────
+   · 전화번호가 있는 항목은 번호를 누르면 바로 걸린다(tel:).
+   · 옆의 [저장]은 이름 · 직책 · 휴대폰 · 공연명 · 공연일을 담은
+     vCard(.vcf, UTF-8)를 내려받아 아이폰 · 안드로이드 연락처 앱에 넣는다.
+   · 이메일은 전화 링크로 만들지 않는다. ── */
+function telRaw(v) {
+  const m = /\+?\d[\d\s\-().]{5,}\d/.exec(String(v == null ? '' : v));
+  if (!m) return '';
+  return m[0].replace(/[^\d]/g, '').length >= 7 ? m[0].trim() : '';
+}
+function telHref(v) {
+  const t = telRaw(v);
+  if (!t) return '';
+  return 'tel:' + (t.charAt(0) === '+' ? '+' : '') + t.replace(/[^\d]/g, '');
+}
+function vcfEsc(v) {
+  return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n')
+    .replace(/,/g, '\\,').replace(/;/g, '\\;');
+}
+function vcfNote(o) {
+  const bits = [];
+  if (o.show) bits.push(T('공연 ', 'Show ') + o.show);
+  if (o.date) bits.push(T('공연일 ', 'Date ') + (fmtDate(o.date, true) || o.date) + (o.time ? ' ' + o.time : ''));
+  return bits.join(' · ');
+}
+function vcfName(o) {
+  return String(o.name || '').trim() || [o.show, o.role].filter(Boolean).join(' ') || T('연락처', 'Contact');
+}
+function vcfText(o) {
+  const name = vcfName(o);
+  const L = ['BEGIN:VCARD', 'VERSION:3.0', 'N:;' + vcfEsc(name) + ';;;', 'FN:' + vcfEsc(name)];
+  if (o.org) L.push('ORG:' + vcfEsc(o.org));
+  if (o.role) L.push('TITLE:' + vcfEsc(o.role));
+  if (o.tel) L.push('TEL;TYPE=CELL:' + vcfEsc(o.tel));
+  const note = vcfNote(o);
+  if (note) L.push('NOTE:' + vcfEsc(note));
+  L.push('END:VCARD');
+  return L.join('\r\n') + '\r\n';
+}
+function saveContact(o) {
+  o = o || {};
+  const tel = telRaw(o.tel);
+  if (!tel) { toast(T('전화번호가 있는 항목만 저장할 수 있습니다', 'Only an entry with a phone number can be saved')); return; }
+  const name = vcfName(o);
+  download('W_Stage_Meet_' + safeName(name) + '.vcf',
+    vcfText({ name: name, role: o.role, org: o.org, tel: tel, show: o.show, date: o.date, time: o.time }),
+    'text/vcard;charset=utf-8');
+  toast(T(name + ' 연락처 파일(.vcf)을 내려받았습니다', 'Saved ' + name + ' as a contact file (.vcf)'));
+}
+function vcfData(o, tel) {
+  return ' data-n="' + esc(o.name || '') + '" data-r="' + esc(o.role || '') + '"' +
+    ' data-g="' + esc(o.org || '') + '" data-t="' + esc(telRaw(tel)) + '"' +
+    ' data-o="' + esc(o.show || '') + '" data-d="' + esc(o.date || '') + '" data-tm="' + esc(o.time || '') + '"';
+}
+/* [저장] — 전화번호가 있을 때만 그린다 */
+function contactSaveBtn(tel, o) {
+  if (!telRaw(tel)) return '';
+  o = o || {};
+  return '<button class="vcfb" type="button" data-act="brf-vcf"' + vcfData(o, tel) +
+    ' aria-label="' + esc(T('연락처에 저장', 'Save to contacts')) + '"' +
+    ' title="' + esc(T('연락처에 저장 (.vcf)', 'Save to contacts (.vcf)')) + '">' + T('저장', 'Save') + '</button>';
+}
+/* 번호 — 누르면 전화 */
+function telLinkHTML(tel, o) {
+  const href = telHref(tel);
+  if (!href) return esc(tel || '');
+  o = o || {};
+  return '<a class="telc" href="' + esc(href) + '"' +
+    ' aria-label="' + esc(T(telRaw(tel) + '로 전화', 'Call ' + telRaw(tel))) + '">' + esc(telRaw(tel) || tel) + '</a>';
+}
+/* 읽기 화면 한 줄 — 전화번호면 링크 + [저장], 아니면 글자 그대로 */
+function contactInline(contact, o) {
+  const c = String(contact || '').trim();
+  if (!c) return '';
+  if (!telHref(c)) return esc(c);
+  return telLinkHTML(c, o) + contactSaveBtn(c, o);
+}
+
 /* ── 파일 읽기 ─────────────────────────────────────────── */
 function brfKindOf(file) {
   const n = String((file && file.name) || '').toLowerCase();
@@ -5390,16 +5490,28 @@ function briefCard(s) {
     b.meta.title ? T('공연명 ', 'Show ') + b.meta.title : '',
     b.meta.date ? T('일시 ', 'When ') + (fmtDate(b.meta.date, true) || b.meta.date) + (b.meta.time ? ' ' + b.meta.time : '') : '',
     b.meta.venue ? T('장소 ', 'Venue ') + b.meta.venue : '',
-    b.meta.hostTeam ? T('외부팀 ', 'Team ') + b.meta.hostTeam : '',
-    b.meta.contact ? T('담당 ', 'Contact ') + b.meta.contact : ''
+    b.meta.hostTeam ? T('외부팀 ', 'Team ') + b.meta.hostTeam : ''
   ].filter(Boolean) : [];
+  /* 담당자 연락처 — 번호를 누르면 전화, [저장]으로 연락처 파일 */
+  const ctx = b ? {
+    role: T('담당자', 'Contact'), show: b.meta.title || s.title || '',
+    date: b.meta.date || s.date || '', time: b.meta.time || s.time || ''
+  } : {};
+  const chipContact = (b && b.meta.contact)
+    ? '<span class="brf-chip tel">' + T('담당 ', 'Contact ') + contactInline(b.meta.contact, ctx) + '</span>' : '';
+  /* 스태프 · 출연진 연락처 — 번호가 있는 사람만 짧게 */
+  const crewTel = (b ? (b.crew || []) : []).filter(function (r) { return telHref(r.contact); }).slice(0, 6);
   const tl = (b && b.timeline) ? b.timeline.slice(0, 4) : [];
   return '<div class="card flat brf-card" id="brfCard" data-id="' + esc(s.id) + '">' +
     '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('회의 자료 · 표준 규격', 'Meeting documents · standard form') + '</b><span class="grow"></span>' +
       '<span class="badge ' + (b ? 'up' : 'mute') + '">' + (busy ? T('읽는 중', 'Reading') : (b ? T('정리됨', 'Imported') : T('파일', 'File'))) + '</span></div>' +
     '<p class="note-line" style="margin-top:5px">' + T('외부팀이 파일로 보내온 진행 스케줄표 · 테크니컬 라이더 · 스태프 명단(PDF · Excel · Word · CSV · 텍스트 · 사진)을 이 기기에서 읽어 기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항으로 나눠 정리합니다. 원문 PDF 뷰어 없이 앱 화면으로 열람합니다.', 'Read the run of show, technical rider or crew list the visiting team sends (PDF, Excel, Word, CSV, text, photo) on this device, and sort it into details, timeline, part requests, crew and notes — readable in the app, with no PDF viewer.') + '</p>' +
     (busy ? briefBusyLine(s) : '') +
-    (b ? '<div class="brf-meta">' + (chips.length ? chips.map(function (x) { return '<span class="brf-chip">' + esc(x) + '</span>'; }).join('') : '<span class="brf-chip dim">' + T('기본 정보를 찾지 못했습니다', 'No details found') + '</span>') + '</div>' +
+    (b ? '<div class="brf-meta">' + ((chips.length || chipContact) ? chips.map(function (x) { return '<span class="brf-chip">' + esc(x) + '</span>'; }).join('') + chipContact : '<span class="brf-chip dim">' + T('기본 정보를 찾지 못했습니다', 'No details found') + '</span>') + '</div>' +
+      (crewTel.length ? '<div class="brf-ct">' + crewTel.map(function (r) {
+        return '<div class="r"><b>' + esc(r.role || T('스태프', 'Crew')) + '</b><span>' + esc(r.name || '') + '</span><span class="grow"></span>' +
+          contactInline(r.contact, { name: r.name, role: r.role, show: ctx.show, date: ctx.date, time: ctx.time }) + '</div>';
+      }).join('') + '</div>' : '') +
       '<div class="brf-counts">' +
         '<span>' + T('시간표 ', 'Timeline ') + c.tl + '</span>' +
         '<span>' + T('파트 요청 ', 'Requests ') + c.rq + '</span>' +
@@ -5519,6 +5631,39 @@ function brfOpts(cur) {
     return '<option value="' + p.id + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(T(p.ko, p.en)) + '</option>';
   }).join('');
 }
+/* 스태프 한 줄의 [전화 · 저장] — 번호가 있을 때만 */
+function brfActHTML(r, co) {
+  if (!r || !telHref(r.contact)) return '';
+  return '<div class="brf-act">' +
+    '<a class="telc" href="' + esc(telHref(r.contact)) + '" aria-label="' + esc(T(telRaw(r.contact) + '로 전화', 'Call ' + telRaw(r.contact))) + '">' + T('전화', 'Call') + '</a>' +
+    contactSaveBtn(r.contact, co) + '</div>';
+}
+/* 연락처 칸에 번호를 넣거나 지우면 그 줄의 [전화 · 저장]을 그 자리에서 맞춘다 */
+function brfActSync(el) {
+  if (!el || !el.getAttribute || !el.closest) return;
+  const m = /^crew\.(\d+)\.contact$/.exec(el.getAttribute('data-brf') || '');
+  if (!m) return;
+  const row = el.closest('.brf-row');
+  const s = curShow();
+  const b = briefOf(s);
+  const r = b && (b.crew || [])[Number(m[1])];
+  if (!row || !r) return;
+  const mm = b.meta || {};
+  const html = brfActHTML(r, { name: r.name, role: r.role, show: mm.title || s.title || '', date: mm.date || s.date || '', time: mm.time || s.time || '' });
+  const next = row.nextElementSibling;
+  const act = (next && next.classList && next.classList.contains('brf-act')) ? next : null;
+  if (html && !act) {
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    row.parentNode.insertBefore(box.firstChild, row.nextSibling);
+  } else if (!html && act) {
+    act.remove();
+  } else if (html && act && act.outerHTML !== html) {
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    act.replaceWith(box.firstChild);
+  }
+}
 function brfSheetHTML(s) {
   const b = briefOf(s) || briefEmpty();
   const m = b.meta || {};
@@ -5561,11 +5706,13 @@ function brfSheetHTML(s) {
   /* 스태프 */
   h += '<div class="brf-sec"><div class="brf-h">' + T('스태프 · 출연진', 'Crew') + '<i>' + (b.crew || []).length + '</i></div>';
   h += (b.crew || []).map(function (r, i) {
+    const co = { name: r.name, role: r.role, show: m.title || s.title || '', date: m.date || s.date || '', time: m.time || s.time || '' };
     return '<div class="brf-row">' +
       '<input class="brf-in t" data-brf="crew.' + i + '.role" value="' + esc(r.role || '') + '" placeholder="' + esc(T('직책', 'Role')) + '" />' +
       '<input class="brf-in" data-brf="crew.' + i + '.name" value="' + esc(r.name || '') + '" placeholder="' + esc(T('이름', 'Name')) + '" />' +
       '<input class="brf-in" data-brf="crew.' + i + '.contact" value="' + esc(r.contact || '') + '" placeholder="010-0000-0000" />' +
-      '<button class="brf-x" data-act="brf-del" data-v="crew.' + i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button></div>';
+      '<button class="brf-x" data-act="brf-del" data-v="crew.' + i + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button></div>' +
+      brfActHTML(r, co);
   }).join('') || '<p class="note-line">' + T('명단을 찾지 못했습니다.', 'No crew list found.') + '</p>';
   h += '<button class="btn xs" data-act="brf-add" data-v="crew" data-id="' + esc(s.id) + '">＋ ' + T('추가', 'Add') + '</button></div>';
   /* 특이사항 */
@@ -5646,11 +5793,12 @@ function briefReadHTML(b) {
     m.title ? T('공연명 ', 'Show ') + m.title : '',
     m.date ? T('일시 ', 'When ') + (fmtDate(m.date, true) || m.date) + (m.time ? ' ' + m.time : '') : '',
     m.venue ? T('장소 ', 'Venue ') + m.venue : '',
-    m.hostTeam ? T('외부팀 ', 'Team ') + m.hostTeam : '',
-    m.contact ? T('담당 ', 'Contact ') + m.contact : ''
+    m.hostTeam ? T('외부팀 ', 'Team ') + m.hostTeam : ''
   ].filter(Boolean);
+  const ctx = { role: T('담당자', 'Contact'), show: m.title || '', date: m.date || '', time: m.time || '' };
   h += '<div class="arch-part"><b>' + T('기본 정보', 'Details') + '</b>' +
-    (chips.length ? chips.map(function (x) { return '<div class="ln">· ' + esc(x) + '</div>'; }).join('') : '<div class="ln">' + T('없음', 'None') + '</div>') + '</div>';
+    (chips.length ? chips.map(function (x) { return '<div class="ln">· ' + esc(x) + '</div>'; }).join('') : '<div class="ln">' + T('없음', 'None') + '</div>') +
+    (m.contact ? '<div class="ln">· ' + T('담당 ', 'Contact ') + contactInline(m.contact, ctx) + '</div>' : '') + '</div>';
   if ((b.timeline || []).length) {
     h += '<div class="arch-part"><b>' + T('시간표', 'Timeline') + '</b>' +
       b.timeline.map(function (r) {
@@ -5666,7 +5814,9 @@ function briefReadHTML(b) {
   }
   if ((b.crew || []).length) {
     h += '<div class="arch-part"><b>' + T('스태프 · 출연진', 'Crew') + '</b>' + b.crew.map(function (r) {
-      return '<div class="ln">· ' + esc([r.role, r.name, r.contact].filter(Boolean).join(' · ')) + '</div>';
+      const co = { name: r.name, role: r.role, show: m.title || '', date: m.date || '', time: m.time || '' };
+      return '<div class="ln">· ' + esc([r.role, r.name].filter(Boolean).join(' · ')) +
+        (r.contact ? ((r.role || r.name) ? ' · ' : '') + contactInline(r.contact, co) : '') + '</div>';
     }).join('') + '</div>';
   }
   if ((b.notes || []).length) {
@@ -6846,7 +6996,10 @@ function brfInputEvent(ev) {
   brfEdit(key, el.value);
 }
 document.addEventListener('input', brfInputEvent);
-document.addEventListener('change', brfInputEvent);
+document.addEventListener('change', function (ev) {
+  brfInputEvent(ev);
+  brfActSync(ev.target);
+});
 
 document.addEventListener('click', function (ev) {
   const el = ev.target.closest('[data-act]');
@@ -7300,6 +7453,13 @@ document.addEventListener('click', function (ev) {
       return;
     }
     case 'brf-open': openBriefSheet(getShow(el.dataset.id)); return;
+    case 'brf-vcf': {
+      saveContact({
+        name: el.dataset.n || '', role: el.dataset.r || '', org: el.dataset.g || '',
+        tel: el.dataset.t || '', show: el.dataset.o || '', date: el.dataset.d || '', time: el.dataset.tm || ''
+      });
+      return;
+    }
     case 'brf-apply': {
       const sb = getShow(el.dataset.id);
       const bb = briefOf(sb);
