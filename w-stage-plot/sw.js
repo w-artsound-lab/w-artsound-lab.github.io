@@ -22,7 +22,7 @@
             공연장 비품 DB, 4단계 배치의 실제 규격·잔여 수량 연동
     wsp-v1: 첫 배포 — 공연장 자료 · 1단계 보유 설비 · 2단계 도면·대조 · 3단계 바튼 스케줄·하중 · 4단계 평면/단면 배치도 · 밑도면 JSON)
 */
-const CACHE_VERSION = 'wsp-v10';
+const CACHE_VERSION = 'wsp-v11';
 const CACHE_NAME = 'w-stage-plot-' + CACHE_VERSION;
 
 const PRECACHE = [
