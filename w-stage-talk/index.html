@@ -1176,7 +1176,11 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   gripEl.addEventListener('lostpointercapture', finish);
 }
 
-function closeSheet() { $('#sheetWrap').hidden = true; $('#sheetWrap').classList.remove('is-center'); $('#sheetBody').innerHTML = ''; }
+function closeSheet() {
+  var sh = $('#sheetWrap .sheet');
+  if (sh) { sh.style.transition = ''; sh.style.transform = ''; sh.style.willChange = ''; }
+  $('#sheetWrap').hidden = true; $('#sheetWrap').classList.remove('is-center'); $('#sheetBody').innerHTML = '';
+}
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     const am = document.getElementById('attModal');
@@ -2877,7 +2881,7 @@ $('#btnMenu').addEventListener('click', () => {
 
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '1.10', build: 'wst-v22', date: '2026-12-10' };
+const ABOUT_VER = { ver: '1.10', build: 'wst-v23', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = LANG === 'ko';
   const body = `

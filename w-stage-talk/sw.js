@@ -12,7 +12,7 @@
    - v20: 이름·공연장 입력칸의 예시 이름을 빈칸으로 · 설명서 이름 예시를 중립적으로 · 데모 라이더 공연장 비우기
    - v21: 설명서(guide.html) 한·영 문체를 공식 매뉴얼 문체로 정리(구어체·홍보 표현 제거)
 */
-const CACHE_VERSION = 'wst-v22';
+const CACHE_VERSION = 'wst-v23';
 /* v12: 공통 토글 스위치·설명서 알약·헤더 by W ArtSound Lab */
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [
