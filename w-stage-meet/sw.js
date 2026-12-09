@@ -23,7 +23,7 @@
    (v29: ☰ 메뉴 [이 앱에 대해서] — 아이콘·버전·최종 업데이트·마지막 업데이트 요약·제작사 · v28: 미니 창에서 [✕]로 나가면 보던 화면에 그대로 머묾 · v27: 설명서에 영상/음성 회의 선택·미니 영상 창 안내 추가 · v26: 회의 영상 iframe 영속화 — 테마/언어/체크리스트/화면 이동에도 재입장·중복 참가자 없음)
    (v44: 설명서 이용 조건 — Basic/Pro 괄호 표기를 BASIC/PRO 풍선 배지로 (W RF Plot과 동일)
 */
-const CACHE_VERSION = 'wsm-v46';
+const CACHE_VERSION = 'wsm-v47';   /* v47: 푸터·헤더 부제의 W ArtSound Lab 이름을 누르면 대문 포털(w-artsound-lab.github.io)로 이동 */
 /* v12: 직책·이름 프로필 · 4자리 PIN 참석 인증 · 주최자 삭제/입장 마감 · ON AIR · 회의 D-day · 파트 앱 자동 전송 · 헤더 통일 */
 const CACHE_NAME = 'w-stage-meet-' + CACHE_VERSION;
 

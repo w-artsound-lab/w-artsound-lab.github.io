@@ -421,16 +421,23 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 .inst p:last-child{margin:0}
 .inst ol{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--label2)}
 .inst li{margin:3px 0}
+
+/* ── 랩 이름 → 대문 포털 링크 (BRAND-UI-GUIDE 8장 — 푸터) ── */
+a.wal-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,opacity .18s ease}
+a.wal-link:hover{color:var(--accent)}
+a.wal-link:active{opacity:.55}
+a.wal-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
 
 <header class="head">
   <div class="brand">
-    <img class="logo" src="icon.svg?v=1" alt="W RF Plot" />
+    <a href="https://w-artsound-lab.github.io/" title="W ArtSound Lab" aria-label="W ArtSound Lab 대문" style="display:block;flex:none;text-decoration:none"><img class="logo" src="icon.svg?v=1" alt="W RF Plot" /></a>
     <div class="nm">
       <b>W RF Plot</b>
-      <span data-i18n="subtitle">RF 통합 모니터링 · by W ArtSound Lab</span>
+      <span><span data-i18n="subtitle">RF 통합 모니터링</span> · by <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span>
     </div>
   </div>
   <a class="pill-guide" href="guide.html" data-i18n="guide">설명서</a>
@@ -586,8 +593,8 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
   </section>
 
   <footer>
-    <div class="mk">W ArtSound Lab</div>
-    <div>© W ArtSound Lab</div>
+    <div class="mk"><a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
+    <div>© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
     <div class="ver">W RF Plot v0.1 · prototype</div>
   </footer>
 </main>
@@ -595,6 +602,6 @@ footer .ver{font-family:var(--mono);font-size:10.5px;margin-top:3px}
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

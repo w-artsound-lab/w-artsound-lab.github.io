@@ -163,6 +163,13 @@ html:is([lang="zh"],[lang="ja"]) .row span.d,
 html:is([lang="zh"],[lang="ja"]) h1,
 html:is([lang="zh"],[lang="ja"]) h2,
 html:is([lang="zh"],[lang="ja"]) h3{word-break:keep-all;overflow-wrap:anywhere}
+
+/* ── 랩 이름 → 대문 포털 링크 (BRAND-UI-GUIDE 8장 — 푸터) ── */
+a.wal-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,opacity .18s ease}
+a.wal-link:hover{color:var(--accent)}
+a.wal-link:active{opacity:.55}
+a.wal-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -172,7 +179,7 @@ html:is([lang="zh"],[lang="ja"]) h3{word-break:keep-all;overflow-wrap:anywhere}
     <a href="https://w-artsound-lab.github.io/" title="W ArtSound Lab" aria-label="W ArtSound Lab"><img src="icon.svg?v=1" alt="W RF Plot" /></a>
     <div class="nm">
       <b>W RF Plot</b>
-      <span><span class="lang-ko">RF 통합 모니터링 · 앱 소개와 사용 설명서 · by W ArtSound Lab</span><span class="lang-en" hidden>Unified RF Monitor · Intro &amp; User Guide · by W ArtSound Lab</span><span class="lang-zh" hidden>无线 RF 统一监控 · 应用介绍与使用说明 · by W ArtSound Lab</span><span class="lang-ja" hidden>ワイヤレス RF 統合モニタリング · アプリ紹介と使用説明書 · by W ArtSound Lab</span></span>
+      <span><span class="lang-ko">RF 통합 모니터링 · 앱 소개와 사용 설명서 · by <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span><span class="lang-en" hidden>Unified RF Monitor · Intro &amp; User Guide · by <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span><span class="lang-zh" hidden>无线 RF 统一监控 · 应用介绍与使用说明 · by <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span><span class="lang-ja" hidden>ワイヤレス RF 統合モニタリング · アプリ紹介と使用説明書 · by <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span></span>
     </div>
   </div>
   <div class="tools">
@@ -976,8 +983,8 @@ html:is([lang="zh"],[lang="ja"]) h3{word-break:keep-all;overflow-wrap:anywhere}
   </div>
 
   <footer>
-    <div class="mk">W ArtSound Lab</div>
-    <div>© W ArtSound Lab</div>
+    <div class="mk"><a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
+    <div>© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
     <div class="ver">W RF Plot v0.1 · guide</div>
   </footer>
 </main>

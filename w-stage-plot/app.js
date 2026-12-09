@@ -420,7 +420,7 @@ function openAbout() {
     '<div style="font-size:11px;font-weight:600;color:var(--muted);margin-top:6px">' + T('공연을 만드는 사람들을 위한 도구를 만듭니다.', 'Tools for the people who make live shows happen.') + '</div>' +
     '<a href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 11px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);text-decoration:none;font-size:11.5px;font-weight:800">' +
       '<span class="grow">' + T('공식 허브', 'Official hub') + ' · w-artsound-lab.github.io</span><span>→</span></a>' +
-    '<div style="text-align:center;font-size:10.5px;font-weight:700;color:var(--dim);margin-top:12px">© W ArtSound Lab</div>' +
+    '<div style="text-align:center;font-size:10.5px;font-weight:700;color:var(--dim);margin-top:12px">© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>' +
     '<button class="btn primary wide" data-act="close-modal" style="margin-top:12px">' + T('확인', 'Got it') + '</button>');
 }
 

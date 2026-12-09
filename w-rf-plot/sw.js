@@ -28,10 +28,10 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v25';
+const CACHE_VERSION = 'wrf-v26';   /* v26: 푸터·헤더 부제의 W ArtSound Lab 이름을 누르면 대문 포털(w-artsound-lab.github.io)로 이동 */
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './app.js?v=15', './guide.html',
+  './', './index.html', './app.js?v=16', './guide.html',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
   './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'

@@ -139,6 +139,13 @@ table{max-width:100%}
   table{min-width:0!important}
   .wal-table-wrap table{min-width:0!important}
 }
+
+/* ── 랩 이름 → 대문 포털 링크 (BRAND-UI-GUIDE 8장 — 푸터) ── */
+a.wal-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,opacity .18s ease}
+a.wal-link:hover{color:var(--cyan2)}
+a.wal-link:active{opacity:.55}
+a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -147,7 +154,7 @@ table{max-width:100%}
     <a class="logo" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=1" width="36" height="36" alt="" /></a>
     <div class="ttl">
       <div class="tl"><b>W Stage Plot</b></div>
-      <div class="sl"><span class="sub" data-k="무대 기계·장치 · by W ArtSound Lab" data-e="Stage machinery · by W ArtSound Lab">무대 기계·장치 · by W ArtSound Lab</span></div>
+      <div class="sl"><span class="sub" data-k="무대 기계·장치" data-e="Stage machinery">무대 기계·장치</span><span class="sub" style="margin-left:-2.5px">· by <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></span></div>
     </div>
     <button class="wal-switch" id="btnLang" type="button" role="switch" aria-checked="false" aria-label="KOR / EN">
       <span class="wal-switch-ico on">KOR</span><span class="wal-switch-track"><span class="wal-switch-thumb"></span></span><span class="wal-switch-ico">EN</span>
@@ -181,7 +188,7 @@ table{max-width:100%}
       <h1 class="hero" data-k="W Stage Plot 개요" data-e="W Stage Plot overview">W Stage Plot 개요</h1>
       <p class="lead" data-k="W Stage Plot은 무대 기계·장치 담당자를 위한 배치 및 하중 관리 도구입니다. 공연장 규격과 바튼 정보를 등록하고, 막·라이저·대도구를 배치하며, 바튼별 하중과 장면별 전환을 확인합니다. 화면 구성은 W Sound Plot과 동일한 4단계 절차를 따르며, 다루는 값은 높이(Z), 하중, 전환 시간입니다."
         data-e="W Stage Plot is a layout and load management tool for stage mechanics. It records venue specifications and battens, places masks, risers and props, and checks the load on each batten and the changes between scenes. The workflow follows the same four steps as W Sound Plot; the values it handles are height (Z), load and change time.">W Stage Plot은 무대 기계·장치 담당자를 위한 배치 및 하중 관리 도구입니다. 공연장 규격과 바튼 정보를 등록하고, 막·라이저·대도구를 배치하며, 바튼별 하중과 장면별 전환을 확인합니다. 화면 구성은 W Sound Plot과 동일한 4단계 절차를 따르며, 다루는 값은 높이(Z), 하중, 전환 시간입니다.</p>
-      <p class="sig">© W ArtSound Lab</p>
+      <p class="sig">© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></p>
 
       <div class="sec-t"><h2 data-k="주요 기능" data-e="FUNCTIONS">주요 기능</h2><span class="line"></span></div>
       <div class="wal-table-wrap"><table class="narrow">
@@ -411,8 +418,8 @@ table{max-width:100%}
 
     <footer>
       <button class="foot-install" id="installFoot" type="button" data-k="홈 화면에 추가하여 앱으로 사용" data-e="Add to home screen to use as an app">홈 화면에 추가하여 앱으로 사용</button>
-      <div class="mk">W ArtSound Lab</div>
-      <div class="cp">© W ArtSound Lab · <a href="index.html" data-k="앱 열기" data-e="Open the app" style="color:var(--dim)">앱 열기</a></div>
+      <div class="mk"><a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
+      <div class="cp">© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a> · <a href="index.html" data-k="앱 열기" data-e="Open the app" style="color:var(--dim)">앱 열기</a></div>
     </footer>
   </div>
 </div>

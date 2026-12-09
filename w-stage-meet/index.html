@@ -1023,6 +1023,13 @@ details.brf-sec>pre{margin-top:6px}
 /* 기능 아이콘 — 단색 라인 SVG(stroke=currentColor, 1.8px). 텍스트가 있는 버튼에는 넣지 않는다 */
 .btn>svg{display:block;pointer-events:none;flex:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── 랩 이름 → 대문 포털 링크 (BRAND-UI-GUIDE 8장 — 푸터) ── */
+a.wal-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,opacity .18s ease}
+a.wal-link:hover{color:var(--cyan2)}
+a.wal-link:active{opacity:.55}
+a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -1970,6 +1977,14 @@ function afterRender(r) {
   paintChanges();
 }
 
+/* 랩 이름 → 대문 포털 링크 (BRAND-UI-GUIDE 8장 — 푸터) */
+const WAL_PORTAL = 'https://w-artsound-lab.github.io/';
+const WAL_LINK = '<a class="wal-link" href="' + WAL_PORTAL + '" title="W ArtSound Lab">W ArtSound Lab</a>';
+function walFooter() {
+  return '<footer><div class="mk">' + WAL_LINK + '</div><div class="cp">© ' + WAL_LINK +
+    ' · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+}
+
 /* ── 상단 바 ──────────────────────────── */
 function topBar(o) {
   o = o || {};
@@ -1979,10 +1994,13 @@ function topBar(o) {
   const left = o.back
     ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
     : '<a class="logo app-ico" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=3" width="36" height="36" alt="" /></a>';
+  /* 부제 끝의 랩 이름은 대문 포털 링크 (BRAND-UI-GUIDE 8장 — 푸터) */
+  const subRaw = String(o.sub || '').replace(/\s*·?\s*by\s+W ArtSound Lab\s*$/, '').trim();
+  const subHTML = (subRaw ? esc(subRaw) + ' · ' : '') + 'by ' + WAL_LINK;
   return '<div class="top">' + left +
     '<div class="ttl"><span class="tl"><b>' + esc(o.title || 'W Stage Meet') + '</b>' +
         '<a class="brand-guide-btn bg-title" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a></span>' +
-      '<span class="sl"><span class="sub">' + esc((o.sub && o.sub.indexOf('by W ArtSound Lab') >= 0) ? o.sub : (o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab')) + '</span>' +
+      '<span class="sl"><span class="sub">' + subHTML + '</span>' +
         '<a class="brand-guide-btn bg-sub" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a></span></div>' +
     walSwitch('lang', lang) + walSwitch('theme', theme) +
     '<button class="bar-btn" data-act="menu" aria-label="' + T('메뉴', 'Menu') + '" aria-haspopup="true">☰</button>' +
@@ -2505,7 +2523,7 @@ function openAboutSheet() {
       '<a class="ab-hub" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">' +
         '<span>' + T('공식 허브', 'Official hub') + ' · w-artsound-lab.github.io</span><span aria-hidden="true">' + T('열기 →', 'Open →') + '</span></a>' +
     '</div>' +
-    '<div class="ab-cp">© W ArtSound Lab</div>' +
+    '<div class="ab-cp">© ' + WAL_LINK + '</div>' +
     '<div class="foot"><button class="btn primary" data-act="close-modal" style="flex:1">' + T('확인', 'Got it') + '</button></div>'
   );
 }
@@ -2736,7 +2754,7 @@ function viewHome() {
       howRow('3', T('사용료 → 아카이브', 'Fee → archive'), T('쓰기로 한 항목 중 담당자가 없는 것을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See what you are renting without an owner in one place, then archive finished shows.')) +
     '</div>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 /* ── 다가오는 스태프 회의 (회의 일시 임박순) ── */
 function meetAt(s) { const w = parseMeetWhen(s); return w ? w.at.getTime() : 0; }
@@ -2840,7 +2858,7 @@ function viewShows() {
     '<div class="venues">' + chips.map(c => '<button class="chip ' + (UI.filter === c[0] ? 'on' : '') + '" data-act="filter" data-v="' + c[0] + '">' + c[1] + ' <span class="n">' + c[2] + '</span></button>').join('') + '</div>' +
     (list.length ? list.map(showCard).join('') : '<div class="empty"><b>' + T('해당하는 공연이 없어요', 'Nothing here') + '</b>' + T('일정에서 가져오거나 새 공연을 만들어 보세요.', 'Import from a calendar or create a show.') + '</div>') +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 </script>
 <script>
@@ -2929,7 +2947,7 @@ function viewShow(id, tab) {
       '<span style="font-family:var(--mono);font-size:10px;color:var(--dim)">' + T('수정 ', 'edited ') + new Date(s.updatedAt || Date.now()).toLocaleDateString('ko-KR') + '</span>' +
     '</div>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 
 /* ── 통합 뷰 ─────────────────────────── */
@@ -4313,7 +4331,7 @@ function viewImport() {
   (picked ? '<div style="position:sticky;bottom:0;z-index:20;padding:10px 14px calc(12px + var(--safe-b));' +
     'background:linear-gradient(180deg,transparent,rgba(5,10,23,.94) 30%)">' +
     '<button class="btn primary" data-act="imp-add">' + T('선택한 공연 ', 'Add ') + picked + T('개 추가', ' shows') + '</button></div>' : '') +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 
 /* ── 공연장 이름으로 ─────────────────────────── */
@@ -5022,7 +5040,7 @@ function viewMeet(showId) {
         recCard(UI.meetShow || '') +
         selfTestCard()) +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -7894,7 +7912,7 @@ function viewOffline() {
     '<div class="check-pane off-check" id="meetPanel">' + meetPanelBody() + '</div>' +
     '<p class="note-line">' + T('체크 ' + st.done + '/' + st.t + ' · 미확인 ' + st.open + ' — 체크·담당자·메모는 그 자리에서 이 공연의 회의록에 저장됩니다. 다른 화면으로 이동해도 녹음은 계속됩니다.', 'Checked ' + st.done + '/' + st.t + ' · open ' + st.open + ' — ticks, owners and the memo save to this show’s minutes as you go, and recording keeps running when you move screens.') + '</p>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 function startOffline() {
   const sel = $('#meetShow');
@@ -8382,7 +8400,7 @@ function viewSettings() {
     '</div>' +
     '<p class="note-line" style="text-align:center;margin-top:6px">W Stage Meet v1.1 · W ArtSound Lab</p>' +
   '</div>' +
-  '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
+  walFooter();
 }
 function allBackup() {
   return JSON.stringify({ v: 1, app: 'w-stage-meet', exportedAt: new Date().toISOString(), shows: S.shows, venues: S.venues }, null, 2);

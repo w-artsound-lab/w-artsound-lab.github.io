@@ -1,6 +1,6 @@
 # W ArtSound Lab — 브랜드 UI 규격 (앱 간 연동 표시)
 
-버전 2.0 · 2026-12-10 · 대상: `w-artsound-lab.github.io`의 모든 앱(`W Sound Plot` · `W RF Plot` · `W Stage Meet` · `W Stage Plot` · `W Stage Talk` · `W Com Log` · 대문)과 앞으로 만드는 모든 앱
+버전 2.1 · 2026-12-10 · 대상: `w-artsound-lab.github.io`의 모든 앱(`W Sound Plot` · `W RF Plot` · `W Stage Meet` · `W Stage Plot` · `W Stage Talk` · `W Com Log` · 대문)과 앞으로 만드는 모든 앱
 
 > 이 문서는 공개 저장소에 두는 **UI 부품 규격**입니다. 사업·라이선스·세션 설계가 포함된 전체 규격서는 별도 내부 문서에서 관리합니다.
 > **한 줄 원칙** — "같은 회사가 만든 제품"으로 보이게 한다. 화면마다 색을 새로 고르지 않고, 아래 값을 그대로 복사해서 쓴다.
@@ -146,7 +146,34 @@ html[data-theme="light"] .syncbar.off .sk{background-image:none;color:var(--labe
 
 ---
 
-## 4. 지금 적용된 곳
+## 4. 푸터 · 헤더 부제 — 랩 이름은 대문 포털 링크
+
+앱의 푸터(`© W ArtSound Lab`)와 헤더 부제(`… · by W ArtSound Lab`)에 나오는 **랩 이름은 모두 대문 포털(`https://w-artsound-lab.github.io/`) 링크**다. 헤더 로고 아이콘 링크와 같은 목적지이며, 같은 탭에서 연다.
+
+```html
+<footer>
+  <div class="mk"><a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
+  <div class="cp">© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></div>
+</footer>
+```
+
+```css
+/* 랩 이름 → 대문 포털 링크 — 밑줄 없이, 호버·터치에서만 은은하게 */
+a.wal-link{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,opacity .18s ease}
+a.wal-link:hover{color:var(--cyan2)}            /* W RF Plot 은 var(--accent) */
+a.wal-link:active{opacity:.55}
+a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2px;border-radius:4px}
+```
+
+- **밑줄 없음 · 글자색은 주변과 같게**(`color:inherit`). 강조는 호버·터치에서만(시안, `W RF Plot`은 액센트 블루), 누를 때는 0.55로 흐려진다.
+- 화살표·이모지·`프로젝트 대문 →` 같은 꼬리표를 새로 붙이지 않는다. 이미 쓰던 문구가 있으면 그대로 둔다.
+- 문장 속 **문의처**로 나오는 랩 이름(`의견은 W ArtSound Lab으로 보내 주십시오`)은 링크하지 않는다 — 링크는 푸터·헤더의 브랜드 자리에만.
+- `W Sound Plot`은 별도 저장소에서 같은 규격으로 맞춘다.
+
+---
+
+## 5. 지금 적용된 곳
 
 | 위치 | 요소 | 상태 |
 |---|---|---|
@@ -156,13 +183,15 @@ html[data-theme="light"] .syncbar.off .sk{background-image:none;color:var(--labe
 | `W Sound Plot` | `W RF Plot` 미니 아이콘 연동 표시 — 같은 규격으로 맞춘다(별도 저장소) | 다음 반영 |
 | `W Stage Plot` · `W Light Plot` | 출시 시 파트 앱 연동 배지에 같은 규격 사용 | 출시 시 |
 | `w-rf-plot` · `w-stage-meet` · `w-stage-plot` · `w-stage-talk` | 바텀시트 핸들 **위로 끌어 확장(92vh)** · 아래로 끌어 닫기 (`bindSheetGrip` · `.sheet.wal-up`) | 적용 (wrf-v25 · wsm-v45 · wsp-v13 · wst-v29) |
+| `w-stage-meet` · `w-stage-plot` · `w-rf-plot` · `w-stage-talk` | 푸터(`© W ArtSound Lab`)·헤더 부제(`by W ArtSound Lab`)의 랩 이름 → 대문 포털 링크(`a.wal-link`) | 적용 (wsm-v47 · wsp-v19 · wrf-v26 · wst-v30) |
 
 ---
 
-## 5. 변경 기록
+## 6. 변경 기록
 
 | 날짜 | 내용 |
 |---|---|
+| 2026-12-10 | 2.1 — **4장 푸터 · 헤더 부제 규격 신설** — 랩 이름 `W ArtSound Lab`은 대문 포털(`https://w-artsound-lab.github.io/`) 링크 필수. `a.wal-link` CSS(밑줄 없음 · `color:inherit` · 호버/터치에서만 시안 강조 · 누를 때 0.55)와 문의처 표기는 링크하지 않는 규칙. `W Stage Meet`(wsm-v47) · `W Stage Plot`(wsp-v19) · `W RF Plot`(wrf-v26) · `W Stage Talk`(wst-v30) 반영 |
 | 2026-12-10 | 2.0 — **3장 화면 검수 5원칙(Apple HIG)** 신설 — ① 1화면 1주인공(부가 컨트롤 1줄 접힘) ② 완료 단계 자동 접힘 ③ 중복 배지·버튼 제로 ④ 모바일 2열·넓은 화면 확장 그리드 ⑤ 바텀시트 핸들 위·아래 드래그. **3-1 반응형 기준(768px)** — 모바일 `< 768px`는 1주인공·1줄 접기/드롭다운, 태블릿·PC `≥ 768px`는 툴바·정렬 등 주요 메뉴 자동 펼침. 3-2에 **바텀시트 위로 끌어 확장(92vh)** 동작 계약 추가. `W RF Plot`(wrf-v25) · `W Stage Meet`(wsm-v45) · `W Stage Plot`(wsp-v13) · `W Stage Talk`(wst-v29) 반영 |
 | 2026-12-10 | 1.9 — **연동 배지 라벨에서 `연동` 단어 제거** — 앱 이름만 적는다(`● W Sound Plot`). 빨간 펄스 도트·그라데이션 테두리가 연동 상태를 말하고, 연결할 데이터가 없을 때는 상태 문구로 알린다. `W RF Plot`(wrf-v20) 반영 |
 | 2026-12-10 | 1.8 — **ON AIR 펄스 도트를 애플 레드(`#FF3B30`)** 로 변경(펄스 링 `rgba(255,59,48,.45)`). 테두리·라벨 글자는 로고 그라데이션(`#F1B846` → `#13C6D6`) 그대로. 연동 없음은 회색 정지 유지. `W RF Plot`(wrf-v19) · `W Stage Meet`(wsm-v42) 반영 |

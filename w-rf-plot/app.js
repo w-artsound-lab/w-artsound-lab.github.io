@@ -24,7 +24,7 @@
   /* ── 언어 사전 ─────────────────────────────────────────── */
   var T = {
     ko: {
-      subtitle: 'RF 통합 모니터링 · by W ArtSound Lab',
+      subtitle: 'RF 통합 모니터링',
       guide: '설명서', h1: 'RF 통합 모니터링',
       tabMonitor: '모니터', tabCoord: '코디네이션 · 시트',
       fAll: '전체', fWarn: '경고만', brand: '브랜드', allBrand: '전체',
@@ -89,7 +89,7 @@
       connSp: '공연 연동', fmtIn: 'IN', fmtOut: 'OUT'
     },
     en: {
-      subtitle: 'Unified RF Monitor · by W ArtSound Lab',
+      subtitle: 'Unified RF Monitor',
       guide: 'Guide', h1: 'Unified RF Monitor',
       tabMonitor: 'Monitor', tabCoord: 'Coordination · Sheet',
       fAll: 'All', fWarn: 'Warnings', brand: 'Brand', allBrand: 'All',
@@ -154,7 +154,7 @@
       connSp: 'Show linked', fmtIn: 'IN', fmtOut: 'OUT'
     },
     zh: {
-      subtitle: '无线 RF 统一监控 · by W ArtSound Lab',
+      subtitle: '无线 RF 统一监控',
       guide: '说明书', h1: '无线 RF 统一监控',
       tabMonitor: '监控', tabCoord: '协调 · 分配表',
       fAll: '全部', fWarn: '仅警告', brand: '品牌', allBrand: '全部',
@@ -219,7 +219,7 @@
       connSp: '演出联动', fmtIn: 'IN', fmtOut: 'OUT'
     },
     ja: {
-      subtitle: 'ワイヤレス RF 統合モニタリング · by W ArtSound Lab',
+      subtitle: 'ワイヤレス RF 統合モニタリング',
       guide: '説明書', h1: 'ワイヤレス RF 統合モニタリング',
       tabMonitor: 'モニター', tabCoord: 'コーディネーション · シート',
       fAll: 'すべて', fWarn: '警告のみ', brand: 'ブランド', allBrand: 'すべて',
@@ -1531,7 +1531,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       '<a class="row act" href="guide.html"><span class="lab">' + t('menuGuide') + '</span><span class="val">›</span></a>' +
       '<button class="row act" type="button" data-menu="reset"><span class="lab" style="color:var(--danger)">' + t('menuReset') + '</span></button>' +
       '</div>' +
-      '<div class="sheet-body"><p class="note">W RF Plot v0.1 · prototype<br>© W ArtSound Lab</p></div>'
+      '<div class="sheet-body"><p class="note">W RF Plot v0.1 · prototype<br>© <a class="wal-link" href="https://w-artsound-lab.github.io/" title="W ArtSound Lab">W ArtSound Lab</a></p></div>'
     );
   }
 
