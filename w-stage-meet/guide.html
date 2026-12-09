@@ -319,6 +319,7 @@
  <h2 class="section">새로 추가된 기능 (2026년 12월)</h2>
  <div class="card"> <ul class="tight">
  <li><b>외부 문서 표준 규격 변환</b> — 외부팀이 파일로 전달한 진행 스케줄표 · 테크니컬 라이더 · 스태프 명단을 앱이 읽어 표준 규격으로 정리합니다. 지원 형식: PDF · XLSX · XLS · CSV · DOCX · TXT · 이미지. 변환 결과는 공연 회의록에 저장되고 참석자에게도 같은 화면으로 공개됩니다.</li>
+ <li><b>연락처 바로 걸기 · 연락처 파일 저장</b> — 담당자 · 스태프 전화번호를 누르면 바로 전화가 걸리고, 옆의 <b>[저장]</b>은 이름 · 직책 · 휴대폰 · 공연명 · 공연일을 담은 연락처 파일(<code>.vcf</code>)을 내려받아 휴대폰 연락처 앱에 추가합니다.</li>
  <li><b>보관 기한 기준 변경</b> — 참석자 공유 자료의 보관 기한을 <b>공연 종료일 23:59:59(KST)부터 30일</b>로 계산합니다. 공연일이 없거나 이미 30일이 지난 과거 공연은 업로드 시각부터 30일입니다.</li>
  <li><b>확보된 기본 정보 직접 수정</b> — 공연명 · 날짜 · 시작 시간 · 공연장 · 홀 · 회차 · 러닝타임 · 인터미션 · 입장 시간 · 관람연령을 <b>✓ 확보된 기본 정보</b> 카드의 <b>수정</b>에서 변경합니다. 변경한 값이 회의 기준값과 변경 감지 비교 기준이 됩니다.</li>
  <li><b>회의 전날 밤 자동 확인</b> — 회의 일시와 출처(KOPIS · 공연장 주소)가 있으면 서버가 <b>회의 전날 23:00</b>에 원본 일정을 다시 조회합니다. 날짜 · 시간 · 러닝타임이 달라지면 <b>공연 정보 변경 감지</b> 배너에 변경 전/후가 표시되고, <b>[변경사항 반영]</b>으로 적용합니다.</li>
@@ -377,12 +378,13 @@
  <div class="feat"><h3>4. Standard crosscheck <span class="tag pro">CORE</span></h3> <p>Only the items that stop a show, taken from the rental rules and technical-meeting documents of major Korean venues, as three to four items per part. Each item takes an <b>owner</b>; unchecked items show as <b>open</b> and missing owners as <b>no owner</b>.</p></div>
  <div class="feat"><h3>5. All-parts view</h3> <p><b>Checked · open · no owner</b> counts sit at the top with an <b>at-risk list</b>. Parts with no checks are flagged separately.</p></div>
  <div class="feat"><h3>6. Remote and in-person meetings · recording</h3> <p>A room code is created with the room, and staff join in a browser with the link and nothing to install. <b>Mic level, a four-second recording playback and the camera</b> check the gear; recording a meeting keeps <b>audio, transcript and summary</b> in that show's minutes.</p></div>
- <div class="feat"><h3>7. Standard form for outside documents</h3> <p>The app reads <b>PDF · XLSX · XLS · CSV · DOCX · TXT · images</b> and sorts them into details, timeline, part requests, crew and notes (<code>w_stage_meet_brief_v1</code>). The result is shown as cards and tables in the app, editable in place. Requests are handed to the part checklist.</p></div>
+ <div class="feat"><h3>7. Standard form for outside documents</h3> <p>The app reads <b>PDF · XLSX · XLS · CSV · DOCX · TXT · images</b> and sorts them into details, timeline, part requests, crew and notes (<code>w_stage_meet_brief_v1</code>). The result is shown as cards and tables in the app, editable in place. Requests are handed to the part checklist. A contact or crew number with a phone number dials on tap or saves as a contact file (<code>.vcf</code>).</p></div>
  <div class="feat"><h3>8. Part apps and archive</h3> <p>Requests, gear, risks, decisions and checks are sent to the part apps. Sound goes to <b class="k">W Sound Plot</b> automatically as the minutes change; stage <b class="k">W Stage Plot</b> and light <b class="k">W Light Plot</b> connect the same way when released. Minutes export as <b>text or JSON</b>, and finished shows move to the <b>archive</b>.</p></div>
  </div>
  <h2 class="section">New in December 2026</h2>
  <div class="card"> <ul class="tight">
  <li><b>Standard form for outside documents</b> — run of show, technical rider and crew list files from the visiting team are read and sorted into the standard form. Supported: PDF · XLSX · XLS · CSV · DOCX · TXT · images. The result is stored in the show's minutes and shared with attendees in the same view.</li>
+ <li><b>Tap to call · save a contact file</b> — a contact or crew phone number dials on tap, and <b>[Save]</b> downloads a contact file (<code>.vcf</code>) with the name, role, mobile, show and show date for the phone's contacts app.</li>
  <li><b>Retention basis changed</b> — shared materials are kept for <b>30 days from 23:59:59 KST of the closing night</b>. A show with no date, or one that ended more than 30 days ago, counts 30 days from upload.</li>
  <li><b>Edit known details</b> — title, date, start time, venue, hall, sessions, runtime, interval, doors and age limit are changed from <b>Edit</b> on <b>✓ Already known</b>. Your values become the baseline for the meeting and for change checks.</li>
  <li><b>Night-before check</b> — with a meeting time and a source (KOPIS or venue URL), the server re-reads the original at <b>23:00 the night before</b>. Differences appear as a <b>SHOW DETAILS CHANGED</b> banner with before/after, applied with <b>[Apply changes]</b>.</li>
@@ -669,7 +671,8 @@
  <div class="step"><div class="step-num">3</div><div><div class="step-title">Reviewing and editing</div> <ul class="tight">
    <li><b>[Open documents]</b> shows the timeline, part requests, crew and notes. Edit any value in its field, remove a row with <b>✕</b>, and add one with <b>[Add]</b>.</li>
    <li><b>[Apply to show details]</b> fills the show's empty fields from the converted details.</li>
-   <li><b>[JSON]</b> saves the converted result as a <code>w_stage_meet_brief_v1</code> JSON file.</li></ul></div></div>
+   <li><b>[JSON]</b> saves the converted result as a <code>w_stage_meet_brief_v1</code> JSON file.</li>
+   <li>A <b>contact or crew number</b> that has a phone number dials on tap. The <b>[Save]</b> beside it downloads a contact file (<code>.vcf</code>) with the name, role, mobile, show and show date, which adds itself to the phone's contacts app.</li></ul></div></div>
  <div class="step"><div class="step-num">4</div><div><div class="step-title">Reading as an attendee</div> <ul class="tight">
    <li>The result is stored with the show's minutes, so attendees who can open the materials see the <b>same card view</b>, with no PDF or spreadsheet application.</li>
    <li>A scan without a text layer, or a legacy XLS · DOC file, is kept as the original only or partly read, so the missing items are entered with <b>[Add]</b>.</li></ul></div></div>
