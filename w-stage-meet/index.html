@@ -4286,7 +4286,7 @@ function materialCard(s) {
       '<span class="badge ' + (arr.length ? 'up' : 'mute') + '">' + T(arr.length + '장', arr.length + (arr.length === 1 ? ' photo' : ' photos')) + '</span></div>' +
     '<p class="note-line" style="margin-top:5px">' + T('외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 그 자리에서 찍어 오늘 회의록에 붙입니다. 회의를 마치면 참석자에게 30일간 함께 공개됩니다.', 'Photograph the run of show, program or meeting sheets the visiting team brings — they attach to today’s minutes and are shared with attendees for 30 days.') + '</p>' +
     '<div class="mat-labels">' + chips + '</div>' +
-    '<div class="row wrap-r" style="margin-top:8px"><input class="field" id="matLabelIn" maxlength="24" value="' + esc(cur) + '" placeholder="' + T('라벨 직접 입력', 'Custom label') + '" />' +
+    '<div class="row wrap-r" style="margin-top:8px"><input class="field" id="matLabelIn" maxlength="24" value="' + esc(cur) + '" placeholder="' + T('라벨 직접 입력', 'Custom label') + '" style="flex:1 1 180px;width:auto;min-width:0" />' +
       '<label class="btn sm primary" for="matIn" style="cursor:pointer">' + T('자료 촬영 · 첨부', 'Capture / attach') + '</label></div>' +
     '<input type="file" id="matIn" accept="image/*,application/pdf" capture="environment" multiple hidden />' +
     (arr.length
