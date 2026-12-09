@@ -804,7 +804,62 @@
       '<div class="grip"></div>' + html + '</div></div>';
     var scrim = root.querySelector('[data-scrim]');
     scrim.addEventListener('click', function (e) { if (e.target === scrim) closeModal(); });
+    bindSheetGrip(root.querySelector('.sheet'), root.querySelector('.sheet .grip'), closeModal);
   }
+/* ── 바텀시트 핸들: 아래로 끌어 닫기 · 톡 눌러 닫기 ───────────── */
+/* 시트 위쪽 회색 핸들을 잡고 아래로 당기면 시트가 손가락을 따라 내려오고,
+   90px 이상 내리거나 빠르게 튕기면 닫힌다. 모자라면 제자리로 돌아간다. */
+function bindSheetGrip(sheetEl, gripEl, onClose) {
+  if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
+  gripEl.dataset.walGrip = '1';
+  var TAP_PX = 6, CLOSE_PX = 90, FLICK = 0.55, st = null;
+  /* 닫힌 뒤 같은 자리에서 click이 발생해 뒤 화면 버튼이 눌리는 것을 막는다 */
+  function swallowClick() {
+    var kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', kill, true);
+    setTimeout(function () { document.removeEventListener('click', kill, true); }, 400);
+  }
+  function reset() {
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+  }
+  gripEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (sheetEl.scrollTop > 2) return;
+    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false };
+    sheetEl.style.transition = 'none';
+    sheetEl.style.willChange = 'transform';
+    try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  gripEl.addEventListener('pointermove', function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    var dy = e.clientY - st.y0;
+    if (dy < 0) dy = Math.max(dy * 0.2, -14);
+    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    st.dy = dy;
+    sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+  });
+  function finish(e) {
+    if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
+    var s = st; st = null;
+    var dur = Math.max(1, performance.now() - s.t0);
+    var vy = s.dy / dur;
+    sheetEl.style.willChange = '';
+    if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }
+    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK)) {
+      sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
+      sheetEl.style.transform = 'translateY(' + (sheetEl.offsetHeight + 24) + 'px)';
+      setTimeout(function () { reset(); swallowClick(); onClose(); }, 185);
+    } else {
+      sheetEl.style.transition = 'transform .24s cubic-bezier(.22,.9,.3,1)';
+      sheetEl.style.transform = 'translateY(0px)';
+      setTimeout(function () { sheetEl.style.transition = ''; sheetEl.style.transform = ''; }, 250);
+    }
+  }
+  gripEl.addEventListener('pointerup', finish);
+  gripEl.addEventListener('pointercancel', function () { if (!st) return; st = null; reset(); });
+  gripEl.addEventListener('lostpointercapture', finish);
+}
+
   function modalTitle(title) {
     return '<div class="sheet-ttl"><b>' + esc(title) + '</b>' +
       '<button class="x" type="button" data-close="1" aria-label="' + t('close') + '">' +

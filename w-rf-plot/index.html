@@ -295,7 +295,9 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
   border-radius:22px 22px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom));animation:up .22s ease}
 @media(min-width:720px){.sheet{border-radius:20px;padding-bottom:10px;max-height:82vh}}
 @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
-.grip{width:36px;height:4px;border-radius:2px;background:var(--fill2);margin:4px auto 8px}
+.grip{width:auto;height:auto;background:none;margin:0;padding:13px 0 11px;touch-action:none;
+  -webkit-user-select:none;user-select:none;cursor:grab;overscroll-behavior:contain}
+.grip::before{content:'';display:block;width:36px;height:4px;border-radius:2px;background:var(--fill2);margin:0 auto}
 .sheet-ttl{display:flex;align-items:center;gap:10px;padding:4px 16px 10px}
 .sheet-ttl b{font-size:17px;font-weight:800;letter-spacing:-.01em}
 .sheet-ttl .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center}

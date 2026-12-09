@@ -438,6 +438,10 @@ body.display .exit-display{display:grid}
 .sheet-wrap.is-center{align-items:center;padding:14px}
 .sheet-wrap.is-center .sheet{border-radius:24px;border-bottom:1px solid var(--line);padding-bottom:0;max-height:84dvh}
 .sheet-wrap.is-center .sheet-body{padding-bottom:16px}
+/* 하단 시트 회색 핸들 — 끌어서 닫기 · 톡 눌러 닫기 */
+.sheet-grip{padding:12px 0 12px;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;cursor:grab}
+.sheet-grip::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto}
+.sheet-wrap.is-center .sheet-grip{display:none}
 @keyframes sheetPop{from{transform:translateY(8px) scale(.985);opacity:.7}to{transform:none;opacity:1}}
 .sheet-wrap.is-center .sheet{animation:sheetPop .2s cubic-bezier(.22,.9,.3,1)}
 .sheet-bg{position:absolute;inset:0;background:rgba(2,6,16,.66);backdrop-filter:blur(3px);animation:fadeIn .16s ease}
@@ -692,6 +696,7 @@ body.display .exit-display{display:grid}
 <div class="sheet-wrap" id="sheetWrap" hidden>
   <div class="sheet-bg" data-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip" id="sheetGrip" aria-hidden="true"></div>
     <div class="sheet-head"><h2 id="sheetTitle">제목</h2><button class="x" data-close type="button" aria-label="닫기">✕</button></div>
     <div class="sheet-body" id="sheetBody"></div>
   </div>
@@ -1114,8 +1119,63 @@ function openSheet(title, html, onMount, opts) {
   $('#sheetWrap').classList.toggle('is-center', !!(opts && opts.center));
   $('#sheetWrap').hidden = false;
   $$('[data-close]', $('#sheetWrap')).forEach((b) => b.addEventListener('click', closeSheet));
+  bindSheetGrip($('#sheetWrap .sheet'), $('#sheetGrip'), closeSheet);
   if (onMount) { try { onMount($('#sheetBody')); } catch (err) { console.warn('sheet mount', err); } }
 }
+/* ── 바텀시트 핸들: 아래로 끌어 닫기 · 톡 눌러 닫기 ───────────── */
+/* 시트 위쪽 회색 핸들을 잡고 아래로 당기면 시트가 손가락을 따라 내려오고,
+   90px 이상 내리거나 빠르게 튕기면 닫힌다. 모자라면 제자리로 돌아간다. */
+function bindSheetGrip(sheetEl, gripEl, onClose) {
+  if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
+  gripEl.dataset.walGrip = '1';
+  var TAP_PX = 6, CLOSE_PX = 90, FLICK = 0.55, st = null;
+  /* 닫힌 뒤 같은 자리에서 click이 발생해 뒤 화면 버튼이 눌리는 것을 막는다 */
+  function swallowClick() {
+    var kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', kill, true);
+    setTimeout(function () { document.removeEventListener('click', kill, true); }, 400);
+  }
+  function reset() {
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+  }
+  gripEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (sheetEl.scrollTop > 2) return;
+    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false };
+    sheetEl.style.transition = 'none';
+    sheetEl.style.willChange = 'transform';
+    try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  gripEl.addEventListener('pointermove', function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    var dy = e.clientY - st.y0;
+    if (dy < 0) dy = Math.max(dy * 0.2, -14);
+    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    st.dy = dy;
+    sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+  });
+  function finish(e) {
+    if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
+    var s = st; st = null;
+    var dur = Math.max(1, performance.now() - s.t0);
+    var vy = s.dy / dur;
+    sheetEl.style.willChange = '';
+    if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }
+    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK)) {
+      sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
+      sheetEl.style.transform = 'translateY(' + (sheetEl.offsetHeight + 24) + 'px)';
+      setTimeout(function () { reset(); swallowClick(); onClose(); }, 185);
+    } else {
+      sheetEl.style.transition = 'transform .24s cubic-bezier(.22,.9,.3,1)';
+      sheetEl.style.transform = 'translateY(0px)';
+      setTimeout(function () { sheetEl.style.transition = ''; sheetEl.style.transform = ''; }, 250);
+    }
+  }
+  gripEl.addEventListener('pointerup', finish);
+  gripEl.addEventListener('pointercancel', function () { if (!st) return; st = null; reset(); });
+  gripEl.addEventListener('lostpointercapture', finish);
+}
+
 function closeSheet() { $('#sheetWrap').hidden = true; $('#sheetWrap').classList.remove('is-center'); $('#sheetBody').innerHTML = ''; }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
@@ -2817,7 +2877,7 @@ $('#btnMenu').addEventListener('click', () => {
 
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '1.10', build: 'wst-v20', date: '2026-12-09' };
+const ABOUT_VER = { ver: '1.10', build: 'wst-v22', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = LANG === 'ko';
   const body = `

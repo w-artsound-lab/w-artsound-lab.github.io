@@ -646,7 +646,9 @@ details.fold .fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
   border-radius:20px 20px 0 0;background:linear-gradient(180deg,#0A1633,#050D22);border:1px solid rgba(241,184,70,.24);
   border-bottom:0;box-shadow:0 -30px 80px -30px rgba(0,0,0,.9);padding:8px 16px calc(18px + var(--safe-b))}
 [data-theme="light"] .sheet{background:linear-gradient(180deg,#FFFFFF,#F3F7FE)}
-.sheet .grip{width:38px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 12px}
+.sheet .grip{width:auto;height:auto;background:none;margin:0;padding:13px 0 11px;touch-action:none;
+  -webkit-user-select:none;user-select:none;cursor:grab;overscroll-behavior:contain}
+.sheet .grip::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
 .sheet h3{font-size:15px;font-weight:900;letter-spacing:-.01em;margin-bottom:4px}
 .sheet .sub{font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:12px;word-break:keep-all}
 .scrim{position:fixed;inset:0;z-index:65;background:rgba(2,6,18,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -1696,7 +1698,62 @@ function closeSheet() { $('#sheetHost').innerHTML = ''; $('#scrim').hidden = tru
 function openSheet(html) {
   $('#sheetHost').innerHTML = '<div class="sheet">' + html + '</div>';
   $('#scrim').hidden = false;
+  bindSheetGrip($('#sheetHost .sheet'), $('#sheetHost .sheet .grip'), closeSheet);
 }
+/* ── 바텀시트 핸들: 아래로 끌어 닫기 · 톡 눌러 닫기 ───────────── */
+/* 시트 위쪽 회색 핸들을 잡고 아래로 당기면 시트가 손가락을 따라 내려오고,
+   90px 이상 내리거나 빠르게 튕기면 닫힌다. 모자라면 제자리로 돌아간다. */
+function bindSheetGrip(sheetEl, gripEl, onClose) {
+  if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
+  gripEl.dataset.walGrip = '1';
+  var TAP_PX = 6, CLOSE_PX = 90, FLICK = 0.55, st = null;
+  /* 닫힌 뒤 같은 자리에서 click이 발생해 뒤 화면 버튼이 눌리는 것을 막는다 */
+  function swallowClick() {
+    var kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', kill, true);
+    setTimeout(function () { document.removeEventListener('click', kill, true); }, 400);
+  }
+  function reset() {
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+  }
+  gripEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (sheetEl.scrollTop > 2) return;
+    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false };
+    sheetEl.style.transition = 'none';
+    sheetEl.style.willChange = 'transform';
+    try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  gripEl.addEventListener('pointermove', function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    var dy = e.clientY - st.y0;
+    if (dy < 0) dy = Math.max(dy * 0.2, -14);
+    if (Math.abs(dy) > TAP_PX) st.moved = true;
+    st.dy = dy;
+    sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+  });
+  function finish(e) {
+    if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
+    var s = st; st = null;
+    var dur = Math.max(1, performance.now() - s.t0);
+    var vy = s.dy / dur;
+    sheetEl.style.willChange = '';
+    if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }
+    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK)) {
+      sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
+      sheetEl.style.transform = 'translateY(' + (sheetEl.offsetHeight + 24) + 'px)';
+      setTimeout(function () { reset(); swallowClick(); onClose(); }, 185);
+    } else {
+      sheetEl.style.transition = 'transform .24s cubic-bezier(.22,.9,.3,1)';
+      sheetEl.style.transform = 'translateY(0px)';
+      setTimeout(function () { sheetEl.style.transition = ''; sheetEl.style.transform = ''; }, 250);
+    }
+  }
+  gripEl.addEventListener('pointerup', finish);
+  gripEl.addEventListener('pointercancel', function () { if (!st) return; st = null; reset(); });
+  gripEl.addEventListener('lostpointercapture', finish);
+}
+
 
 /* ── 라우터 ───────────────────────────── */
 function go(hash) { location.hash = hash; }
@@ -2287,7 +2344,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.5', build: 'wsm-v36', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.5', build: 'wsm-v38', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
