@@ -1195,6 +1195,7 @@ function afterRender(r) {
   if (r.v === 'meet' && UI.room) recBadgeWatch(UI.room);
   else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) recBadgeWatch(getShow(r.id).room);
   else recBadgeStop();
+  if (r.v === 'meet' && UI.room) probeArchive(UI.room);
   if (r.v === 'show') {
     const sx = getShow(r.id);
     if (sx) { registerWatchNow(sx); checkShowNow(sx); }
@@ -3416,7 +3417,7 @@ function viewMeet(showId) {
   '<div class="page">' +
     (room ? '<div data-recst="' + esc(room) + '" hidden></div>' : '') +
     (room ? '<div class="onair" data-onair data-room="' + esc(room) + '"></div>' : '') +
-    (room ? roomArchiveCard(room) : '') +
+    (room ? '<div id="archRoomCard">' + roomArchiveCard(room) + '</div>' : '') +
     (room ? materialCard(meetPanelShow()) : '') +
     (UI.meetShow && getShow(UI.meetShow) && meetWhen(getShow(UI.meetShow))
       ? '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + esc(getShow(UI.meetShow).title || '') + '</b><span class="grow"></span>' + meetDdayChip(getShow(UI.meetShow), true) + '</div>' +
@@ -4564,7 +4565,25 @@ function roomArchiveCard(room) {
   return '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('회의 자료 · 30일 보관', 'Meeting materials · 30 days') + '</b><span class="grow"></span>' +
     (a ? '<span class="badge up">' + T('열람 가능', 'Available') + '</span>' : '<span class="badge mute">' + T('개최자 공유 후', 'After the host shares') + '</span>') + '</div>' +
     '<p class="note-line" style="margin-top:5px">' + T('이 방의 회의록·전사 원본·요약·오디오·현장 자료를 방 코드와 PIN 으로 30일 동안 열람합니다.', 'Open this room’s minutes, transcript, summary, audio and photos for 30 days with the room code and PIN.') + '</p>' +
+    (a ? '<p class="note-line" style="margin-top:3px">' + T('보관 기한 ' + archExpText(a.expires) + '까지 · ' + archDaysLeft(a.expires) + '일 남음', 'until ' + archExpText(a.expires) + ' · ' + archDaysLeft(a.expires) + ' days left') + (a.audio ? ' · ' + T('오디오 포함', 'audio included') : '') + (a.files ? ' · ' + T('현장 자료 ' + a.files + '장', a.files + ' photos') : '') + '</p>' : '') +
     '<button class="btn sm primary" style="margin-top:8px" data-act="arch-open" data-v="' + esc(room) + '">' + T('회의 자료 열람', 'Open materials') + '</button></div>';
+}
+/* 참석자 기기 — 서버에 올라온 자료가 있는지 가볍게 확인해 방 화면 배지에 보여 준다 */
+const ARCH_PROBE = {};
+async function probeArchive(room) {
+  room = cleanCode(room);
+  if (!room || archOf(room) || ARCH_PROBE[room]) return;
+  ARCH_PROBE[room] = 1;
+  try {
+    const pin = roomPin(room);
+    const u = API + '/api/meet-archive/' + encodeURIComponent(room) + '?meta=1&cid=' + encodeURIComponent(meetCid()) + (pin ? '&pin=' + encodeURIComponent(pin) : '');
+    const j = await fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); });
+    if (j && j.ok) {
+      rememberRoom(room, { archive: { at: Date.now(), expires: j.expires_at, audio: !!(j.audio && j.audio.exists), files: j.files || 0, remote: true } });
+      const box = document.getElementById('archRoomCard');
+      if (box) box.innerHTML = roomArchiveCard(room);
+    }
+  } catch (e) {}
 }
 
 /* ── 참석자·개최자 열람 창 ── */
