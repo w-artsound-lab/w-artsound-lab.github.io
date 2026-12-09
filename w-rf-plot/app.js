@@ -24,8 +24,8 @@
   /* ── 언어 사전 ─────────────────────────────────────────── */
   var T = {
     ko: {
-      subtitle: 'RF 통합 관제 · by W ArtSound Lab',
-      guide: '설명서', h1: 'RF 통합 관제',
+      subtitle: 'RF 통합 모니터링 · by W ArtSound Lab',
+      guide: '설명서', h1: 'RF 통합 모니터링',
       tabMonitor: '모니터', tabCoord: '코디네이션 · 시트',
       fAll: '전체', fWarn: '경고만', brand: '브랜드', allBrand: '전체',
       viewCards: '카드', viewStrip: '스트립',
@@ -82,12 +82,15 @@
       syncLabel: 'W Sound Plot 연동', syncCh: '무선 {n}ch', syncNone: '무선 채널 없음',
       syncNoName: '이름 없는 공연', syncRefresh: 'W Sound Plot에서 다시 당겨오기',
       syncToast: 'W Sound Plot의 공연 채널을 당겨왔습니다.', syncToastNone: 'W Sound Plot에 진행 중인 공연이 없습니다.',
+      syncNoticeTitle: 'W Sound Plot 변경 내용이 반영되었습니다.',
+      syncNoticeAdd: '+{n} 추가', syncNoticeChg: '{n} 수정', syncNoticeDel: '{n} 삭제',
+      syncNoticeClose: '변경 안내 닫기', syncNoticeSame: 'W Sound Plot과 같은 상태입니다.',
       syncSource: 'W Sound Plot', gearNone: '장비 미지정',
       connSp: '공연 연동', fmtIn: 'IN', fmtOut: 'OUT'
     },
     en: {
-      subtitle: 'RF monitoring · by W ArtSound Lab',
-      guide: 'Guide', h1: 'RF Monitor',
+      subtitle: 'Unified RF Monitor · by W ArtSound Lab',
+      guide: 'Guide', h1: 'Unified RF Monitor',
       tabMonitor: 'Monitor', tabCoord: 'Coordination · Sheet',
       fAll: 'All', fWarn: 'Warnings', brand: 'Brand', allBrand: 'All',
       viewCards: 'Cards', viewStrip: 'Strip',
@@ -144,6 +147,9 @@
       syncLabel: 'W Sound Plot link', syncCh: '{n} RF ch', syncNone: 'No wireless channels',
       syncNoName: 'Untitled show', syncRefresh: 'Pull again from W Sound Plot',
       syncToast: 'Pulled the show channels from W Sound Plot.', syncToastNone: 'No current show in W Sound Plot.',
+      syncNoticeTitle: 'W Sound Plot changes applied.',
+      syncNoticeAdd: '+{n} added', syncNoticeChg: '{n} changed', syncNoticeDel: '{n} removed',
+      syncNoticeClose: 'Dismiss change notice', syncNoticeSame: 'In step with W Sound Plot.',
       syncSource: 'W Sound Plot', gearNone: 'No gear',
       connSp: 'Show linked', fmtIn: 'IN', fmtOut: 'OUT'
     }
@@ -401,11 +407,100 @@
     });
   }
 
+  /* ── 변경 감지 ──────────────────────────────────────────
+     연동한 공연의 무선 채널 목록을 지문(스냅샷)으로 남겨 두고, 다시 읽을 때
+     추가 · 삭제 · 변경(이름 · 모델 · 브랜드 · TX/IEM 구분)을 가려낸다. */
+  function spSnapOf(list) {
+    return (list || []).map(function (c) {
+      return {
+        id: String(c.id || ''), name: String(c.name || ''),
+        model: String(c.model || ''), brand: String(c.brand || ''),
+        kind: String(c.kind || '')
+      };
+    });
+  }
+
+  function spDiff(oldList, newList) {
+    var res = { add: [], chg: [], del: [] }, used = {}, newIds = {};
+    (newList || []).forEach(function (x) { newIds[x.id] = 1; });
+    (newList || []).forEach(function (x) {
+      var o = null;
+      for (var i = 0; i < oldList.length; i++) {
+        if (oldList[i].id === x.id && !used[oldList[i].id]) { o = oldList[i]; break; }
+      }
+      if (!o) {
+        /* 채널 번호 없이 순서가 바뀐 경우 — 같은 이름 · 구분이면 '변경'으로 본다 */
+        for (var j = 0; j < oldList.length; j++) {
+          var y = oldList[j];
+          if (used[y.id] || newIds[y.id]) continue;
+          if (y.kind === x.kind && normName(y.name) === normName(x.name)) { o = y; break; }
+        }
+        if (o) {
+          used[o.id] = 1;
+          if (o.name !== x.name || o.model !== x.model || o.brand !== x.brand || o.kind !== x.kind) res.chg.push({ a: o, b: x });
+          return;
+        }
+        res.add.push(x); return;
+      }
+      used[o.id] = 1;
+      if (o.name !== x.name || o.model !== x.model || o.brand !== x.brand || o.kind !== x.kind) res.chg.push({ a: o, b: x });
+    });
+    (oldList || []).forEach(function (y) {
+      if (!used[y.id] && !newIds[y.id]) res.del.push(y);
+    });
+    res.n = res.add.length + res.chg.length + res.del.length;
+    return res;
+  }
+
+  function spNoticePaint() {
+    var box = document.getElementById('spNotice');
+    if (!box) return;
+    var d = S.spNotice;
+    if (!d || !d.n) { box.hidden = true; return; }
+    box.hidden = false;
+    var ttl = document.getElementById('spNoticeTitle'), det = document.getElementById('spNoticeDetail');
+    if (ttl) ttl.textContent = t('syncNoticeTitle');
+    var parts = [];
+    if (d.add.length) parts.push(t('syncNoticeAdd').replace('{n}', d.add.length));
+    if (d.chg.length) parts.push(t('syncNoticeChg').replace('{n}', d.chg.length));
+    if (d.del.length) parts.push(t('syncNoticeDel').replace('{n}', d.del.length));
+    if (det) det.textContent = parts.join(' · ');
+    var names = d.add.map(function (c) { return '＋' + c.name; })
+      .concat(d.chg.map(function (p) { return '↻' + p.b.name; }))
+      .concat(d.del.map(function (c) { return '－' + c.name; }));
+    box.setAttribute('title', names.slice(0, 8).join(' / '));
+    var x = document.getElementById('spNoticeClose');
+    if (x) x.setAttribute('aria-label', t('syncNoticeClose'));
+  }
+
+  function spNoticeShow(diff) {
+    S.spNotice = diff;
+    spNoticePaint();
+    clearTimeout(S.spNoticeTimer);
+    if (diff && diff.n) {
+      S.spNoticeTimer = setTimeout(function () {
+        var box = document.getElementById('spNotice');
+        if (box) box.hidden = true;
+        S.spNotice = null;
+      }, 12000);
+    }
+  }
+
+  function spNoticeHide() {
+    clearTimeout(S.spNoticeTimer);
+    S.spNotice = null;
+    S.spNoticeHiddenSig = S.spSig || '';
+    var box = document.getElementById('spNotice');
+    if (box) box.hidden = true;
+  }
+
   function spPaint() {
     var box = document.getElementById('syncBox');
     if (!box) return;
     if (!S.sp) { box.hidden = true; return; }
     box.hidden = false;
+    /* 무선 채널이 없으면 움직임을 멈추고 회색으로 — 살아 있는 연동과 구분 */
+    box.classList.toggle('off', !(S.sp.n > 0));
     var ttl = document.getElementById('syncTitle'), nn = document.getElementById('syncN');
     if (ttl) ttl.textContent = S.sp.title || t('syncNoName');
     if (nn) nn.textContent = S.sp.n ? t('syncCh').replace('{n}', S.sp.n) : t('syncNone');
@@ -413,17 +508,29 @@
     if (btn) btn.setAttribute('aria-label', t('syncRefresh'));
   }
 
-  /* 공연을 다시 읽어 채널을 맞춘다. force = 수동 새로고침 */
+  /* 공연을 다시 읽어 채널을 맞춘다. force = 수동 새로고침
+     추가 · 삭제 · 변경이 있으면 화면 위쪽에 안내를 띄운다. */
   function spSync(force) {
     var proj = spRead();
     var list = spChannels(proj);
-    var sig = proj ? [proj.id, proj.title || '', list.length, list.map(function (c) { return c.id + ':' + c.name; }).join(',')].join('|') : '';
+    var snap = spSnapOf(list);
+    var sig = proj ? [proj.id, proj.title || '', snap.length, snap.map(function (c) {
+      return c.id + ':' + c.name + ':' + c.model + ':' + c.brand + ':' + c.kind;
+    }).join(',')].join('|') : '';
+    var prev = S.spSnap || null, prevId = S.spSnapId || '';
     S.sp = proj ? {
       id: proj.id, title: String(proj.title || '').trim(),
       venue: String(proj.venue || ''), date: String(proj.date || ''), n: list.length
     } : null;
     if (!force && sig === S.spSig) { spPaint(); return false; }
     S.spSig = sig;
+    /* 같은 공연의 채널이 바뀌었을 때만 알린다 — 첫 연동 · 다른 공연으로 바뀐 것은 알리지 않는다 */
+    if (prev && proj && prevId && prevId === proj.id) {
+      var diff = spDiff(prev, snap);
+      if (diff.n) spNoticeShow(diff);
+    }
+    S.spSnap = snap;
+    S.spSnapId = proj ? String(proj.id || '') : '';
     if (!list.length) {
       S.spBase = null;
       if (S.bridgeState !== 'live') S.channels = cloneDemo();
@@ -1480,11 +1587,12 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       el.textContent = t(el.getAttribute('data-i18n'));
     });
     paintSwitch('btnLang', en);
-    document.title = en ? 'W RF Plot · RF Monitor' : 'W RF Plot · RF 통합 관제';
+    document.title = en ? 'W RF Plot · Unified RF Monitor' : 'W RF Plot · RF 통합 모니터링';
     renderMonitor(); renderMap(); renderSheet();
     if (S.tab === 'coord') setSub(S.sub);
     paintConn();
     spPaint();
+    spNoticePaint();
   }
   function applyTheme() {
     var dark = S.theme === 'dark';
@@ -1509,6 +1617,8 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     document.getElementById('btnMenu').addEventListener('click', openMenu);
     document.getElementById('brandChip').addEventListener('click', openBrand);
     document.getElementById('bridgeChip').addEventListener('click', openBridge);
+    var nbx = document.getElementById('spNoticeClose');
+    if (nbx) nbx.addEventListener('click', spNoticeHide);
     var sb = document.getElementById('syncNow');
     if (sb) sb.addEventListener('click', function () {
       spSync(true);

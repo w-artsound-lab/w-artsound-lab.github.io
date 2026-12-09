@@ -407,8 +407,8 @@ const PROJECTS = [
  icon: '<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="W RF Plot"><defs><linearGradient id="hubRfW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient><linearGradient id="hubRfB" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="44" y2="44"><stop offset="0" stop-color="#061537"/><stop offset="1" stop-color="#030C29"/></linearGradient></defs><rect width="44" height="44" rx="14" fill="url(#hubRfB)"/><g transform="translate(6.56820 14.84484) scale(0.0476128)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hubRfW)" stroke-width="45.0" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 9.0) scale(0.95)"><path d="M -3.2 -7.0 V 5.2" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M 0.2 -5.0 A 5.2 5.2 0 0 1 0.2 4.0" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/><path d="M 3.2 -6.4 A 9.2 9.2 0 0 1 3.2 5.4" fill="none" stroke="#071126" stroke-width="4.40" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(30.8 9.0) scale(0.95)"><path d="M -3.2 -7.0 V 5.2" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 0.2 -5.0 A 5.2 5.2 0 0 1 0.2 4.0" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/><path d="M 3.2 -6.4 A 9.2 9.2 0 0 1 3.2 5.4" fill="none" stroke="#0A84FF" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
  title: [ 'W RF Plot', 'W RF Plot' ],
  state: 'preview',
- sub: [ '무선 RF 통합 관제·주파수 플래너',
-           'Wireless RF monitor & frequency planner' ],
+ sub: [ '무선 RF 통합 모니터링 · 주파수 플래너',
+           'Unified RF Monitor · Frequency Planner' ],
  href: './w-rf-plot/'
   },
 
@@ -484,7 +484,7 @@ function stateBadge(p, lang){
    : (en ? 'Beta Ended · License required' : '베타 테스트 종료 · 라이선스 필요');
  return `<span class="badge beta">${txt}</span>`;
   }
- if (p.state === 'preview') return `<span class="badge preview">${en ? 'Coming Soon (Preview)' : '곧 출시 예정 (미리보기)'}</span>`;
+ if (p.state === 'preview') return `<span class="badge preview">${en ? 'Coming Soon · Preview' : '곧 출시 예정 · 미리보기'}</span>`;
  if (p.state === 'dev') return `<span class="badge dev">${en ? 'In Development' : '개발 중'}</span>`;
  return p.badge ? `<span class="badge ${p.badgeStyle || ''}">${pick(p.badge, lang)}</span>` : '';
 }
@@ -626,7 +626,7 @@ var ABOUT = {
         ['W Stage Plot', '무대 기계·장치·도면', '준비 중'],
         ['W Stage Master', '무대 진행·총괄', '준비 중'],
         ['W Light Plot', '조명 배치·DMX', '준비 중'],
-        ['W RF Plot', '무선 RF 통합 관제', '미리보기']
+        ['W RF Plot', '무선 RF 통합 모니터링', '미리보기']
       ],
       updL: '업데이트 정보',
       verL: '버전', dateL: '최종 업데이트', buildL: '빌드',
@@ -647,7 +647,7 @@ var ABOUT = {
         ['W Stage Plot', 'Stage mechanics · plot', 'In development'],
         ['W Stage Master', 'Stage management console', 'In development'],
         ['W Light Plot', 'Lighting · DMX', 'In development'],
-        ['W RF Plot', 'Wireless RF monitor', 'Preview']
+        ['W RF Plot', 'Unified RF Monitor', 'Preview']
       ],
       updL: 'Update info',
       verL: 'Version', dateL: 'Last updated', buildL: 'Build',

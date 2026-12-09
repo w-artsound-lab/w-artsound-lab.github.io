@@ -190,6 +190,18 @@ h1,h2,h3,h4,p{margin:0}
 .app-row .tx b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.01em}
 .app-row .tx span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px;line-height:1.5}
 .app-row .tx span.ok{color:#7CE3A4}
+
+/* W ArtSound Lab 앱 간 연동 — 로고 그라데이션 점 + ON AIR 펄스 (BRAND-UI-GUIDE) */
+.wal-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;
+  background:linear-gradient(135deg,#F1B846,#13C6D6);vertical-align:1px;
+  animation:walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
+.wal-live-dot.off{background:var(--dim);animation:none;opacity:.55}
+@keyframes walLivePulse{
+  0%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}
+  40%{box-shadow:0 0 0 5px rgba(19,198,214,0);opacity:.7}
+  70%{box-shadow:0 0 0 0 rgba(241,184,70,0);opacity:1}
+  100%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}}
+@media(prefers-reduced-motion:reduce){.wal-live-dot{animation:none;box-shadow:none}}
 [data-theme="light"] .app-row .tx span.ok{color:#12813F}
 
 /* ── 주최자 체크 ── */
@@ -2289,8 +2301,10 @@ function partSendCard(s) {
               : (S.sendAuto ? T('회의록이 바뀌면 자동으로 전송됩니다', 'Sends automatically as the minutes change')
                             : T('자동 전송이 꺼져 있습니다', 'Auto-send is off')))
       : T('출시 예정 · 자동 전송 연동 예정', 'Coming soon · auto-send planned');
+    const live = a.ready && !!S.sendAuto;
+    const dot = a.ready ? '<span class="wal-live-dot' + (live ? '' : ' off') + '"></span>' : '';
     return '<div class="app-row"><span class="ic">' + a.ic + '</span><span class="tx">' +
-      '<b>' + esc(T(a.ko, a.en)) + ' → ' + a.app + '</b><span class="' + (sent ? 'ok' : '') + '">' + esc(note) + '</span></span>' +
+      '<b>' + esc(T(a.ko, a.en)) + ' → ' + a.app + '</b><span class="' + (sent ? 'ok' : '') + '">' + dot + esc(note) + '</span></span>' +
       (a.ready
         ? '<button class="btn xs" data-act="send-part" data-p="sound" data-id="' + s.id + '">' + T('보내기', 'Send') + '</button>'
         : '<span class="badge mute">' + T('예정', 'Soon') + '</span>') + '</div>';
