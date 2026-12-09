@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8" /><title>W Stage Meet 회의록 — 테스트 시드</title>
+<style>
+  body{margin:0;padding:18px;background:#0b1220;color:#eef4ff;font-family:system-ui,sans-serif}
+  h1{font-size:15px;margin:0 0 6px}p{font-size:12px;color:#93a4c4;line-height:1.6;margin:0 0 14px}
+  button{height:40px;padding:0 14px;margin:0 6px 8px 0;border-radius:10px;border:1px solid rgba(255,255,255,.16);
+    background:#152441;color:#eef4ff;font-size:12.5px;font-weight:800}
+  button.pri{background:linear-gradient(100deg,#F1B846,#13C6D6);color:#08131F;border:0}
+  pre{font-size:11px;color:#8fa6ff;background:#081227;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;white-space:pre-wrap}
+</style></head>
+<body>
+<h1>W Stage Meet 회의록 시드 (테스트 전용)</h1>
+<p>이 페이지는 미리보기 브랜치의 테스트 도구입니다. 아래 버튼을 누르면 이 도메인의 localStorage <code>wsm_state_v1</code> 에 회의 3건을 넣습니다. <b>W Stage Plot</b> 홈에서 「W Stage Meet · 최근 회의」 카드로 확인하세요.</p>
+<button class="pri" id="seed">테스트 회의 3건 저장</button>
+<button id="clear">지우기</button>
+<button id="open">W Stage Plot 열기</button>
+<pre id="out">(대기)</pre>
+<script>
+  var now = Date.now();
+  var demo = {
+    v: 1, lang: 'ko', theme: 'dark', sendAuto: true,
+    shows: [
+      { id: 's_demo1', title: '구미시립합창단 정기연주회', date: '2026-12-18', time: '19:30',
+        venue: '구미문화예술회관', hall: '대공연장', createdAt: now - 86400000, updatedAt: now,
+        meeting: { date: '2026-12-05', place: '구미문화예술회관 대공연장', host: '무대팀', attendees: '6', memo: '' },
+        parts: { stage: {} },
+        structuredStage: [
+          { name: '덧마루', qty: 6, w: 2.4, d: 1.2, h: 0.4 },
+          { name: '보면대', qty: 12 },
+          { name: '의자', qty: 24 },
+          { name: '반사판', qty: 4 },
+          { name: '스크린', qty: 1 },
+          { name: '피아노', qty: 1 }
+        ] },
+      { id: 's_demo2', title: '연말 가족음악회', date: '2026-12-27', time: '15:00',
+        venue: '구미문화예술회관', hall: '소공연장', createdAt: now - 172800000, updatedAt: now - 3600000,
+        meeting: { date: '2026-12-09', place: '소공연장', host: '기획팀', attendees: '4', memo: '' },
+        parts: { stage: { structuredStage: { items: [
+          { label: '덧마루', count: 2, width: '1800mm', depth: '900mm', height: '300mm' },
+          { label: '보면대', count: 6 },
+          { label: '단상', count: 1 }
+        ] } } } },
+      { id: 's_demo3', title: '뮤지컬 갈라쇼', date: '2027-01-09', time: '19:00',
+        venue: '구미문화예술회관', hall: '대공연장', createdAt: now - 259200000, updatedAt: now - 7200000,
+        meeting: { date: '2026-12-10', place: '대공연장', host: '무대팀', attendees: '8', memo: '' },
+        parts: { stage: {} } }
+    ]
+  };
+  document.getElementById('seed').onclick = function () {
+    try { localStorage.setItem('wsm_state_v1', JSON.stringify(demo)); document.getElementById('out').textContent = '저장 완료 · shows 3건'; }
+    catch (e) { document.getElementById('out').textContent = '실패: ' + e; }
+  };
+  document.getElementById('clear').onclick = function () {
+    localStorage.removeItem('wsm_state_v1'); document.getElementById('out').textContent = '지웠습니다';
+  };
+  document.getElementById('open').onclick = function () { location.href = '../index.html'; };
+  try { document.getElementById('out').textContent = localStorage.getItem('wsm_state_v1') ? '이미 저장된 회의록이 있습니다' : '아직 없음'; } catch (e) {}
+</script>
+</body></html>

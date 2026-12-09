@@ -25,6 +25,15 @@ const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', 
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
 const VER = { ver: '1.4', build: 'wsp-v8', date: '2026-12-10' };
 
+/* ── 현장 사진 실측(measure.js) — 단색 라인 아이콘과 열기 ── */
+const PM_ICON = '<svg width="15" height="15" viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.2 14.2 4l5.8 5.8L9.8 20Z"/>' +
+  '<path d="M8.2 10.4l1.8 1.8M11 7.6l1.8 1.8M5.6 13l1.8 1.8"/><path d="M2.6 7V4.4A1.4 1.4 0 0 1 4 3h2.6"/></svg>';
+function pmOpen() {
+  if (window.WSP_MEASURE) { window.WSP_MEASURE.open(); return; }
+  toast(T('사진 실측을 불러오지 못했습니다. 새로고침해 주세요.', 'Could not load Photo Measure — reload the page.'));
+}
+
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
 let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null, stockOpen: false, fix: null, vspecMsg: '', vspecSrc: '', vspecFix: null, vspecBusy: false, apiCaps: null, apiCapsTried: false, readerBusy: 0, reader429: 0 };
@@ -417,11 +426,13 @@ function openAbout() {
 
 /* ── 프로젝트 ─────────────────────────────────────────── */
 function newProject() {
-  V.npPick = null;
+  V.npPick = null; V.npMeet = null;
   /* 메뉴 시트에서 열었을 때 시트가 입력 창을 가리지 않게 */
   if ($('#sheetHost').innerHTML) closeSheet();
   openModal('<h3>' + T('새 공연', 'New show') + '</h3>' +
     '<p class="sub">' + T('공연명을 넣으면 KOPIS 공연 DB에서 찾아 날짜·공연장까지 채웁니다. 나중에 고칠 수 있습니다.', 'Type a show title to fill the date and venue from the KOPIS show DB. All of it can be changed later.') + '</p>' +
+    (wsmMeetings().length ? '<div class="sec-t" style="margin-top:2px"><h2>W Stage Meet ' + T('최근 회의', 'RECENT MEETINGS') + '</h2><span class="line"></span></div>' +
+      '<div class="card" style="margin-bottom:10px;padding:8px 10px">' + wsmMeetings().map((m, i) => meetRowHTML(m, i, true)).join('') + '</div>' : '') +
     '<label class="lbl">' + T('공연명', 'Show title') + '</label>' +
     '<input class="field" id="npTitle" placeholder="' + T('KOPIS에서 공연명 찾기', 'Search a show title') + '" autocomplete="off" data-wac="show" data-wac-use="show-new" />' +
     '<label class="lbl" style="margin-top:10px">' + T('공연일', 'Show date') + '</label>' +
@@ -447,9 +458,12 @@ function createProject() {
       V.venuePick = { name: pick.name, city: pick.city || '', url: pick.url || '', source: pick.source || 'search' };
     }
   }
+  const mtg = V.npMeet; V.npMeet = null;
+  const mtN = mtg ? wsmImportInto(p, mtg) : 0;
   DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
   save(true); closeModal(); go('s1');
-  toast(T('공연을 만들었습니다. 공연장 규격은 [공연장 자료]에서 확인하세요.', 'Show created — check the venue spec under [Venue data].'));
+  toast(T('공연을 만들었습니다. 공연장 규격은 [공연장 자료]에서 확인하세요.', 'Show created — check the venue spec under [Venue data].') +
+    (mtN ? ' · ' + T('무대 비품 ' + mtN + '종', mtN + ' fixtures') : ''));
 }
 function openProject() {
   const id = $('#openProjectSel').value;
@@ -491,7 +505,7 @@ function viewHome() {
             '<button class="btn xs" data-act="open" data-id="' + p.id + '">' + T('열기', 'Open') + '</button>' +
             '<button class="del" data-act="del" data-id="' + p.id + '" aria-label="' + T('삭제', 'Delete') + '" title="' + T('삭제', 'Delete') + '">✕</button></div>').join('')
           : '<p class="hint">' + T('아직 공연이 없습니다. [새 공연]으로 시작하세요.', 'No shows yet — start with [New show].') + '</p>') +
-      '</div></div>' +
+      '</div>' + meetCardHTML() + '</div>' +
 
     '<div class="sec-t"><h2>' + T('이 앱이 하는 일', 'WHAT IT DOES') + '</h2><span class="line"></span></div>' +
     '<div class="home-grid">' +
@@ -1431,6 +1445,8 @@ function viewS1() {
     '<div class="card"><div class="row wrap-r" style="gap:8px;margin-bottom:10px">' +
       '<button class="btn sm" data-act="go" data-v="venue">' + T('기술 자료에서 가져오기', 'From venue data') + '</button>' +
       '<button class="btn sm" data-act="ref-preset">' + T('참고값', 'Reference') + '</button>' +
+      '<button class="btn sm" data-act="photo-measure" title="' + T('현장 사진에 치수를 그려 제원을 잽니다', 'Draw dimensions on a site photo to measure the spec') + '">' +
+        PM_ICON + T('사진 실측', 'Photo Measure') + '</button>' +
       '<span class="grow"></span><span class="note-line">' + (v.name ? esc(v.name) : T('아직 세팅 전', 'Not set yet')) + '</span></div>' +
       '<div class="fgrid g3">' +
         nf('venuePreset.pw', T('프로시니엄 폭', 'Proscenium W'), v.pw, 'm') +
@@ -1451,6 +1467,7 @@ function viewS1() {
       '</div>' +
       '<p class="note-line" style="margin-top:8px">' + T('값은 공연장이 준 대관 안내서·기술 협약서를 그대로 옮깁니다. 앱은 제안만 하고 확정하지 않습니다.',
         'Copy the values from the venue’s rental guide or technical agreement — the app suggests, it does not confirm.') + '</p></div>' +
+    fieldMeasureHTML(p) +
 
     '<div class="sec-t"><h2>' + T('상부 바튼', 'FLY BATTENS') + '</h2><span class="line"></span><span class="cnt">' + st.battens.length + '</span></div>' +
     (st.battens.length ? battenTable(st) : '<div class="card"><p class="hint">' + T('아직 바튼이 없습니다. 한 번에 만들거나 하나씩 추가하세요.', 'No battens yet — generate them at once or add one by one.') + '</p></div>') +
@@ -1477,6 +1494,169 @@ function viewS1() {
     '<div class="row" style="margin:16px 0 6px"><span class="grow"></span>' +
       '<button class="btn primary sm" data-act="go" data-v="s2">' + T('2단계 · 도면·대조 →', 'To step 2 · drawing →') + '</button></div>' +
     '</div>';
+}
+
+/* 현장 사진 실측으로 잰 값 — 제원 카드 아래 한 줄 요약 + 행 목록 */
+function fieldMeasureHTML(p) {
+  const fm = p && p.fieldMeasure;
+  if (!fm || !Array.isArray(fm.items) || !fm.items.length) return '';
+  const F = { pw: T('프로시니엄 폭', 'Proscenium W'), ph: T('개구 높이', 'Opening H'), stageW: T('무대 폭', 'Stage W'),
+    stageD: T('무대 깊이', 'Stage D'), doorW: T('반입구 폭', 'Load-in W'), doorH: T('반입구 높이', 'Load-in H') };
+  const rows = fm.items.slice(0, 12).map(it => {
+    const nm = F[it.field] || it.label || T('거리', 'Distance');
+    const tag = it.confirmed ? T('실측 확정', 'confirmed') : it.src === 'ar' ? 'AR' : T('사진', 'photo');
+    return '<div class="li"><span class="pdot" style="--c:' + (it.confirmed ? 'var(--stage)' : 'var(--cyan)') + '"></span>' +
+      '<span class="nm"><b>' + esc(nm) + '</b><span>' + esc(tag) + '</span></span>' +
+      '<span class="rt">' + fmt(it.m, 2) + 'm</span></div>';
+  }).join('');
+  return '<div class="card" style="margin-top:10px">' +
+    '<div class="row" style="gap:8px;align-items:flex-start">' +
+      '<span class="pdot" style="--c:var(--cyan);margin-top:5px"></span>' +
+      '<div class="grow"><h3>' + T('현장 실측 기록', 'Field measurements') + '</h3>' +
+        '<p class="hint" style="margin-top:3px">' + esc([fm.venue, fm.date].filter(Boolean).join(' · ')) + '</p></div>' +
+      '<button class="btn xs" data-act="photo-measure">' + T('열기', 'Open') + '</button></div>' +
+    '<div style="border-top:1px solid var(--line2);margin:9px 0 2px"></div>' + rows +
+    (fm.items.length > 12 ? '<p class="note-line" style="margin-top:6px">' + T('외 ', 'and ') + (fm.items.length - 12) + T('건', ' more') + '</p>' : '') +
+    '<p class="note-line" style="margin-top:6px">' + T('사진 실측으로 잰 값입니다. 공연장 DB 값과 다르면 이 값을 확인한 뒤 쓰세요.',
+      'Measured from photos — where it differs from the venue DB, check before use.') + '</p></div>';
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   W Stage Meet 최근 회의 → 무대 비품(structuredStage) 한 번에 가져오기
+   ─────────────────────────────────────────────────────────────
+   같은 도메인(w-artsound-lab.github.io)이라 W Stage Meet 이 저장한
+   localStorage(wsm_state_v1)를 그대로 읽는다. 회의에서 정리한 무대 비품
+   (덧마루·보면대·의자·반사판·스크린·피아노 …)을 1단계 보유 자재로 넣고,
+   규격이 있으면 실제 치수로, 없으면 비품 기본 규격으로 채운다.
+   ═══════════════════════════════════════════════════════════════ */
+const WSM_KEY = 'wsm_state_v1';
+function wsmState() {
+  try { const d = JSON.parse(localStorage.getItem(WSM_KEY) || 'null'); return (d && Array.isArray(d.shows)) ? d : null; } catch (e) { return null; }
+}
+/* structuredStage 는 회의 앱이 어디에 담아 두어도 읽도록 — 배열 또는 {items:[…]} */
+function wsmStructOf(show) {
+  const cand = [show && show.structuredStage,
+    show && show.parts && show.parts.stage && show.parts.stage.structuredStage,
+    show && show.parts && show.parts.stage && show.parts.stage.structured,
+    show && show.stage && show.stage.structuredStage,
+    show && show.stage && show.stage.structured];
+  for (let i = 0; i < cand.length; i++) {
+    const c = cand[i];
+    if (Array.isArray(c)) return c;
+    if (c && Array.isArray(c.items)) return c.items;
+    if (c && Array.isArray(c.fixtures)) return c.fixtures;
+  }
+  return [];
+}
+function wsmPick(o, keys) {
+  for (let i = 0; i < keys.length; i++) { const v = o[keys[i]]; if (v != null && v !== '') return v; }
+  return '';
+}
+function wsmMeetItem(raw) {
+  if (raw == null) return null;
+  if (typeof raw === 'string') raw = { name: raw };
+  const name = String(wsmPick(raw, ['name', 'label', 'item', '품명', 'title']) || '').trim();
+  if (!name) return null;
+  const kind = fixKindOf(name) || 'other';
+  const def = FIX_KIND[kind] || FIX_KIND.other;
+  const qty = Math.max(1, Math.round(num(wsmPick(raw, ['qty', 'count', 'quantity', 'ea', '수량']), 1) || 1));
+  const w = fixM(wsmPick(raw, ['w', 'width', 'W', '가로'])) || def.w;
+  const d = fixM(wsmPick(raw, ['d', 'depth', 'D', '세로', '깊이'])) || def.d;
+  const h = fixM(wsmPick(raw, ['h', 'height', 'H', '높이'])) || def.h;
+  return { name: name, kind: kind, qty: qty, w: w, d: d, h: h,
+    note: String(wsmPick(raw, ['note', 'memo', '비고', 'remark']) || '').trim() };
+}
+function wsmMeetings() {
+  const st = wsmState();
+  if (!st) return [];
+  const rows = st.shows.slice().sort((a, b) => (num(b.updatedAt) || 0) - (num(a.updatedAt) || 0) ||
+    String(b.date || '').localeCompare(String(a.date || '')));
+  return rows.slice(0, 5).map(sh => {
+    const raw = wsmStructOf(sh);
+    const items = raw.map(wsmMeetItem).filter(Boolean);
+    const mt = sh.meeting || {};
+    return {
+      id: sh.id || '', title: String(sh.title || '').trim(),
+      date: String(mt.date || sh.date || '').slice(0, 10),
+      place: String(mt.place || sh.venue || '').trim(),
+      hall: String(sh.hall || '').trim(),
+      items: items
+    };
+  }).filter(m => m.title || m.items.length);
+}
+function wsmImportInto(p, meet) {
+  if (!p || !meet) return 0;
+  const st = p.stage;
+  let added = 0;
+  (meet.items || []).forEach(it => {
+    const exist = st.items.find(x => normName(x.name) === normName(it.name));
+    if (exist) { exist.qty = num(exist.qty, 1) + it.qty; added++; return; }
+    st.items.push({ id: uid('it'), cat: fixCatOf(it.kind), sub: it.kind, name: it.name,
+      w: it.w, d: it.d, h: it.h, weight: 0, qty: it.qty,
+      flameNo: '', flameUntil: '', note: it.note || (T('회의 ', 'Meeting ') + (meet.date || '')) });
+    added++;
+  });
+  save(true);
+  return added;
+}
+function meetRowHTML(m, i, inModal) {
+  const n = m.items.length;
+  const meta = [m.date, m.place].filter(Boolean).join(' · ') || T('회의록', 'Minutes');
+  return '<div class="li"><span class="pdot" style="--c:var(--stage)"></span>' +
+    '<span class="nm"><b>' + esc(m.title || T('이름 없는 회의', 'Untitled meeting')) + '</b>' +
+      '<span>' + esc(meta) + '</span></span>' +
+    (n ? '<span class="badge gold">' + T('무대 비품 ', 'Fixtures ') + n + '</span>' : '<span class="badge">' + T('비품 없음', 'No fixtures') + '</span>') +
+    (inModal
+      ? '<button class="btn xs" data-act="meet-pick" data-i="' + i + '">' + T('가져오기', 'Use') + '</button>'
+      : '<button class="btn xs" data-act="meet-import" data-i="' + i + '" data-mode="new"' + (n ? '' : ' disabled') + '>' + T('새 공연', 'New show') + '</button>' +
+        (P() ? '<button class="btn xs" data-act="meet-import" data-i="' + i + '" data-mode="cur"' + (n ? '' : ' disabled') + '>' + T('현재 공연에', 'Into the open show') + '</button>' : '')) +
+    '</div>';
+}
+function meetCardHTML() {
+  const rows = wsmMeetings();
+  const body = rows.length
+    ? rows.map((m, i) => meetRowHTML(m, i)).join('')
+    : '<p class="hint">' + T('W Stage Meet에서 회의록을 저장하면 최근 5개가 여기에 뜹니다. 무대 파트에 적은 덧마루·보면대·의자·반사판·스크린·피아노가 비품 목록으로 들어옵니다.',
+        'Meetings saved in W Stage Meet appear here (last five). What the stage part lists — decks, music stands, chairs, shells, screens, pianos — comes in as fixtures.') + '</p>';
+  return '<div class="card"><div class="row" style="gap:8px;align-items:flex-start">' +
+      '<span class="pdot" style="--c:var(--stage);margin-top:5px"></span>' +
+      '<div class="grow"><h3>W Stage Meet · ' + T('최근 회의', 'Recent meetings') + '</h3>' +
+        '<p class="hint" style="margin-top:3px">' + T('회의에서 정리한 무대 비품을 그대로 가져옵니다.', 'Brings the stage fixtures agreed in the meeting.') + '</p></div></div>' +
+    (rows.length ? '<div style="border-top:1px solid var(--line2);margin:9px 0 2px"></div>' : '') + body +
+    '<div class="row wrap-r" style="gap:8px;margin-top:9px">' +
+      '<button class="btn sm" data-act="meet-json">' + T('회의 결과 .json 불러오기', 'Import minutes .json') + '</button>' +
+    '</div></div>';
+}
+function meetImport(i, mode) {
+  const m = wsmMeetings()[i];
+  if (!m) return;
+  if (mode === 'cur' && P()) {
+    const n = wsmImportInto(P(), m);
+    save(); closeModal(); closeSheet(); render();
+    toast((m.title || '') + T(' — 무대 비품 ' + n + '종을 이 공연에 넣었습니다', ' — ' + n + ' fixtures added to this show'));
+    go('s1'); return;
+  }
+  const p = blankProject(m.title || T('회의에서 만든 공연', 'Show from meeting'));
+  p.date = m.date || '';
+  p.venue.name = m.place || '';
+  p.venue.hall = m.hall || '';
+  p.stage.venuePreset.name = p.venue.name;
+  const n = wsmImportInto(p, m);
+  DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
+  save(true); closeModal(); closeSheet(); go('s1');
+  toast(T('회의에서 공연을 만들었습니다 · 무대 비품 ' + n + '종', 'Show created from the meeting · ' + n + ' fixtures'));
+}
+function meetPickIntoModal(i) {
+  const m = wsmMeetings()[i];
+  if (!m) return;
+  V.npMeet = m;
+  const t = $('#npTitle'), d = $('#npDate'), v = $('#npVenue');
+  if (t) t.value = m.title || '';
+  if (d) d.value = m.date || '';
+  if (v) v.value = m.place || '';
+  $$('[data-act="meet-pick"]').forEach(b => b.classList.toggle('gold', +b.dataset.i === i));
+  toast(T('무대 비품 ' + m.items.length + '종을 함께 가져옵니다', m.items.length + ' fixtures will come with it'));
 }
 
 function showHead(p) {
@@ -1713,6 +1893,10 @@ document.addEventListener('click', ev => {
     if (V.vspecFix) fixPreviewItems(V.vspecFix.items, { via: 'page', name: V.vspecFix.src || '' });
     return;
   }
+  if (act === 'photo-measure') { pmOpen(); return; }
+  if (act === 'meet-import') { meetImport(+a.dataset.i, a.dataset.mode || 'new'); return; }
+  if (act === 'meet-pick') { meetPickIntoModal(+a.dataset.i); return; }
+  if (act === 'meet-json') { closeSheet(); pickJson(); return; }
   if (act === 'vset-ref' || act === 'ref-preset') { refPresetSheet(); return; }
   if (act === 'vset-apply') { venueApply(); return; }
   if (act === 'ref-apply') { applyRefPreset(a.dataset.v); return; }
@@ -1965,7 +2149,7 @@ function itemCatOpts() {
     { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }];
 }
 function fixSubOpts() {
-  return ['stand', 'chair', 'podium', 'piano', 'steps', 'floor', 'barrier', 'other'].map(k => ({ v: k, l: fixSubLabel(k) }));
+  return ['stand', 'chair', 'podium', 'piano', 'steps', 'floor', 'barrier', 'screen', 'shell', 'other'].map(k => ({ v: k, l: fixSubLabel(k) }));
 }
 function addItemSheet() {
   openSheet('<div class="grip"></div><h3>' + T('보유 자재 추가', 'Add item') + '</h3>' +
@@ -2755,6 +2939,7 @@ function viewS4() {
       toolBtn('fixture', T('무대 비품', 'Fixture')) + toolBtn('prop', T('대도구', 'Prop')) + toolBtn('door', T('출입구', 'Door')) +
       toolBtn('dim', T('치수', 'Dim')) + toolBtn('path', T('동선', 'Path')) +
       toolBtn('calib', T('축척', 'Scale')) +
+      '<button class="tool" data-act="photo-measure" title="' + T('현장 사진 실측', 'Photo measure') + '">' + PM_ICON + T('사진 실측', 'Photo') + '</button>' +
       '<button class="tool" data-act="undo">' + T('되돌리기', 'Undo') + '</button>' +
       (V.tool === 'path' && V.draftPath.length > 1 ? '<button class="tool on" data-act="path-done">' + T('동선 완료', 'Finish path') + '</button>' : '') +
     '</div>' +
@@ -3340,6 +3525,8 @@ const FIX_KIND = {
   steps:   { ko: '계단',   en: 'Steps',       w: 3.0,  d: 1.2, h: 0.6 },
   floor:   { ko: '플로어', en: 'Floor',       w: 3.6,  d: 3.6, h: 0.02 },
   barrier: { ko: '바리케이드', en: 'Barrier', w: 2.0,  d: 0.3, h: 1.1 },
+  screen:  { ko: '스크린', en: 'Screen',      w: 4.0,  d: 0.1, h: 3.0 },
+  shell:   { ko: '반사판', en: 'Acoustic shell', w: 2.0, d: 0.1, h: 6.0 },
   prop:    { ko: '대도구', en: 'Prop',        w: 1.2,  d: 1.2, h: 1.0 },
   mask:    { ko: '막',     en: 'Mask',        w: 6.0,  d: 0.2, h: 6.0 },
   other:   { ko: '기타',   en: 'Other',       w: 1.0,  d: 1.0, h: 1.0 }
@@ -3354,6 +3541,8 @@ const FIX_RULES = [
   ['steps',   /(합창|계단|스텝|chorus|steps?)/i],
   ['floor',   /(댄스|플로어|마루|dance\s*floor|매트)/i],
   ['barrier', /(바리케이드|펜스|barrier|fence)/i],
+  ['screen',  /(스크린|screen|프로젝션|projection)/i],
+  ['shell',   /(반사판|어쿠스틱\s*셸|음향판|shell|reflector)/i],
   ['prop',    /(대도구|소품|세트|prop)/i],
   ['mask',    /(막|커튼|curtain)/i]
 ];
