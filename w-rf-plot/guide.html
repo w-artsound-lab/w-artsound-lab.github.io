@@ -100,6 +100,13 @@ tr:last-child td{border-bottom:0}
 .pill.d{color:var(--danger);background:rgba(255,69,58,.14)}
 .pill.w{color:var(--warn);background:rgba(255,159,10,.14)}
 .pill.ok{color:var(--ok);background:rgba(48,209,88,.14)}
+/* PRO · BASIC 등급 — 괄호 대신 다는 풍선 배지 (Apple 스타일) */
+.pill.pro,.pill.basic{border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;line-height:1.45;vertical-align:1px;white-space:nowrap}
+.pill.pro{color:#F1B846;background:rgba(241,184,70,.15);border:1px solid rgba(241,184,70,.40)}
+.pill.basic{color:var(--label2);background:rgba(235,235,245,.08);border:1px solid var(--sep)}
+html[data-theme="light"] .pill.pro{color:#8A5A00;background:rgba(241,184,70,.20);border-color:rgba(150,102,14,.35)}
+html[data-theme="light"] .pill.basic{color:#5A5A60;background:rgba(60,60,67,.06);border-color:rgba(60,60,67,.16)}
 
 .install-cta{background:var(--group);border-radius:14px;padding:14px;margin:0 0 18px}
 .install-cta .t{font-size:14px;font-weight:800;margin-bottom:2px}
@@ -187,7 +194,7 @@ table{max-width:100%}
         <div class="card"><b>혼변조 검사</b><span>3차 · 5차 혼변조 생성물이 어느 채널에 가까운지 이격으로 표시합니다.</span></div>
         <div class="card"><b>공연별 배정표</b><span>채널을 추가·수정하고 CSV · JSON으로 내보냅니다. W Sound Plot 인풋 시트와 같은 형식을 씁니다.</span></div>
         <div class="card"><b>데모 신호</b><span>브리지와 수신기가 없어도 표시 예시로 화면을 시험할 수 있습니다.</span></div>
-        <div class="card"><b>W Sound Plot 연동 (Pro 버전)</b><span>진행 중인 공연의 무선 마이크·IEM 채널을 W Sound Plot에서 그대로 가져오고, 이 앱의 RF·배터리 상태를 W Sound Plot 채널 행에서 확인합니다.</span></div>
+        <div class="card"><b>W Sound Plot 연동 <span class="pill pro">PRO</span></b><span>진행 중인 공연의 무선 마이크·IEM 채널을 W Sound Plot에서 그대로 가져오고, 이 앱의 RF·배터리 상태를 W Sound Plot 채널 행에서 확인합니다.</span></div>
       </div>
 
       <h2>이 앱이 하는 일</h2>
@@ -223,22 +230,22 @@ table{max-width:100%}
         <div class="row"><div><b>계정 없음</b><span class="d">로그인 없이 동작합니다. 설정과 배정표는 이 기기에만 저장됩니다.</span></div></div>
       </div>
 
-      <h2>이용 조건 — Basic 버전(기본 기능)과 Pro 버전(고급 기능)</h2>
+      <h2>이용 조건 — <span class="pill basic">BASIC</span> 기본 기능과 <span class="pill pro">PRO</span> 고급 기능</h2>
       <div class="block">
         <div class="row"><div class="n">1</div><div><b>2026년 12월 31일까지 모든 기능을 무료로 사용합니다.</b><span class="d">베타 테스트 기간에는 라이선스 키 없이 모든 화면을 사용합니다.</span></div></div>
-        <div class="row"><div class="n">2</div><div><b>Basic 버전 (기본 기능 · 무료)</b><span class="d">12월 31일 이후에도 기간 제한 없이 계속 무료입니다. 채널 배정표를 만들고 주파수 지도와 혼변조를 확인하는 기본 작업은 이 버전에서 계속합니다.</span></div></div>
-        <div class="row"><div class="n">3</div><div><b>Pro 버전 (고급 기능) · 1주일 렌트</b><span class="d">필요한 주에만 1주일 단위로 대여합니다. 자동 갱신은 없습니다.</span></div></div>
-        <div class="row"><div class="n">4</div><div><b>Pro 버전 (고급 기능) · 평생 소장</b><span class="d">한 번 구매로 평생 사용합니다. QLab처럼 렌트와 소장을 함께 두는 방식을 참고합니다.</span></div></div>
+        <div class="row"><div class="n">2</div><div><b><span class="pill basic">BASIC</span> 기본 기능 · 무료</b><span class="d">12월 31일 이후에도 기간 제한 없이 계속 무료입니다. 채널 배정표를 만들고 주파수 지도와 혼변조를 확인하는 기본 작업은 이 버전에서 계속합니다.</span></div></div>
+        <div class="row"><div class="n">3</div><div><b><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트</b><span class="d">필요한 주에만 1주일 단위로 대여합니다. 자동 갱신은 없습니다.</span></div></div>
+        <div class="row"><div class="n">4</div><div><b><span class="pill pro">PRO</span> 고급 기능 · 평생 소장</b><span class="d">한 번 구매로 평생 사용합니다. QLab처럼 렌트와 소장을 함께 두는 방식을 참고합니다.</span></div></div>
         <div class="row"><div><b>플랜 방식과 금액은 전환 전에 공지합니다.</b><span class="d">금액이 정해지기 전에는 1주일 렌트 · 평생 소장 결제를 받지 않습니다.</span></div></div>
       </div>
 
-      <h2>Basic 버전 (기본 기능 · 무료)</h2>
+      <h2><span class="pill basic">BASIC</span> 기본 기능 · 무료</h2>
       <div class="card"><b>채널 · 배정표 직접 작성</b><span>수신기마다 주파수 · 그룹/채널 · 역할 · 배터리를 직접 입력하고 공연별 배정표를 관리합니다. CSV · JSON으로 내보냅니다.</span></div>
       <div class="card" style="margin-top:8px"><b>주파수 지도 · 혼변조 검사</b><span>470–698 MHz 축에 우리 채널과 회피 방송 채널을 그리고, 3차 · 5차 혼변조 생성물의 이격을 계산합니다.</span></div>
       <div class="card" style="margin-top:8px"><b>카드 · 스트립 보기 · 데모 신호</b><span>주파수 · 배터리 · RF 세 값만 크게 보는 화면과, 수신기 없이 화면을 시험하는 데모 신호를 사용합니다.</span></div>
       <div class="card" style="margin-top:8px"><b>기기 안 저장</b><span>설정과 배정표는 이 기기 브라우저에 저장되며, 저장된 공연 수에 제한이 없습니다.</span></div>
 
-      <h2>Pro 버전 (고급 기능 · 1주일 렌트 · 평생 소장)</h2>
+      <h2><span class="pill pro">PRO</span> 고급 기능 · 1주일 렌트 · 평생 소장</h2>
       <div class="card"><b>W ArtSound Lab 앱 간 상호 연동</b><span>W Sound Plot ↔ W RF Plot — 진행 중인 공연의 무선 마이크·IEM 채널을 W Sound Plot에서 자동으로 가져오고, 이 앱에서 읽은 RF·배터리 상태를 W Sound Plot 채널 행에서 확인합니다.</span></div>
       <div class="card" style="margin-top:8px"><b>브리지 실시간 모니터링</b><span>수신기 상태를 브리지로 자동 수집하고, 채널 배터리 · RF 경고를 실시간으로 받습니다.</span></div>
       <div class="card" style="margin-top:8px"><b>실시간 공유</b><span>공연 중 스태프 화면에 같은 채널 상태를 공유하고, 쪽지와 클라우드 30일 PIN 공유로 이어서 확인합니다.</span></div>
@@ -257,7 +264,7 @@ table{max-width:100%}
         <div class="card"><b>IMD check</b><span>Shows how close 3rd and 5th order intermodulation products fall to each channel.</span></div>
         <div class="card"><b>Assignment sheet</b><span>Add and edit channels, export CSV or JSON in the W Sound Plot input sheet format.</span></div>
         <div class="card"><b>Demo signal</b><span>Test the screen without a bridge or receivers, using sample values.</span></div>
-        <div class="card"><b>W Sound Plot link (Pro version)</b><span>Pulls the wireless mic and IEM channels of the current show from W Sound Plot, and shows this app's RF and battery state on the W Sound Plot channel rows.</span></div>
+        <div class="card"><b>W Sound Plot link <span class="pill pro">PRO</span></b><span>Pulls the wireless mic and IEM channels of the current show from W Sound Plot, and shows this app's RF and battery state on the W Sound Plot channel rows.</span></div>
       </div>
 
       <h2>What the app does</h2>
@@ -293,22 +300,22 @@ table{max-width:100%}
         <div class="row"><div><b>No account</b><span class="d">Runs without sign-in. Settings and sheets are stored on this device only.</span></div></div>
       </div>
 
-      <h2>Terms — Basic version (basic features) and Pro version (advanced features)</h2>
+      <h2>Terms — <span class="pill basic">BASIC</span> basic features and <span class="pill pro">PRO</span> advanced features</h2>
       <div class="block">
         <div class="row"><div class="n">1</div><div><b>Every feature is free to use until 31 December 2026.</b><span class="d">During the beta period every screen is used without a licence key.</span></div></div>
-        <div class="row"><div class="n">2</div><div><b>Basic version (basic features · free)</b><span class="d">Free with no time limit, also after 31 December. Building an assignment sheet and checking the frequency map and intermodulation stay in this version.</span></div></div>
-        <div class="row"><div class="n">3</div><div><b>Pro version (advanced features) · one-week rental</b><span class="d">Rented a week at a time, only for the weeks you need. There is no automatic renewal.</span></div></div>
-        <div class="row"><div class="n">4</div><div><b>Pro version (advanced features) · lifetime</b><span class="d">Buy once and use it for life, following the QLab way of offering rental and ownership side by side.</span></div></div>
+        <div class="row"><div class="n">2</div><div><b><span class="pill basic">BASIC</span> basic features · free</b><span class="d">Free with no time limit, also after 31 December. Building an assignment sheet and checking the frequency map and intermodulation stay in this version.</span></div></div>
+        <div class="row"><div class="n">3</div><div><b><span class="pill pro">PRO</span> advanced features · one-week rental</b><span class="d">Rented a week at a time, only for the weeks you need. There is no automatic renewal.</span></div></div>
+        <div class="row"><div class="n">4</div><div><b><span class="pill pro">PRO</span> advanced features · lifetime</b><span class="d">Buy once and use it for life, following the QLab way of offering rental and ownership side by side.</span></div></div>
         <div class="row"><div><b>Plan terms and prices will be announced before the transition.</b><span class="d">Until the prices are set, no one-week rental or lifetime payment is taken.</span></div></div>
       </div>
 
-      <h2>Basic version (basic features · free)</h2>
+      <h2><span class="pill basic">BASIC</span> basic features · free</h2>
       <div class="card"><b>Channels and assignment sheet by hand</b><span>Enter frequency, group/channel, role and battery for each receiver and keep a sheet per show. Export as CSV or JSON.</span></div>
       <div class="card" style="margin-top:8px"><b>Frequency map and IMD check</b><span>Draw our channels and the broadcast channels to avoid on a 470–698 MHz axis and calculate the spacing of 3rd and 5th order products.</span></div>
       <div class="card" style="margin-top:8px"><b>Card and strip views, demo signal</b><span>Frequency, battery and RF large, plus a demo signal to test the screen without receivers.</span></div>
       <div class="card" style="margin-top:8px"><b>Stored on this device</b><span>Settings and sheets stay in this device’s browser, with no limit on the number of shows.</span></div>
 
-      <h2>Pro version (advanced features · one-week rental · lifetime)</h2>
+      <h2><span class="pill pro">PRO</span> advanced features · one-week rental · lifetime</h2>
       <div class="card"><b>Cross-app link across W ArtSound Lab apps</b><span>W Sound Plot ↔ W RF Plot — pulls the wireless mic and IEM channels of the current show from W Sound Plot automatically, and shows the RF and battery state read here on the W Sound Plot channel rows.</span></div>
       <div class="card" style="margin-top:8px"><b>Live monitoring through the bridge</b><span>Receiver state is collected by the bridge, with battery and RF warnings as they change.</span></div>
       <div class="card" style="margin-top:8px"><b>Live sharing</b><span>Share the same channel state with crew screens during a show, with notes and 30-day cloud PIN sharing to pick it up later.</span></div>
@@ -379,7 +386,7 @@ table{max-width:100%}
         <li>W Sound Plot에서 공연이나 채널을 고치면 이 화면도 따라 갱신됩니다. 바로 반영되지 않으면 배지 오른쪽의 새로고침 버튼을 누릅니다.</li>
         <li>반대로 이 앱에서 읽은 RF · 배터리 상태는 <span class="num">wrf_live_v1</span>에 남겨, W Sound Plot의 채널 행에서 같은 이름으로 확인할 수 있습니다.</li>
       </ol>
-      <p class="note">연동은 Pro 버전의 고급 기능입니다. 베타 기간(2026년 12월 31일까지)에는 무료로 사용합니다.</p>
+      <p class="note">연동은 <span class="pill pro">PRO</span> 고급 기능입니다. 베타 기간(2026년 12월 31일까지)에는 무료로 사용합니다.</p>
 
       <h2>7. 주파수 지도</h2>
       <ul>
@@ -492,7 +499,7 @@ table{max-width:100%}
         <li>Edits to the show or its channels in W Sound Plot update this screen; if they do not appear, press the refresh button at the right of the badge.</li>
         <li>In the other direction, the RF and battery values read here are kept in <span class="num">wrf_live_v1</span>, so W Sound Plot can show them under the same channel names.</li>
       </ol>
-      <p class="note">The link is an advanced feature of the Pro version. It is free during the beta, until 31 December 2026.</p>
+      <p class="note">The link is a <span class="pill pro">PRO</span> advanced feature. It is free during the beta, until 31 December 2026.</p>
 
       <h2>7. Frequency map</h2>
       <ul>
