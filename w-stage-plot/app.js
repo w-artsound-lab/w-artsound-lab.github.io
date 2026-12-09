@@ -21,7 +21,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1', venStock: 'wsp_venstock_v1' };
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
-const VER = { ver: '1.1', build: 'wsp-v2', date: '2026-12-10' };
+const VER = { ver: '1.2', build: 'wsp-v3', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
@@ -253,7 +253,7 @@ function openAbout() {
     '4단계 무대 비품 도구 — 실제 규격 그대로 배치하고, 배치할 때마다 잔여 수량을 다시 계산해 보유 수량을 넘으면 경고합니다.',
     '공연장 기술 자료 — 이름으로 공연장을 찾고, 규격·바튼·도면 출처를 확인해 1단계로 세팅합니다.',
     '1단계 — 공연장 규격 프리셋과 바튼(번호·중심위치·길이·S.W.L.·구동), 보유 막·라이저·비품·대도구 등록.',
-    '2단계 — 도면(PDF·이미지·DXF)을 얹고 두 점으로 축척을 맞춘 뒤, 라이더 요구와 보유 설비를 자동 대조합니다.',
+    '2단계 — 도면(PDF·이미지·DXF·DWG)을 얹고 두 점으로 축척을 맞춘 뒤, 라이더 요구와 보유 설비를 자동 대조합니다.',
     '3단계 — 바튼 행잉 스케줄과 하중 사용률(80% 주의·100% 초과), 장면별 트림 표를 만들고 CSV로 내보냅니다.',
     '4단계 — 평면도와 단면도를 오가며 막·라이저·비품·대도구·치수선·동선을 배치하고 밑도면 JSON을 발행합니다.'
   ] : [
@@ -262,7 +262,7 @@ function openAbout() {
     'Fixture tool in step 4 — place at real size, recount remaining stock on every placement, and warn when the held quantity is passed.',
     'Venue data — find a theatre by name, check its spec, batten list and drawing sources, then set it into step 1.',
     'Step 1 — venue spec preset and battens (no., centre line, length, S.W.L., drive), plus masks, risers, fixtures and props.',
-    'Step 2 — lay a drawing (PDF, image or DXF) under the stage, calibrate with two points, and compare rider requests with your stock.',
+    'Step 2 — lay a drawing (PDF, image, DXF or DWG) under the stage, calibrate with two points, and compare rider requests with your stock.',
     'Step 3 — batten hanging schedule with load usage (80% caution, over 100% blocked), scene trim table, CSV export.',
     'Step 4 — switch between plan and side elevation, place masks, risers, fixtures, props, dimensions and paths, publish the base drawing JSON.'
   ];
@@ -355,7 +355,7 @@ function viewHome() {
       '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--cyan)"></span><h3>' + T('평면과 단면, 같은 데이터', 'Plan and section, one dataset') + '</h3></div>' +
         '<p class="hint">' + T('평면에서 옮긴 세트가 단면의 깊이로 따라옵니다. 매단 것과 서 있는 것의 높이를 한 화면에서 비교합니다.', 'Move a set in plan and its depth follows in section, so hanging and standing heights compare in one view.') + '</p></div>' +
       '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--light)"></span><h3>' + T('도면은 불러와서 맞춘다', 'Bring the drawing, then calibrate') + '</h3></div>' +
-        '<p class="hint">' + T('PDF·이미지·DXF를 깔고 아는 두 점으로 축척을 맞추면, 그 뒤 모든 치수·하중·반입 판정이 미터로 동작합니다.', 'Lay a PDF, image or DXF, calibrate on two known points, and every dimension, load and load-in check works in metres.') + '</p></div>' +
+        '<p class="hint">' + T('PDF·이미지·DXF·DWG를 깔고 아는 두 점으로 축척을 맞추면, 그 뒤 모든 치수·하중·반입 판정이 미터로 동작합니다.', 'Lay a PDF, image, DXF or DWG, calibrate on two known points, and every dimension, load and load-in check works in metres.') + '</p></div>' +
       '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--ok)"></span><h3>' + T('현장은 종이 한 장', 'The floor gets one sheet') + '</h3></div>' +
         '<p class="hint">' + T('바튼 스케줄·전환 시트를 CSV로, 배치도를 PNG로. 밑도면은 JSON으로 발행해 다른 파트 앱이 같은 좌표를 씁니다.', 'Batten schedule and change sheet as CSV, the plot as PNG, and the base drawing as JSON so other part apps share the same coordinates.') + '</p></div>' +
     '</div>' +
@@ -752,10 +752,18 @@ function viewS2() {
       '<div class="row wrap-r" style="gap:8px">' +
         '<button class="btn sm primary" data-act="pick-drawing">' + T('도면 파일 선택', 'Choose drawing') + '</button>' +
         '<button class="btn sm" data-act="go" data-v="s4">' + T('4단계에서 축척 맞추기', 'Calibrate in step 4') + '</button></div>' +
-      '<p class="note-line" style="margin-top:8px">' + T('PDF · PNG/JPG · DXF. DWG는 앱이 열지 않습니다 — PDF로 변환해 받으세요. 불러온 도면은 4단계 캔버스의 밑그림이 됩니다.',
-        'PDF, PNG/JPG, DXF. DWG is not opened — ask for a PDF. The file becomes the base layer of the step 4 canvas.') + '</p>' +
+      '<button class="dz" type="button" id="dz" data-act="pick-drawing">' +
+        '<b>' + T('도면 파일을 이리로 끌어다 놓기', 'Drop a drawing file here') + '</b>' +
+        '<span>' + T('또는 눌러서 고르기 · PDF · PNG/JPG · DXF · DWG', 'or tap to choose · PDF · PNG/JPG · DXF · DWG') + '</span></button>' +
+      '<p class="note-line" style="margin-top:8px">' + T('PDF · PNG/JPG · DXF · DWG. DWG는 브라우저에서 직접 읽습니다 — 아주 새로운 버전이나 특수 객체는 캐드에서 DXF·PDF로 저장해 올리면 확실합니다. 불러온 도면은 4단계 캔버스의 밑그림이 됩니다.',
+        'PDF, PNG/JPG, DXF and DWG. DWG is read in the browser; for very new versions or special objects, save it as DXF or PDF in the CAD program first. The file becomes the base layer of the step 4 canvas.') + '</p>' +
+      (V.dwgMsg ? '<div class="banner warn" style="margin-top:8px"><span class="bar"></span><span class="t"><b>' + esc(V.dwgMsg.name || 'DWG') + '</b><br>' +
+        (V.dwgMsg.net
+          ? T('도면 엔진을 내려받지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도하거나, 캐드에서 DXF 또는 PDF로 저장해 올려 주세요.', 'The drawing engine could not be downloaded. Check the connection and try again, or save the file as DXF or PDF in the CAD program.')
+          : T('이 .dwg 파일의 일부 버전/객체는 브라우저에서 직접 열리지 않습니다. 캐드에서 DXF 또는 PDF로 저장해 올려 주세요.', 'Some versions or objects in this .dwg cannot be opened in a browser. Save it as DXF or PDF in the CAD program.')) +
+        '</span></div>' : '') +
       (base && base.kind !== 'none' ? '<div class="li" style="margin-top:6px"><span class="pdot"></span><span class="nm"><b>' + esc(base.name || T('밑그림', 'Base drawing')) +
-        '</b><span>' + (base.kind === 'dxf' ? 'DXF' : 'PDF/IMAGE') + ' · ' + (base.pxPerM ? fmt(base.pxPerM, 1) + ' px/m · ' + T('축척 완료', 'calibrated') : T('축척 필요', 'needs calibration')) +
+        '</b><span>' + (base.kind === 'dxf' ? 'DXF' : base.kind === 'dwg' ? 'DWG' : 'PDF/IMAGE') + ' · ' + (base.pxPerM ? fmt(base.pxPerM, 1) + ' px/m · ' + T('축척 완료', 'calibrated') : T('축척 필요', 'needs calibration')) +
         (base.date ? ' · ' + esc(base.date) : '') + '</span></span>' +
         '<button class="btn xs" data-act="base-remove">' + T('빼기', 'Remove') + '</button></div>' : '') +
     '</div>' +
@@ -1244,13 +1252,33 @@ function importItemsCsv() {
 /* ── 도면 파일 (PDF · 이미지 · DXF) ───────────────────── */
 function pickDrawing() {
   const inp = document.createElement('input');
-  inp.type = 'file'; inp.accept = '.pdf,.png,.jpg,.jpeg,.dxf';
+  inp.type = 'file'; inp.accept = '.pdf,.png,.jpg,.jpeg,.dxf,.dwg';
   inp.onchange = () => { const f = inp.files[0]; if (f) loadDrawingFile(f); };
   inp.click();
 }
 function loadDrawingFile(f) {
   const name = f.name || 'drawing';
   const ext = (name.split('.').pop() || '').toLowerCase();
+  V.dwgMsg = null;
+  if (ext === 'dwg') {
+    toast(dwgLib ? T('캐드 도면을 읽는 중…', 'Reading the DWG…')
+      : T('캐드 도면을 읽는 중… (처음 한 번은 도면 엔진을 내려받아 조금 걸립니다)', 'Reading the DWG… (the first time also downloads the drawing engine)'));
+    const rd = new FileReader();
+    rd.onload = () => {
+      dwgToImage(rd.result).then(res => {
+        if (!res) throw new Error('empty');
+        setBase('dwg', res.url, res.w, res.h, name);
+      }).catch(err => {
+        V.dwgMsg = { name: name, net: !!(err && err.code === 'net') };
+        render();
+        toast(V.dwgMsg.net ? T('도면 엔진을 내려받지 못했습니다. 인터넷 연결을 확인해 주세요.', 'Could not download the drawing engine — check the connection.')
+          : T('이 .dwg 파일은 브라우저에서 열지 못했습니다. DXF 또는 PDF로 저장해 올려 주세요.', 'This .dwg could not be opened here — save it as DXF or PDF.'));
+      });
+    };
+    rd.onerror = () => toast(T('파일을 읽지 못했습니다.', 'Could not read the file.'));
+    rd.readAsArrayBuffer(f);
+    return;
+  }
   toast(T('도면을 읽는 중…', 'Reading the drawing…'));
   if (ext === 'dxf') {
     const rd = new FileReader();
@@ -1375,22 +1403,7 @@ function dxfToImage(text) {
     else if (s.t === 'circle' && s.p.r) out.push(circlePts(s.p.cx, s.p.cy, s.p.r, 0, 360));
     else if (s.t === 'arc' && s.p.r) out.push(circlePts(s.p.cx, s.p.cy, s.p.r, s.p.a1 || 0, s.p.a2 || 360));
   });
-  if (!out.length) return null;
-  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  out.forEach(pts => pts.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }));
-  const span = Math.max(x1 - x0, y1 - y0) || 1;
-  const S = 1800 / span;
-  const W = Math.round((x1 - x0) * S) + 2, H = Math.round((y1 - y0) * S) + 2;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#1d2b48'; g.lineWidth = Math.max(0.7, S * 0.01);
-  out.forEach(pts => {
-    g.beginPath();
-    pts.forEach((p, k) => { const X = (p[0] - x0) * S + 1, Y = H - ((p[1] - y0) * S) - 1; k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
-    g.stroke();
-  });
-  return { url: c.toDataURL('image/png'), w: W, h: H };
+  return segmentsToImage(out);
 }
 function circlePts(cx, cy, r, a1, a2) {
   const pts = []; let a = a1, end = a2;
@@ -1398,6 +1411,331 @@ function circlePts(cx, cy, r, a1, a2) {
   const n = clamp(Math.round((end - a) / 6), 12, 96);
   for (let i = 0; i <= n; i++) { const t = (a + (end - a) * i / n) * Math.PI / 180; pts.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]); }
   return pts;
+}
+
+/* 선·도형을 흰 바탕 도면 이미지로 그린다 — DXF·DWG 공통 */
+function segmentsToImage(segs, labels) {
+  if (!segs || !segs.length) return null;
+  const boxOf = (pts) => {
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (!isFinite(p[0]) || !isFinite(p[1])) continue;
+      if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0];
+      if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1];
+    }
+    return a <= c && b <= d ? [a, b, c, d] : null;
+  };
+  const boxes = [];
+  segs.forEach(pts => { const bb = boxOf(pts); if (bb) boxes.push(bb); });
+  const labBox = (t) => { const w = Math.max(t.h || 0, 0) * 0.6 * String(t.t || '').length; return [t.x, t.y, t.x + w, t.y + (t.h || 0)]; };
+  (labels || []).forEach(t => { if (isFinite(t.x) && isFinite(t.y)) boxes.push(labBox(t)); });
+  if (!boxes.length) return null;
+
+  /* 전체 범위 — 멀리 떨어진 찌꺼기 객체가 있으면 도면이 작아지므로,
+     선마다의 범위를 5%씩 잘라낸 중심 범위와 비교해 크게 벌어진 경우 중심만 쓴다. */
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  boxes.forEach(b => { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); });
+  let keep = [x0, y0, x1, y1];
+  if (boxes.length >= 8) {
+    const q = (arr, p) => { const a = arr.slice().sort((u, v) => u - v); return a[clamp(Math.round(p * (a.length - 1)), 0, a.length - 1)]; };
+    const lox = q(boxes.map(b => b[0]), 0.05), hix = q(boxes.map(b => b[2]), 0.95);
+    const loy = q(boxes.map(b => b[1]), 0.05), hiy = q(boxes.map(b => b[3]), 0.95);
+    if (hix > lox && hiy > loy && ((x1 - x0) > (hix - lox) * 4 || (y1 - y0) > (hiy - loy) * 4)) keep = [lox, loy, hix, hiy];
+  }
+  const mx = (keep[2] - keep[0]) * 0.03, my = (keep[3] - keep[1]) * 0.03;
+  const inside = (b) => b[2] >= keep[0] - mx && b[0] <= keep[2] + mx && b[3] >= keep[1] - my && b[1] <= keep[3] + my;
+  const draw = segs.filter(pts => { const bb = boxOf(pts); return bb && inside(bb); });
+  const txt = (labels || []).filter(t => inside(labBox(t)));
+  if (!draw.length) return null;
+
+  x0 = 1e9; y0 = 1e9; x1 = -1e9; y1 = -1e9;
+  const grow = (x, y) => {
+    if (!isFinite(x) || !isFinite(y)) return;
+    if (x < x0) x0 = x; if (x > x1) x1 = x;
+    if (y < y0) y0 = y; if (y > y1) y1 = y;
+  };
+  draw.forEach(pts => pts.forEach(p => grow(p[0], p[1])));
+  txt.forEach(t => { grow(t.x, t.y); grow(t.x + Math.max(t.h || 0, 0) * 0.6 * String(t.t || '').length, t.y + (t.h || 0)); });
+  if (!isFinite(x0) || !isFinite(x1) || (x1 - x0) + (y1 - y0) <= 0) return null;
+
+  const span = Math.max(x1 - x0, y1 - y0) || 1;
+  const S = 1800 / span;
+  const W = Math.round((x1 - x0) * S) + 2, H = Math.round((y1 - y0) * S) + 2;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const X = x => (x - x0) * S + 1, Y = y => H - ((y - y0) * S) - 1;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#1d2b48'; g.lineWidth = Math.max(0.7, S * 0.01);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  draw.forEach(pts => {
+    g.beginPath();
+    for (let k = 0; k < pts.length; k++) { const p = pts[k]; k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])); }
+    g.stroke();
+  });
+  if (txt.length) {
+    g.fillStyle = '#1d2b48';
+    txt.forEach(t => {
+      const size = (t.h || 0) * S;
+      if (!(size >= 4) || size > 400) return;
+      g.save();
+      g.translate(X(t.x), Y(t.y));
+      if (t.rot) g.rotate(-t.rot * Math.PI / 180);
+      g.font = '600 ' + size.toFixed(1) + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      const tw = g.measureText(t.t).width;
+      const ax = (t.al === 1 || t.al === 4) ? -tw / 2 : t.al === 2 ? -tw : 0;
+      const ay = t.vl === 2 ? size * 0.36 : t.vl === 3 ? size * 0.82 : 0;
+      g.fillText(t.t, ax, ay);
+      g.restore();
+    });
+  }
+  return { url: c.toDataURL('image/png'), w: W, h: H, drawn: draw.length, dropped: segs.length - draw.length };
+}
+
+/* ═══════════════════════════════════════════════════════
+   DWG 직접 불러오기 — LibreDWG WASM (@mlightcad/libredwg-web, GPL-2.0)
+   브라우저 안에서 .dwg 바이너리를 읽어 LINE · LWPOLYLINE · POLYLINE ·
+   CIRCLE · ARC · ELLIPSE · SPLINE · SOLID · INSERT 안의 블록 · 문자를
+   선·도형으로 바꾸고, DXF 와 같은 밑그림 파이프라인으로 넘긴다.
+   ※ 엔진은 처음 DWG 를 열 때만 CDN 에서 한 번(약 8MB) 내려받는다.
+   ═══════════════════════════════════════════════════════ */
+const DWG_LIB = 'https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.10/dist/libredwg-web.js';
+const DWG_MAX = 260000;   /* 선 점 상한 — 너무 큰 도면에서 멈추지 않게 */
+let dwgLib = null, dwgLibP = null;
+
+function loadDwgLib() {
+  if (dwgLib) return Promise.resolve(dwgLib);
+  if (dwgLibP) return dwgLibP;
+  dwgLibP = import(DWG_LIB)
+    .then(mod => mod.LibreDwg.create().then(inst => (dwgLib = { mod: mod, lib: inst })))
+    .catch(() => { dwgLibP = null; const e = new Error('net'); e.code = 'net'; throw e; });
+  return dwgLibP;
+}
+
+/* 2D 아핀 — a 를 먼저, b 를 다음에 적용 */
+function dwgMat(a, b) {
+  return [b[0] * a[0] + b[2] * a[1], b[1] * a[0] + b[3] * a[1],
+    b[0] * a[2] + b[2] * a[3], b[1] * a[2] + b[3] * a[3],
+    b[0] * a[4] + b[2] * a[5] + b[4], b[1] * a[4] + b[3] * a[5] + b[5]];
+}
+function dwgMatPt(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+
+/* 호를 점열로 (라디안 · ccw) */
+function dwgArcPts(cx, cy, r, a1, a2, ccw) {
+  const s = a1; let d = a2 - a1;
+  if (ccw) { while (d < 0) d += Math.PI * 2; } else { while (d > 0) d -= Math.PI * 2; }
+  if (Math.abs(d) < 1e-9) d = ccw ? Math.PI * 2 : -Math.PI * 2;
+  const n = clamp(Math.ceil(Math.abs(d) / (Math.PI / 24)), 3, 160);
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = s + d * i / n; out.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]); }
+  return out;
+}
+/* 폴리라인 bulge(호 볼록)를 점열로 */
+function dwgBulgePts(p1, p2, b) {
+  if (!b) return [p1, p2];
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1], d = Math.hypot(dx, dy);
+  if (d < 1e-9) return [p1];
+  const al = 4 * Math.atan(b);
+  const off = (d / 2) / Math.tan(al / 2);
+  const cx = (p1[0] + p2[0]) / 2 - (dy / d) * off, cy = (p1[1] + p2[1]) / 2 + (dx / d) * off;
+  const r = Math.hypot(p1[0] - cx, p1[1] - cy);
+  const a1 = Math.atan2(p1[1] - cy, p1[0] - cx);
+  const n = clamp(Math.ceil(Math.abs(al) / (Math.PI / 24)), 3, 96);
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = a1 + al * i / n; out.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]); }
+  return out;
+}
+
+/* DwgDatabase → 선점열 + 문자 위치 */
+function dwgGeom(db) {
+  const segs = [], labels = [];
+  const blocks = new Map();
+  ((db.tables && db.tables.BLOCK_RECORD && db.tables.BLOCK_RECORD.entries) || []).forEach(b => {
+    if (b && b.name) blocks.set(String(b.name).toUpperCase(), b);
+  });
+  const hidden = new Set();
+  ((db.tables && db.tables.LAYER && db.tables.LAYER.entries) || []).forEach(l => {
+    if (l && l.name && (l.frozen || l.off)) hidden.add(String(l.name).toUpperCase());
+  });
+  let count = 0, points = 0;
+
+  function emit(pts, m) {
+    if (!pts || pts.length < 2 || points > DWG_MAX) return;
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = dwgMatPt(m, pts[i][0], pts[i][1]);
+      if (isFinite(p[0]) && isFinite(p[1])) out.push(p);
+    }
+    if (out.length < 2) return;
+    points += out.length; segs.push(out);
+  }
+  function label(text, p, h, rot, m, al, vl) {
+    if (labels.length > 4000 || !p) return;
+    const s = String(text == null ? '' : text)
+      .replace(/\\P/g, ' ').replace(/[{}]/g, '').replace(/\\[A-Za-z][^;]*;/g, '').replace(/\s+/g, ' ').trim();
+    if (!s) return;
+    const w = dwgMatPt(m, num(p.x), num(p.y));
+    const sc = Math.hypot(m[0], m[1]) || 1;
+    const hh = Math.abs(num(h)) * sc;
+    if (!(hh > 0)) return;
+    labels.push({ t: s.slice(0, 80), x: w[0], y: w[1], h: hh, rot: num(rot) + Math.atan2(m[1], m[0]) * 180 / Math.PI, al: num(al), vl: num(vl) });
+  }
+
+  function walk(list, m, depth, seen) {
+    if (!list || !list.length || depth > 8) return;
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (!e || e.isVisible === false || e.isInPaperSpace) continue;
+      if (e.layer && hidden.has(String(e.layer).toUpperCase())) continue;
+      const t = String(e.type || '').toUpperCase();
+      count++;
+
+      if (t === 'LINE') {
+        if (e.startPoint && e.endPoint) emit([[num(e.startPoint.x), num(e.startPoint.y)], [num(e.endPoint.x), num(e.endPoint.y)]], m);
+        continue;
+      }
+      if (t === 'LWPOLYLINE' || t === 'POLYLINE2D') {
+        const vs = e.vertices || [];
+        if (vs.length < 2) continue;
+        const pts = [];
+        const closed = (num(e.flag) & 1) === 1;
+        for (let k = 0; k < vs.length; k++) {
+          const a = [num(vs[k].x), num(vs[k].y)];
+          if (!k) pts.push(a);
+          const nx = vs[k + 1] || (closed ? vs[0] : null);
+          if (!nx) continue;
+          if (Math.abs(num(vs[k].bulge)) > 1e-9) {
+            const arc = dwgBulgePts(a, [num(nx.x), num(nx.y)], num(vs[k].bulge));
+            for (let q = 1; q < arc.length; q++) pts.push(arc[q]);
+          } else {
+            pts.push([num(nx.x), num(nx.y)]);
+          }
+        }
+        emit(pts, m);
+        continue;
+      }
+      if (t === 'POLYLINE3D' || t === 'POLYLINE') {
+        emit((e.vertices || []).map(v => [num(v.x), num(v.y)]), m);
+        continue;
+      }
+      if (t === 'CIRCLE') {
+        const r = num(e.radius);
+        if (r > 0 && e.center) emit(dwgArcPts(num(e.center.x), num(e.center.y), r, 0, Math.PI * 2, true), m);
+        continue;
+      }
+      if (t === 'ARC') {
+        const r = num(e.radius);
+        if (r > 0 && e.center) emit(dwgArcPts(num(e.center.x), num(e.center.y), r, num(e.startAngle) * Math.PI / 180, num(e.endAngle) * Math.PI / 180, true), m);
+        continue;
+      }
+      if (t === 'ELLIPSE') {
+        const mx = num(e.majorAxisEndPoint && e.majorAxisEndPoint.x), my = num(e.majorAxisEndPoint && e.majorAxisEndPoint.y);
+        const a = Math.hypot(mx, my), ratio = num(e.axisRatio, 1) || 1;
+        if (a > 0 && e.center) {
+          const ang = Math.atan2(my, mx), b = a * ratio;
+          const s = num(e.startAngle); let d = num(e.endAngle) - s;
+          while (d <= 0) d += Math.PI * 2;
+          if (d > Math.PI * 2) d = Math.PI * 2;
+          const n = clamp(Math.ceil(d / (Math.PI / 24)), 6, 160);
+          const ca = Math.cos(ang), sa = Math.sin(ang), cx = num(e.center.x), cy = num(e.center.y);
+          const pts = [];
+          for (let k = 0; k <= n; k++) {
+            const th = s + d * k / n, px = a * Math.cos(th), py = b * Math.sin(th);
+            pts.push([cx + px * ca - py * sa, cy + px * sa + py * ca]);
+          }
+          emit(pts, m);
+        }
+        continue;
+      }
+      if (t === 'SPLINE') {
+        const fp = e.fitPoints || [], cp = e.controlPoints || [];
+        emit((fp.length > 1 ? fp : cp).map(p => [num(p.x), num(p.y)]), m);
+        continue;
+      }
+      if (t === 'SOLID' || t === 'TRACE' || t === '3DFACE') {
+        const c4 = [e.corner1, e.corner2, e.corner3, e.corner4].filter(Boolean);
+        if (c4.length >= 3) { const pts = c4.map(p => [num(p.x), num(p.y)]); pts.push(pts[0]); emit(pts, m); }
+        continue;
+      }
+      if (t === 'HATCH') {
+        (e.boundaryPaths || []).forEach(bp => {
+          if (!bp) return;
+          if (bp.vertices && bp.vertices.length > 1) { emit(bp.vertices.map(v => [num(v.x), num(v.y)]), m); return; }
+          (bp.edges || []).forEach(ed => {
+            if (!ed) return;
+            if (num(ed.type) === 1 && ed.start && ed.end) emit([[num(ed.start.x), num(ed.start.y)], [num(ed.end.x), num(ed.end.y)]], m);
+            else if (num(ed.type) === 2 && ed.center) emit(dwgArcPts(num(ed.center.x), num(ed.center.y), num(ed.radius), num(ed.startAngle), num(ed.endAngle), ed.isCCW !== false), m);
+          });
+        });
+        continue;
+      }
+      if (t === 'DIMENSION') {
+        const b = blocks.get(String(e.name || '').toUpperCase());
+        if (b) walk(b.entities, m, depth + 1, seen);
+        continue;
+      }
+      if (t === 'INSERT') {
+        const key = String(e.name || '').toUpperCase();
+        const b = blocks.get(key);
+        if (!b || seen.indexOf(key) >= 0) continue;
+        const ins = e.insertionPoint || { x: 0, y: 0 }, bp = b.basePoint || { x: 0, y: 0 };
+        const rot = num(e.rotation) * Math.PI / 180, cs = Math.cos(rot), sn = Math.sin(rot);
+        const sx = num(e.xScale, 1) || 1, sy = num(e.yScale, 1) || 1;
+        const im = [cs * sx, sn * sx, -sn * sy, cs * sy, num(ins.x), num(ins.y)];
+        const m0 = dwgMat(dwgMat([1, 0, 0, 1, -num(bp.x), -num(bp.y)], im), m);
+        const cols = clamp(Math.round(num(e.columnCount, 1) || 1), 1, 60);
+        const rows = clamp(Math.round(num(e.rowCount, 1) || 1), 1, 60);
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          if (!r && !c) { walk(b.entities, m0, depth + 1, seen.concat([key])); continue; }
+          const ox = c * num(e.columnSpacing), oy = r * num(e.rowSpacing);
+          const wpt = [num(ins.x) + ox * cs - oy * sn, num(ins.y) + ox * sn + oy * cs];
+          const m2 = dwgMat(dwgMat([1, 0, 0, 1, -num(bp.x), -num(bp.y)], [cs * sx, sn * sx, -sn * sy, cs * sy, wpt[0], wpt[1]]), m);
+          walk(b.entities, m2, depth + 1, seen.concat([key]));
+        }
+        (e.attribs || []).forEach(at => {
+          if (at && at.text && at.text.text) label(at.text.text, at.text.startPoint, at.text.textHeight, at.text.rotation, m0);
+        });
+        continue;
+      }
+      if (t === 'TEXT' || t === 'MTEXT' || t === 'ATTRIB') {
+        const tx = t === 'ATTRIB' ? (e.text || {}) : e;
+        const s = t === 'MTEXT' ? e.text : tx.text;
+        const p = t === 'MTEXT' ? e.insertionPoint : tx.startPoint;
+        if (t === 'MTEXT') {
+          const ap = clamp(Math.round(num(e.attachmentPoint, 1)), 1, 9);
+          label(s, p, tx.textHeight, tx.rotation, m, (ap - 1) % 3 === 1 ? 1 : (ap - 1) % 3 === 2 ? 2 : 0, ap <= 3 ? 3 : ap <= 6 ? 2 : 0);
+        } else {
+          label(s, p, tx.textHeight != null ? tx.textHeight : e.textHeight, tx.rotation != null ? tx.rotation : e.rotation, m, tx.halign, tx.valign);
+        }
+        continue;
+      }
+      if (t === 'MLINE') {
+        emit((e.vertices || []).map(v => [num(v.vertex && v.vertex.x), num(v.vertex && v.vertex.y)]), m);
+        continue;
+      }
+    }
+  }
+
+  walk(db.entities || [], [1, 0, 0, 1, 0, 0], 0, []);
+  return { segs: segs, labels: labels, count: count, drawn: segs.length };
+}
+
+/* .dwg 바이트 → 도면 이미지 */
+function dwgToImage(buf) {
+  return loadDwgLib().then(function (L) {
+    let dwg = null;
+    try {
+      dwg = L.lib.dwg_read_data(new Uint8Array(buf), L.mod.Dwg_File_Type.DWG);
+      if (!dwg) throw new Error('empty');
+      const geo = dwgGeom(L.lib.convert(dwg));
+      const img = segmentsToImage(geo.segs, geo.labels);
+      if (!img) throw new Error('no geometry');
+      img.drawn = geo.drawn;
+      return img;
+    } finally {
+      try { if (dwg) L.lib.dwg_free(dwg); } catch (e) {}
+    }
+  });
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -2727,6 +3065,8 @@ document.addEventListener('click', function (ev) {
 });
 function pickPlaceItem(cat) {
   const st = stage();
+  /* 자재를 놓기 시작하면 축척 점 찍기는 끝난 것으로 본다 (첫 클릭이 축척으로 새지 않게) */
+  V.calibMode = false; V.calib = [];
   const list = st.items.filter(i => i.cat === cat);
   if (!list.length) {
     V.placeItem = { cat: cat, name: T('빈 ', 'Blank ') + T((NODE_META[cat] || {}).ko || '', (NODE_META[cat] || {}).en || ''), w: 1.2, d: 1.2, h: cat === 'riser' ? 0.4 : 2 };
@@ -2773,6 +3113,27 @@ function boot() {
   });
   document.addEventListener('keydown', ev => {
     if (ev.target && ev.target.id === 'vsQ' && ev.key === 'Enter') { ev.preventDefault(); venueSearch(ev.target.value); }
+  });
+  /* 2단계 — 화면으로 도면 파일을 끌어다 놓아도 연다 */
+  ['dragenter', 'dragover'].forEach(function (evn) {
+    document.addEventListener(evn, function (e) {
+      if (route().v !== 's2' || !e.dataTransfer) return;
+      const types = e.dataTransfer.types || [];
+      if (Array.prototype.indexOf.call(types, 'Files') < 0) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+      const dz = $('#dz'); if (dz) dz.classList.add('on');
+    });
+  });
+  document.addEventListener('dragleave', function (e) {
+    if (e.relatedTarget) return;
+    const dz = $('#dz'); if (dz) dz.classList.remove('on');
+  });
+  document.addEventListener('drop', function (e) {
+    if (route().v !== 's2') return;
+    const dz = $('#dz'); if (dz) dz.classList.remove('on');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    e.preventDefault(); loadDrawingFile(f);
   });
   document.addEventListener('click', ev => {
     if (ev.target.closest('#vsGo')) venueSearch(($('#vsQ') || {}).value || '');
