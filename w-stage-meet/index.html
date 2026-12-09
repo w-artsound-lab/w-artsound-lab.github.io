@@ -681,6 +681,46 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .rec-live b{font-family:var(--mono);font-size:13px;color:var(--bad)}
 .rec-live span.dim{font-weight:800;color:var(--muted);font-size:11px}
 .rec-dot{width:9px;height:9px;border-radius:50%;background:#FF5A5A;flex:none;animation:recPulse 1.4s infinite}
+/* ── 회의 녹음 중 배지 · 현장 자료 · 30일 참석자 공유 ── */
+.rec-badge{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;
+  background:rgba(255,90,90,.11);border:1px solid rgba(255,90,90,.42);margin:0 0 10px}
+.rec-badge i{width:9px;height:9px;border-radius:50%;background:#FF5A5A;flex:none;animation:recPulse 1.4s infinite}
+.rec-badge b{font-size:12px;font-weight:900;color:#FFC4C4;letter-spacing:-.01em}
+.rec-badge span{font-size:10.5px;font-weight:700;color:var(--muted)}
+.rec-badge.pause{background:rgba(255,176,32,.11);border-color:rgba(255,176,32,.42)}
+.rec-badge.pause i{background:var(--warn);animation:none}
+.rec-badge.pause b{color:var(--warn)}
+.rec-badge .btn{margin-left:auto}
+.rec-badge[hidden]{display:none}
+[data-theme="light"] .rec-badge{background:rgba(255,90,90,.07)}
+[data-theme="light"] .rec-badge b{color:#B01717}
+.mat-labels{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
+.mat-it{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0}
+.mat-th{display:block;width:100%;aspect-ratio:4/3;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel2) center/cover no-repeat;overflow:hidden;padding:0}
+.mat-th.pdf{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;
+  font-weight:900;color:var(--muted);letter-spacing:.08em}
+.mat-lb{display:block;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.35;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat-x{position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:rgba(3,12,41,.74);
+  color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1}
+.mat-empty{border:1px dashed var(--line);border-radius:12px;padding:13px;text-align:center;color:var(--dim);
+  font-size:11px;font-weight:700;margin-top:9px;line-height:1.6}
+.mat-view{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:block}
+.arch-txt{white-space:pre-wrap;font-size:10.8px;line-height:1.66;color:var(--muted);font-weight:600;font-family:var(--mono);
+  background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:11px;max-height:230px;overflow:auto;margin-top:6px}
+.arch-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}
+.arch-file{display:flex;flex-direction:column;gap:5px;min-width:0}
+.arch-file img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px;border:1px solid var(--line);background:var(--panel2)}
+.arch-file .pd{width:100%;aspect-ratio:4/3;border-radius:11px;border:1px solid var(--line);background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:900;color:var(--muted)}
+.arch-file span{font-size:10.5px;font-weight:800;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arch-audio{width:100%;margin-top:8px;display:block}
+.arch-part{border:1px solid var(--line2);border-radius:12px;padding:9px 11px;margin-top:7px;background:var(--panel2)}
+.arch-part b{font-size:11.5px;font-weight:900}
+.arch-part .ln{font-size:11px;color:var(--muted);font-weight:600;line-height:1.6;margin-top:4px}
+.arch-part .ck{font-size:10.8px;color:var(--dim);font-weight:700;line-height:1.6;margin-top:2px}
 @keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(255,90,90,.55)}70%{box-shadow:0 0 0 9px rgba(255,90,90,0)}100%{box-shadow:0 0 0 0 rgba(255,90,90,0)}}
 .rec-lines{margin-top:9px;max-height:150px;overflow-y:auto;border-radius:10px;background:var(--panel2);
   border:1px solid var(--line2);padding:8px 10px}
@@ -1150,6 +1190,11 @@ function afterRender(r) {
   else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) presPing(getShow(r.id).room, true);
   else if (r.v !== 'meet') presStop();
   if (r.v === 'show') bindShowInputs();
+  bindMatInput();
+  /* 녹음 중 배지 — 회의 화면과 공연 화면에서만 신호를 본다 */
+  if (r.v === 'meet' && UI.room) recBadgeWatch(UI.room);
+  else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) recBadgeWatch(getShow(r.id).room);
+  else recBadgeStop();
   if (r.v === 'show') {
     const sx = getShow(r.id);
     if (sx) { registerWatchNow(sx); checkShowNow(sx); }
@@ -1524,6 +1569,8 @@ async function presPing(room, peek) {
       PRES.users = Array.isArray(j.active_users) ? j.active_users : [];
       PRES.count = Number(j.active_count || PRES.users.length || 0);
       presPaint();
+      /* 같은 응답에 녹음 상태도 실려 온다 — 참석자 화면의 배지 */
+      if (j.recording !== undefined) applyRecState(room, j);
     }
   } catch (e) {}
 }
@@ -1676,19 +1723,19 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.1', build: 'wsm-v32', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.2', build: 'wsm-v33', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
-    '오프라인(대면) 회의 모드 — 회의실에 모여 진행할 때 영상 연결 없이 이 기기 마이크로 현장을 녹음·전사합니다.',
-    '상단 녹음 바에서 녹음 시간·일시정지·이어 녹음·전사 접기·회의 종료를 바로 누르고, 체크리스트는 화면 전체로 넓게 씁니다.',
-    '실시간 전사에서 발언 하나를 눌러 그대로 체크 항목으로 넣을 수 있고, 참석자 체크와 공유 QR 로 현장 스태프가 각자 기기에서 들어옵니다.',
-    '회의를 마치면 녹음 오디오·전사 원본(.txt)·요약본(.txt)이 그 공연의 아카이브에 저장되고, 회의록·결정사항·W Sound Plot 내보내기는 그대로입니다.'
+    '회의를 마치면 회의록·전사 원본·요약본과 녹음 오디오를 서버에 올려, 같은 방 코드와 4자리 PIN 을 아는 참석자가 30일 동안 다시 열람합니다.',
+    '녹음 중인 기기의 상태가 방에 함께 표시됩니다 — 참석자 화면 위에 녹음 중 표시가 빨간 점과 함께 떠서, 지금 회의가 기록되고 있음을 서로 압니다.',
+    '외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 휴대폰 카메라로 찍어 라벨을 붙이고, 당일 회의록과 함께 참석자에게 공개합니다.',
+    '오프라인 회의 화면과 공연 회의록에 현장 자료 촬영·첨부와 참석자 공유(30일) 카드를 더했습니다.'
   ] : [
-    'In-person meeting mode — when the crew meets in the room, this device records and transcribes with no video call.',
-    'The top bar carries recording time, pause, resume, transcript and end meeting, and the checklist gets the full width.',
-    'Tap a live transcript line to drop it into the checklist as an item; attendance and a share QR bring staff in on their own devices.',
-    'Ending saves the audio, the transcript and the summary into that show’s archive, and minutes, decisions and W Sound Plot export work as before.'
+    'When the meeting ends, the minutes, transcript, summary and audio go to the server so attendees with the room code and 4-digit PIN can open them again for 30 days.',
+    'The recording device shows its state in the room — attendees see a live recording badge with a red dot, so everyone knows the meeting is being recorded.',
+    'Photograph the run-of-show, program or meeting sheets the visiting team brings, label them, and share them with the minutes.',
+    'The in-person screen and show minutes now carry capture-and-attach and attendee sharing (30 days) cards.'
   ];
   openModal(
     '<h3>' + T('이 앱에 대해서', 'About this app') + '</h3>' +
@@ -2074,7 +2121,7 @@ function viewShow(id, tab) {
       (s.date ? '<span class="badge mute">' + dday(s.date) + '</span>' : '') +
       (meetWhen(s) ? meetDdayChip(s, true) : '') +
     '</div>' +
-    (s.room ? '<div id="roomGate"></div>' : '') +
+    (s.room ? '<div data-recst="' + esc(s.room) + '" hidden></div><div id="roomGate"></div>' : '') +
     '<div class="basic-info">' +
       '<div class="bi-top">' +
         '<div class="bi-h">✓ ' + T('확보된 기본 정보', 'ALREADY KNOWN') +
@@ -2172,6 +2219,9 @@ function viewAllParts(s) {
   partSendCard(s) +
   '<div class="sec-t"><h2>' + T('녹음 · 전사', 'RECORDING') + '</h2><span class="line"></span></div>' +
   recCard(s.id) +
+  '<div class="sec-t"><h2>' + T('현장 자료 · 참석자 공유', 'MATERIALS & SHARING') + '</h2><span class="line"></span></div>' +
+  materialCard(s) +
+  archiveCard(s) +
   '<div class="sec-t"><h2>' + T('미확인 · 누락 위험', 'OPEN & AT RISK') + '</h2><span class="line"></span>' +
     '<span style="font-size:11px;font-weight:800;color:var(--dim)">' + (risks.length + emptyParts.length) + '</span></div>' +
   (risks.length
@@ -2851,7 +2901,7 @@ function impShowPane() {
     list = all;
     note = T('2개월 안에 다가오는 공연이 없어, 전체에서 가장 가까운 순으로 보여드려요.', 'Nothing in the next two months — showing the nearest shows from all dates.');
   }
-  const chips = ['호두까기 인형', '시립교향악단 정기연주회', '조경선 거문고 독주회'];
+  const chips = ['호두까기 인형', '시립교향악단 정기연주회', '거문고 독주회'];
   const recent = recentSearches('show');
   const chipList = recent.map(x => ({ q: x.q, recent: true }))
     .concat(chips.filter(c => !recent.some(r => r.q === c)).map(c => ({ q: c, recent: false })));
@@ -3364,7 +3414,10 @@ function viewMeet(showId) {
   const folded = !!UI.meetFolded;
   return topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: room ? room : T('링크만 보내면 바로 시작', 'Send one link and go') }) +
   '<div class="page">' +
+    (room ? '<div data-recst="' + esc(room) + '" hidden></div>' : '') +
     (room ? '<div class="onair" data-onair data-room="' + esc(room) + '"></div>' : '') +
+    (room ? roomArchiveCard(room) : '') +
+    (room ? materialCard(meetPanelShow()) : '') +
     (UI.meetShow && getShow(UI.meetShow) && meetWhen(getShow(UI.meetShow))
       ? '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + esc(getShow(UI.meetShow).title || '') + '</b><span class="grow"></span>' + meetDdayChip(getShow(UI.meetShow), true) + '</div>' +
         '<p class="note-line" style="margin-top:6px">' + T('약속한 회의 시간을 기준으로 표시합니다. 회의 일시는 공연 상세의 [회의 정보]에서 고칠 수 있어요.', 'Shown against the agreed meeting time — edit it in the show’s meeting info.') + '</p></div>'
@@ -3394,7 +3447,7 @@ function viewMeet(showId) {
               '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>') +
           '<div class="off-start-row">' +
             (currentMeetMode() === 'offline' ? '' : '<button class="btn gold" type="button" data-act="offline-start">' + T('오프라인 회의 시작 · 현장 녹음', 'Start in-person meeting · record') + '</button>') +
-            '<p class="meet-mode-note">' + T('회의실에 모여 진행할 때 누르세요. 영상 연결 없이 이 기기 마이크로 녹음·전사가 시작되고, 위 초대 링크·QR 로 스태프가 이 회의실에 들어와 접속이 확인됩니다. 회의록은 이 기기에서 진행하고, 끝나면 텍스트·JSON으로 넘겨 주세요.', 'Use this when the crew meets in the room. Recording and transcription start on this device with no video call; the invite link or QR brings staff into this room so attendance shows, the minutes stay on this device — pass them on as text or JSON afterwards.') + '</p>' +
+            '<p class="meet-mode-note">' + T('회의실에 모여 진행할 때 누르세요. 영상 연결 없이 이 기기 마이크로 녹음·전사가 시작되고, 위 초대 링크·QR 로 스태프가 이 회의실에 들어와 접속이 확인됩니다. 회의를 마치면 회의록·전사·오디오·현장 자료가 참석자에게 30일간 공유됩니다.', 'Use this when the crew meets in the room. Recording and transcription start on this device with no video call; the invite link or QR brings staff into this room so attendance shows. When the meeting ends the minutes, transcript, audio and photos are shared with attendees for 30 days.') + '</p>' +
           '</div>' +
         '</div>' +
         (prev ? previousRoomCard(prev, prevShow) : '') +
@@ -3824,8 +3877,14 @@ function fmtClock(ms) {
 function idbOpen() {
   return new Promise((res, rej) => {
     if (!window.indexedDB) { rej(new Error('no-idb')); return; }
-    const r = indexedDB.open(REC_DB, 1);
-    r.onupgradeneeded = () => { try { if (!r.result.objectStoreNames.contains('audio')) r.result.createObjectStore('audio'); } catch (e) {} };
+    /* v2 — 녹음 오디오(audio)와 현장 자료 원본(files)을 함께 보관 */
+    const r = indexedDB.open(REC_DB, 2);
+    r.onupgradeneeded = () => {
+      try {
+        if (!r.result.objectStoreNames.contains('audio')) r.result.createObjectStore('audio');
+        if (!r.result.objectStoreNames.contains('files')) r.result.createObjectStore('files');
+      } catch (e) {}
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
@@ -3852,6 +3911,35 @@ async function idbDel(key) {
     return await new Promise((res) => {
       const tx = db.transaction('audio', 'readwrite');
       tx.objectStore('audio').delete(key);
+      tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+    });
+  } catch (e) { return false; }
+}
+/* 현장 자료 원본 — 썸네일만 회의록에 두고 원본은 IndexedDB 에 보관한다 */
+async function idbPutFile(key, val) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('files', 'readwrite');
+    tx.objectStore('files').put(val, key);
+    tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGetFile(key) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction('files', 'readonly');
+      const rq = tx.objectStore('files').get(key);
+      rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error);
+    });
+  } catch (e) { return null; }
+}
+async function idbDelFile(key) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res) => {
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').delete(key);
       tx.oncomplete = () => res(true); tx.onerror = () => res(false);
     });
   } catch (e) { return false; }
@@ -3925,7 +4013,16 @@ function recRefresh() {
   body.innerHTML = recCardBody(card.dataset.id);
   mountRecAudio();
 }
-function recTick() { const el = document.getElementById('recTime'); if (el) el.textContent = fmtClock(recMs()); offTick(); }
+function recTick() {
+  const el = document.getElementById('recTime');
+  if (el) el.textContent = fmtClock(recMs());
+  offTick();
+  /* 녹음 중임을 방에 계속 알린다(1분마다) — 참석자 배지가 이 신호를 읽는다 */
+  if (REC.running && !REC.paused && Date.now() - (REC.lastPost || 0) > 60000) {
+    REC.lastPost = Date.now();
+    recPost(true, false);
+  }
+}
 function recLiveUpdate() { const el = document.getElementById('recLive'); if (el) el.innerHTML = recLinesHtml(); if (UI.offline) offTrPaint(); }
 function recStartStt() {
   const SR = recSttCtor();
@@ -3971,6 +4068,8 @@ async function recStart(showId) {
     if (!REC.iv) REC.iv = setInterval(recTick, 500);
     recRefresh();
     if (UI.offline) offPaint();
+    REC.lastPost = Date.now();
+    recPost(true, false);
     toast(T('녹음·전사를 시작했어요. 회의를 진행하세요.', 'Recording and transcribing — carry on with the meeting.'));
   } catch (e) {
     REC.running = false;
@@ -3989,6 +4088,7 @@ function recPause() {
   if (REC.mr && REC.mr.state === 'recording') { try { REC.mr.pause(); } catch (e) {} }
   recRefresh();
   if (UI.offline) offPaint();
+  recPost(true, true);
   toast(T('녹음을 잠시 멈췄어요 · [이어 녹음]으로 다시 시작합니다', 'Recording paused — press [Resume] to continue'));
 }
 function recResume() {
@@ -3998,6 +4098,8 @@ function recResume() {
   if (!REC.recog) recStartStt();
   recRefresh();
   if (UI.offline) offPaint();
+  REC.lastPost = Date.now();
+  recPost(true, false);
   toast(T('녹음을 다시 시작했어요', 'Recording resumed'));
 }
 function recStop() {
@@ -4030,6 +4132,7 @@ async function recFinish() {
   REC.stream = null; REC.mr = null; REC.chunks = []; REC.interim = ''; REC.stt = false;
   REC.paused = false; REC.acc = 0; REC.segAt = 0;
   recRefresh();
+  recPost(false, false);
   toast(T('녹음을 마치고 전사 원본·요약본을 만들었어요', 'Recording finished — transcript and summary are ready'));
   REC.finishing = false;
 }
@@ -4133,6 +4236,488 @@ function summaryText(s) {
   L.push('— W Stage Meet · W ArtSound Lab');
   return L.join('\n');
 }
+/* ═══════════════════════════════════════════════════════════════
+   참석자 공유 (서버 · 30일) — 회의록·전사·오디오·현장 자료
+   ─────────────────────────────────────────────────────────────
+   · 개최자가 회의를 마치면 회의록(체크·결정·메모·참석자)과 전사·요약,
+     녹음 오디오, 현장 자료 사진을 /api/meet-archive 로 올린다.
+   · 같은 방 코드 + 4자리 PIN 을 아는 참석자(또는 그 방에 참석 인증된 기기)는
+     30일 동안 회의록·전사·오디오·사진을 다시 열 수 있다.
+   · 녹음 상태는 /api/meet-recording 으로 방에 알리고, 방 화면의
+     '회의 녹음 중' 배지가 /api/meet-room · /api/meet-presence 로 읽어 간다.
+   ═══════════════════════════════════════════════════════════════ */
+const ARCH = { room: '', data: null };
+function archOf(room) { const r = (S.rooms && room) ? S.rooms[room] : null; return (r && r.archive) || null; }
+function archExpText(ts) {
+  if (!ts) return '';
+  const d = new Date(Number(ts));
+  return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+}
+function archDaysLeft(ts) { return Math.max(0, Math.ceil((Number(ts || 0) - Date.now()) / 86400000)); }
+function archAudioName(s, rec) {
+  const base = 'W_Stage_Meet_' + String(s && s.title ? s.title : 'meeting').replace(/[^\w\uAC00-\uD7A3-]/g, '_').slice(0, 40);
+  const ext = /mp4|m4a/i.test((rec && rec.mime) || '') ? '.m4a' : '.webm';
+  return base + ext;
+}
+
+/* ── 현장 회의 자료 촬영 · 첨부 (진행 스케줄표 · 팜플릿 · 회의 자료) ── */
+const MAT_LABELS = [['진행 스케줄표', 'Run of show'], ['공연 팜플렛', 'Program'], ['회의 자료', 'Meeting doc'], ['장비 배치', 'Gear layout']];
+const MAT_MAX = 12;
+function matLabelNow() {
+  const el = document.getElementById('matLabelIn');
+  const v = String((el && el.value) || UI.matLabel || '').trim().slice(0, 24);
+  return v || T('회의 자료', 'Meeting material');
+}
+function materialCard(s) {
+  if (!s) return '';
+  s.meeting.attachments = s.meeting.attachments || [];
+  const arr = s.meeting.attachments;
+  const cur = UI.matLabel || T('회의 자료', 'Meeting material');
+  const chips = MAT_LABELS.map(function (x) {
+    const label = T(x[0], x[1]);
+    const on = cur === label;
+    return '<button class="chip ' + (on ? 'on' : '') + '" type="button" data-act="mat-label" data-v="' + esc(label) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(label) + '</button>';
+  }).join('');
+  return '<div class="card flat mat-card" id="matCard" data-id="' + esc(s.id) + '">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('현장 회의 자료', 'Room material photos') + '</b><span class="grow"></span>' +
+      '<span class="badge ' + (arr.length ? 'up' : 'mute') + '">' + T(arr.length + '장', arr.length + ' photos') + '</span></div>' +
+    '<p class="note-line" style="margin-top:5px">' + T('외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 그 자리에서 찍어 오늘 회의록에 붙입니다. 회의를 마치면 참석자에게 30일간 함께 공개됩니다.', 'Photograph the run of show, program or meeting sheets the visiting team brings — they attach to today’s minutes and are shared with attendees for 30 days.') + '</p>' +
+    '<div class="mat-labels">' + chips + '</div>' +
+    '<div class="row" style="margin-top:8px"><input class="field" id="matLabelIn" maxlength="24" value="' + esc(cur) + '" placeholder="' + T('라벨 직접 입력', 'Custom label') + '" />' +
+      '<label class="btn sm primary" for="matIn" style="cursor:pointer">' + T('자료 촬영 · 첨부', 'Capture / attach') + '</label></div>' +
+    '<input type="file" id="matIn" accept="image/*,application/pdf" capture="environment" multiple hidden />' +
+    (arr.length
+      ? '<div class="mat-grid">' + arr.map(function (a) { return matTile(a, s.id); }).join('') + '</div>'
+      : '<div class="mat-empty">' + T('아직 붙인 자료가 없습니다. 휴대폰에서는 자료 촬영을 누르면 카메라가 바로 열립니다.', 'No material attached yet — on a phone Capture opens the camera right away.') + '</div>') +
+  '</div>';
+}
+function matTile(a, showId) {
+  const pdf = /pdf/i.test(a.mime || '');
+  return '<div class="mat-it">' +
+    '<button type="button" class="mat-th ' + (pdf ? 'pdf' : '') + '" data-act="mat-open" data-id="' + esc(showId) + '" data-v="' + esc(a.id) + '"' +
+      (a.thumb ? ' style="background-image:url(' + a.thumb + ')"' : '') +
+      ' aria-label="' + esc(a.label || a.name || T('회의 자료', 'Meeting material')) + '">' + (pdf ? 'PDF' : '') + '</button>' +
+    '<span class="mat-lb">' + esc(a.label || T('회의 자료', 'Meeting material')) + '</span>' +
+    '<button type="button" class="mat-x" data-act="mat-del" data-id="' + esc(showId) + '" data-v="' + esc(a.id) + '" aria-label="' + esc(T('삭제', 'Delete')) + '">✕</button>' +
+    '</div>';
+}
+function matImgLoad(file) {
+  return new Promise(function (res, rej) {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = function () { URL.revokeObjectURL(url); res(im); };
+    im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+}
+/* 휴대폰 사진은 긴 변 1600px · JPEG 0.82 로 줄이고, 회의록에는 240px 썸네일만 둔다 */
+async function compressShot(file) {
+  const img = await matImgLoad(file);
+  let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) throw new Error('img');
+  const k = Math.min(1, 1600 / Math.max(w, h));
+  w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const blob = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.82); });
+  if (!blob) throw new Error('enc');
+  const tk = Math.min(1, 240 / Math.max(w, h));
+  const tw = Math.max(1, Math.round(w * tk)), th = Math.max(1, Math.round(h * tk));
+  const tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
+  const tctx = tc.getContext('2d');
+  tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, tw, th);
+  tctx.drawImage(cv, 0, 0, tw, th);
+  return { blob: blob, thumb: tc.toDataURL('image/jpeg', 0.7) };
+}
+async function addMaterialFiles(showId, files) {
+  const s = getShow(showId);
+  if (!s || !files || !files.length) return;
+  s.meeting.attachments = s.meeting.attachments || [];
+  const label = matLabelNow();
+  UI.matLabel = label;
+  let added = 0, failed = 0;
+  for (let i = 0; i < files.length; i++) {
+    if (s.meeting.attachments.length >= MAT_MAX) { toast(T('자료는 회의당 ' + MAT_MAX + '장까지 붙일 수 있어요', 'Up to ' + MAT_MAX + ' photos per meeting')); break; }
+    const f = files[i];
+    try {
+      const isPdf = /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
+      let blob = null, mime = '', thumb = '';
+      if (isPdf) {
+        if (f.size > 8 * 1024 * 1024) { failed++; continue; }
+        blob = f; mime = 'application/pdf';
+      } else {
+        const shot = await compressShot(f);
+        blob = shot.blob; mime = 'image/jpeg'; thumb = shot.thumb;
+      }
+      const id = uid('att');
+      await idbPutFile('att_' + id, blob);
+      s.meeting.attachments.push({
+        id: id, label: label, name: String(f.name || 'photo').slice(0, 80), mime: mime,
+        size: blob.size || 0, at: Date.now(), thumb: thumb
+      });
+      added++;
+    } catch (e) { failed++; }
+  }
+  if (added) touch(s);
+  render();
+  if (added) toast(T('현장 자료 ' + added + '장을 붙였어요' + (failed ? ' · ' + failed + '장은 붙이지 못했습니다' : ''), added + ' photo(s) attached' + (failed ? ' · ' + failed + ' failed' : '')));
+  else if (failed) toast(T('자료를 붙이지 못했어요. 사진 형식을 확인해 주세요.', 'Could not attach — check the file type.'));
+}
+function bindMatInput() {
+  const el = document.getElementById('matIn');
+  if (el && !el.dataset.bound) {
+    el.dataset.bound = '1';
+    el.addEventListener('change', function () {
+      const files = Array.prototype.slice.call(el.files || []);
+      const card = el.closest('.mat-card');
+      const sid = (card && card.dataset.id) || (UI.offline && UI.offline.showId) || UI.meetShow;
+      el.value = '';
+      if (sid && files.length) addMaterialFiles(sid, files);
+    });
+  }
+  const lb = document.getElementById('matLabelIn');
+  if (lb && !lb.dataset.bound) {
+    lb.dataset.bound = '1';
+    lb.addEventListener('input', function () { UI.matLabel = lb.value.slice(0, 24); });
+  }
+}
+function openMatSheet(s, attId) {
+  if (!s) return;
+  const a = (s.meeting.attachments || []).find(function (x) { return x.id === attId; });
+  if (!a) return;
+  openSheet('<div class="grip"></div><h3>' + esc(a.label || T('회의 자료', 'Meeting material')) + '</h3>' +
+    '<p class="sub">' + esc([a.name, (Math.round((a.size || 0) / 1024) + 'KB')].filter(Boolean).join(' · ')) + '</p>' +
+    '<div id="matView" style="margin-top:6px"><div class="mat-empty">' + T('불러오는 중…', 'Loading…') + '</div></div>' +
+    '<label class="lbl" style="margin-top:12px">' + T('라벨', 'Label') + '</label>' +
+    '<div class="row"><input class="field" id="matEditLabel" value="' + esc(a.label || '') + '" maxlength="24" />' +
+      '<button class="btn sm primary" data-act="mat-save-label" data-id="' + esc(s.id) + '" data-v="' + esc(a.id) + '">' + T('저장', 'Save') + '</button></div>' +
+    '<div class="row wrap-r" style="margin-top:9px">' +
+      '<button class="btn sm" data-act="mat-dl" data-id="' + esc(s.id) + '" data-v="' + esc(a.id) + '">⤓ ' + T('원본 저장', 'Save file') + '</button>' +
+      '<button class="btn sm danger" data-act="mat-del-sheet" data-id="' + esc(s.id) + '" data-v="' + esc(a.id) + '">' + T('삭제', 'Delete') + '</button>' +
+    '</div>' +
+    '<button class="close" data-act="close-sheet" style="margin-top:10px">' + T('닫기', 'Close') + '</button>');
+  (async function () {
+    const box = document.getElementById('matView');
+    const blob = await idbGetFile('att_' + a.id);
+    if (!box) return;
+    if (!blob) { box.innerHTML = '<div class="mat-empty">' + T('이 기기에 원본이 없습니다. 참석자 공유본에서 내려받아 주세요.', 'The original is not on this device — save it from the shared copy.') + '</div>'; return; }
+    if (/pdf/i.test(a.mime || '')) { box.innerHTML = '<div class="mat-empty">' + T('PDF 자료입니다. [원본 저장]으로 내려받아 열어 보세요.', 'A PDF — save it and open it.') + '</div>'; return; }
+    box.innerHTML = '<img class="mat-view" alt="" src="' + URL.createObjectURL(blob) + '" />';
+  })();
+}
+
+/* ── 올릴 회의록 한 벌 (전사·요약 포함) ── */
+function showMinutesPayload(s, room) {
+  const st = showStats(s);
+  const r = recOf(s) || {};
+  const parts = PARTS.map(function (p) {
+    const pp = (s.parts && s.parts[p.id]) || newPart();
+    const fields = FIELDS.map(function (f) {
+      return { label: EN() ? f.en : f.ko, items: (pp[f.k] || []).filter(function (x) { return String(x.text || '').trim(); }).map(function (x) { return x.text; }) };
+    }).filter(function (x) { return x.items.length; });
+    return {
+      id: p.id, name: EN() ? p.en : p.ko, fields: fields,
+      checks: (pp.checks || []).map(function (c) { return { text: c.text || '', owner: c.owner || '', done: !!c.done }; })
+    };
+  });
+  return {
+    title: s.title || '', date: s.date || '', time: s.time || '', venue: s.venue || '',
+    meeting: { date: s.meeting.date || '', place: s.meeting.place || '', host: s.meeting.host || '', attendees: s.meeting.attendees || '', memo: s.meeting.memo || '' },
+    stats: { done: st.done, total: st.t, open: st.open, noOwner: st.noOwner },
+    parts: parts,
+    transcript: { text: transcriptText(s), lines: (r.lines || []).length, sec: r.sec || 0, at: r.ts || 0 },
+    summary: summaryText(s),
+    materials: (s.meeting.attachments || []).map(function (a) { return { label: a.label || '', name: a.name || '', mime: a.mime || '', size: a.size || 0 }; }),
+    room: room || '', sharedBy: profileChip() || ''
+  };
+}
+async function waitRecDone(ms) {
+  const t0 = Date.now();
+  while ((REC.finishing || REC.running) && Date.now() - t0 < (ms || 12000)) {
+    await new Promise(function (r) { setTimeout(r, 200); });
+  }
+}
+async function shareArchive(s, opts) {
+  opts = opts || {};
+  if (!s) return null;
+  const room = cleanCode((UI.offline && UI.offline.code) || s.room || UI.room || '');
+  if (!room) { toast(T('회의실 방 코드가 있어야 참석자와 공유할 수 있어요', 'A room code is needed to share with attendees')); return null; }
+  let pin = roomPin(room);
+  if (!pin) {
+    const j0 = await apiJSON('/api/meet-room/' + encodeURIComponent(room), { action: 'ensure', cid: meetCid(), name: presName() });
+    if (j0 && j0.ok && j0.pin) { pin = String(j0.pin); rememberRoom(room, { host: true, pin: pin }); }
+  }
+  if (!pin) { toast(T('방 PIN 을 확인하지 못해 공유하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'Could not read the room PIN — try again shortly.')); return null; }
+  UI.archState = UI.archState || {};
+  UI.archState[room] = { state: 'up' };
+  paintArchShare(s, room);
+  const out = { ok: false, expires: 0, audio: false, files: 0, failed: [] };
+  const j = await apiJSON('/api/meet-archive', {
+    room: room, pin: pin, cid: meetCid(),
+    title: s.title || '', date: s.date || '', venue: s.venue || '',
+    minutes: showMinutesPayload(s, room)
+  });
+  if (!j || !j.ok) {
+    UI.archState[room] = { state: 'error', message: (j && j.message) || T('올리지 못했습니다', 'Upload failed') };
+    paintArchShare(s, room);
+    if (opts.silent !== true) toast(T('회의 자료를 올리지 못했어요. 잠시 뒤 [다시 공유]를 눌러 주세요.', 'Could not upload — press [Share again] in a moment.'));
+    return out;
+  }
+  out.ok = true; out.expires = j.expires_at;
+  /* 녹음 오디오 */
+  const rec = recOf(s);
+  if (opts.audio !== false && rec && rec.key) {
+    try {
+      const d = await idbGet(rec.key);
+      if (d && d.blob && d.blob.size) {
+        const u = API + '/api/meet-archive/' + encodeURIComponent(room) + '/audio?pin=' + encodeURIComponent(pin) +
+          '&cid=' + encodeURIComponent(meetCid()) + '&name=' + encodeURIComponent(archAudioName(s, rec));
+        const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': rec.mime || 'audio/webm' }, body: d.blob });
+        const rj = await r.json().catch(function () { return null; });
+        if (rj && rj.ok) out.audio = true; else out.failed.push(T('오디오', 'Audio'));
+      }
+    } catch (e) { out.failed.push(T('오디오', 'Audio')); }
+  }
+  /* 현장 자료 사진 · PDF */
+  const atts = (s.meeting.attachments || []);
+  for (let i = 0; i < atts.length; i++) {
+    const a = atts[i];
+    try {
+      const blob = await idbGetFile('att_' + a.id);
+      if (!blob) { out.failed.push(a.label || a.name || T('자료', 'File')); continue; }
+      const u = API + '/api/meet-archive/' + encodeURIComponent(room) + '/files?pin=' + encodeURIComponent(pin) +
+        '&cid=' + encodeURIComponent(meetCid()) + '&label=' + encodeURIComponent(a.label || '') + '&name=' + encodeURIComponent(a.name || '') +
+        (i === 0 ? '&reset=1' : '');
+      const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': a.mime || 'image/jpeg' }, body: blob });
+      const rj = await r.json().catch(function () { return null; });
+      if (rj && rj.ok) out.files++; else out.failed.push(a.label || a.name || T('자료', 'File'));
+    } catch (e) { out.failed.push(a.label || a.name || T('자료', 'File')); }
+  }
+  rememberRoom(room, { archive: { at: Date.now(), expires: out.expires, audio: out.audio, files: out.files, failed: out.failed.length } });
+  UI.archState[room] = { state: 'done', expires: out.expires, audio: out.audio, files: out.files, failed: out.failed };
+  paintArchShare(s, room);
+  if (opts.silent !== true) {
+    toast(out.failed.length
+      ? T('회의 자료를 공유했어요 · 일부 자료는 올리지 못했습니다', 'Shared — some files did not upload')
+      : T('회의 자료를 참석자에게 공유했어요 (30일)', 'Shared with attendees for 30 days'));
+  }
+  return out;
+}
+function archShareLine(s, room) {
+  const a = archOf(room);
+  const st = (UI.archState || {})[room] || {};
+  if (st.state === 'up') return '<p class="note-line" style="margin-top:8px">' + T('참석자에게 회의록·전사·오디오·현장 자료를 올리는 중입니다…', 'Uploading the minutes, transcript, audio and photos…') + '</p>';
+  if (st.state === 'error') return '<p class="note-line" style="margin-top:8px;color:#FFC861">' + esc(st.message || '') + '</p>';
+  if (a) return '<p class="note-line" style="margin-top:8px"><b style="color:var(--cyan2)">' + T('참석자 전용 회의록 · 오디오 열람 가능', 'Minutes and audio open for attendees') + '</b> · ' +
+    T('보관 기한 ' + archExpText(a.expires) + '까지', 'until ' + archExpText(a.expires)) + (a.audio ? ' · ' + T('오디오 포함', 'audio included') : '') +
+    (a.files ? ' · ' + T('현장 자료 ' + a.files + '장', a.files + ' photos') : '') + '</p>';
+  return '';
+}
+function archShareBoxHTML(s, room) {
+  const a = archOf(room);
+  const st = (UI.archState || {})[room] || {};
+  const busy = st.state === 'up';
+  return '<div class="card flat" style="margin-top:10px">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + T('참석자 공유 · 30일 보관', 'Attendee sharing · 30 days') + '</b><span class="grow"></span>' +
+      '<span class="badge ' + (a ? 'up' : 'mute') + '">' + (busy ? T('올리는 중', 'Uploading') : (a ? T('공유됨', 'Shared') : T('서버', 'Server'))) + '</span></div>' +
+    archShareLine(s, room) +
+    (a ? '<p class="note-line" style="margin-top:4px">' + T('방 코드 ' + esc(room) + ' + PIN 을 아는 참석자가 회의록·전사 원본·요약·오디오·현장 자료를 열람합니다.', 'Attendees with room ' + esc(room) + ' and the PIN can open the minutes, transcript, summary, audio and photos.') + '</p>' : '') +
+    '<div class="row wrap-r" style="margin-top:8px">' +
+      '<button class="btn sm primary" data-act="arch-open" data-v="' + esc(room) + '">' + T('자료 열람', 'Open materials') + '</button>' +
+      '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + (a ? T('다시 공유', 'Share again') : T('참석자에게 공유 (30일)', 'Share with attendees (30 days)')) + '</button>' +
+      '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button>' +
+    '</div></div>';
+}
+function paintArchShare(s, room) {
+  const box = document.getElementById('archShareBox');
+  if (box && s) box.innerHTML = archShareBoxHTML(s, room);
+  const card = document.getElementById('archCard');
+  if (card && s) card.outerHTML = archiveCard(s);
+}
+function archiveCard(s) {
+  if (!s) return '';
+  const room = cleanCode(s.room || (UI.offline && UI.offline.code) || '');
+  if (!room) return '';
+  const a = archOf(room);
+  const st = (UI.archState || {})[room] || {};
+  const busy = st.state === 'up';
+  let body;
+  if (busy) body = '<p class="note-line" style="margin-top:6px">' + T('참석자에게 회의록·전사·오디오·현장 자료를 올리는 중입니다…', 'Uploading the minutes, transcript, audio and photos…') + '</p>';
+  else if (st.state === 'error') body = '<p class="note-line" style="margin-top:6px;color:#FFC861">' + esc(st.message || T('올리지 못했습니다', 'Upload failed')) + '</p>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('다시 시도', 'Try again') + '</button>';
+  else if (a) body = '<div class="row wrap-r" style="gap:6px;margin-top:6px"><span class="badge up">' + T('공유됨', 'Shared') + '</span>' +
+      '<span class="badge mute">' + T('보관 기한 ', 'Until ') + archExpText(a.expires) + ' · ' + archDaysLeft(a.expires) + T('일 남음', ' days left') + '</span></div>' +
+    '<p class="note-line" style="margin-top:6px">' + T('참석자는 방 코드와 PIN 으로 회의록·전사 원본·요약·오디오·현장 자료를 열람합니다.' + (a.audio ? '' : ' 이번 공유에는 오디오가 없습니다.'), 'Attendees open the minutes, transcript, summary, audio and photos with the room code and PIN.' + (a.audio ? '' : ' This share has no audio.')) + '</p>' +
+    '<div class="row wrap-r" style="margin-top:8px"><button class="btn sm primary" data-act="arch-open" data-v="' + esc(room) + '">' + T('자료 열람', 'Open materials') + '</button>' +
+      '<button class="btn sm" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('다시 공유', 'Share again') + '</button>' +
+      '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button></div>';
+  else body = '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사 원본·오디오·현장 자료를 참석자가 30일 동안 볼 수 있게 올립니다.', 'When the meeting ends, the minutes, transcript, audio and photos go up for attendees to open for 30 days.') + '</p>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="arch-share" data-id="' + esc(s.id) + '">' + T('참석자에게 공유 (30일)', 'Share with attendees (30 days)') + '</button>';
+  return '<div class="card flat" id="archCard" data-id="' + esc(s.id) + '"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('참석자 공유 · 30일 보관', 'Attendee sharing · 30 days') + '</b><span class="grow"></span>' +
+    '<span class="badge ' + (a ? 'up' : 'mute') + '">' + (a ? T('공유됨', 'Shared') : T('서버', 'Server')) + '</span></div>' + body + '</div>';
+}
+function roomArchiveCard(room) {
+  if (!room) return '';
+  const a = archOf(room);
+  return '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + T('회의 자료 · 30일 보관', 'Meeting materials · 30 days') + '</b><span class="grow"></span>' +
+    (a ? '<span class="badge up">' + T('열람 가능', 'Available') + '</span>' : '<span class="badge mute">' + T('개최자 공유 후', 'After the host shares') + '</span>') + '</div>' +
+    '<p class="note-line" style="margin-top:5px">' + T('이 방의 회의록·전사 원본·요약·오디오·현장 자료를 방 코드와 PIN 으로 30일 동안 열람합니다.', 'Open this room’s minutes, transcript, summary, audio and photos for 30 days with the room code and PIN.') + '</p>' +
+    '<button class="btn sm primary" style="margin-top:8px" data-act="arch-open" data-v="' + esc(room) + '">' + T('회의 자료 열람', 'Open materials') + '</button></div>';
+}
+
+/* ── 참석자·개최자 열람 창 ── */
+async function openArchiveSheet(room) {
+  room = cleanCode(room);
+  if (!room) return;
+  const pin = roomPin(room);
+  openSheet('<div class="grip"></div><h3>' + T('회의 자료', 'Meeting materials') + '</h3>' +
+    '<p class="sub">' + T('방 ', 'Room ') + esc(room) + ' · ' + T('30일 보관', '30-day share') + '</p>' +
+    '<div id="archBody"><div class="mat-empty">' + T('불러오는 중…', 'Loading…') + '</div></div>' +
+    '<button class="close" data-act="close-sheet" style="margin-top:10px">' + T('닫기', 'Close') + '</button>');
+  try {
+    const u = API + '/api/meet-archive/' + encodeURIComponent(room) + '?cid=' + encodeURIComponent(meetCid()) + (pin ? '&pin=' + encodeURIComponent(pin) : '');
+    const j = await fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); });
+    const box = document.getElementById('archBody');
+    if (!box) return;
+    if (!j || !j.ok) {
+      const msg = (j && j.code === 'no_archive') ? T('아직 올라온 회의 자료가 없습니다. 개최자가 회의를 마치면 여기에 나타납니다.', 'No materials yet — they appear once the host finishes the meeting.')
+        : (j && j.code === 'expired') ? T('보관 기한(30일)이 지나 삭제된 자료입니다.', 'These materials were deleted after their 30-day window.')
+        : (j && j.code === 'bad_pin') ? T('PIN 이 맞지 않습니다. 개최자에게 다시 확인해 주세요.', 'That PIN is not right — check with the host.')
+        : (j && j.code === 'too_many') ? T('PIN 을 여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.', 'Too many PIN tries — try again in 10 minutes.')
+        : (j && j.message) ? String(j.message)
+        : T('자료를 열지 못했습니다.', 'Could not open the materials.');
+      box.innerHTML = '<p class="note-line">' + esc(msg) + '</p>';
+      return;
+    }
+    ARCH.room = room; ARCH.data = j;
+    box.innerHTML = archiveBody(j, room, pin);
+  } catch (e) {
+    const box = document.getElementById('archBody');
+    if (box) box.innerHTML = '<p class="note-line">' + T('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'Could not reach the server — try again in a moment.') + '</p>';
+  }
+}
+function archiveBody(j, room, pin) {
+  const m = j.minutes || {};
+  const mt = m.meeting || {};
+  const stt = m.stats || {};
+  const q = '?cid=' + encodeURIComponent(meetCid()) + (pin ? '&pin=' + encodeURIComponent(pin) : '');
+  const audioUrl = j.audio ? API + (j.audio.url || ('/api/meet-archive/' + encodeURIComponent(room) + '/audio')) + q : '';
+  let h = '<div class="row wrap-r" style="gap:6px"><span class="badge up">' + T('보관 ' + (j.days_left || 0) + '일 남음', (j.days_left || 0) + ' days left') + '</span>' +
+    (j.expires_at ? '<span class="badge mute">' + T('기한 ', 'Until ') + archExpText(j.expires_at) + '</span>' : '') + '</div>';
+  h += '<div style="margin-top:9px"><b style="font-size:14px;font-weight:900">' + esc(m.title || j.title || '') + '</b>' +
+    '<div class="note-line" style="margin-top:3px">' + esc([m.date || j.date, m.time, m.venue || j.venue].filter(Boolean).join(' · ')) + '</div></div>';
+  if (mt.date || mt.place || mt.host || mt.attendees || mt.memo) {
+    h += '<div class="arch-part"><b>' + T('회의 정보', 'Meeting') + '</b>' +
+      (mt.date ? '<div class="ln">' + esc(mt.date + (mt.place ? ' · ' + mt.place : '')) + '</div>' : (mt.place ? '<div class="ln">' + esc(mt.place) + '</div>' : '')) +
+      (mt.host ? '<div class="ln">' + T('진행 ', 'Led by ') + esc(mt.host) + '</div>' : '') +
+      (mt.attendees ? '<div class="ln">' + T('참석 ', 'With ') + esc(mt.attendees) + '</div>' : '') +
+      (mt.memo ? '<div class="ln">' + esc(mt.memo) + '</div>' : '') + '</div>';
+  }
+  h += '<div class="row wrap-r" style="gap:6px;margin-top:8px"><span class="badge ' + ((stt.open || 0) ? 'warn' : 'done') + '">' + T('확인 ', 'Checked ') + (stt.done || 0) + '/' + (stt.total || 0) + '</span>' +
+    ((stt.open || 0) ? '<span class="badge warn">' + T('미확인 ', 'Open ') + stt.open + '</span>' : '') +
+    ((stt.noOwner || 0) ? '<span class="badge warn">' + T('담당자 없음 ', 'No owner ') + stt.noOwner + '</span>' : '') + '</div>';
+  const parts = (m.parts || []).filter(function (p) { return (p.fields && p.fields.length) || (p.checks && p.checks.length); });
+  if (parts.length) {
+    h += '<div class="sec-t" style="margin-top:12px"><h2>' + T('파트 회의록', 'PARTS') + '</h2><span class="line"></span></div>';
+    parts.forEach(function (p) {
+      const open = (p.checks || []).filter(function (c) { return !c.done; });
+      h += '<div class="arch-part"><b>' + esc(p.name || '') + '</b>' +
+        (p.fields || []).map(function (f) { return '<div class="ln"><b style="font-size:10.5px;color:var(--dim)">' + esc(f.label) + '</b> ' + esc((f.items || []).join(' · ')) + '</div>'; }).join('') +
+        ((p.checks || []).length ? '<div class="ck">' + T('크로스체크 ', 'Crosscheck ') + ((p.checks || []).filter(function (c) { return c.done; }).length) + '/' + p.checks.length +
+          open.slice(0, 4).map(function (c) { return '<br>· ' + esc(c.text || '') + (c.owner ? ' (' + esc(c.owner) + ')' : ''); }).join('') + '</div>' : '') +
+        '</div>';
+    });
+  }
+  const tx = (m.transcript && m.transcript.text) || '';
+  const sm = m.summary || '';
+  if (tx || sm) {
+    h += '<div class="sec-t" style="margin-top:12px"><h2>' + T('전사 · 요약', 'TRANSCRIPT') + '</h2><span class="line"></span></div>';
+    if (tx) h += '<div class="row"><b style="font-size:11.5px;font-weight:900">' + T('전사 원본', 'Transcript') + '</b><span class="grow"></span><button class="btn xs" data-act="arch-txt" data-v="' + esc(room) + '">⤓ .txt</button></div><div class="arch-txt">' + esc(tx.slice(0, 2600)) + (tx.length > 2600 ? '\n…' : '') + '</div>';
+    if (sm) h += '<div class="row" style="margin-top:8px"><b style="font-size:11.5px;font-weight:900">' + T('요약본', 'Summary') + '</b><span class="grow"></span><button class="btn xs" data-act="arch-sum" data-v="' + esc(room) + '">⤓ .txt</button></div><div class="arch-txt">' + esc(sm.slice(0, 2600)) + (sm.length > 2600 ? '\n…' : '') + '</div>';
+  }
+  if (j.audio) {
+    h += '<div class="sec-t" style="margin-top:12px"><h2>' + T('회의 오디오', 'AUDIO') + '</h2><span class="line"></span></div>' +
+      '<div class="note-line">' + fmtClock(((m.transcript && m.transcript.sec) || 0) * 1000) + ' · ' + Math.round((j.audio.size || 0) / 1024) + 'KB</div>' +
+      '<audio class="arch-audio" controls preload="none" src="' + esc(audioUrl) + '"></audio>' +
+      '<div class="row wrap-r" style="margin-top:6px"><a class="btn xs" href="' + esc(audioUrl + '&dl=1') + '" target="_blank" rel="noopener">⤓ ' + T('오디오 저장', 'Save audio') + '</a></div>';
+  }
+  if ((j.files || []).length) {
+    h += '<div class="sec-t" style="margin-top:12px"><h2>' + T('현장 자료', 'MATERIALS') + '</h2><span class="line"></span></div><div class="arch-files">';
+    j.files.forEach(function (f) {
+      const u = API + (f.url || '') + q;
+      const pdf = /pdf/i.test(f.mime || '');
+      h += '<a class="arch-file" href="' + esc(u) + '" target="_blank" rel="noopener">' +
+        (pdf ? '<span class="pd">PDF</span>' : '<img alt="" src="' + esc(u) + '" loading="lazy" />') +
+        '<span>' + esc(f.label || f.name || '') + '</span></a>';
+    });
+    h += '</div><p class="note-line" style="margin-top:6px">' + T('사진을 누르면 원본이 새 창에서 열립니다.', 'Tap a photo to open the original in a new tab.') + '</p>';
+  }
+  if (!tx && !sm && !j.audio && !(j.files || []).length && !parts.length) {
+    h += '<p class="note-line" style="margin-top:10px">' + T('이 회의에는 아직 올라온 내용이 없습니다.', 'Nothing has been shared for this meeting yet.') + '</p>';
+  }
+  return h;
+}
+
+/* ── 녹음 상태 — 참석자 화면의 '회의 녹음 중' 배지 ── */
+const RECB = { room: '', timer: 0, on: false, paused: false, by: '', since: 0 };
+function recBadgeHTML(room) {
+  if (!RECB.on || RECB.room !== room) return '';
+  const host = isRoomHost(room);
+  const head = host ? T('이 기기에서 회의 녹음 중', 'Recording on this device') : T('개최자가 회의 녹음 중', 'The host is recording this meeting');
+  const sub = RECB.paused
+    ? T('일시정지 · 이어서 녹음하면 다시 표시됩니다', 'Paused · it shows again when recording resumes')
+    : T('종료 후 30일간 참석자가 열람', 'Attendees can open it for 30 days after');
+  return '<span class="rec-badge ' + (RECB.paused ? 'pause' : '') + '" role="status" aria-live="polite"><i></i><b>' + esc(head) + '</b><span>· ' + esc(sub) + '</span></span>';
+}
+function recBadgePaint() {
+  $$('[data-recst]').forEach(function (box) {
+    const room = box.getAttribute('data-recst');
+    const html = recBadgeHTML(room);
+    box.innerHTML = html;
+    box.hidden = !html;
+  });
+}
+function applyRecState(room, j) {
+  if (!j) return;
+  RECB.room = cleanCode(room);
+  RECB.on = !!j.recording;
+  RECB.paused = !!j.recordingPaused;
+  RECB.by = j.recordingBy || '';
+  RECB.since = Number(j.recordingSince || 0);
+  recBadgePaint();
+}
+async function recBadgePing(room) {
+  if (!room) return;
+  try {
+    const j = await fetch(API + '/api/meet-room/' + encodeURIComponent(room) + '?cid=' + encodeURIComponent(meetCid()) + '&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); });
+    if (j && j.ok) applyRecState(room, j);
+  } catch (e) {}
+}
+function recBadgeWatch(room) {
+  room = cleanCode(room);
+  if (!room) { recBadgeStop(); return; }
+  if (RECB.room === room && (RECB.timer || (PRES.room === room && PRES.timer))) return;
+  if (RECB.timer) { clearInterval(RECB.timer); RECB.timer = 0; }
+  RECB.room = room;
+  recBadgePing(room);
+  /* 회의 화면은 접속자 신호(12초)가 녹음 상태도 함께 받아 온다 */
+  if (!(PRES.room === room && PRES.timer)) {
+    RECB.timer = setInterval(function () { if (!document.hidden) recBadgePing(RECB.room); }, 10000);
+  }
+}
+function recBadgeStop() {
+  if (RECB.timer) { clearInterval(RECB.timer); RECB.timer = 0; }
+  RECB.room = ''; RECB.on = false; RECB.paused = false;
+}
+function recPost(on, paused) {
+  const room = cleanCode((UI.offline && UI.offline.code) || UI.room || '');
+  if (!room) return;
+  apiJSON('/api/meet-recording/' + encodeURIComponent(room), { cid: meetCid(), on: !!on, paused: !!paused, name: presName() })
+    .then(function (j) { if (j && j.ok) applyRecState(room, j); });
+}
+
 /* ═══════════════════════════════════════════════════════════════
    오프라인(대면) 회의 — 회의실에 모여 진행하는 회의
    ─────────────────────────────────────────────────────────────
@@ -4383,11 +4968,13 @@ function offNoteHtml() {
 function viewOffline() {
   const s = offShow();
   if (!s) { UI.offline = null; return viewMeet(); }
+  const off = UI.offline;
   UI.meetShow = s.id;
   const st = showStats(s);
   return topBar({ back: true, title: T('오프라인 회의', 'In-person meeting'), sub: (s.title || '') + (s.venue ? ' · ' + s.venue : '') }) +
   '<div class="page">' +
     '<div class="off-bar" id="offBar">' + offBarInner() + '</div>' +
+    '<div data-recst="' + esc(off.code || '') + '" hidden></div>' +
     '<div class="off-tr" id="offTr"' + (UI.offTrOpen ? '' : ' hidden') + '>' + offLinesHtml() + '</div>' +
     '<div class="off-note-wrap" id="offNote">' + offNoteHtml() + '</div>' +
     '<div class="off-acts">' +
@@ -4396,6 +4983,8 @@ function viewOffline() {
       '<button class="btn sm" data-act="export-menu" data-id="' + esc(s.id) + '">⤓ ' + T('내보내기', 'Export') + '</button>' +
       '<button class="btn sm" data-act="off-archive" data-id="' + esc(s.id) + '">' + T('아카이브', 'Archive') + '</button>' +
     '</div>' +
+    materialCard(s) +
+    archiveCard(s) +
     '<div class="check-pane off-check" id="meetPanel">' + meetPanelBody() + '</div>' +
     '<p class="note-line">' + T('체크 ' + st.done + '/' + st.t + ' · 미확인 ' + st.open + ' — 체크·담당자·메모는 그 자리에서 이 공연의 회의록에 저장됩니다. 다른 화면으로 이동해도 녹음은 계속됩니다.', 'Checked ' + st.done + '/' + st.t + ' · open ' + st.open + ' — ticks, owners and the memo save to this show’s minutes as you go, and recording keeps running when you move screens.') + '</p>' +
   '</div>' +
@@ -4442,24 +5031,31 @@ function endOffline() {
   const off = UI.offline;
   if (!off) return;
   const s = off.showId ? getShow(off.showId) : null;
+  const room = cleanCode(off.code || '');
   const wasRec = offRecLive();
   const sec = wasRec ? Math.round(recMs() / 1000) : 0;
   const lines = (REC.lines || []).length;
   if (wasRec) recStop();
+  /* 녹음 중 표시를 방에서 내린다(자료 업로드에서도 한 번 더 내린다) */
+  if (room) {
+    apiJSON('/api/meet-recording/' + encodeURIComponent(room), { cid: meetCid(), on: false, name: presName() })
+      .then(function (j) { if (j && j.ok) applyRecState(room, j); });
+  }
   UI.offline = null;
   UI.room = ''; UI.roomJoin = ''; UI.roomDraft = ''; UI.meetPip = false; UI.pipAuto = false; UI.meetMode = '';
   try { presStop(); } catch (e) {}
   save();
   if (location.hash === '#/meet') render(); else go('#/meet');
-  if (s) setTimeout(function () { openOffDoneSheet(s, sec, lines, wasRec); }, 300);
+  if (s) setTimeout(function () { openOffDoneSheet(s, sec, lines, wasRec, room); }, 300);
   else toast(T('회의를 마쳤습니다', 'Meeting ended'));
 }
-function openOffDoneSheet(s, sec, lines, recDone) {
+function openOffDoneSheet(s, sec, lines, recDone, room) {
   if (!s) return;
   const st = showStats(s);
   const rec = recOf(s) || {};
   const n = (rec.lines || []).length || lines || 0;
   const hasFiles = !!(recDone || rec.key || n);
+  room = cleanCode(room || s.room || '');
   openSheet('<div class="grip"></div><h3>' + T('회의를 마쳤습니다', 'Meeting finished') + '</h3>' +
     '<p class="sub">' + esc(s.title || '') + (s.date ? ' · ' + esc(fmtDate(s.date, true)) : '') + '</p>' +
     '<div class="rec-live" style="margin-bottom:8px"><b style="color:var(--text)">' + fmtClock(sec * 1000) + '</b>' +
@@ -4471,8 +5067,8 @@ function openOffDoneSheet(s, sec, lines, recDone) {
     '</div>' +
     '<p class="note-line" style="margin-top:9px">' +
       (hasFiles
-        ? T('녹음 오디오·전사 원본·요약본은 이 공연의 회의록(아카이브)에 함께 저장되었습니다. 필요한 파일은 여기서 바로 내려받으세요.', 'The audio, transcript and summary are saved in this show’s minutes (archive). Save the files you need from here.')
-        : T('이번 회의는 녹음 없이 진행되었습니다. 체크리스트·담당자·메모는 이 공연의 회의록(아카이브)에 저장되어 있습니다. 마이크를 허용하고 [녹음 시작]을 누르면 다음에는 오디오·전사도 함께 남습니다.', 'This meeting ran without recording. Checks, owners and the memo are saved in the show’s minutes; allow the mic and press [Start recording] next time to keep audio and transcript too.')) +
+        ? T('녹음 오디오·전사 원본·요약본과 현장 자료는 이 공연의 회의록(아카이브)에 함께 저장되었습니다.', 'The audio, transcript, summary and room photos are saved in this show’s minutes (archive).')
+        : T('이번 회의는 녹음 없이 진행되었습니다. 체크리스트·담당자·메모는 이 공연의 회의록(아카이브)에 저장되어 있습니다.', 'This meeting ran without recording. Checks, owners and the memo are saved in the show’s minutes.')) +
     '</p>' +
     (hasFiles
       ? '<div class="row wrap-r" style="margin-top:9px">' +
@@ -4481,11 +5077,23 @@ function openOffDoneSheet(s, sec, lines, recDone) {
           '<button class="btn xs" data-act="rec-dl-sum" data-id="' + esc(s.id) + '">' + T('요약본', 'Summary .txt') + '</button>' +
         '</div>'
       : '') +
+    (room ? '<div id="archShareBox">' + archShareBoxHTML(s, room) + '</div>' : '') +
     '<div class="row" style="margin-top:8px">' +
       '<button class="btn sm" data-act="off-open-show" data-id="' + esc(s.id) + '">' + T('회의록 열기', 'Open minutes') + '</button>' +
       '<button class="btn sm" data-act="off-archive" data-id="' + esc(s.id) + '">' + T('아카이브로', 'Archive') + '</button>' +
     '</div>' +
     '<button class="close" data-act="close-sheet" style="margin-top:10px">' + T('닫기', 'Close') + '</button>');
+  /* 회의를 마치면 참석자에게 30일 공유를 바로 시작한다 (오디오 저장이 끝난 뒤) */
+  if (room) setTimeout(function () { autoShareArchive(s, room); }, 400);
+}
+async function autoShareArchive(s, room) {
+  await waitRecDone();
+  if (!s) return;
+  const out = await shareArchive(s, { silent: false });
+  if (!out) return;
+  paintArchShare(s, room);
+  /* 공연 회의록 화면도 새 상태로 */
+  try { if (parseRoute().v === 'show') render(); } catch (e) {}
 }
 function attBodyHtml(j) {
   const room = UI.room || '';
@@ -4568,7 +5176,7 @@ function openQrSheet() {
     '<div class="qr-wrap"><canvas id="qrCv" role="img" aria-label="' + esc(T('회의실 초대 QR', 'Room invite QR')) + '"></canvas></div>' +
     '<div class="qr-code">' + esc(room) + (pin ? ' · PIN ' + esc(pin) : '') + '</div>' +
     '<p class="note-line" style="word-break:break-all">' + esc(url) + '</p>' +
-    '<p class="note-line" style="margin-top:6px">' + T('회의록은 이 기기에서 진행됩니다. 끝난 회의록은 [내보내기]로 스태프에게 넘겨 주세요.', 'The minutes stay on this device — pass them on with [Export] when the meeting ends.') + '</p>' +
+    '<p class="note-line" style="margin-top:6px">' + T('회의를 마치면 회의록·전사·오디오·현장 자료가 참석자에게 30일간 공유됩니다. [내보내기]로 텍스트·JSON을 따로 받을 수도 있습니다.', 'When the meeting ends the minutes, transcript, audio and photos are shared with attendees for 30 days; [Export] still gives you text or JSON.') + '</p>' +
     '<div class="row" style="margin-top:10px">' +
       '<button class="btn sm" data-act="meet-copy" data-v="' + esc(room) + '">' + T('링크 복사', 'Copy link') + '</button>' +
       '<button class="btn sm primary" data-act="meet-share" data-v="' + esc(room) + '">' + T('공유', 'Share') + '</button>' +
@@ -5330,6 +5938,67 @@ document.addEventListener('click', function (ev) {
       if (!sa) return;
       sa.archived = !sa.archived; touch(sa); closeSheet(); render();
       toast(sa.archived ? T('아카이브로 넘겼어요', 'Archived') : T('아카이브에서 되돌렸어요', 'Unarchived'));
+      return;
+    }
+    /* ── 현장 회의 자료 · 참석자 30일 공유 ── */
+    case 'mat-label': UI.matLabel = el.dataset.v || ''; render(); return;
+    case 'mat-open': openMatSheet(getShow(el.dataset.id), el.dataset.v); return;
+    case 'mat-del': {
+      const sm = getShow(el.dataset.id);
+      if (!sm) return;
+      const arr = sm.meeting.attachments || [];
+      const i = arr.findIndex(function (x) { return x.id === el.dataset.v; });
+      if (i < 0) return;
+      const a = arr[i];
+      arr.splice(i, 1);
+      idbDelFile('att_' + a.id);
+      touch(sm); render();
+      toast(T('자료를 지웠어요', 'Photo removed'));
+      return;
+    }
+    case 'mat-del-sheet': {
+      const sm2 = getShow(el.dataset.id);
+      const a2 = sm2 ? (sm2.meeting.attachments || []).find(function (x) { return x.id === el.dataset.v; }) : null;
+      if (!sm2 || !a2) return;
+      sm2.meeting.attachments = (sm2.meeting.attachments || []).filter(function (x) { return x.id !== a2.id; });
+      idbDelFile('att_' + a2.id);
+      touch(sm2); closeSheet(); render();
+      toast(T('자료를 지웠어요', 'Photo removed'));
+      return;
+    }
+    case 'mat-save-label': {
+      const sm3 = getShow(el.dataset.id);
+      const a3 = sm3 ? (sm3.meeting.attachments || []).find(function (x) { return x.id === el.dataset.v; }) : null;
+      if (!a3) return;
+      const inp = document.getElementById('matEditLabel');
+      a3.label = String((inp && inp.value) || a3.label || '').trim().slice(0, 24) || T('회의 자료', 'Meeting material');
+      touch(sm3); closeSheet(); render();
+      toast(T('라벨을 바꿨어요', 'Label updated'));
+      return;
+    }
+    case 'mat-dl': {
+      const sm4 = getShow(el.dataset.id);
+      const a4 = sm4 ? (sm4.meeting.attachments || []).find(function (x) { return x.id === el.dataset.v; }) : null;
+      if (!a4) return;
+      idbGetFile('att_' + a4.id).then(function (blob) {
+        if (blob) downloadBlob(a4.name || 'material', blob);
+        else toast(T('이 기기에 원본이 없습니다', 'No original on this device'));
+      });
+      return;
+    }
+    case 'arch-share': {
+      const sa2 = getShow(el.dataset.id);
+      if (sa2) shareArchive(sa2, {});
+      return;
+    }
+    case 'arch-open': openArchiveSheet(el.dataset.v); return;
+    case 'arch-txt':
+    case 'arch-sum': {
+      const dm = (ARCH.data && ARCH.data.minutes) ? ARCH.data.minutes : null;
+      if (!dm) { toast(T('회의 자료를 먼저 열어 주세요', 'Open the materials first')); return; }
+      const txt = (act === 'arch-txt') ? ((dm.transcript && dm.transcript.text) || '') : (dm.summary || '');
+      if (!txt) { toast(T('내려받을 내용이 없습니다', 'Nothing to save')); return; }
+      download(yymmdd() + '_' + (act === 'arch-txt' ? '전사원본' : '요약본') + '_W_Stage_Meet.txt', txt);
       return;
     }
     case 'off-line-add': {
