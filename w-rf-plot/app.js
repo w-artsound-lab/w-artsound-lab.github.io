@@ -760,6 +760,10 @@
       '</div>' +
       '<div class="k" style="font-size:11px;font-weight:700;color:var(--label2);margin-top:4px">' + t('dTrend') + '</div>' +
       (hist.length ? '<svg class="spark" viewBox="0 0 320 56" preserveAspectRatio="none" role="img" aria-label="RF">' +
+        '<line x1="0" y1="8" x2="320" y2="8" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/>' +
+        '<line x1="0" y1="56" x2="320" y2="56" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/>' +
+        '<text x="2" y="14" font-size="8" fill="currentColor" fill-opacity=".4">−50</text>' +
+        '<text x="2" y="53" font-size="8" fill="currentColor" fill-opacity=".4">−100</text>' +
         '<path d="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'
         : '<div class="spark" style="display:flex;align-items:center;justify-content:center;color:var(--label3);font-size:12px">' + t('none') + '</div>') +
       '<div class="wlist">' + wl + '</div>' +
