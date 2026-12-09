@@ -415,9 +415,9 @@ label.lbl{display:block;font-size:11px;font-weight:800;color:var(--dim);letter-s
 .rit.on .sum{color:#7CE3A4}
 .rit.risk{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.06)}
 .rit.risk .box{border-color:rgba(255,176,32,.7)}
-.rit .r3{display:flex;align-items:center;gap:5px;padding-left:30px}
+.rit .r3{display:flex;align-items:center;gap:5px;padding-left:30px;flex-wrap:wrap}
 .rit .note{flex:1;min-width:0}
-.rit .own{width:74px;flex:none}
+.rit .own{width:108px;flex:none}
 .rsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:11px;
   border:1px solid rgba(19,198,214,.3);background:linear-gradient(180deg,rgba(19,198,214,.1),rgba(19,198,214,.03))}
 .rsum .lbl2{font-size:10px;font-weight:900;letter-spacing:.04em;color:var(--dim)}
@@ -1245,6 +1245,7 @@ function newShow(o) {
     source: o.source || '', sourceUrl: o.sourceUrl || '', checked: o.checked || [],
     createdAt: Date.now(), updatedAt: Date.now(),
     meeting: { date: '', place: '', host: '', attendees: '', memo: '' },
+    roster: [],          /* 회의 참석자 명단 — 담당 자동 채움의 기준 */
     room: o.room || '', sentAt: o.sentAt || 0,
     parts: emptyParts(),
     /* 회의 저장과 함께 남는 구조화 데이터 (음향·조명·무대) */
@@ -1566,7 +1567,7 @@ function grandTotal(s) {
   return facilityInfo(s).total + equipTotal(s);
 }
 function newCheck(text, extra) {
-  const o = { id: uid('c'), text: String(text || ''), qty: '', unit: '', price: 0, note: '', owner: '', done: false };
+  const o = { id: uid('c'), text: String(text || ''), qty: '', unit: '', price: 0, note: '', owner: '', ownerAuto: '', done: false };
   if (extra) Object.keys(extra).forEach(k => { o[k] = extra[k]; });
   return o;
 }
@@ -1586,9 +1587,11 @@ function loadState() {
             if (c.qty == null) c.qty = '';
             if (c.unit == null) c.unit = '';
             if (c.note == null) c.note = '';
+            if (c.ownerAuto == null) c.ownerAuto = '';   /* 자동으로 채운 담당 — 직접 고치면 비운다 */
             c.price = numOf(c.price);
           });
         }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' };
+          if (!Array.isArray(s.roster)) s.roster = [];
           if (typeof sdEnsure === 'function') sdEnsure(s); });
         /* 예전 기본 서버(Jit.si 로그인 필요·새 창 서버)는 로그인 없는 서버로 한 번만 옮긴다 */
         if (!d.meetMigrated) {
@@ -2025,13 +2028,21 @@ function topBar(o) {
    회의록 진행자, 파트 앱 전송의 보낸 사람으로 그대로 쓰인다.
    ═══════════════════════════════════════════════════════════════ */
 const ROLES = [
-  { id: 'stage', ko: '무대감독', en: 'Stage manager', ic: '', part: 'stage' },
-  { id: 'sound', ko: '음향감독', en: 'Sound director', ic: '', part: 'sound' },
-  { id: 'light', ko: '조명감독', en: 'Lighting director', ic: '', part: 'light' },
-  { id: 'video', ko: '영상감독', en: 'Video director', ic: '', part: 'video' },
-  { id: 'house', ko: '하우스매니저', en: 'House manager', ic: '', part: 'house' },
-  { id: 'plan', ko: '기획/연출', en: 'Production', ic: '', part: '' }
+  { id: 'stage', ko: '무대감독', en: 'Stage manager', ic: '', part: 'stage', grp: 'hall' },
+  { id: 'sound', ko: '음향감독', en: 'Sound director', ic: '', part: 'sound', grp: 'hall' },
+  { id: 'light', ko: '조명감독', en: 'Lighting director', ic: '', part: 'light', grp: 'hall' },
+  { id: 'video', ko: '영상감독', en: 'Video director', ic: '', part: 'video', grp: 'hall' },
+  { id: 'house', ko: '하우스매니저', en: 'House manager', ic: '', part: 'house', grp: 'hall' },
+  { id: 'plan', ko: '기획/연출', en: 'Production', ic: '', part: '', grp: 'hall' },
+  /* 대관팀(외부팀) — 같은 파트를 맡은 외부 스태프. 담당 자동 채움에서는 극장 스태프 다음 순서 */
+  { id: 'v-plan', ko: '연출(대관팀)', en: 'Director (Visiting)', ic: '', part: '', grp: 'visit' },
+  { id: 'v-stage', ko: '무대(대관팀)', en: 'Stage (Visiting)', ic: '', part: 'stage', grp: 'visit' },
+  { id: 'v-light', ko: '조명(대관팀)', en: 'Light (Visiting)', ic: '', part: 'light', grp: 'visit' },
+  { id: 'v-sound', ko: '음향(대관팀)', en: 'Sound (Visiting)', ic: '', part: 'sound', grp: 'visit' },
+  { id: 'v-video', ko: '영상(대관팀)', en: 'Video (Visiting)', ic: '', part: 'video', grp: 'visit' }
 ];
+function roleOf(id) { return ROLES.find(x => x.id === id) || null; }
+function isVisitRole(id) { const r = roleOf(id); return !!r && r.grp === 'visit'; }
 function myProfile() {
   if (!S.profile) S.profile = { name: S.myName || '', roles: [], host: false };
   if (!Array.isArray(S.profile.roles)) S.profile.roles = [];
@@ -2056,6 +2067,235 @@ function saveProfile(name, roles, host) {
   S.profile = { name: String(name || '').trim().slice(0, 24), roles: (roles || []).slice(), host: !!host };
   S.myName = S.profile.name;
   save();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   대여 비품 담당자 자동 채움 — 참석 스태프(입장 인원) 연동
+   ─────────────────────────────────────────────────────────────
+   · 참석자 = 이 기기 프로필 + 회의실에 입장한 스태프(접속자 이름·직책)
+              + 회의 정보의 [참석] 칸에 적은 이름
+   · 파트마다 같은 직책을 맡은 사람을 찾아 [담당]을 미리 채운다.
+       극장 스태프(음향감독·조명감독·무대감독·영상감독·하우스매니저) 먼저,
+       없으면 대관팀(음향(대관팀)·조명(대관팀)…), 둘 다 없으면 (극장) 직책 기본값.
+   · 직접 고친 담당은 그대로 두고, 비어 있거나 자동으로 채운 값만 다시 맞춘다.
+   ═══════════════════════════════════════════════════════════════ */
+const VISIT_ROLE_OF = { plan: 'v-plan', stage: 'v-stage', light: 'v-light', video: 'v-video', sound: 'v-sound', house: '' };
+const ROLE_WORDS = {
+  stage: ['무대', '기계', '악기', 'stage', 'set'],
+  sound: ['음향', '사운드', 'sound', 'audio', 'foh', '모니터'],
+  light: ['조명', 'light', 'lighting', 'lx'],
+  video: ['영상', 'video', '자막', '미디어', 'media'],
+  house: ['하우스', 'house', '운영', '안내', '프론트'],
+  plan: ['연출', '기획', 'production']
+};
+const NAME_STOP = ['무대', '음향', '조명', '영상', '하우스', '운영', '기획', '연출', '기계', '악기', '담당',
+  '감독', '매니저', '스태프', '대관', '외부', '파트', 'sound', 'light', 'video', 'stage', 'house',
+  'director', 'manager', 'staff', 'team', 'production', 'visiting', 'and', 'with'];
+const VISIT_RE = /대관팀|외부|visiting|guest/i;
+
+function normPersonText(t) { return String(t || '').toLowerCase().replace(/[\s()（）·,./_\-]/g, ''); }
+function rolePartOf(id) { const r = roleOf(id); return r ? r.part : ''; }
+function entryRoles(e) { return Array.isArray(e && e.roles) ? e.roles.filter(id => !!roleOf(id)) : []; }
+function entryOrg(e) {
+  if (e && e.org) return e.org;
+  return entryRoles(e).some(id => isVisitRole(id)) ? 'visit' : 'hall';
+}
+/* 이름·직책 글에서 역할 id 를 뽑는다 — '음향감독', '조명(대관팀)', 'Sound director', '음향', '무대 파트' */
+function roleIdsFromText(txt) {
+  const raw = String(txt || '');
+  if (!raw.trim()) return [];
+  const visit = VISIT_RE.test(raw);
+  const low = raw.toLowerCase();
+  const norm = normPersonText(raw);
+  const ids = [];
+  ROLES.forEach(r => {
+    const ko = normPersonText(r.ko), en = normPersonText(r.en);
+    if ((ko && norm.indexOf(ko) >= 0) || (en && norm.indexOf(en) >= 0)) ids.push(r.id);
+  });
+  Object.keys(ROLE_WORDS).forEach(part => {
+    if (ROLE_WORDS[part].some(w => low.indexOf(w) >= 0)) {
+      const id = visit ? (VISIT_ROLE_OF[part] || part) : part;
+      if (id && ids.indexOf(id) < 0) ids.push(id);
+    }
+  });
+  if (visit) return ids.map(id => (isVisitRole(id) ? id : (VISIT_ROLE_OF[id] || id)))
+    .filter((id, i, a) => !!id && a.indexOf(id) === i);
+  return ids.filter((id, i, a) => a.indexOf(id) === i);
+}
+function isRoleToken(tok) {
+  const t = String(tok || '').toLowerCase();
+  if (!t) return true;
+  if (/(감독|매니저|담당|스태프|팀|director|manager|staff|team)$/.test(t)) return true;
+  return NAME_STOP.indexOf(t) >= 0;
+}
+/* 한 조각('조명 박지수' · '박지수(조명)')에서 사람 이름만 골라낸다 */
+function nameFromSegment(seg) {
+  const s = String(seg || '').replace(/[（(\[][^)）\]]*[)）\]]/g, ' ');
+  const toks = s.split(/[\s·,，、\/|:：;\-–>→]+/).filter(Boolean);
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i].replace(/^[^가-힣a-zA-Z]+|[^가-힣a-zA-Z]+$/g, '');
+    if (!t || t.length < 2 || t.length > 12) continue;
+    if (isRoleToken(t)) continue;
+    if (/^[0-9]+$/.test(t)) continue;
+    return t;
+  }
+  return '';
+}
+/* 접속자 이름 '홍길동 (음향감독 · 조명(대관팀))' → { name, roles, org } */
+function parsePersonLabel(lbl) {
+  const raw = String(lbl || '').trim();
+  const i = raw.search(/[（(]/);
+  const name = (i >= 0 ? raw.slice(0, i) : raw).trim().slice(0, 24);
+  const inner = i >= 0 ? raw.slice(i) : '';
+  return { name: name, roles: roleIdsFromText(inner), org: VISIT_RE.test(inner) ? 'visit' : 'hall' };
+}
+/* [참석] 칸 자유 입력 '음향 우성민, 조명(대관팀) 박지수' → 참석자 */
+function parseAttendeeText(txt) {
+  const out = [];
+  String(txt || '').split(/[,，、·\/\n;；|]+/).forEach(seg => {
+    if (!seg.trim()) return;
+    const roles = roleIdsFromText(seg);
+    if (!roles.length) return;
+    const nm = nameFromSegment(seg);
+    if (!nm) return;
+    out.push({ name: nm, roles: roles, org: roles.some(id => isVisitRole(id)) ? 'visit' : 'hall' });
+  });
+  return out;
+}
+
+/* ── 참석자 명단 (공연마다 기기에 저장) ── */
+function rosterOf(s) {
+  if (!s) return [];
+  if (!Array.isArray(s.roster)) s.roster = [];
+  return s.roster;
+}
+function rosterPut(s, name, roles, org, src) {
+  name = String(name || '').trim().slice(0, 24);
+  if (!name) return false;
+  const r = rosterOf(s);
+  const e = r.find(x => x.name === name);
+  const rs = (roles || []).filter(id => !!roleOf(id));
+  if (e) {
+    let ch = false;
+    if (rs.length) {
+      const merged = (e.roles || []).slice();
+      rs.forEach(id => { if (merged.indexOf(id) < 0) merged.push(id); });
+      if (merged.length !== (e.roles || []).length) { e.roles = merged; ch = true; }
+    }
+    const o = org || entryOrg(e);
+    if (o && e.org !== o) { e.org = o; ch = true; }
+    if (src && !e.src) { e.src = src; ch = true; }
+    return ch;
+  }
+  r.push({ name: name, roles: rs, org: org || (rs.some(id => isVisitRole(id)) ? 'visit' : 'hall'), src: src || 'me', at: Date.now() });
+  return true;
+}
+function ownRosterEntry() {
+  const p = myProfile();
+  const nm = String(p.name || '').trim();
+  if (!nm) return null;
+  const roles = (p.roles || []).filter(id => !!roleOf(id));
+  return { name: nm, roles: roles, org: roles.some(id => isVisitRole(id)) ? 'visit' : 'hall', src: 'me' };
+}
+/* 이 기기 프로필(회의를 여는 사람)을 포함한 명단 */
+function rosterAll(s) {
+  const list = rosterOf(s).slice();
+  const own = ownRosterEntry();
+  if (own && !list.some(e => e.name === own.name)) list.unshift(own);
+  return list;
+}
+/* [참석] 칸을 다시 읽어 명단에 반영 (자동으로 더한 이름만 걷어낸다) */
+function rosterSyncText(s) {
+  if (!s) return false;
+  const parsed = parseAttendeeText(s.meeting && s.meeting.attendees);
+  const names = parsed.map(x => x.name);
+  const before = rosterOf(s).length;
+  s.roster = rosterOf(s).filter(e => !(e.src === 'text' && names.indexOf(e.name) < 0));
+  let ch = s.roster.length !== before;
+  parsed.forEach(x => { if (rosterPut(s, x.name, x.roles, x.org, 'text')) ch = true; });
+  return ch;
+}
+/* 회의실 접속자(입장 인원)를 명단에 더한다 */
+function rosterFromPresence(room, users) {
+  const r = cleanCode(room);
+  if (!r) return;
+  const show = S.shows.find(x => x.room === r);
+  if (!show) return;
+  let ch = false;
+  const me = profileName();
+  (users || []).forEach(u => {
+    const p = parsePersonLabel(u && u.name);
+    /* 내 프로필은 명단에 늘 들어 있으므로 접속자로 또 더하지 않는다 */
+    if (p.name && p.name !== me && rosterPut(show, p.name, p.roles, p.org, 'pres')) ch = true;
+  });
+  if (!ch) return;
+  const changed = autoOwners(show);
+  save();
+  if (changed) patchOwnerInputs(show);
+}
+
+/* ── 파트별 담당 찾기 · 채우기 ── */
+function rosterCandidates(s, pid) {
+  const hall = [], visit = [], all = rosterAll(s);
+  all.forEach(e => {
+    if (!entryRoles(e).some(id => rolePartOf(id) === pid)) return;
+    (entryOrg(e) === 'visit' ? visit : hall).push(e);
+  });
+  return { hall: hall, visit: visit, all: all };
+}
+function ownerLabelFor(e) {
+  const role = entryRoles(e).map(id => roleLabel(id)).filter(Boolean)[0] || '';
+  return role ? e.name + ' (' + role + ')' : e.name;
+}
+function hallDefaultOwner(pid) {
+  const lb = roleLabel(pid) || pid;
+  return T('(극장) ' + lb, '(Hall) ' + lb);
+}
+function visitDefaultOwner(pid) {
+  const r = ROLES.find(x => x.part === pid && x.grp === 'visit');
+  return r ? T(r.ko, r.en) : '';
+}
+function ownerValueFor(s, pid) {
+  const c = rosterCandidates(s, pid);
+  const pick = c.hall[0] || c.visit[0] || null;
+  return pick ? ownerLabelFor(pick) : hallDefaultOwner(pid);
+}
+function ownerOptions(s, pid) {
+  const out = [];
+  const push = v => { if (v && out.indexOf(v) < 0) out.push(v); };
+  push(ownerValueFor(s, pid));
+  rosterAll(s).forEach(e => push(ownerLabelFor(e)));
+  push(hallDefaultOwner(pid));
+  push(visitDefaultOwner(pid));
+  return out;
+}
+function autoOwners(s, opts) {
+  if (!s || !s.parts) return false;
+  let ch = rosterSyncText(s);
+  PARTS.forEach(p => {
+    const want = ownerValueFor(s, p.id);
+    ((s.parts[p.id] || {}).checks || []).forEach(c => {
+      const cur = String(c.owner || '').trim();
+      const auto = String(c.ownerAuto || '').trim();
+      if (!cur) { c.owner = want; c.ownerAuto = want; ch = true; }
+      else if (auto && cur === auto) {
+        if (c.owner !== want) { c.owner = want; ch = true; }
+        c.ownerAuto = want;
+      }
+    });
+  });
+  if (ch) { s.updatedAt = Date.now(); if (!(opts && opts.quiet)) save(); }
+  return ch;
+}
+/* 화면을 다시 그리지 않고 담당 칸 값만 새 명단에 맞춘다 (입력 중인 칸은 건드리지 않는다) */
+function patchOwnerInputs(s) {
+  if (!s || !s.parts) return;
+  $$('input[data-f="chk"][data-c="owner"], input[data-mow]').forEach(el => {
+    if (document.activeElement === el) return;
+    const pp = s.parts[el.dataset.p];
+    const c = pp && (pp.checks || []).find(x => x.id === el.dataset.i);
+    if (c && el.value !== (c.owner || '')) el.value = c.owner || '';
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -2320,6 +2560,8 @@ async function presPing(room, peek) {
       PRES.users = Array.isArray(j.active_users) ? j.active_users : [];
       PRES.count = Number(j.active_count || PRES.users.length || 0);
       presPaint();
+      /* 회의실에 입장한 스태프를 이 공연의 참석자 명단에 더한다 (담당 자동 채움) */
+      try { rosterFromPresence(room, PRES.users); } catch (e) {}
       /* 같은 응답에 녹음 상태도 실려 온다 — 참석자 화면의 배지 */
       if (j.recording !== undefined) applyRecState(room, j);
     }
@@ -2476,10 +2718,13 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.6', build: 'wsm-v46', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.7', build: 'wsm-v48', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
+    '부대설비·비품 대여의 [담당]을 회의 참석 스태프(입장 인원)의 직책으로 미리 채웁니다 — 음향은 음향감독, 조명은 조명감독처럼 파트별로 맞추고, 극장 스태프를 먼저, 없으면 대관팀 스태프를, 둘 다 없으면 (극장) 직책을 넣습니다.',
+    '회의 정보에 참석자 명단이 생겼습니다. 회의실에 입장한 스태프의 이름·직책이 자동으로 더해지고, [참석] 칸에 "조명 박지수"처럼 적어도 명단에 들어갑니다. 담당 칸은 목록에서 바로 고르거나 직접 적을 수 있으며, 직접 고친 담당은 참석자가 바뀌어도 덮어쓰지 않습니다.',
+    '직책에 대관팀(외부팀) 5종을 더했습니다 — 연출(대관팀) · 무대(대관팀) · 조명(대관팀) · 음향(대관팀) · 영상(대관팀).',
     '회의를 저장할 때마다 음향·조명·무대 항목을 구조화된 데이터로 함께 남깁니다 — 회의록·대여 항목·전사에서 무엇을 몇 개 쓰는지(예: 사회자 무선 마이크 1대 · 유선 마이크 4대 · 모니터 스피커 2통)를 자동으로 뽑아 항목·수량·비고로 정리합니다.',
     '구조화 데이터는 공연 화면의 [구조화 데이터 — 음향·조명·무대] 카드에서 확인·수정합니다. 여기서 고치거나 더한 값이 그대로 넘어가고, 이미 고친 항목은 다시 뽑아도 지워지지 않습니다.',
     'W Sound Plot 은 음향 구조를 INPUT/OUTPUT 패치(채널·장비·무선·IEM·48V)로 그대로 받고, W Stage Plot · W Light Plot 은 각자 파트(무대 비품 · 조명 장비)만 꺼내 씁니다. 이 공연 JSON 내보내기와 전체 백업에도 함께 담깁니다.',
@@ -2492,6 +2737,9 @@ function openAboutSheet() {
     '공연장별 요금표를 저장합니다 — 단가를 한 번 맞춰 [이 공연장 요금표로 저장]을 누르면 같은 공연장 공연에서 그 단가가 자동으로 따라오고, 서버 요금표(GET /api/venue-rental)가 준비되면 그것을 먼저 씁니다. 출처(공연장 요금표·내 저장 단가·참고 평균)를 카드에 표시합니다.',
     '[내 기본 포맷으로 저장]에 항목·수량·단가와 함께 그 공연장의 대관 단가·할증률도 저장되어, 다음 공연을 만들 때 그대로 시작합니다.'
   ] : [
+    'Every rental item gets its [owner] filled from the staff who attend the meeting — sound from the sound director, light from the lighting director, venue staff first, then the visiting team, then the venue role itself.',
+    'The meeting card now holds an attendee list. Staff who join the room are added with their roles automatically, and typing "light Park Jisu" into [Attendees] adds them too. Owners can be picked from the list or typed; a name you type is never overwritten when the attendees change.',
+    'Five visiting-team roles were added — Director (Visiting) · Stage (Visiting) · Light (Visiting) · Sound (Visiting) · Video (Visiting).',
     'Every save now also keeps sound, light and stage items as structured data — the minutes, rental list and transcript are scanned for what and how many (e.g. 1 host wireless mic · 4 wired mics · 2 monitor wedges) and kept as item · qty · note.',
     'The [Structured data — sound · light · stage] card on the show screen lets you check and fix it. Edits and additions carry over, and a row you have already edited is never overwritten by re-extraction.',
     'W Sound Plot takes the sound part straight as its INPUT/OUTPUT patch (channel · gear · RF · IEM · 48V); W Stage Plot and W Light Plot take their own part (stage props, light fixtures). It also travels in this show’s JSON export and the full backup.',
@@ -2534,15 +2782,19 @@ function openProfileSheet(opts) {
   const first = !!opts.firstRun;
   const picked = (p.roles || []).slice();
   UI.pfPick = picked;
-  const chips = ROLES.map(r => '<button class="chip ' + (picked.indexOf(r.id) >= 0 ? 'on' : '') + '" type="button" ' +
+  const chipOf = r => '<button class="chip ' + (picked.indexOf(r.id) >= 0 ? 'on' : '') + '" type="button" ' +
     'data-pick="' + r.id + '" aria-pressed="' + (picked.indexOf(r.id) >= 0 ? 'true' : 'false') + '">' +
-    r.ic + ' ' + esc(T(r.ko, r.en)) + '</button>').join('');
+    r.ic + ' ' + esc(T(r.ko, r.en)) + '</button>';
+  const chips = ROLES.filter(r => r.grp !== 'visit').map(chipOf).join('');
+  const visitChips = ROLES.filter(r => r.grp === 'visit').map(chipOf).join('');
   openSheet('<div class="grip"></div><h3>' + (first ? T('시작하기 전에 — 내 직책과 이름', 'Before we start — your role and name') : T('내 직책 · 이름', 'My role & name')) + '</h3>' +
     '<p class="sub">' + T('직책과 이름은 원격 회의 참가자 이름, ON AIR 접속자 칩, 회의록 진행자에 그대로 쓰입니다. 직책은 여러 개를 함께 고를 수 있어요.', 'Your role and name are used for the meeting display name, the ON AIR chips and the minutes. Pick as many roles as you like.') + '</p>' +
     '<label class="lbl">' + T('내 이름', 'My name') + '</label>' +
     '<input class="field" id="pfName" maxlength="24" value="' + esc(p.name || '') + '" placeholder="" />' +
     '<label class="lbl" style="margin-top:12px">' + T('내 직책', 'My roles') + ' <span style="font-weight:700;color:var(--dim);letter-spacing:0">' + T('여러 개 선택 가능', 'one or more') + '</span></label>' +
     '<div class="row wrap-r" id="pfRoles" style="gap:6px">' + chips + '</div>' +
+    '<div class="lbl2" style="margin-top:10px">' + T('대관팀(외부팀)', 'Visiting team') + '</div>' +
+    '<div class="row wrap-r" id="pfRolesVisit" style="gap:6px">' + visitChips + '</div>' +
     '<label class="lbl" style="margin-top:14px">' + T('권한', 'Permission') + '</label>' +
     '<label class="chkbox"><input type="checkbox" id="pfHost" ' + (p.host ? 'checked' : '') + ' />' +
       '<span><b>' + T('주최자', 'Host') + '</b><span>' + T('공연 일정을 삭제할 수 있습니다. 주최자가 아니면 최근 공연 목록에도 삭제 버튼이 보이지 않아 실수로 지울 일이 없습니다.', 'Hosts can delete shows. Staff never see a delete button, so a show cannot be removed by mistake.') + '</span></span></label>' +
@@ -2552,8 +2804,7 @@ function openProfileSheet(opts) {
       '<span class="grow"></span>' +
       '<button class="btn primary sm" data-act="pf-save">' + T('저장', 'Save') + '</button>' +
     '</div>');
-  const box = document.getElementById('pfRoles');
-  if (box) box.addEventListener('click', function (ev) {
+  const pickListener = function (ev) {
     const b = ev.target.closest('[data-pick]');
     if (!b) return;
     const id = b.dataset.pick;
@@ -2561,6 +2812,10 @@ function openProfileSheet(opts) {
     if (i >= 0) picked.splice(i, 1); else picked.push(id);
     b.classList.toggle('on', i < 0);
     b.setAttribute('aria-pressed', i < 0 ? 'true' : 'false');
+  };
+  ['pfRoles', 'pfRolesVisit'].forEach(function (bid) {
+    const box = document.getElementById(bid);
+    if (box) box.addEventListener('click', pickListener);
   });
 }
 
@@ -2867,9 +3122,42 @@ function viewShows() {
    ═══════════════════════════════════════════════════════════════ */
 function getShow(id) { return S.shows.find(s => s.id === id) || null; }
 
+/* 회의 정보의 참석자 명단 — 담당 자동 채움의 기준이 되는 사람들 */
+function attChipsHtml(s) {
+  return rosterAll(s).map(e => {
+    const role = entryRoles(e).map(id => roleLabel(id)).filter(Boolean).join(' · ');
+    const own = e.src === 'me';
+    return '<button class="chip on" type="button" data-act="att-del" data-id="' + s.id + '" data-n="' + esc(e.name) + '"' +
+      (own ? ' disabled aria-disabled="true"' : ' aria-label="' + esc(T(e.name + ' 명단에서 빼기', 'Remove ' + e.name)) + '"') + '>' +
+      esc(e.name) + (role ? '<span class="n">' + esc(role) + '</span>' : '') + (own ? '' : ' <b aria-hidden="true">✕</b>') + '</button>';
+  }).join('');
+}
+function paintAttChips(s) {
+  const box = document.getElementById('attChips');
+  if (box && s) box.innerHTML = attChipsHtml(s);
+}
+function attRosterBlock(s) {
+  const chips = attChipsHtml(s);
+  return '<div>' +
+    '<label class="lbl">' + T('참석자 명단 · 담당 자동 채움', 'Attendees · owners filled from them') + '</label>' +
+    '<div class="row wrap-r" id="attChips" style="gap:6px;margin-bottom:6px">' + chips + '</div>' +
+    '<div class="row" style="gap:6px">' +
+      '<input class="field" id="attName" maxlength="24" placeholder="' + T('이름', 'Name') + '" style="flex:1;min-width:0" />' +
+      '<select class="field" id="attRole" style="max-width:200px">' +
+        '<option value="">' + T('직책', 'Role') + '</option>' +
+        ROLES.map(r => '<option value="' + r.id + '">' + esc(T(r.ko, r.en)) + '</option>').join('') +
+      '</select>' +
+      '<button class="btn sm" type="button" data-act="att-add" data-id="' + s.id + '">' + T('추가', 'Add') + '</button>' +
+    '</div>' +
+    '<p class="note-line" style="margin-top:6px">' + T('회의실에 입장한 스태프의 이름·직책이 자동으로 더해집니다. 담당 칸은 이 명단의 극장 스태프를 먼저, 없으면 대관팀을, 둘 다 없으면 (극장) 직책으로 채우고, 직접 고친 담당은 그대로 둡니다.', 'Staff who join the room are added with their roles. Owners fill from venue staff first, then the visiting team, then the venue role itself — an owner you type yourself is never overwritten.') + '</p>' +
+  '</div>';
+}
+
 function viewShow(id, tab) {
   const s = getShow(id);
   if (!s) return topBar({ back: true, title: T('공연을 찾을 수 없어요', 'Show not found') }) + '<div class="page"><div class="empty">' + T('삭제되었거나 주소가 잘못되었습니다.', 'It was deleted or the link is wrong.') + '</div></div>';
+  /* 부대설비·비품 담당은 참석 스태프(입장 인원)의 직책으로 미리 채운다 */
+  autoOwners(s);
   const st = showStats(s);
   /* 회의록 · 크로스체크 · 녹음 · 전사는 그 회의에 참석 인증한 기기만 (방이 있는 공연) */
   const rState = s.room ? UI.roomState[s.room] : 'member';
@@ -2984,6 +3272,7 @@ function viewAllParts(s) {
       '<input class="field" data-m="host" value="' + esc(s.meeting.host) + '" placeholder="' + T('이름', 'Name') + '" /></div>' +
       '<div class="grow" style="flex:2"><label class="lbl">' + T('참석', 'Attendees') + '</label>' +
       '<input class="field" data-m="attendees" value="' + esc(s.meeting.attendees) + '" placeholder="' + T('무대·음향·조명·영상·하우스 담당', 'Stage · sound · light · video · house') + '" /></div></div>' +
+    attRosterBlock(s) +
     '<div><label class="lbl">' + T('회의 메모', 'Meeting memo') + '</label>' +
       '<textarea class="field" data-m="memo" placeholder="' + T('논의 중 나온 말, 다음 회의로 넘길 것', 'Anything to carry over') + '">' + esc(s.meeting.memo) + '</textarea></div>' +
   '</div>' +
@@ -3066,6 +3355,8 @@ function fieldBlock(s, pid, f) {
   '</div>';
 }
 function checkBlock(s, pid, p) {
+  const ownListId = 'ownopts_' + s.id + '_' + pid;
+  const ownOpts = ownerOptions(s, pid);
   const pp = s.parts[pid] || newPart();
   const arr = pp.checks || [];
   const ps = partStats(pp, s);
@@ -3094,7 +3385,7 @@ function checkBlock(s, pid, p) {
       '</div>' +
       '<div class="r3">' +
         '<input class="sm note" data-f="chk" data-c="note" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.note || '') + '" placeholder="' + T('비고 — 조율 신청·색 지정·설치 위치', 'Note — tuning, colour, position') + '" />' +
-        '<input class="sm own" data-f="chk" data-c="owner" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당', 'Owner') + '" />' +
+        '<input class="sm own" list="' + ownListId + '" data-f="chk" data-c="owner" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당', 'Owner') + '" aria-label="' + T('담당', 'Owner') + '" />' +
       '</div>' +
       (auto ? '<div class="r2" style="padding-left:30px"><span class="auto-line">✓ ' + esc(auto) + '</span></div>' : '') +
     '</div>';
@@ -3126,7 +3417,9 @@ function checkBlock(s, pid, p) {
       '<button class="btn sm" data-act="template" data-p="' + pid + '"> ' + T('표준 항목', 'Standard items') + '</button>' +
       '<button class="btn sm" data-act="rent-save" data-id="' + s.id + '" data-p="' + pid + '"> ' + T('내 기본 포맷으로 저장', 'Save as my default') + '</button>' +
       '<button class="btn sm ghost" data-act="rent-restore" data-id="' + s.id + '" data-p="' + pid + '"> ' + T('기본값 복원', 'Restore default') + '</button>' +
+      '<button class="btn sm ghost" data-act="owner-sync" data-id="' + s.id + '" data-p="' + pid + '">' + T('참석자에 맞춰 담당 채우기', 'Fill owners from attendees') + '</button>' +
     '</div>' +
+    '<datalist id="' + ownListId + '">' + ownOpts.map(v => '<option value="' + esc(v) + '"></option>').join('') + '</datalist>' +
     (tpl && tpl.savedAt ? '<div class="fnote" style="padding:0 2px">' + T('내 기본 포맷 · ' + new Date(tpl.savedAt).toLocaleDateString('ko-KR') + ' 저장본을 기준으로 채웁니다.', 'My default saved ' + new Date(tpl.savedAt).toLocaleDateString('en-US') + ' is used as the base.') + '</div>' : '') +
     '</div>' +
   '</div>';
@@ -3216,7 +3509,17 @@ function bindShowInputs() {
   const s = curShow();
   if (!s) return;
   $$('[data-m]').forEach(el => {
-    el.addEventListener('input', () => { s.meeting[el.dataset.m] = el.value; touch(s); });
+    el.addEventListener('input', () => {
+      s.meeting[el.dataset.m] = el.value;
+      touch(s);
+      /* [참석] 칸에 이름·직책을 적으면 그 자리에서 담당을 다시 맞춘다 */
+      if (el.dataset.m === 'attendees') {
+        clearTimeout(UI.attTimer);
+        UI.attTimer = setTimeout(() => {
+          if (autoOwners(s)) { save(); patchOwnerInputs(s); paintAttChips(s); }
+        }, 600);
+      }
+    });
   });
   $$('[data-f="item"]').forEach(el => {
     el.addEventListener('input', () => {
@@ -3237,7 +3540,11 @@ function bindShowInputs() {
       if (k === 'price') c.price = numOf(el.value);
       else if (k === 'qty') c.qty = String(el.value || '').replace(/[^0-9.]/g, '');
       else if (k === 'unit') c.unit = String(el.value || '').slice(0, 8);
-      else c[k] = el.value;
+      else {
+        /* 담당을 직접 고치면 자동 채움 상태에서 뺀다 (참석자가 바뀌어도 덮어쓰지 않는다) */
+        if (k === 'owner' && String(el.value || '').trim() !== String(c.ownerAuto || '').trim()) c.ownerAuto = '';
+        c[k] = el.value;
+      }
       touch(s);
       paintTotals(s, el.dataset.p);
       if (k === 'owner') {
@@ -3349,6 +3656,7 @@ function addCheck(s, pid, text, inputEl) {
   if (inputEl) inputEl.value = '';
   if (!val) { if (inputEl) inputEl.focus(); return; }
   s.parts[pid].checks.push(newCheck(val));
+  autoOwners(s);
   touch(s);
   render();
   const el = $('[data-addchk][data-p="' + pid + '"]');
@@ -3429,6 +3737,7 @@ function applyTemplate(s, pid) {
       added++;
     });
   });
+  autoOwners(s);
   touch(s);
   render();
   toast(added && removed ? T(removed + '개 정리 · ' + added + '개 항목을 채웠어요', removed + ' cleared · ' + added + ' added')
@@ -8570,6 +8879,41 @@ document.addEventListener('click', function (ev) {
       toast(T('지웠어요', 'Deleted')); return;
     }
     case 'template': applyTemplate(show, el.dataset.p); return;
+    case 'att-add': {
+      const sa = getShow(el.dataset.id);
+      if (!sa) return;
+      const nmEl = document.getElementById('attName');
+      const rlEl = document.getElementById('attRole');
+      const nm = String((nmEl && nmEl.value) || '').trim();
+      if (!nm) { toast(T('이름을 적어 주세요', 'Type a name')); if (nmEl) nmEl.focus(); return; }
+      const rid = (rlEl && rlEl.value) || '';
+      rosterPut(sa, nm, rid ? [rid] : [], rid && isVisitRole(rid) ? 'visit' : 'hall', 'me');
+      autoOwners(sa);
+      touch(sa);
+      render();
+      toast(T(nm + ' 님을 참석자 명단에 더했어요', 'Added ' + nm + ' to the attendee list'));
+      return;
+    }
+    case 'att-del': {
+      const sd = getShow(el.dataset.id);
+      if (!sd) return;
+      const nm = el.dataset.n || '';
+      sd.roster = rosterOf(sd).filter(x => x.name !== nm);
+      autoOwners(sd);
+      touch(sd);
+      render();
+      return;
+    }
+    case 'owner-sync': {
+      const so = getShow(el.dataset.id);
+      if (!so) return;
+      const ch = autoOwners(so);
+      touch(so);
+      render();
+      toast(ch ? T('참석자에 맞춰 담당을 다시 채웠어요', 'Owners refreshed from the attendees')
+        : T('이미 참석자와 맞춰져 있어요', 'Already matched to the attendees'));
+      return;
+    }
     case 'template-all': applyTemplate(show, null); return;
     case 'rent-add': rentalAddSheet(show, el.dataset.p); return;
     case 'rent-add-ok': {
@@ -8840,6 +9184,7 @@ document.addEventListener('click', function (ev) {
       if (!String(txt).trim()) { toast(T('확인할 항목을 적어 주세요', 'Type the item to check')); return; }
       ms2.parts[el.dataset.p].checks.push(newCheck(String(txt).trim()));
       if (inp) inp.value = '';
+      autoOwners(ms2);
       touch(ms2);
       paintMeetPanel();
       return;
@@ -9326,6 +9671,7 @@ document.addEventListener('input', function (ev) {
       const c = ms.parts[t.dataset.p].checks.find(x => x.id === t.dataset.i);
       if (c) {
         c.owner = t.value;
+        if (String(t.value || '').trim() !== String(c.ownerAuto || '').trim()) c.ownerAuto = '';
         touch(ms);
         const row = t.closest ? t.closest('.mp-chk') : null;
         const auto = autoCheckInfo(ms, c);

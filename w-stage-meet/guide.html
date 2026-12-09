@@ -346,6 +346,7 @@ a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2
 
  <h2 class="section">새로 추가된 기능 (2026년 12월)</h2>
  <div class="card"> <ul class="tight">
+ <li><b>담당 자동 채움 · 대관팀 직책</b> — 부대설비 · 비품 대여의 <b>담당</b>을 회의 참석 스태프의 직책으로 미리 채웁니다. 음향은 음향감독, 조명은 조명감독처럼 파트별로 맞추고 <b>극장 스태프 → 대관팀 스태프 → (극장) 직책</b> 순서입니다. 회의 정보의 <b>참석자 명단</b>에 회의실 입장 스태프가 자동으로 더해지고, 직책에 <b>연출(대관팀) · 무대(대관팀) · 조명(대관팀) · 음향(대관팀) · 영상(대관팀)</b>이 늘었습니다.</li>
  <li><b>부대설비 · 비품 대여 체크리스트</b> — 사용 여부 + 수량 + 단위 + 단가 + 비고 구조로 바꿨습니다. 항목은 <b>[＋ 항목 추가]</b>로 직접 넣고, 이름 · 수량 · 단가 · 비고는 그 자리에서 고치며, 필요 없는 항목은 삭제합니다.</li>
  <li><b>대관 · 부대설비 예상 사용료</b> — 공연 날짜로 <b>평일 / 주말·공휴일</b>을 자동 판별하고, 공연 시간과 회의 자료의 반입~철수 시간표로 <b>오전 · 오후 · 야간</b> 회차를 자동 선택해 <b>시설 대관료 + 부대설비 사용료</b>를 한 번에 계산합니다.</li>
  <li><b>공연장별 요금표</b> — 한 공연장의 단가를 한 번 맞춰 <b>[이 공연장 요금표로 저장]</b>을 누르면, 그 공연장 공연에서는 같은 단가로 시작합니다. <b>[내 기본 포맷으로 저장]</b>은 항목 · 수량 · 단가와 대관 단가를 함께 기억합니다.</li>
@@ -582,7 +583,8 @@ a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2
  <div class="step"><div class="step-num">2</div><div><div class="step-title">사용 여부 · 수량 · 단가</div> <ul class="tight">
    <li>쓸 항목은 왼쪽 상자를 눌러 <b>사용</b>으로 표시합니다. 체크한 항목만 금액에 들어갑니다.</li>
    <li>항목 옆 칸에 <b>수량</b>과 <b>단위</b>(대 · 개 · 조 · 식 · 회), <b>단가</b>를 적고, 아래 줄에 <b>비고</b>(조율 신청 · 색 지정 · 설치 위치)와 <b>담당</b>을 적습니다.</li>
-   <li>금액은 <b>단가 × 수량</b>으로 항목마다 표시되고, 파트 소계와 전체 부대설비 합계가 위에 함께 나옵니다. <b>사용 일수 · 회차</b>를 2일로 바꾸면 전체 합계에 반영됩니다.</li></ul></div></div>
+   <li>금액은 <b>단가 × 수량</b>으로 항목마다 표시되고, 파트 소계와 전체 부대설비 합계가 위에 함께 나옵니다. <b>사용 일수 · 회차</b>를 2일로 바꾸면 전체 합계에 반영됩니다.</li>
+   <li><b>담당</b>은 회의 정보의 <b>참석자 명단</b>에 있는 같은 파트 스태프로 미리 채워집니다(극장 스태프 우선, 없으면 대관팀, 둘 다 없으면 <b>(극장) 조명감독</b> 같은 기본값). 담당 칸을 누르면 후보가 뜨고, 직접 고친 담당은 그대로 남습니다. <b>[참석자에 맞춰 담당 채우기]</b>로 다시 맞춥니다.</li></ul></div></div>
  <div class="step"><div class="step-num">3</div><div><div class="step-title">직접 추가 · 수정 · 삭제</div> <ul class="tight">
    <li><b>[＋ 항목 추가]</b>에 항목명 · 수량 · 단위 · 단가 · 비고를 넣으면 이 공연에만 들어갑니다.</li>
    <li>이름 · 수량 · 단가 · 비고는 그 자리에서 고치고, 필요 없는 항목은 <b>✕</b>로 지웁니다.</li>
@@ -732,6 +734,7 @@ a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2
 
  <h2 class="section" id="kmE-new">New features</h2>
  <div class="card"><ul class="tight">
+ <li><b>Owners filled from attendees · visiting-team roles</b> — each rental item's <b>owner</b> is filled from the staff attending the meeting: sound from the sound director, light from the lighting director, <b>venue staff first, then the visiting team, then the venue role</b>. The <b>attendee list</b> in the meeting card picks up staff who join the room, and the roles now include <b>Director (Visiting) · Stage (Visiting) · Light (Visiting) · Sound (Visiting) · Video (Visiting)</b>.</li>
  <li><b>Standard form for outside documents</b> — in <b>Meeting documents · standard form</b> on the show screen, press <b>[Choose file · convert]</b> and select PDF, Excel, Word, CSV, text or photo files. The app reads them into details, timeline, part requests, crew and notes, and adds the requests to the part checklist.</li>
  <li><b>In-person meeting · field recording</b> — start from <b>In-person meeting · record</b> on the home screen. Recording and live transcription run on this device with no video call; the top bar carries <b>recording time · pause · transcript · end meeting</b>.</li>
  <li><b>Edit known details</b> — <b>Edit</b> next to <b>✓ Already known</b> changes title, date, start time, venue, hall, sessions, runtime, interval, doors and age limit.</li>
@@ -802,7 +805,8 @@ a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2
  <div class="step"><div class="step-num">2</div><div><div class="step-title">Use, quantity and price</div> <ul class="tight">
    <li>Tick the box to mark an item <b>in use</b>; only ticked items count in the money.</li>
    <li>Set <b>quantity</b> and <b>unit</b>, the <b>unit price</b>, and on the line below a <b>note</b> (tuning, colour, position) and an <b>owner</b>.</li>
-   <li>Each item shows price × quantity, with the part subtotal and the all-parts total above it. <b>Days / sessions</b> multiplies the equipment total.</li></ul></div></div>
+   <li>Each item shows price × quantity, with the part subtotal and the all-parts total above it. <b>Days / sessions</b> multiplies the equipment total.</li>
+   <li>The <b>owner</b> comes from the <b>attendee list</b> by part — venue staff first, then the visiting team, then a venue default such as <b>(Hall) Lighting director</b>. Tap the owner field to pick from the list; a name you type stays. <b>[Fill owners from attendees]</b> re-matches it.</li></ul></div></div>
  <div class="step"><div class="step-num">3</div><div><div class="step-title">Add, edit, delete</div> <ul class="tight">
    <li><b>[＋ Add item]</b> takes a name, quantity, unit, price and note into this show only.</li>
    <li>Name, quantity, price and note are edited in place; <b>✕</b> removes an item.</li>
