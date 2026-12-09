@@ -25,7 +25,7 @@ const VER = { ver: '1.1', build: 'wsp-v2', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
-let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null, stockOpen: false, fix: null, vspecMsg: '', vspecSrc: '', vspecFix: null, vspecBusy: false, apiCaps: null, apiCapsTried: false, readerBusy: 0 };
+let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null, stockOpen: false, fix: null, vspecMsg: '', vspecSrc: '', vspecFix: null, vspecBusy: false, apiCaps: null, apiCapsTried: false, readerBusy: 0, reader429: 0 };
 
 function blankStage() {
   return {
@@ -542,17 +542,18 @@ function vSpecFromPages(name, url) {
       const score = u => (/culture\.go\.kr/.test(u) ? 4 : /contents\.do|menu_id=|mId=|시설|facility|venue|space/i.test(u) ? 3 : /kopis\.or\.kr/.test(u) ? 1 : 2);
       cands.sort((a, b) => score(b) - score(a));
       const pick = cands.slice(0, limit);
-      if (!pick.length) return null;
-      return Promise.all(pick.map(u => fixFetch(u).then(r => (r && r.text) ? { url: u, text: r.text } : null).catch(() => null)))
-        .then(list => {
-          let best = null;
-          list.filter(Boolean).forEach(x => {
-            const f = specParseText(x.text);
-            const n = specFieldCount(f);
-            if (n >= 2 && (!best || n > best.n)) best = { fields: f, n: n, url: x.url, text: x.text };
-          });
+      if (!pick.length) return Promise.resolve(null);
+      /* 순서대로 하나씩 읽고, 충분히 읽히면 거기서 멈춘다 (읽기 요청을 아낌) */
+      return pick.reduce((p, u) => p.then(best => {
+        if (best && best.n >= 4) return best;
+        return fixFetch(u).then(r => {
+          if (!r || !r.text) return best;
+          const f = specParseText(r.text);
+          const n = specFieldCount(f);
+          if (n >= 2 && (!best || n > best.n)) return { fields: f, n: n, url: u, text: r.text };
           return best;
-        });
+        }).catch(() => best);
+      }), Promise.resolve(null));
     })
     .catch(() => null);
   return fetchList(name + ' 무대 제원', 4, url).then(best => {
@@ -587,12 +588,13 @@ function vSpecAuto(force) {
   V.vspecMsg = T('무대 제원을 찾는 중…', 'Looking up the stage spec…');
   V.vspecSrc = '';
   V.vspecFix = null;
+  V.reader429 = 0;
   render();
   const t0 = Date.now();
   vSpecLookup(name, v && v.url, force).then(r => {
     V.vspecBusy = false;
     if (!r) {
-      V.vspecMsg = V.readerBusy
+      V.vspecMsg = V.reader429
         ? T('자료를 읽는 서비스가 잠시 요청을 막았습니다. 1분 뒤 [무대 제원 찾기]를 다시 선택하거나, 표를 복사해 직접 입력하세요.', 'The page reader is rate-limiting requests. Try [Find stage spec] again in a minute, or copy the table and enter it directly.')
         : T('무대 제원을 찾지 못했습니다. 공연장 기술 자료에서 직접 옮겨 적으세요.', 'No spec found — copy the values from the venue data.');
       render(); return;
@@ -2385,7 +2387,7 @@ function fixFetch(url) {
     let done = false;
     const t = setTimeout(() => { if (!done) { done = true; res(null); } }, 10000);
     fetch(target, { cache: 'no-store' }).then(r => {
-      if (r && r.status === 429) { V.readerBusy = Date.now(); throw new Error('429'); }
+      if (r && r.status === 429) { V.readerBusy = Date.now(); V.reader429 = (V.reader429 || 0) + 1; throw new Error('429'); }
       if (!r || !r.ok) throw new Error('http');
       return kind === 'json' ? r.json() : r.text();
     }).then(v => {
