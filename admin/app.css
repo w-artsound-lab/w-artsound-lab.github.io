@@ -426,6 +426,13 @@ html[data-theme="dark"] .toast{background:rgba(58,58,60,.96)}
 .approw.zero{padding:9px 0}
 .approw.zero .nm{font-size:13px;font-weight:550;color:var(--label2)}
 .approw.zero .cnt{font-size:11.5px;font-weight:600;color:var(--label3)}
+.zerorow{width:100%;text-align:left;padding:10px 0 !important;border-top:1px solid var(--sep)}
+.zerorow .t{font-size:13px;font-weight:650}
+.zerorow .s{font-size:11.5px}
+.zerorow .chev{display:inline-flex;color:var(--label3);transition:transform .18s ease}
+.zerorow .chev.up{transform:rotate(180deg)}
+.zerorow .chev svg{width:16px;height:16px}
+.zerolist{padding-bottom:4px}
 .legend{display:flex;gap:12px;font-size:11px;color:var(--label2);margin-top:10px;flex-wrap:wrap}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
 .waitcard{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--card-2);border:1px dashed var(--sep-strong)}

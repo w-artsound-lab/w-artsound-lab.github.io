@@ -329,19 +329,13 @@ function renderOverview() {
   let maxTotal = 1;
   cat.products.forEach(function (p) { const r = prodStat(p.id); if (r.total > maxTotal) maxTotal = r.total; });
 
-  const appRows = cat.products.map(function (p) {
-    const r = prodStat(p.id);
-    if (!r.total) {
-      return '<div class="approw zero"><div class="top"><span class="nm">' + esc(p.name) + '</span>' +
-        (p.id === 'beta' ? '<span class="tag">베타</span>' : '') +
-        (p.id === 'all' ? '<span class="tag">번들</span>' : '') +
-        '<span class="sp"></span><span class="cnt">미발급</span></div></div>';
-    }
+  /* 발급이 있는 앱을 먼저 보여 주고, 미발급 앱은 한 줄로 접는다. */
+  function appRow(p, r) {
+    const badges = (p.id === 'beta' ? '<span class="tag">베타</span>' : '') +
+      (p.id === 'all' ? '<span class="tag">번들</span>' : '');
     const pct = Math.max(5, Math.round(r.total / maxTotal * 100));
     return '<div class="approw">' +
-      '<div class="top"><span class="nm">' + esc(p.name) + '</span>' +
-        (p.id === 'beta' ? '<span class="tag">베타</span>' : '') +
-        (p.id === 'all' ? '<span class="tag">번들</span>' : '') +
+      '<div class="top"><span class="nm">' + esc(p.name) + '</span>' + badges +
         '<span class="sp"></span>' +
         '<span class="cnt num">' + nf.format(r.total) + '개</span></div>' +
       '<div class="meta"><span>사용 중 <b>' + r.active + '</b></span><span>·</span>' +
@@ -350,7 +344,23 @@ function renderOverview() {
         (r.expired ? '<span>·</span><span>만료 ' + r.expired + '</span>' : '') + '</div>' +
       '<div class="bar"><i class="' + (p.id === 'beta' ? 'gold' : '') + '" style="width:' + pct + '%"></i></div>' +
       '</div>';
-  }).join('');
+  }
+  const all = cat.products.map(function (p) { return { p: p, r: prodStat(p.id) }; });
+  const issued = all.filter(function (x) { return x.r.total > 0; }).sort(function (a, b) { return b.r.total - a.r.total; });
+  const zeros = all.filter(function (x) { return !x.r.total; });
+  const appRows = issued.length ? issued.map(function (x) { return appRow(x.p, x.r); }).join('')
+    : '<div class="empty" style="padding:22px 0">' + icon('key') + '<b>아직 발급한 앱이 없습니다</b><span>시리얼 키 화면에서 첫 키를 발급하면 앱별로 보입니다.</span></div>';
+  const zeroBlock = zeros.length ? (
+    '<button type="button" class="row zerorow" data-act="toggle-zero" aria-expanded="' + (S.showZero ? 'true' : 'false') + '">' +
+      '<div class="main"><div class="t">미발급 앱 ' + zeros.length + '개</div>' +
+      '<div class="s">' + (S.showZero ? '접어서 숨기기' : zeros.map(function (x) { return esc(x.p.name); }).join(' · ')) + '</div></div>' +
+      '<div class="end"><span class="chev' + (S.showZero ? ' up' : '') + '">' + icon('chev') + '</span></div></button>' +
+    (S.showZero ? '<div class="zerolist">' + zeros.map(function (x) {
+      return '<div class="approw zero"><div class="top"><span class="nm">' + esc(x.p.name) + '</span>' +
+        (x.p.id === 'beta' ? '<span class="tag">베타</span>' : '') +
+        (x.p.id === 'all' ? '<span class="tag">번들</span>' : '') +
+        '<span class="sp"></span><span class="cnt">미발급</span></div></div>';
+    }).join('') + '</div>' : '')) : '';
 
   const recent = S.recentKeys.length ? S.recentKeys.map(function (k) {
     return '<div class="row">' +
@@ -387,7 +397,7 @@ function renderOverview() {
       '<section class="card">' +
         '<div class="card-h"><h3>앱별 현황</h3><span class="sub">라이선스 · 기기</span><span class="sp"></span>' +
           '<a class="btn plain" href="#/keys">발급</a></div>' +
-        appRows +
+        appRows + zeroBlock +
         '<div class="legend"><span>' + (s.collectors && s.collectors.appUsage ? '앱별 실시간 사용량 집계 중' : '앱별 실시간 사용량 — 수집 연동 대기') + '</span></div>' +
       '</section>' +
 
@@ -1072,6 +1082,7 @@ async function handleAction(el) {
     if (act === 'copy') { await copyText(key); return; }
     if (act === 'copy-all') { await copyText((S.lastIssued || []).join('\n')); return; }
     if (act === 'close') { closeSheet(); return; }
+    if (act === 'toggle-zero') { S.showZero = !S.showZero; renderOverview(); return; }
     if (act === 'logout') { await doLogout(false); return; }
 
     if (act === 'refresh') {
