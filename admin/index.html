@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>W ArtSound Lab · 최고 관리자 대시보드</title>
 <meta name="robots" content="noindex,nofollow,noarchive" />
 <meta name="description" content="W ArtSound Lab 최고 관리자 전용 대시보드입니다." />
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="WAL 관리자" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,14 +15,14 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=1" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1" />
-<link rel="stylesheet" href="app.css?v=1" />
+<link rel="stylesheet" href="app.css?v=3" />
 <script>
 /* 첫 페인트 전에 테마를 정해 깜빡임을 막는다. */
 (function(){
   try{
     var saved = localStorage.getItem('wal.admin.theme');
-    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    /* 다른 W ArtSound Lab 앱과 같이 다크가 기본이다. 사용자가 고른 값만 기억한다. */
+    document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
   }catch(e){}
 })();
 </script>
@@ -58,6 +58,11 @@
 
 <!-- ───────────── 로그인 ───────────── -->
 <section id="login" class="login hidden" aria-label="관리자 로그인">
+  <button class="wal-switch login-switch" type="button" role="switch" aria-checked="true" aria-label="라이트 · 다크 전환" data-theme-switch>
+    <span class="wal-switch-ico" data-theme-label="light">LIGHT</span>
+    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+    <span class="wal-switch-ico on" data-theme-label="dark">DARK</span>
+  </button>
   <div class="login-card">
     <div class="brand">
       <img src="icon.svg?v=1" alt="W ArtSound Lab" width="46" height="46" />
@@ -121,8 +126,10 @@
     <div class="sp"></div>
     <span class="pill"><span class="dot"></span>최고 관리자 전용</span>
     <div class="actions">
-      <button class="btn icon" id="themeBtn" aria-label="라이트·다크 전환" title="라이트 · 다크">
-        <svg id="themeIcon"><use href="#i-moon"/></svg>
+      <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="true" aria-label="라이트 · 다크 전환" data-theme-switch>
+        <span class="wal-switch-ico" data-theme-label="light">LIGHT</span>
+        <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+        <span class="wal-switch-ico on" data-theme-label="dark">DARK</span>
       </button>
       <button class="btn icon" id="logoutBtn" aria-label="로그아웃" title="로그아웃">
         <svg><use href="#i-out"/></svg>
@@ -144,6 +151,6 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

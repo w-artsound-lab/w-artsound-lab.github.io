@@ -572,6 +572,8 @@ async function doIssue(ev) {
     const d = await api('/api/issue', { method: 'POST', body: { product: product, plan: plan, count: count, buyer: buyer, note: note } });
     renderIssueResult(d);
     toast(count + '개를 발급했습니다.');
+    const box = $('#issueResult');
+    if (box) setTimeout(function () { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
     S.stats = null;
     await loadKeyList(true);
     renderKeyList();
@@ -674,31 +676,146 @@ async function loadLicList(reset) {
 /* ───────────── 상세 시트 ───────────── */
 function openSheet(html) {
   const sheet = $('#sheet');
-  sheet.innerHTML = '<div class="grab"></div>' + html;
+  sheet.innerHTML = '<div class="grip" id="sheetGrip" aria-hidden="true"></div>' + html;
   $('#backdrop').classList.add('on');
   sheet.classList.add('on');
   document.body.style.overflow = 'hidden';
+  bindSheetGrip(sheet, $('#sheetGrip'), closeSheet);
 }
 function closeSheet() {
+  const sheet = $('#sheet');
   $('#backdrop').classList.remove('on');
-  $('#sheet').classList.remove('on');
+  sheet.classList.remove('on');
+  sheet.classList.remove('wal-up');
+  sheet.style.height = ''; sheet.style.maxHeight = ''; sheet.style.transform = '';
+  sheet.style.transition = ''; sheet.style.willChange = '';
   document.body.style.overflow = '';
   S.sheetKey = '';
+}
+function sheetHead(title, sub) {
+  return '<div class="sheet-ttl"><b>' + esc(title) + '</b>' +
+    '<button class="x" type="button" data-act="close" aria-label="닫기">' + icon('x') + '</button></div>' +
+    (sub ? '<p class="sheet-sub" style="padding:0 16px;margin:-4px 0 10px">' + sub + '</p>' : '');
+}
+
+/* ── 바텀시트 핸들: 위로 끌어 크게 열기(92vh) · 아래로 끌어 닫기 · 톡 눌러 닫기 ──
+   다른 W ArtSound Lab 앱과 같은 동작 계약 (BRAND-UI-GUIDE §3-2) */
+function bindSheetGrip(sheetEl, gripEl, onClose) {
+  if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
+  gripEl.dataset.walGrip = '1';
+  const TAP_PX = 6, CLOSE_PX = 90, FLICK = 0.55, UP_PX = 60, EXPAND = 0.92, WIDE_PX = 768;
+  let st = null, seq = 0;
+  function swallowClick() {
+    const kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', kill, true);
+    setTimeout(function () { document.removeEventListener('click', kill, true); }, 400);
+  }
+  function reset() {
+    sheetEl.classList.remove('wal-up');
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+    sheetEl.style.height = ''; sheetEl.style.maxHeight = '';
+  }
+  function baseHeight() {
+    if (!sheetEl.classList.contains('wal-up')) return sheetEl.offsetHeight;
+    sheetEl.classList.remove('wal-up'); sheetEl.style.height = '';
+    const h = sheetEl.offsetHeight;
+    sheetEl.classList.add('wal-up');
+    return h;
+  }
+  function expandNow() {
+    sheetEl.classList.add('wal-up');
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+    sheetEl.style.height = ''; sheetEl.style.maxHeight = '';
+  }
+  function collapseNow() {
+    sheetEl.classList.remove('wal-up');
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+    sheetEl.style.height = ''; sheetEl.style.maxHeight = '';
+  }
+  function settle(px, ms, after) {
+    const my = seq;
+    sheetEl.style.transition = 'height ' + ms + 'ms cubic-bezier(.22,.9,.3,1), transform ' + ms + 'ms cubic-bezier(.22,.9,.3,1)';
+    if (px) { sheetEl.style.maxHeight = px + 'px'; sheetEl.style.height = px + 'px'; }
+    else { sheetEl.style.maxHeight = ''; sheetEl.style.height = ''; }
+    sheetEl.style.transform = 'translateY(0px)';
+    setTimeout(function () { if (my === seq) after(); }, ms);
+  }
+  function closeUp(s) {
+    const my = seq;
+    sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
+    sheetEl.style.transform = 'translateY(' + (Math.max(sheetEl.offsetHeight, s.h || 0) + 24) + 'px)';
+    setTimeout(function () { if (my !== seq) return; reset(); swallowClick(); onClose(); }, 185);
+  }
+  gripEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (sheetEl.scrollTop > 2) return;
+    const canUp = window.innerWidth < WIDE_PX;
+    const h0 = sheetEl.offsetHeight;
+    seq++;
+    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), raw: 0, dy: 0, moved: false,
+           up: canUp, exp: sheetEl.classList.contains('wal-up'), h0: h0, h: h0,
+           def: canUp ? baseHeight() : h0, max: canUp ? Math.round(window.innerHeight * EXPAND) : h0 };
+    sheetEl.style.transition = 'none';
+    sheetEl.style.willChange = 'transform, height';
+    try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  gripEl.addEventListener('pointermove', function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    const raw = e.clientY - st.y0;
+    if (Math.abs(raw) > TAP_PX) st.moved = true;
+    st.raw = raw;
+    if (!st.up || st.max <= st.def + 24) {
+      const dy = raw < 0 ? 0 : raw;
+      st.dy = dy; st.h = st.h0;
+      sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+      return;
+    }
+    const h = Math.min(st.max, st.h0 - raw);
+    sheetEl.style.maxHeight = st.max + 'px';
+    if (h > st.def) {
+      st.h = h; st.dy = 0;
+      sheetEl.style.height = h + 'px';
+      sheetEl.style.transform = '';
+    } else {
+      st.h = st.def; st.dy = st.def - h;
+      sheetEl.style.height = st.def + 'px';
+      sheetEl.style.transform = 'translateY(' + st.dy + 'px)';
+    }
+  });
+  function finish(e) {
+    if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
+    const s = st; st = null;
+    const dur = Math.max(1, performance.now() - s.t0);
+    const vy = s.raw / dur;
+    sheetEl.style.willChange = '';
+    if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }
+    const grew = s.up && s.h > s.def + 2;
+    const shrank = s.up && s.exp && s.h0 - s.h > 24;
+    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK) || (shrank && vy > 1)) { closeUp(s); return; }
+    if (grew && (s.h - s.def > UP_PX || vy < -FLICK)) { settle(s.max, 240, expandNow); return; }
+    if (s.exp && !s.dy) { settle(s.max, 240, expandNow); return; }
+    if (s.dy || grew || s.exp) settle(s.def || 0, 200, collapseNow);
+  }
+  gripEl.addEventListener('pointerup', finish);
+  gripEl.addEventListener('pointercancel', function () { if (!st) return; st = null; seq++; reset(); });
+  gripEl.addEventListener('lostpointercapture', finish);
 }
 
 async function openLicenseSheet(key) {
   S.sheetKey = key;
   const cached = S.byKey[key] || {};
+  const keySub = '<span class="mono" style="word-break:break-all">' + esc(key) + '</span>';
   openSheet(
-    '<h3>라이선스 상세</h3><p class="sheet-sub mono" style="word-break:break-all">' + esc(key) + '</p>' +
-    '<div class="skel big"></div><div class="skel mt12" style="width:80%"></div><div class="skel mt8" style="width:65%"></div>'
+    sheetHead('라이선스 상세', keySub) +
+    '<div class="sheet-body"><div class="skel big"></div><div class="skel mt12" style="width:80%"></div><div class="skel mt8" style="width:65%"></div></div>'
   );
   let d;
   try {
     d = await api('/api/admin/devices?key=' + encodeURIComponent(key));
   } catch (e) {
-    openSheet('<h3>라이선스 상세</h3><p class="sheet-sub mono">' + esc(key) + '</p><p class="muted">' + esc(e.message) + '</p>' +
-      '<button class="btn block mt16" data-act="close">닫기</button>');
+    openSheet(sheetHead('라이선스 상세', keySub) +
+      '<div class="sheet-body"><p class="muted">' + esc(e.message) + '</p>' +
+      '<button class="btn block mt16" data-act="close">닫기</button></div>');
     return;
   }
   const L = d.license || cached;
@@ -714,29 +831,28 @@ async function openLicenseSheet(key) {
   }).join('') : '<div class="empty" style="padding:18px 0">' + icon('device') + '<b>등록된 기기가 없습니다</b><span>고객이 앱에서 키를 인증하면 여기에 표시됩니다.</span></div>';
 
   openSheet(
-    '<h3>라이선스 상세</h3>' +
-    '<p class="sheet-sub"><span class="pill ' + statusCls + '"><span class="dot"></span>' + status + '</span> ' +
-      esc(L.productName || '') + ' · ' + esc(L.planName || '이용권 미지정') + '</p>' +
-    '<div class="keyline" style="margin-bottom:14px"><code>' + esc(key) + '</code>' +
-      '<button class="btn tint" data-act="copy" data-key="' + esc(key) + '">복사</button></div>' +
-    '<dl class="kv">' +
-      '<dt>앱</dt><dd>' + esc(L.productName || '—') + '</dd>' +
-      '<dt>이용권</dt><dd>' + esc(L.planName || '—') + '</dd>' +
-      '<dt>만료</dt><dd>' + esc(L.expiresAt ? fmtExpiry(L.expiresAt) : '평생 소장') + '</dd>' +
-      '<dt>발급일</dt><dd>' + esc(fmtDT(L.createdAt)) + '</dd>' +
-      '<dt>활성화일</dt><dd>' + esc(L.activatedAt ? fmtDT(L.activatedAt) : '아직 인증 전') + '</dd>' +
-      '<dt>구매자</dt><dd>' + esc(L.buyer || '—') + '</dd>' +
-      '<dt>메모</dt><dd>' + esc(L.note || '—') + '</dd>' +
-    '</dl>' +
-    '<div class="section-h" style="margin:18px 0 4px"><h3 style="font-size:14.5px">등록된 기기</h3><span class="sub">' + devices.length + ' / ' + (d.maxDevices || 2) + '대</span></div>' +
-    devHtml +
-    '<div class="inline mt16">' +
-      (status === '중지'
-        ? '<button class="btn tint" data-act="restore" data-key="' + esc(key) + '">' + icon('check') + '다시 사용</button>'
-        : '<button class="btn danger" data-act="revoke" data-key="' + esc(key) + '">' + icon('x') + '사용 중지</button>') +
-      '<button class="btn" data-act="reset-all" data-key="' + esc(key) + '"' + (devices.length ? '' : ' disabled') + '>기기 전체 초기화</button>' +
-      '<span style="flex:1"></span>' +
-      '<button class="btn plain" data-act="close">닫기</button>' +
+    sheetHead('라이선스 상세', '<span class="pill ' + statusCls + '"><span class="dot"></span>' + status + '</span> ' +
+      esc(L.productName || '') + ' · ' + esc(L.planName || '이용권 미지정')) +
+    '<div class="sheet-body">' +
+      '<div class="keyline" style="margin-bottom:14px"><code>' + esc(key) + '</code>' +
+        '<button class="btn tint" data-act="copy" data-key="' + esc(key) + '">복사</button></div>' +
+      '<dl class="kv">' +
+        '<dt>앱</dt><dd>' + esc(L.productName || '—') + '</dd>' +
+        '<dt>이용권</dt><dd>' + esc(L.planName || '—') + '</dd>' +
+        '<dt>만료</dt><dd>' + esc(L.expiresAt ? fmtExpiry(L.expiresAt) : '평생 소장') + '</dd>' +
+        '<dt>발급일</dt><dd>' + esc(fmtDT(L.createdAt)) + '</dd>' +
+        '<dt>활성화일</dt><dd>' + esc(L.activatedAt ? fmtDT(L.activatedAt) : '아직 인증 전') + '</dd>' +
+        '<dt>구매자</dt><dd>' + esc(L.buyer || '—') + '</dd>' +
+        '<dt>메모</dt><dd>' + esc(L.note || '—') + '</dd>' +
+      '</dl>' +
+      '<div class="section-h" style="margin:18px 0 4px"><h3 style="font-size:14.5px">등록된 기기</h3><span class="sub">' + devices.length + ' / ' + (d.maxDevices || 2) + '대</span></div>' +
+      devHtml +
+      '<div class="inline mt16">' +
+        (status === '중지'
+          ? '<button class="btn tint" data-act="restore" data-key="' + esc(key) + '">' + icon('check') + '다시 사용</button>'
+          : '<button class="btn danger" data-act="revoke" data-key="' + esc(key) + '">' + icon('x') + '사용 중지</button>') +
+        '<button class="btn" data-act="reset-all" data-key="' + esc(key) + '"' + (devices.length ? '' : ' disabled') + '>기기 전체 초기화</button>' +
+      '</div>' +
     '</div>'
   );
 }
@@ -860,7 +976,7 @@ function bindOnce() {
     this.textContent = on ? '가리기' : '보기';
     this.setAttribute('aria-label', on ? '비밀번호 가리기' : '비밀번호 보기');
   });
-  $('#themeBtn').addEventListener('click', toggleTheme);
+  $$('[data-theme-switch]').forEach(function (b) { b.addEventListener('click', toggleTheme); });
   $('#logoutBtn').addEventListener('click', function () { doLogout(false); });
   $('#backdrop').addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) {
@@ -1040,10 +1156,13 @@ function toggleTheme() {
 }
 function syncThemeIcon() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const use = $('#themeIcon use');
-  if (use) use.setAttribute('href', dark ? '#i-sun' : '#i-moon');
-  const btn = $('#themeBtn');
-  if (btn) btn.setAttribute('aria-label', dark ? '라이트 모드로' : '다크 모드로');
+  $$('[data-theme-switch]').forEach(function (btn) {
+    btn.setAttribute('aria-checked', dark ? 'true' : 'false');
+    const light = $('[data-theme-label="light"]', btn);
+    const d = $('[data-theme-label="dark"]', btn);
+    if (light) light.classList.toggle('on', !dark);
+    if (d) d.classList.toggle('on', dark);
+  });
 }
 
 function boot() {
