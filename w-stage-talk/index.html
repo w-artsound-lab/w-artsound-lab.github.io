@@ -2817,7 +2817,7 @@ $('#btnMenu').addEventListener('click', () => {
 
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '1.9', build: 'wst-v19', date: '2026-12-09' };
+const ABOUT_VER = { ver: '1.10', build: 'wst-v20', date: '2026-12-09' };
 function openAboutSheet() {
   const ko = LANG === 'ko';
   const body = `
@@ -2834,10 +2834,12 @@ function openAboutSheet() {
     <div class="ab-sec">
       <div class="ab-lb">${ko ? '마지막 업데이트' : 'What changed'}</div>
       ${(ko ? [
+        '이름·공연장 입력칸의 예시 이름을 빈칸으로 정리하고, 설명서의 이름 예시를 중립적인 이름으로 바꿨습니다.',
         '☰ 메뉴 · 도움말의 빈 아이콘 동그라미를 정리하고, 앱 설치 카드에 내려받기 라인 아이콘을 넣었습니다.',
         '공연 중 문장을 직접 등록하고 자주 쓰는 문장을 1탭 고정 — 대상 → 동작 → 정도 3탭 전송 유지.',
         'W Sound Plot 프로젝트(.json)를 불러와 공연명·INPUT/OUTPUT 패치를 그대로 받습니다.'
       ] : [
+        'Name and venue inputs no longer show an example person or venue; the guide uses a neutral name example.',
         'Cleaned up the empty icon circles in the ☰ menu and help, and added a download line icon to the install card.',
         'Register your own show phrases and pin the frequent ones — the target → action → amount 3-tap send stays.',
         'Load a W Sound Plot project (.json) and take the show name and INPUT/OUTPUT patch as they are.'

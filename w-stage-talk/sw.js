@@ -9,9 +9,9 @@
    - v7: 앱 설치 안내를 화면 정가운데 카드로
    - v11: 설명서 guide.html 추가 · 앱·메뉴에서 사용 설명서 연결
    - v18: ☰ 메뉴 [이 앱에 대해서] — 아이콘·버전·최종 업데이트·마지막 업데이트 요약·제작사
-   - v19: 앱 버전 표기(v1.9) 통일
+   - v20: 이름·공연장 입력칸의 예시 이름을 빈칸으로 · 설명서 이름 예시를 중립적으로 · 데모 라이더 공연장 비우기
 */
-const CACHE_VERSION = 'wst-v19';
+const CACHE_VERSION = 'wst-v20';
 /* v12: 공통 토글 스위치·설명서 알약·헤더 by W ArtSound Lab */
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [

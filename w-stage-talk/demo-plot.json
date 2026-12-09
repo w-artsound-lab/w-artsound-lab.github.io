@@ -2,7 +2,7 @@
   "id": "p_demo_wstage_2026",
   "title": "2026 송년음악회",
   "date": "2026-12-20",
-  "venue": "구미문화예술회관 대공연장",
+  "venue": "",
   "riderName": "샘플 (W Stage Talk 연동 테스트용)",
   "inputs": [
     { "ch": 1, "name": "Vocal / MC 1", "mic": "Shure ULXD2/B58", "loc": "RF 1", "wireless": true, "note": "멘트" },

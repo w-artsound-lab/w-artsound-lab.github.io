@@ -795,7 +795,7 @@ const FIELDS = [
 ];
 /* 표준 크로스체크 — 국내 주요 공연장 대관규약·기술(스태프)회의 제출서류에서
    실제로 공연을 막는 지점만 남긴 3항목 × 5파트.
-   (예술의전당·세종문화회관·국립극장·구미문화예술회관·부산문화회관·대구콘서트하우스) */
+   (예술의전당·세종문화회관·국립극장·부산문화회관·대구콘서트하우스 등 국내 주요 공연장) */
 const TEMPLATE = {
   stage: [
     { ko:'반입·셋업·철수 동선과 작업 시간', en:'Load-in, setup, strike routes and hours' },
@@ -1190,7 +1190,7 @@ function myProfile() {
 function roleLabel(id) { const r = ROLES.find(x => x.id === id); return r ? T(r.ko, r.en) : ''; }
 function profileName() { return String(myProfile().name || '').trim(); }
 function isHost() { return !!myProfile().host; }
-/* '우성민 (음향감독 · 무대감독)' — 역할이 없으면 이름만 */
+/* '이름 (음향감독 · 무대감독)' — 역할이 없으면 이름만 */
 function profileChip() {
   const p = myProfile();
   const nm = profileName();
@@ -1622,15 +1622,17 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.0', build: 'wsm-v30', date: '2026-12-09' };
+const ABOUT_VER = { ver: '3.1', build: 'wsm-v31', date: '2026-12-09' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
-    '공연장·공연명 자동 추천 — 공연장 칸에 “구미”처럼 몇 글자만 처도 후보가 뜨고, 한 번 누르면 그 공연장 일정을 바로 불러옵니다.',
+    '이름·공연장 입력칸의 예시 이름을 빈칸으로 정리하고, 설명서의 이름 예시를 중립적인 이름으로 바꿨습니다.',
+    '공연장·공연명 자동 추천 — 공연장 칸에 두어 글자만 처도 후보가 뜨고, 한 번 누르면 그 공연장 일정을 바로 불러옵니다.',
     '공연명은 2자 이상 치면 KOPIS 공연 DB에서 찾아 날짜·공연장과 함께 보여 주고, 고른 공연을 바로 프로젝트로 만듭니다.',
     '공연일정 주소 직접 넣기·후보 주소로 불러오기가 다시 동작합니다. 연결된 공연장 주소는 서버가 확인한 주소로 스스로 고칩니다.'
   ] : [
-    'Venue and show name suggestions — a few letters (“Gumi”) bring venues, one tap loads that calendar.',
+    'Name and venue inputs no longer show an example person or venue; the guide uses a neutral name example.',
+    'Venue and show name suggestions — a few letters bring venues, one tap loads that calendar.',
     'Two letters in the show field search the KOPIS database with date and venue; tap one to create the show.',
     'Paste a calendar address and candidate links work again, and linked venue addresses heal to the verified one.'
   ];
@@ -1670,7 +1672,7 @@ function openProfileSheet(opts) {
   openSheet('<div class="grip"></div><h3>' + (first ? T('시작하기 전에 — 내 직책과 이름', 'Before we start — your role and name') : T('내 직책 · 이름', 'My role & name')) + '</h3>' +
     '<p class="sub">' + T('직책과 이름은 원격 회의 참가자 이름, ON AIR 접속자 칩, 회의록 진행자에 그대로 쓰입니다. 직책은 여러 개를 함께 고를 수 있어요.', 'Your role and name are used for the meeting display name, the ON AIR chips and the minutes. Pick as many roles as you like.') + '</p>' +
     '<label class="lbl">' + T('내 이름', 'My name') + '</label>' +
-    '<input class="field" id="pfName" maxlength="24" value="' + esc(p.name || '') + '" placeholder="' + T('예: 우성민', 'e.g. Seongmin') + '" />' +
+    '<input class="field" id="pfName" maxlength="24" value="' + esc(p.name || '') + '" placeholder="" />' +
     '<label class="lbl" style="margin-top:12px">' + T('내 직책', 'My roles') + ' <span style="font-weight:700;color:var(--dim);letter-spacing:0">' + T('여러 개 선택 가능', 'one or more') + '</span></label>' +
     '<div class="row wrap-r" id="pfRoles" style="gap:6px">' + chips + '</div>' +
     '<label class="lbl" style="margin-top:14px">' + T('권한', 'Permission') + '</label>' +
@@ -2725,7 +2727,7 @@ function viewImport() {
 function impVenuePane(ym, picked) {
   return '' +
     '<div class="search-box">' +
-      '<input class="field" id="impQ" placeholder="' + T('예: 구미문화예술회관', 'e.g. Gumi Arts Center') + '" value="' + esc(UI.impQ || '') + '" autocomplete="off" autocapitalize="off" />' +
+      '<input class="field" id="impQ" placeholder="" value="' + esc(UI.impQ || '') + '" autocomplete="off" autocapitalize="off" />' +
       '<button class="btn primary" data-act="imp-search">' + T('찾기', 'Find') + '</button>' +
     '</div>' +
     '<div class="venues">' +
@@ -2793,7 +2795,7 @@ function impShowPane() {
     list = all;
     note = T('2개월 안에 다가오는 공연이 없어, 전체에서 가장 가까운 순으로 보여드려요.', 'Nothing in the next two months — showing the nearest shows from all dates.');
   }
-  const chips = ['호두까기 인형', '구미왕산오케스트라', '조경선 거문고 독주회'];
+  const chips = ['호두까기 인형', '시립교향악단 정기연주회', '조경선 거문고 독주회'];
   const recent = recentSearches('show');
   const chipList = recent.map(x => ({ q: x.q, recent: true }))
     .concat(chips.filter(c => !recent.some(r => r.q === c)).map(c => ({ q: c, recent: false })));
