@@ -7,7 +7,7 @@
    (v10: 설명서 guide.html 캐시 추가)
    (v13: 첫 화면 두 가지 불러오기(공연장·공연명) 동일 비중 · v12: PIN 인증·프로필·ON AIR·D-day·파트 자동 전송 · v11: 원격 회의 — 나갔다 들어와도 이전 방으로 돌아가지 않음 · 회의실 초대하기 · 장비 테스트 접이식 카드 · 서버 선택 제거)
 */
-const CACHE_VERSION = 'wsm-v14';
+const CACHE_VERSION = 'wsm-v15';
 /* v12: 직책·이름 프로필 · 4자리 PIN 참석 인증 · 주최자 삭제/입장 마감 · ON AIR · 회의 D-day · 파트 앱 자동 전송 · 헤더 통일 */
 const CACHE_NAME = 'w-stage-meet-' + CACHE_VERSION;
 

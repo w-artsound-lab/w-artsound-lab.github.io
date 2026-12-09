@@ -9,7 +9,7 @@
    - v7: 앱 설치 안내를 화면 정가운데 카드로
    - v11: 설명서 guide.html 추가 · 앱·메뉴에서 사용 설명서 연결
 */
-const CACHE_VERSION = 'wst-v13';
+const CACHE_VERSION = 'wst-v14';
 /* v12: 공통 토글 스위치·설명서 알약·헤더 by W ArtSound Lab */
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [

@@ -106,7 +106,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .home-logo .mark svg{width:27px;height:27px}
 .toggles{display:flex;gap:5px;flex:none}
 /* 사용 설명서 — W Sound Plot 과 같은 자리(앱명 옆)·같은 모양의 알약 */
-.brand-guide-btn{flex:none;margin-left:2px;padding:0 6px;border-radius:999px;text-decoration:none;
+.brand-guide-btn{flex:none;margin-left:0;padding:0 7px;height:18px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;
   border:1px solid var(--line);background:var(--panel2);color:var(--cyan2);
   font-size:9.5px;font-weight:800;line-height:1.4;white-space:nowrap}
 [data-theme="light"] .brand-guide-btn{color:#0B7C96}
@@ -521,8 +521,8 @@ body.display .exit-display{display:grid}
         <span class="mark"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="hW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient></defs><g transform="translate(76.43 172.74) scale(0.55404)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hW)" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
         <span class="lg-tx"><b>W Stage Talk</b><span class="lg-sub">무대 소통 · by W ArtSound Lab</span></span>
       </a>
-      <a class="brand-guide-btn" id="btnGuide" href="guide.html" aria-label="사용 설명서" title="사용 설명서">설명서</a>
       <div class="toggles">
+        <a class="brand-guide-btn" id="btnGuide" href="guide.html" aria-label="사용 설명서" title="사용 설명서">설명서</a>
         <button class="wal-switch" id="btnLang" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English">
           <span class="wal-switch-ico on">KOR</span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>

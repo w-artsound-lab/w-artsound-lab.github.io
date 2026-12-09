@@ -74,7 +74,7 @@ h1,h2,h3,h4,p{margin:0}
 .top .ttl .tl{display:flex;align-items:center;gap:6px;min-width:0}
 .top .ttl .sl{display:flex;align-items:center;gap:5px;min-width:0;margin-top:1px}
 .top .ttl .sl .sub{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700;color:var(--dim)}
-.top .ttl .sl .brand-guide-btn{padding:0 6px;font-size:9.5px}
+.top .ttl .sl .brand-guide-btn{padding:0 7px;font-size:9.5px}
 @media (max-width:430px){
   .top{gap:7px;padding-left:10px;padding-right:10px}
   .top .ttl b{font-size:14px}
@@ -93,7 +93,7 @@ h1,h2,h3,h4,p{margin:0}
 .top .ttl b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 사용 설명서 — W Sound Plot 과 같은 자리(앱명 옆)·같은 모양의 알약 */
-.top .brand-guide-btn{flex:none;padding:1px 7px;border-radius:999px;text-decoration:none;
+.top .brand-guide-btn{flex:none;padding:0 7px;height:18px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;
   border:1px solid var(--line);background:var(--panel2);color:var(--cyan2);
   font-size:10px;font-weight:800;line-height:1.4;white-space:nowrap}
 [data-theme="light"] .top .brand-guide-btn{color:#0B7C96}
@@ -928,8 +928,8 @@ function topBar(o) {
     : '<a class="logo app-ico" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=3" width="36" height="36" alt="" /></a>';
   return '<div class="top">' + left +
     '<div class="ttl"><span class="tl"><b>' + esc(o.title || 'W Stage Meet') + '</b></span>' +
-      '<span class="sl"><a class="brand-guide-btn" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a>' +
-      '<span class="sub">' + esc((o.sub && o.sub.indexOf('by W ArtSound Lab') >= 0) ? o.sub : (o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab')) + '</span></span></div>' +
+      '<span class="sl"><span class="sub">' + esc((o.sub && o.sub.indexOf('by W ArtSound Lab') >= 0) ? o.sub : (o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab')) + '</span></span></div>' +
+    '<a class="brand-guide-btn" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a>' +
     walSwitch('lang', lang) + walSwitch('theme', theme) +
     '<button class="bar-btn" data-act="menu" aria-label="' + T('메뉴', 'Menu') + '" aria-haspopup="true">☰</button>' +
     '<div class="desk-bar">' +
