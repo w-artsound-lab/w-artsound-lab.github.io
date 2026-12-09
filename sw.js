@@ -3,9 +3,9 @@
    - 화면(HTML)은 '네트워크 우선': 인터넷이 있으면 항상 최신 대문을 보여 주고,
      오프라인일 때만 캐시를 씁니다.
    - 아이콘·매니페스트 같은 고정 파일은 '캐시 우선': 빠르고 오프라인에서도 표시.
-   고칠 때마다 아래 CACHE_VERSION 을 올려 주세요. (v14: W Stage Meet 티저 영상 연결 · v13: 대문 PWA 설치 범위를 /index.html 로 분리 · v12: W Stage Meet 카드 COMING SOON + 티저 자리 · v11: 앱 카드 아이콘 포인트 우측 상단 큰 마크)
+   고칠 때마다 아래 CACHE_VERSION 을 올려 주세요. (v15: 공통 토글 스위치(언어·테마)·라이트 테마·W Stage Meet 카드 문구/생태계 안내 · v14: W Stage Meet 티저 영상 연결 · v13: 대문 PWA 설치 범위를 /index.html 로 분리 · v12: W Stage Meet 카드 COMING SOON + 티저 자리 · v11: 앱 카드 아이콘 포인트 우측 상단 큰 마크)
 */
-const CACHE_VERSION = 'wals-hub-v14';
+const CACHE_VERSION = 'wals-hub-v15';
 const CACHE_NAME = 'w-artsound-lab-hub-' + CACHE_VERSION;
 
 const PRECACHE = [

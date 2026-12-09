@@ -71,8 +71,15 @@ h1,h2,h3,h4,p{margin:0}
 .top .logo.app-ico{background:none;border:0;box-shadow:none;overflow:hidden}
 .top .logo.app-ico img{width:36px;height:36px;border-radius:11px;display:block}
 .top .ttl{flex:1;min-width:0}
+.top .ttl .tl{display:flex;align-items:center;gap:6px;min-width:0}
+.top .ttl .tl b{flex:0 1 auto;min-width:0}
 .top .ttl b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 사용 설명서 — W Sound Plot 과 같은 자리(앱명 옆)·같은 모양의 알약 */
+.top .brand-guide-btn{flex:none;padding:1px 7px;border-radius:999px;text-decoration:none;
+  border:1px solid var(--line);background:var(--panel2);color:var(--cyan2);
+  font-size:10px;font-weight:800;line-height:1.4;white-space:nowrap}
+[data-theme="light"] .top .brand-guide-btn{color:#0B7C96}
 .top .ttl span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;letter-spacing:.02em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-btn{flex:none;height:34px;min-width:34px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
@@ -82,6 +89,85 @@ h1,h2,h3,h4,p{margin:0}
 .bar-btn .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan)}
 .back{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
   background:var(--panel);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+
+/* ── 공통 토글 스위치 (W ArtSound Lab 규격 · BRAND-UI-GUIDE 5장) ── */
+.wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+  border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
+.wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);
+  transition:background .18s,border-color .18s}
+.wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+.wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+.wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
+  color:rgba(238,243,255,.55);transition:color .18s}
+.wal-switch-ico.on{color:var(--gold)}
+[data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
+[data-theme="light"] .wal-switch-thumb{background:#FFFFFF}
+[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
+[data-theme="light"] .wal-switch-ico.on{color:#A6700A}
+.top .logo,a.top .logo{text-decoration:none}
+
+/* ── 내 프로필 줄 ── */
+.me{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 11px;border-radius:13px;
+  background:var(--panel2);border:1px solid var(--line2);margin-top:4px}
+.me .av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:14px;flex:none;
+  background:linear-gradient(135deg,rgba(241,184,70,.22),rgba(19,198,214,.16));border:1px solid rgba(241,184,70,.34)}
+.me .tx{min-width:0;flex:1}
+.me b{display:block;font-size:12.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me .go{color:var(--dim);font-size:12px;flex:none}
+.me .host{margin-left:4px;font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:999px;
+  background:rgba(241,184,70,.16);border:1px solid rgba(241,184,70,.42);color:var(--gold2)}
+[data-theme="light"] .me .host{color:#A6700A}
+
+/* ── ON AIR 접속자 ── */
+.onair{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 11px;border-radius:13px;
+  background:rgba(255,90,90,.07);border:1px solid rgba(255,90,90,.32)}
+.onair .dot{width:7px;height:7px;border-radius:50%;background:#FF5A5A;flex:none;animation:pulse 1.6s ease-in-out infinite}
+.onair b{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:#FF9C9C}
+.onair .nm{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;
+  font-size:10.5px;font-weight:800;background:rgba(255,255,255,.07);border:1px solid var(--line);
+  color:var(--text);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.onair .nm i{width:5px;height:5px;border-radius:50%;background:#2FD06B;flex:none}
+.onair.idle{background:var(--panel2);border-color:var(--line2)}
+.onair.idle b{color:var(--dim)}
+[data-theme="light"] .onair b{color:#C81E1E}
+[data-theme="light"] .onair .nm{background:#fff}
+
+/* ── 회의 D-day ── */
+.dd{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  font-size:10.5px;font-weight:900;font-family:var(--mono);letter-spacing:.02em;
+  background:rgba(241,184,70,.14);border:1px solid rgba(241,184,70,.4);color:var(--gold2);white-space:nowrap}
+.dd.hot{background:rgba(255,90,90,.15);border-color:rgba(255,90,90,.45);color:#FFB3B3}
+.dd .dt{font-family:var(--sans);font-weight:800;letter-spacing:-.01em;color:var(--muted);opacity:.95}
+[data-theme="light"] .dd{color:#A6700A}
+[data-theme="light"] .dd.hot{color:#C81E1E}
+
+/* ── 파트 앱으로 전송 ── */
+.app-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line2)}
+.app-row:first-of-type{border-top:0}
+.app-row .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none;
+  background:var(--panel2);border:1px solid var(--line)}
+.app-row .tx{flex:1;min-width:0}
+.app-row .tx b{display:block;font-size:12.5px;font-weight:900;letter-spacing:-.01em}
+.app-row .tx span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px;line-height:1.5}
+.app-row .tx span.ok{color:#7CE3A4}
+[data-theme="light"] .app-row .tx span.ok{color:#12813F}
+
+/* ── 주최자 체크 ── */
+.chkbox{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:13px;
+  background:var(--panel2);border:1px solid var(--line2)}
+.chkbox input{width:18px;height:18px;margin:1px 0 0;accent-color:#13C6D6;flex:none}
+.chkbox b{display:block;font-size:12.5px;font-weight:900}
+.chkbox span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px;line-height:1.55}
+
+/* ── 공연 카드 삭제(주최자 전용) ── */
+.show-card{display:block;cursor:pointer}
+.show-card .del{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:13px;
+  background:rgba(255,90,90,.10);border:1px solid rgba(255,90,90,.30);color:#FF9C9C}
+[data-theme="light"] .show-card .del{color:#C81E1E}
 
 /* ── 공통 ─────────────────────────────── */
 .page{padding:6px 14px 0;display:flex;flex-direction:column;gap:14px}
@@ -490,7 +576,8 @@ const TEMPLATE = {
   stage: [
     { ko:'반입·셋업·철수 동선과 작업 시간', en:'Load-in, setup, strike routes and hours' },
     { ko:'세트 방염 서류·무대배치도·배튼리스트', en:'Flame-proof docs, stage plan, batten list' },
-    { ko:'화기·특수효과·고하중 장치 사전 승인', en:'Flame, SFX and heavy-load approvals' }
+    { ko:'화기·특수효과·고하중 장치 사전 승인', en:'Flame, SFX and heavy-load approvals' },
+    { ko:'안전교육 수료증과 작업자 명단', en:'Safety training certificates and crew list' }
   ],
   sound: [
     { ko:'라이더 채널 패치와 하우스·모니터 구성', en:'Rider patch, house and monitor setup' },
@@ -510,16 +597,18 @@ const TEMPLATE = {
   house: [
     { ko:'객석 오픈·러닝타임·인터미션', en:'House open, running time, interval' },
     { ko:'관람권 검인과 현장 매표 담당', en:'Ticket validation and box office staff' },
-    { ko:'출입증 명부와 안전교육 수료증', en:'Backstage pass list, safety certificates' }
+    { ko:'출입증 명부와 백스테이지 출입 관리', en:'Backstage pass list and access control' }
   ]
 };
 /* 예전 표준 항목 — 손대지 않은 채 남아 있으면 새 표준으로 바꿔 준다 */
 const LEGACY_TEMPLATE = {
-  stage: ['무대 리셋·전환 순서 확인', '소품·가구 위치와 이동 동선', '세트 고정과 날카로운 모서리 안전'],
+  stage: ['무대 리셋·전환 순서 확인', '소품·가구 위치와 이동 동선', '세트 고정과 날카로운 모서리 안전',
+    '화기·특수효과·고하중 장치 사전 승인', '안전교육 수료증과 작업자 명단'],
   sound: ['무선 마이크 주파수 스캔·배터리', '모니터·IEM 세팅 확인', 'FOH·모니터 최종 게인과 인터컴 채널'],
   light: ['큐시트·판넬 번호 확인', '암전·반암전 타이밍', '특수 조명·연기 장비 안전'],
   video: ['프로젝터·LED 위치와 포커스', '영상 소스·자막 파일 확인', '녹화 시작·종료 시점'],
-  house: ['객석 오픈과 관객 동선', '비상구·안전 요원 확인', '종료 후 하차·철수 순서']
+  house: ['객석 오픈과 관객 동선', '비상구·안전 요원 확인', '종료 후 하차·철수 순서',
+    '출입증 명부와 안전교육 수료증']
 };
 const PRESET_VENUES = ['구미문화예술회관','강동문화복지회관','대구 서구문화회관','대구콘서트하우스','국립극장','안동문화예술의전당','경주예술의전당','상주문화예술회관'];
 
@@ -530,7 +619,8 @@ let UI = {
   impVenue: null, impPicked: {}, impCands: null, impNote: '', impTab: 'venue',
   impMode: 'venue', impSkip: [], impRemaining: 0,
   showQ: '', showRes: null, showLoading: false, showErr: '',
-  room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false, stOpen: false
+  room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false, stOpen: false,
+  roomState: {}      /* { 방코드: 'host' | 'member' | 'locked' } — 회의록·전사 열람 권한 */
 };
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -556,11 +646,19 @@ function newShow(o) {
     source: o.source || '', sourceUrl: o.sourceUrl || '', checked: o.checked || [],
     createdAt: Date.now(), updatedAt: Date.now(),
     meeting: { date: '', place: '', host: '', attendees: '', memo: '' },
+    room: o.room || '', sentAt: o.sentAt || 0,
     parts: emptyParts()
   };
 }
 function defaultState() {
-  return { v: 1, lang: 'ko', theme: 'dark', server: 'jitsi.private.coffee', myName: '', shows: [], venues: [], lastRoom: '', seen: {} };
+  return {
+    v: 1, lang: 'ko', theme: 'dark', server: 'jitsi.private.coffee', myName: '',
+    /* 내 직책 · 이름 · 주최자 여부 (W Sound Plot 의 '내 프로필' 과 같은 역할) */
+    profile: { name: '', roles: [], host: false },
+    sendAuto: true,          /* 회의 결과를 파트 앱으로 자동 전송 */
+    rooms: {},               /* { 방코드: { pin, host, locked } } — 주최자가면 PIN 을 이 기기에 기억 */
+    shows: [], venues: [], lastRoom: '', seen: {}
+  };
 }
 function loadState() {
   try {
@@ -568,6 +666,9 @@ function loadState() {
     if (raw) {
       const d = JSON.parse(raw);
       if (d && Array.isArray(d.shows)) {
+        if (!d.profile) d.profile = { name: d.myName || '', roles: [], host: false };
+        if (typeof d.sendAuto !== 'boolean') d.sendAuto = true;
+        if (!d.rooms || typeof d.rooms !== 'object') d.rooms = {};
         d.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
         /* 예전 기본 서버(Jit.si 로그인 필요·새 창 서버)는 로그인 없는 서버로 한 번만 옮긴다 */
         if (!d.meetMigrated) {
@@ -584,7 +685,13 @@ function save() {
   S.shows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
   try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
 }
-function touch(show) { if (show) show.updatedAt = Date.now(); save(); }
+function touch(show, opts) {
+  if (!show) return;
+  show.updatedAt = Date.now();
+  save();
+  /* 회의록이 바뀔 때마다 음향 파트 결과를 받은편지함에 넣어 둔다 (파트 앱 자동 전송) */
+  if (!(opts && opts.noSend) && typeof queueAutoSend === 'function') queueAutoSend(show);
+}
 
 /* ── 날짜 ─────────────────────────────── */
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
@@ -722,11 +829,23 @@ function openSheet(html) {
 /* ── 라우터 ───────────────────────────── */
 function go(hash) { location.hash = hash; }
 function parseRoute() {
-  const h = (location.hash || '#/home').replace(/^#\/?/, '');
+  let h = (location.hash || '#/home').replace(/^#\/?/, '');
+  const q = {};
+  const qi = h.indexOf('?');
+  if (qi >= 0) {
+    h.slice(qi + 1).split('&').forEach(function (kv) {
+      if (!kv) return;
+      const i = kv.indexOf('=');
+      const k = i < 0 ? kv : kv.slice(0, i);
+      const v = i < 0 ? '' : kv.slice(i + 1);
+      try { q[decodeURIComponent(k)] = decodeURIComponent(v); } catch (e) { q[k] = v; }
+    });
+    h = h.slice(0, qi);
+  }
   const p = h.split('/').filter(Boolean);
-  if (!p.length) return { v: 'home' };
-  if (p[0] === 'show' && p[1]) return { v: 'show', id: decodeURIComponent(p[1]), tab: p[2] || 'all' };
-  if (p[0] === 'meet') return { v: 'meet', id: p[1] ? decodeURIComponent(p[1]) : '' };
+  if (!p.length) return { v: 'home', q: q };
+  if (p[0] === 'show' && p[1]) return { v: 'show', id: decodeURIComponent(p[1]), tab: p[2] || 'all', q: q };
+  if (p[0] === 'meet') return { v: 'meet', id: p[1] ? decodeURIComponent(p[1]) : '', q: q };
   if (['import', 'shows', 'settings'].indexOf(p[0]) >= 0) return { v: p[0] };
   return { v: 'home' };
 }
@@ -746,13 +865,31 @@ function render() {
 function afterRender(r) {
   /* 회의 화면을 벗어나면 방 코드·영상 연결을 놓아 둔다 (브라우저 뒤로가기로 나가도 마찬가지) */
   if (r.v !== 'meet' && (UI.room || window.__jitsiApi)) releaseRoom();
+  /* ON AIR — 회의방에 있는 동안만 접속자 신호를 보낸다 */
+  if (r.v === 'meet' && UI.room) presStart(UI.room);
+  else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) presPing(getShow(r.id).room, true);
+  else if (r.v !== 'meet') presStop();
   if (r.v === 'show') bindShowInputs();
+  if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) roomGatePaint(getShow(r.id).room);
   if (r.v === 'meet') {
     if (r.id && r.id !== UI.room) {
-      UI.room = r.id; UI.roomJoin = r.id;
-      if (getShow(r.id)) UI.meetShow = r.id;            /* 옛 링크(#/meet/<공연id>)도 열리게 */
-      else { const hit = S.shows.find(x => x.room === r.id); if (hit) UI.meetShow = hit.id; }
-      render(); return;
+      /* 링크·최근 공연으로 들어와도 참석 인증(PIN)을 먼저 한다 */
+      const target = r.id;
+      const showHit = getShow(target);
+      if (showHit) UI.meetShow = target;
+      else { const hit = S.shows.find(x => x.room === target); if (hit) UI.meetShow = hit.id; }
+      const roomToOpen = (showHit && showHit.room) ? showHit.room : target;
+      UI.room = ''; UI.roomJoin = roomToOpen;
+      if (UI.gating === roomToOpen) return;
+      UI.gating = roomToOpen;
+      $('#app').innerHTML = topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: roomToOpen }) +
+        '<div class="page"><div class="card flat" style="text-align:center;padding:26px 16px">' +
+        '<div style="font-size:24px;line-height:1">🔒</div>' +
+        '<b style="display:block;margin-top:8px;font-size:13.5px;font-weight:900">' + T('참석 인증을 확인하고 있어요', 'Checking access') + '</b>' +
+        '<p class="note-line" style="margin-top:6px">' + T('잠시만 기다려 주세요.', 'One moment.') + '</p>' +
+        '</div></div>';
+      enterRoom(roomToOpen, (r.q && r.q.pin) || '').then(function () { UI.gating = ''; });
+      return;
     }
     mountMeet();
     mountSelfTest();
@@ -765,17 +902,464 @@ function topBar(o) {
   o = o || {};
   const lang = document.documentElement.lang || 'ko';
   const theme = document.documentElement.dataset.theme || 'dark';
+  /* 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — [아이콘][앱명/부제] [KOR|EN] [☀️|🌙] [☰] */
   const left = o.back
     ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
-    : '<span class="logo app-ico"><img src="icon.svg?v=3" width="36" height="36" alt="" /></span>';
+    : '<a class="logo app-ico" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=3" width="36" height="36" alt="" /></a>';
   return '<div class="top">' + left +
-    '<div class="ttl"><b>' + esc(o.title || 'W Stage Meet') + '</b><span>' + esc(o.sub || '') + '</span></div>' +
-    '<div class="seg cyan" role="group" aria-label="Language">' +
-      '<button class="' + (lang === 'ko' ? 'on' : '') + '" data-act="lang" data-v="ko">KOR</button>' +
-      '<button class="' + (lang === 'en' ? 'on' : '') + '" data-act="lang" data-v="en">EN</button>' +
+    '<div class="ttl"><span class="tl"><b>' + esc(o.title || 'W Stage Meet') + '</b>' +
+      '<a class="brand-guide-btn" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a>' +
+      '</span><span>' + esc(o.sub ? o.sub + ' · by W ArtSound Lab' : 'by W ArtSound Lab') + '</span></div>' +
+    walSwitch('lang', lang) + walSwitch('theme', theme) +
+    '<button class="bar-btn" data-act="menu" aria-label="' + T('메뉴', 'Menu') + '" aria-haspopup="true">☰</button>' +
+  '</div>';
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   내 직책 · 이름 · 주최자 (프로필)
+   ─────────────────────────────────────────────────────────────
+   입력한 이름과 직책이 원격 회의 참가자 이름, ON AIR 접속자 칩,
+   회의록 진행자, 파트 앱 전송의 보낸 사람으로 그대로 쓰인다.
+   ═══════════════════════════════════════════════════════════════ */
+const ROLES = [
+  { id: 'stage', ko: '무대감독', en: 'Stage manager', ic: '🎭', part: 'stage' },
+  { id: 'sound', ko: '음향감독', en: 'Sound director', ic: '🔊', part: 'sound' },
+  { id: 'light', ko: '조명감독', en: 'Lighting director', ic: '💡', part: 'light' },
+  { id: 'video', ko: '영상감독', en: 'Video director', ic: '🎬', part: 'video' },
+  { id: 'house', ko: '하우스매니저', en: 'House manager', ic: '🏛️', part: 'house' },
+  { id: 'plan', ko: '기획/연출', en: 'Production', ic: '📋', part: '' }
+];
+function myProfile() {
+  if (!S.profile) S.profile = { name: S.myName || '', roles: [], host: false };
+  if (!Array.isArray(S.profile.roles)) S.profile.roles = [];
+  return S.profile;
+}
+function roleLabel(id) { const r = ROLES.find(x => x.id === id); return r ? T(r.ko, r.en) : ''; }
+function profileName() { return String(myProfile().name || '').trim(); }
+function isHost() { return !!myProfile().host; }
+/* '우성민 (음향감독 · 무대감독)' — 역할이 없으면 이름만 */
+function profileChip() {
+  const p = myProfile();
+  const nm = profileName();
+  if (!nm) return '';
+  const roles = (p.roles || []).map(roleLabel).filter(Boolean);
+  return roles.length ? nm + ' (' + roles.join(' · ') + ')' : nm;
+}
+function profileRoleText() {
+  const roles = (myProfile().roles || []).map(roleLabel).filter(Boolean);
+  return roles.length ? roles.join(' · ') : T('직책을 골라 주세요', 'Pick your role');
+}
+function saveProfile(name, roles, host) {
+  S.profile = { name: String(name || '').trim().slice(0, 24), roles: (roles || []).slice(), host: !!host };
+  S.myName = S.profile.name;
+  save();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   회의 일시 기준 D- / D+  ("2026-12-10 14:00", "12/10(수) 14:00", "12월 10일 14:00")
+   ═══════════════════════════════════════════════════════════════ */
+function parseMeetWhen(s) {
+  const raw = String((s && s.meeting && s.meeting.date) || '').trim();
+  if (!raw) return null;
+  const fallbackYear = Number(String((s && s.date) || '').slice(0, 4)) || new Date().getFullYear();
+  let t = raw.replace(/\([^)]*\)/g, ' ').replace(/월/g, '-').replace(/일/g, ' ').replace(/[./]/g, '-');
+  let hh = 0, mi = 0, hasTime = false;
+  let tm = /(\d{1,2})\s*:\s*(\d{1,2})/.exec(t);
+  if (tm) { hh = +tm[1]; mi = +tm[2]; hasTime = true; t = t.replace(tm[0], ' '); }
+  else {
+    tm = /(\d{1,2})\s*시\s*(\d{1,2})?\s*분?/.exec(t);
+    if (tm) { hh = +tm[1]; mi = +(tm[2] || 0); hasTime = true; t = t.replace(tm[0], ' '); }
+  }
+  const nums = (t.match(/\d+/g) || []).map(Number);
+  let y = fallbackYear, m = 0, d = 0;
+  if (nums.length >= 3) { y = nums[0]; m = nums[1]; d = nums[2]; }
+  else if (nums.length === 2) { m = nums[0]; d = nums[1]; }
+  else if (nums.length === 1) { d = nums[0]; }
+  if (!m || !d || m > 12 || d > 31) return null;
+  const at = new Date(y, m - 1, d, hh, mi, 0, 0);
+  if (isNaN(at.getTime())) return null;
+  return { at: at, hasTime: hasTime };
+}
+function fmtGap(min) {
+  const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = Math.round(min % 60);
+  const out = [];
+  if (d) out.push(d + T('일', 'd'));
+  if (h) out.push(h + T('시간', 'h'));
+  if (m || !out.length) out.push(m + T('분', 'm'));
+  return out.join(' ');
+}
+/* 회의 일시 → { label:'회의 D-1', detail:'회의까지 2시간 15분', hot:false } */
+function meetWhen(s) {
+  const p = parseMeetWhen(s);
+  if (!p) return null;
+  const now = new Date();
+  const dayKey = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((dayKey(p.at) - dayKey(now)) / 86400000);
+  const ms = p.at.getTime() - now.getTime();
+  const gap = fmtGap(Math.abs(ms) / 60000);
+  if (days > 0) return { label: T('회의 D-', 'MEET D-') + days, detail: T('회의까지 ', 'in ') + gap, hot: false, at: p.at };
+  if (days === 0) {
+    if (ms > 0) return { label: 'D+0', detail: T('회의까지 ', 'in ') + gap, hot: false, at: p.at };
+    return { label: 'D+0', detail: T('회의 +', 'meeting +') + gap + T(' 경과', ' ago'), hot: true, at: p.at };
+  }
+  return { label: T('회의 D+', 'MEET D+') + Math.abs(days), detail: T('회의 +', 'meeting +') + gap + T(' 경과', ' ago'), hot: true, at: p.at };
+}
+function meetDdayChip(s, withDetail) {
+  const w = meetWhen(s);
+  if (!w) return '';
+  const label = String(w.label).indexOf('D+') === 0 ? T('회의 ', 'Meeting ') + w.label : w.label;
+  return '<span class="dd' + (w.hot ? ' hot' : '') + '">🕒 ' + esc(label) +
+    (withDetail ? '<span class="dt">· ' + esc(w.detail) + '</span>' : '') + '</span>';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ON AIR — 회의방 접속자 (W Sound Plot 과 같은 접속자 API)
+   GET /api/meet-presence/:room?cid=&name=   ·  나갈 때 /presence DELETE
+   ═══════════════════════════════════════════════════════════════ */
+function meetCid() {
+  let v = '';
+  try { v = localStorage.getItem('wsm_cid_v1') || ''; } catch (e) {}
+  if (!v) {
+    v = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    try { localStorage.setItem('wsm_cid_v1', v); } catch (e) {}
+  }
+  return v;
+}
+const PRES = { room: '', timer: null, users: [], count: 0 };
+function presName() { return profileChip() || T('스태프', 'Staff'); }
+function presUrl(room) { return API + '/api/meet-presence/' + encodeURIComponent(room); }
+function presPaint() {
+  const boxes = $$('[data-onair]');
+  boxes.forEach(box => {
+    const on = PRES.count > 0;
+    box.classList.toggle('idle', !on && !PRES.room);
+    box.innerHTML = '<span class="dot"></span><b>● ON AIR · ' + PRES.count + T('명 접속', ' online') + '</b>' +
+      (PRES.users.length ? PRES.users.map(u => '<span class="nm"><i></i>' + esc(u.name || T('이름 없음', 'no name')) + '</span>').join('') : '');
+  });
+}
+async function presPing(room, peek) {
+  if (!room) return;
+  try {
+    const r = await fetch(presUrl(room) + '?cid=' + encodeURIComponent(meetCid()) +
+      (peek ? '&peek=1' : '&name=' + encodeURIComponent(presName())) + '&t=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    if (j && j.ok) {
+      PRES.users = Array.isArray(j.active_users) ? j.active_users : [];
+      PRES.count = Number(j.active_count || PRES.users.length || 0);
+      presPaint();
+    }
+  } catch (e) {}
+}
+function presStart(room) {
+  const r = cleanCode(room);
+  if (!r) return;
+  if (PRES.room === r && PRES.timer) return;
+  PRES.room = r;
+  presPing(r, false);
+  if (PRES.timer) clearInterval(PRES.timer);
+  PRES.timer = setInterval(() => { if (!document.hidden) presPing(PRES.room, false); }, 12000);
+}
+function presStop() {
+  const r = PRES.room;
+  if (PRES.timer) { clearInterval(PRES.timer); PRES.timer = null; }
+  PRES.room = ''; PRES.count = 0; PRES.users = [];
+  if (!r) return;
+  const url = presUrl(r) + '/presence?cid=' + encodeURIComponent(meetCid());
+  try { if (navigator.sendBeacon) navigator.sendBeacon(url, new Blob([JSON.stringify({ cid: meetCid() })], { type: 'text/plain;charset=UTF-8' })); }
+  catch (e) { try { fetch(url, { method: 'DELETE', keepalive: true, cache: 'no-store' }); } catch (e2) {} }
+}
+window.addEventListener('pagehide', function () { try { presStop(); } catch (e) {} });
+
+/* ═══════════════════════════════════════════════════════════════
+   회의 결과 → 파트 앱 (음향 W Sound Plot · 무대 W Stage Plot · 조명 W Light Plot)
+   ─────────────────────────────────────────────────────────────
+   같은 도메인(w-artsound-lab.github.io)의 앱이라 localStorage 를 함께 쓴다.
+   Meet 이 회의록을 저장할 때마다 음향 파트 결과를 받은편지함(wal_meet_inbox_v1)
+   에 넣어 두고, W Sound Plot 이 열릴 때 그대로 가져간다(자동 전송).
+   ═══════════════════════════════════════════════════════════════ */
+const PART_APPS = [
+  { part: 'sound', ko: '음향', en: 'Sound', ic: '🎚', app: 'W Sound Plot', url: SP_URL, ready: true },
+  { part: 'stage', ko: '무대', en: 'Stage', ic: '🎭', app: 'W Stage Plot', url: '', ready: false },
+  { part: 'light', ko: '조명', en: 'Light', ic: '💡', app: 'W Light Plot', url: '', ready: false }
+];
+const MEET_INBOX_KEY = 'wal_meet_inbox_v1';
+function hasPartContent(s, pid) {
+  const pp = s.parts && s.parts[pid];
+  if (!pp) return false;
+  return FIELDS.some(f => (pp[f.k] || []).some(x => x && x.text)) || (pp.checks || []).length > 0;
+}
+function meetPayload(s) {
+  const p = plotProject(s, 'sound');
+  p.showId = s.id;
+  p.meetWhen = (s.meeting && s.meeting.date) || '';
+  p.meeting = s.meeting;
+  p.sentBy = profileChip();
+  p.sentAtHuman = new Date().toISOString();
+  return p;
+}
+function writeMeetInbox(s, auto) {
+  try {
+    localStorage.setItem(MEET_INBOX_KEY, JSON.stringify({
+      from: 'w-stage-meet', auto: !!auto, at: Date.now(),
+      showTitle: s.title || '', payload: meetPayload(s)
+    }));
+    return true;
+  } catch (e) { return false; }
+}
+let autoSendTimer = 0;
+function queueAutoSend(s) {
+  if (!S.sendAuto || !s) return;
+  if (!hasPartContent(s, 'sound')) return;
+  clearTimeout(autoSendTimer);
+  autoSendTimer = setTimeout(function () {
+    if (!S.sendAuto) return;
+    if (writeMeetInbox(s, true)) {
+      s.sentAt = Date.now();
+      try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+      const box = document.getElementById('partSentNote');
+      if (box) box.innerHTML = partAutomNote(s);
+    }
+  }, 1600);
+}
+function partAutomNote(s) {
+  if (!s || !s.sentAt) return S.sendAuto ? T('음향 파트는 회의록이 바뀔 때마다 W Sound Plot 으로 자동 전송됩니다.', 'The sound part is sent to W Sound Plot automatically whenever the minutes change.') : T('자동 전송이 꺼져 있어요. [보내기]로 직접 보낼 수 있습니다.', 'Auto-send is off — use [Send] to pass it over.');
+  const d = new Date(s.sentAt);
+  const hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return T('✓ 음향 파트 결과를 W Sound Plot 으로 자동 전송했습니다 · ' + hh, '✓ Sound part sent to W Sound Plot · ' + hh);
+}
+function sendPart(s, pid) {
+  if (!s) return;
+  if (pid !== 'sound') { toast(T('출시 예정인 앱이에요. 나오면 자동으로 이어집니다.', 'That app is coming soon — it will connect automatically.')); return; }
+  if (!hasPartContent(s, 'sound')) { toast(T('음향 파트에 적은 내용이 없어요. 회의록을 먼저 적어 주세요.', 'Nothing written in the sound part yet.')); return; }
+  if (!writeMeetInbox(s, false)) { toast(T('브라우저 저장 공간이 부족해 보낼 수 없어요.', 'Could not hand it over — storage is full.')); return; }
+  s.sentAt = Date.now(); touch(s, { noSend: true });
+  toast(T('음향 파트 결과를 W Sound Plot 으로 보냈어요', 'Sent the sound part to W Sound Plot'));
+  setTimeout(function () { window.open(SP_URL + '?meet=1', '_blank'); }, 250);
+}
+function partSendCard(s) {
+  const rows = PART_APPS.map(a => {
+    const sent = a.ready && s.sentAt;
+    const note = a.ready
+      ? (sent ? T('✓ 전송됨 · 열면 바로 불러옵니다', '✓ Sent · imports when opened')
+              : (S.sendAuto ? T('회의록이 바뀌면 자동으로 전송됩니다', 'Sends automatically as the minutes change')
+                            : T('자동 전송이 꺼져 있습니다', 'Auto-send is off')))
+      : T('출시 예정 · 자동 전송 연동 예정', 'Coming soon · auto-send planned');
+    return '<div class="app-row"><span class="ic">' + a.ic + '</span><span class="tx">' +
+      '<b>' + esc(T(a.ko, a.en)) + ' → ' + a.app + '</b><span class="' + (sent ? 'ok' : '') + '">' + esc(note) + '</span></span>' +
+      (a.ready
+        ? '<button class="btn xs" data-act="send-part" data-p="sound" data-id="' + s.id + '">' + T('보내기', 'Send') + '</button>'
+        : '<span class="badge mute">' + T('예정', 'Soon') + '</span>') + '</div>';
+  }).join('');
+  return '<div class="sec-t"><h2>' + T('파트 앱으로 전송', 'SEND TO PART APPS') + '</h2><span class="line"></span></div>' +
+    '<div class="card">' +
+      '<p class="note-line" style="margin-bottom:2px">' + T('회의에서 정리한 요청·반입·주의·결정·체크리스트가 파트별 앱으로 이어집니다. 음향은 지금 바로, 무대·조명은 W Stage Plot · W Light Plot 출시와 함께 자동으로 넘어갑니다.', 'Requests, gear, risks, decisions and checks carry over to each part’s app — sound now, stage and light when W Stage Plot and W Light Plot ship.') + '</p>' +
+      rows +
+      '<p class="note-line" id="partSentNote" style="margin-top:8px">' + esc(partAutomNote(s)) + '</p>' +
+      '<div class="row" style="margin-top:6px">' +
+        '<button class="btn xs" data-act="toggle-autosend" aria-pressed="' + (S.sendAuto ? 'true' : 'false') + '">' + (S.sendAuto ? '✓ ' : '') + T('자동 전송', 'Auto-send') + '</button>' +
+        '<span class="grow"></span>' +
+        '<a class="btn xs" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none">🎚 ' + T('플롯 앱 열기', 'Open Plot') + '</a>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   메뉴 · 내 프로필 시트
+   ═══════════════════════════════════════════════════════════════ */
+function walSwitch(kind, value) {
+  if (kind === 'lang') {
+    const en = value === 'en';
+    return '<button class="wal-switch" type="button" role="switch" aria-checked="' + (en ? 'true' : 'false') +
+      '" data-act="lang" aria-label="KOR / EN" title="한국어 / English">' +
+      '<span class="wal-switch-ico' + (en ? '' : ' on') + '">KOR</span>' +
+      '<span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>' +
+      '<span class="wal-switch-ico' + (en ? ' on' : '') + '">EN</span></button>';
+  }
+  const dark = value !== 'light';
+  return '<button class="wal-switch" type="button" role="switch" aria-checked="' + (dark ? 'true' : 'false') +
+    '" data-act="theme" aria-label="' + T('라이트 / 다크', 'Light / Dark') + '" title="' + T('라이트 / 다크', 'Light / Dark') + '">' +
+    '<span class="wal-switch-ico' + (dark ? '' : ' on') + '">☀️</span>' +
+    '<span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>' +
+    '<span class="wal-switch-ico' + (dark ? ' on' : '') + '">🌙</span></button>';
+}
+function openMenuSheet() {
+  const chip = profileChip();
+  openSheet('<div class="grip"></div><h3>' + T('메뉴', 'Menu') + '</h3>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">' +
+      '<button class="btn" data-act="profile" style="justify-content:flex-start;text-align:left">👤 ' +
+        T('내 직책 · 이름', 'My role & name') + (chip ? ' · ' + esc(chip) : '') + '</button>' +
+      '<a class="btn" href="guide.html" style="text-decoration:none;justify-content:flex-start">📖 ' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</a>' +
+      '<button class="btn" data-act="go" data-v="#/settings" style="justify-content:flex-start">⚙️ ' + T('설정 · 백업', 'Settings · backup') + '</button>' +
+      '<button class="btn" data-act="install" style="justify-content:flex-start">📲 ' + T('앱 설치', 'Install app') + '</button>' +
+      '<a class="btn" href="' + SP_URL + '" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start">🎚 W Sound Plot — ' + T('사운드 디자인', 'Sound design') + '</a>' +
+      '<a class="btn" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener" style="text-decoration:none;justify-content:flex-start">🏠 W ArtSound Lab</a>' +
     '</div>' +
-    '<button class="bar-btn" data-act="theme" aria-label="' + T('테마', 'Theme') + '">' + (theme === 'dark' ? '☾' : '☀') + '</button>' +
-    '<button class="bar-btn" data-act="install" aria-label="' + T('앱 설치', 'Install') + '">📲</button>' +
+    '<button class="close" data-act="close-sheet" style="margin-top:12px">' + T('닫기', 'Close') + '</button>');
+}
+function openProfileSheet(opts) {
+  opts = opts || {};
+  const p = myProfile();
+  const first = !!opts.firstRun;
+  const picked = (p.roles || []).slice();
+  UI.pfPick = picked;
+  const chips = ROLES.map(r => '<button class="chip ' + (picked.indexOf(r.id) >= 0 ? 'on' : '') + '" type="button" ' +
+    'data-pick="' + r.id + '" aria-pressed="' + (picked.indexOf(r.id) >= 0 ? 'true' : 'false') + '">' +
+    r.ic + ' ' + esc(T(r.ko, r.en)) + '</button>').join('');
+  openSheet('<div class="grip"></div><h3>' + (first ? T('시작하기 전에 — 내 직책과 이름', 'Before we start — your role and name') : T('내 직책 · 이름', 'My role & name')) + '</h3>' +
+    '<p class="sub">' + T('직책과 이름은 원격 회의 참가자 이름, ON AIR 접속자 칩, 회의록 진행자에 그대로 쓰입니다. 직책은 여러 개를 함께 고를 수 있어요.', 'Your role and name are used for the meeting display name, the ON AIR chips and the minutes. Pick as many roles as you like.') + '</p>' +
+    '<label class="lbl">' + T('내 이름', 'My name') + '</label>' +
+    '<input class="field" id="pfName" maxlength="24" value="' + esc(p.name || '') + '" placeholder="' + T('예: 우성민', 'e.g. Seongmin') + '" />' +
+    '<label class="lbl" style="margin-top:12px">' + T('내 직책', 'My roles') + ' <span style="font-weight:700;color:var(--dim);letter-spacing:0">' + T('여러 개 선택 가능', 'one or more') + '</span></label>' +
+    '<div class="row wrap-r" id="pfRoles" style="gap:6px">' + chips + '</div>' +
+    '<label class="lbl" style="margin-top:14px">' + T('권한', 'Permission') + '</label>' +
+    '<label class="chkbox"><input type="checkbox" id="pfHost" ' + (p.host ? 'checked' : '') + ' />' +
+      '<span><b>' + T('주최자', 'Host') + '</b><span>' + T('공연 일정을 삭제할 수 있습니다. 주최자가 아니면 최근 공연 목록에도 삭제 버튼이 보이지 않아 실수로 지울 일이 없습니다.', 'Hosts can delete shows. Staff never see a delete button, so a show cannot be removed by mistake.') + '</span></span></label>' +
+    '<div class="row" style="margin-top:14px">' +
+      (first ? '<button class="btn sm ghost" data-act="pf-skip">' + T('나중에', 'Later') + '</button>'
+             : '<button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button>') +
+      '<span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="pf-save">' + T('저장', 'Save') + '</button>' +
+    '</div>');
+  const box = document.getElementById('pfRoles');
+  if (box) box.addEventListener('click', function (ev) {
+    const b = ev.target.closest('[data-pick]');
+    if (!b) return;
+    const id = b.dataset.pick;
+    const i = picked.indexOf(id);
+    if (i >= 0) picked.splice(i, 1); else picked.push(id);
+    b.classList.toggle('on', i < 0);
+    b.setAttribute('aria-pressed', i < 0 ? 'true' : 'false');
+  });
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   회의실 참석 인증 (4자리 PIN · 참석자 기기 기억)
+   ─────────────────────────────────────────────────────────────
+   · 방을 처음 여는 사람 = 주최자. 4자리 PIN 이 자동으로 생긴다.
+   · 초대 링크(?pin=)로 들어오거나 PIN 을 넣으면 이 기기가 참석자로 기록되고,
+     다음부터는 PIN 없이 들어온다.
+   · 주최자가 [🔒 신규 입장 마감]을 켜면 참석자였던 기기만 다시 들어온다.
+   ═══════════════════════════════════════════════════════════════ */
+function apiJSON(path, body) {
+  return fetch(API + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}), cache: 'no-store'
+  }).then(r => r.json()).catch(() => null);
+}
+function rememberRoom(room, patch) {
+  S.rooms = S.rooms || {};
+  S.rooms[room] = Object.assign({}, S.rooms[room] || {}, patch || {});
+  save();
+}
+/* 방에 들어갈 수 있는지 확인 — {ok} / {needPin} / {locked} / {offline} */
+async function gateRoom(room, pinFromLink) {
+  const cid = meetCid();
+  const j = await apiJSON('/api/meet-room/' + encodeURIComponent(room),
+    { action: 'ensure', cid: cid, name: presName() });
+  if (!j || !j.ok) return { ok: false, offline: true };
+  if (j.host) rememberRoom(room, { host: true, pin: j.pin || roomPin(room), locked: !!j.locked });
+  else rememberRoom(room, { locked: !!j.locked });
+  if (j.host || j.member) return { ok: true, host: !!j.host };
+  if (j.locked) return { ok: false, code: 'locked' };
+  if (pinFromLink) {
+    const r = await apiJSON('/api/meet-room/' + encodeURIComponent(room),
+      { action: 'join', cid: cid, name: presName(), pin: String(pinFromLink).replace(/\D/g, '') });
+    if (r && r.ok) return { ok: true };
+    if (r && r.code === 'locked') return { ok: false, code: 'locked' };
+  }
+  return { ok: false, needPin: true };
+}
+function openPinModal(code, prefill) {
+  const pin = roomPin(code);
+  openModal('<h3>🔒 ' + T('회의실 참석 인증', 'Room access') + '</h3>' +
+    '<p class="sub">' + T('참석했던 사람만 들어올 수 있는 방입니다. 주최자에게 받은 4자리 PIN 을 넣어 주세요. 한 번 들어오면 이 기기에서는 다시 묻지 않습니다.', 'This room is for people who were invited. Enter the 4-digit PIN from the host — this device remembers it.') + '</p>' +
+    '<div class="room-code" style="margin:2px 0 12px">' + esc(code) + '</div>' +
+    '<label class="lbl">' + T('4자리 PIN', '4-digit PIN') + '</label>' +
+    '<input class="field" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="' + esc(prefill || '') + '" placeholder="0000" style="text-align:center;font-family:var(--mono);font-size:22px;letter-spacing:.45em" />' +
+    (isRoomHost(code) && pin ? '<p class="note-line" style="margin-top:8px">' + T('내가 주최자인 방입니다 · PIN ', 'You host this room · PIN ') + esc(pin) + '</p>' : '') +
+    '<div class="foot"><button class="btn primary" data-act="pin-ok" data-v="' + esc(code) + '">' + T('입장', 'Enter') + '</button>' +
+    '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
+  setTimeout(function () { const el = document.getElementById('pinIn'); if (el) { try { el.focus(); } catch (e) {} } }, 140);
+}
+function openLockedModal(code) {
+  openModal('<h3>🔒 ' + T('신규 입장이 마감됐어요', 'Closed to new arrivals') + '</h3>' +
+    '<p class="sub">' + T('주최자가 이 방의 신규 입장을 마감했습니다. 이미 참석했던 기기만 다시 들어올 수 있습니다. 다시 들어와야 하면 주최자에게 열어 달라고 해 주세요.', 'The host has closed this room to new arrivals. Only devices that already attended can rejoin — ask the host to open it again.') + '</p>' +
+    '<div class="room-code" style="margin:2px 0 4px">' + esc(code) + '</div>' +
+    '<div class="foot"><button class="btn sm" data-act="close-modal">' + T('닫기', 'Close') + '</button></div>');
+}
+async function joinRoom(code, pin) {
+  const c = cleanCode(code);
+  const j = await apiJSON('/api/meet-room/' + encodeURIComponent(c),
+    { action: 'join', cid: meetCid(), name: presName(), pin: String(pin || '').replace(/\D/g, '') });
+  if (j && j.ok) {
+    closeModal();
+    rememberRoom(c, { locked: !!j.locked });
+    toast(T('참석 인증 완료 · 이 기기에서는 다시 묻지 않습니다', 'Verified — this device will not be asked again'));
+    doEnter(c);
+    return;
+  }
+  if (j && j.code === 'locked') { closeModal(); openLockedModal(c); return; }
+  if (j && j.code === 'no_room') { closeModal(); enterRoom(c); return; }
+  toast(j && j.message ? j.message : T('PIN 이 맞지 않습니다', 'That PIN is not right'));
+}
+function doEnter(c) {
+  UI.room = c; UI.roomJoin = c; UI.roomDraft = '';
+  const h = '#/meet/' + encodeURIComponent(c);
+  if (location.hash === h) render(); else go(h);
+}
+async function enterRoom(code, pinFromLink) {
+  const c = cleanCode(code);
+  if (!c) return;
+  const g = await gateRoom(c, pinFromLink);
+  if (g.ok) { doEnter(c); return; }
+  if (g.code === 'locked') { openLockedModal(c); return; }
+  if (g.offline) { toast(T('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.', 'Could not reach the server — try again in a moment.')); return; }
+  openPinModal(c, pinFromLink);
+}
+/* 공연 상세의 방 잠금 상태 줄 — 참석자면 ON AIR, 아니면 PIN 안내 */
+async function roomGatePaint(room) {
+  const box = document.getElementById('roomGate');
+  if (!room) return;
+  let j = null;
+  try {
+    const r = await fetch(API + '/api/meet-room/' + encodeURIComponent(room) + '?cid=' + encodeURIComponent(meetCid()), { cache: 'no-store' });
+    j = await r.json();
+  } catch (e) { j = null; }
+  if (!j || !j.ok) { UI.roomState[room] = 'member'; if (box) box.innerHTML = ''; return; }
+  if (j.host) rememberRoom(room, { host: true, pin: j.pin || roomPin(room), locked: !!j.locked });
+  /* 회의록 · 전사 · 내보내기는 참석 인증을 마친 기기만 볼 수 있다 */
+  const state = (j.host || j.member) ? (j.host ? 'host' : 'member') : 'locked';
+  const changed = UI.roomState[room] !== state;
+  UI.roomState[room] = state;
+  if (changed && parseRoute().v === 'show') { render(); return; }
+  if (!box) return;
+  if (j.host || j.member) {
+    box.innerHTML = '<div class="onair" data-onair data-room="' + esc(room) + '"></div>';
+    presPing(room, true);
+    return;
+  }
+  box.innerHTML = '<div class="card flat" style="border-color:rgba(255,176,32,.34)">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + (j.locked ? '🔒 ' + T('신규 입장 마감', 'Closed to new arrivals') : '🔒 ' + T('참석 인증이 필요합니다', 'Attendance check required')) + '</b></div>' +
+    '<p class="note-line" style="margin-top:5px">' + (j.locked
+      ? T('주최자가 신규 입장을 마감했습니다. 참석했던 기기에서만 들어올 수 있습니다.', 'The host closed this room — only devices that already attended can rejoin.')
+      : T('이 방은 참석했던 사람만 들어올 수 있습니다. 4자리 PIN 으로 인증해 주세요.', 'Only people who attended can enter. Verify with the 4-digit PIN.')) + '</p>' +
+    (j.locked ? '' : '<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(room) + '">🔑 ' + T('PIN 으로 입장', 'Enter with PIN') + '</button></div>') +
+    '</div>';
+}
+/* 주최자 회의실 잠금 카드 */
+function hostRoomCard(room) {
+  if (!isRoomHost(room)) return '';
+  const r = S.rooms[room] || {};
+  return '<div class="card flat">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">🔒 ' + T('회의실 잠금', 'Room access') + '</b><span class="grow"></span>' +
+      '<button class="btn xs ' + (r.locked ? 'danger' : '') + '" data-act="room-lock" data-v="' + esc(room) + '" aria-pressed="' + (r.locked ? 'true' : 'false') + '">' +
+        (r.locked ? '🔒 ' + T('신규 입장 마감', 'Closed to new') : '🔓 ' + T('신규 입장 열림', 'Open to new')) + '</button></div>' +
+    '<div class="row" style="margin-top:9px"><span class="lbl" style="margin:0">PIN</span>' +
+      '<span class="room-code" style="font-size:16px;letter-spacing:.3em">' + esc(r.pin || '····') + '</span><span class="grow"></span>' +
+      '<button class="btn xs" data-act="room-pin" data-v="' + esc(room) + '">' + T('PIN 새로', 'New PIN') + '</button></div>' +
+    '<p class="note-line" style="margin-top:6px">' + T('초대 링크를 받은 사람은 PIN 없이 바로 들어옵니다. PIN 은 링크를 보내기 어려울 때 숫자만 불러 줍니다.', 'An invite link gets people straight in. The PIN is for when you can only read the numbers out.') + '</p>' +
   '</div>';
 }
 
@@ -795,6 +1379,12 @@ function viewHome() {
       '<h1>' + T('회의는 한 번,', 'One meeting,') + '<br>' + T('확인은 <span class="w">다섯 파트</span>.', 'checked across <span class="w">five parts</span>.') + '</h1>' +
       '<p>' + T('공연장 일정을 불러와 공연별 회의록을 만들고, 무대·음향·조명·영상·하우스가 함께 확인하는 당일 크로스체크까지 한곳에서.', 'Pull the venue calendar in, keep one meeting record per show, and let stage · sound · light · video · house check the day together.') + '</p>' +
     '</section>' +
+    '<button class="me" data-act="profile">' +
+      '<span class="av">👤</span>' +
+      '<span class="tx"><b>' + (profileName() ? esc(profileName()) + (isHost() ? '<span class="host">' + T('주최자', 'HOST') + '</span>' : '') : T('내 직책 · 이름을 넣어 주세요', 'Add your role and name')) + '</b>' +
+        '<span>' + esc(profileRoleText()) + '</span></span>' +
+      '<span class="go">›</span>' +
+    '</button>' +
     '<div class="acts">' +
       '<button class="btn primary span2" data-act="go" data-v="#/import"><span class="ic">📅</span><span class="wrap2"><span>' + T('공연장 일정에서 가져오기', 'Import from venue calendar') + '</span><span class="sub">' + T('이름만 넣으면 일정을 찾아 옵니다', 'Type the venue name — the shows come in') + '</span></span></button>' +
       '<button class="btn" data-act="new-show"><span class="ic">✚</span>' + T('새 공연', 'New show') + '</button>' +
@@ -806,7 +1396,7 @@ function viewHome() {
           '<span class="lbl">' + T('NEXT SHOW', 'NEXT SHOW') + '</span>' +
           '<h3>' + esc(upcoming.title || T('(제목 없음)', '(untitled)')) + '</h3>' +
           '<div class="meta">' + esc(fmtDate(upcoming.date, true)) + (upcoming.time ? ' · ' + esc(upcoming.time) : '') + (upcoming.venue ? ' · ' + esc(upcoming.venue) : '') + '</div>' +
-          '<div class="foot">' + statusBadge(upcoming) +
+          '<div class="foot">' + statusBadge(upcoming) + (meetWhen(upcoming) ? ' ' + meetDdayChip(upcoming, true) : '') +
             (st.open ? '<span class="badge warn">' + T('미확인 ', 'Open ') + st.open + '</span>' : (st.t ? '<span class="badge done">' + T('크로스체크 완료', 'All checked') + '</span>' : '<span class="badge mute">' + T('크로스체크 없음', 'No checks yet') + '</span>')) +
             '<span class="dday">' + dday(upcoming.date) + '</span>' +
           '</div>' +
@@ -841,15 +1431,18 @@ function showCard(s) {
     const cls = ps.t === 0 ? '' : (ps.open === 0 ? 'ok' : (ps.noOwner ? 'bad' : 'warn'));
     return '<i class="' + cls + '"></i>';
   }).join('');
-  return '<button class="show-card" data-act="go" data-v="#/show/' + encodeURIComponent(s.id) + '">' +
-    '<div class="h"><b>' + esc(s.title || T('(제목 없음)', '(untitled)')) + '</b></div>' +
+  return '<div class="show-card" data-act="go" data-v="#/show/' + encodeURIComponent(s.id) + '">' +
+    '<div class="h"><b>' + esc(s.title || T('(제목 없음)', '(untitled)')) + '</b>' +
+      (isHost() ? '<button class="del" type="button" data-act="del-show" data-id="' + s.id + '" aria-label="' + T('이 일정 삭제', 'Delete this show') + '" title="' + T('주최자 · 일정 삭제', 'Host · delete') + '">🗑</button>' : '') +
+    '</div>' +
     '<div class="m">' + esc(fmtDate(s.date, true)) + '<span class="sep">·</span>' + esc(s.time || T('시간 확인 필요', 'time TBC')) + (s.venue ? '<span class="sep">·</span>' + esc(s.venue) : '') + '</div>' +
     '<div class="m">' + statusBadge(s) +
       (st.t ? '<span class="sep">·</span>' + T('크로스체크 ', 'checks ') + st.done + '/' + st.t : '<span class="sep">·</span>' + T('크로스체크 없음', 'no checks')) +
       (st.open ? ' <span class="badge warn">' + T('미확인 ', 'open ') + st.open + '</span>' : '') +
+      (meetWhen(s) ? ' ' + meetDdayChip(s, false) : '') +
     '</div>' +
     '<div class="bars">' + bars + '</div>' +
-  '</button>';
+  '</div>';
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -892,6 +1485,10 @@ function viewShow(id, tab) {
   const s = getShow(id);
   if (!s) return topBar({ back: true, title: T('공연을 찾을 수 없어요', 'Show not found') }) + '<div class="page"><div class="empty">' + T('삭제되었거나 주소가 잘못되었습니다.', 'It was deleted or the link is wrong.') + '</div></div>';
   const st = showStats(s);
+  /* 회의록 · 크로스체크 · 녹음 · 전사는 그 회의에 참석 인증한 기기만 (방이 있는 공연) */
+  const rState = s.room ? UI.roomState[s.room] : 'member';
+  const locked = !!s.room && rState === 'locked';
+  const checking = !!s.room && !rState;
   const tabs = [{ id: 'all', t: T('통합', 'All') }].concat(PARTS.map(p => ({
     id: p.id, t: (EN() ? p.en : p.ko), n: partStats(s.parts[p.id], s).open, ic: p.ic
   })));
@@ -903,7 +1500,9 @@ function viewShow(id, tab) {
       '<span class="k">' + esc(s.time || T('시간 확인 필요', 'time TBC')) + '</span>' +
       (s.venue ? '<span class="k">' + esc(s.venue) + '</span>' : '') +
       (s.date ? '<span class="badge mute">' + dday(s.date) + '</span>' : '') +
+      (meetWhen(s) ? meetDdayChip(s, true) : '') +
     '</div>' +
+    (s.room ? '<div id="roomGate"></div>' : '') +
     (knownBasics(s).length
       ? '<div class="basic-info">' +
           '<div class="bi-h">✓ ' + T('확보된 기본 정보', 'ALREADY KNOWN') +
@@ -914,16 +1513,29 @@ function viewShow(id, tab) {
   '<div class="show-tools">' +
     '<button class="btn sm primary" data-act="meet-open" data-id="' + s.id + '">🎧 ' + T('원격 회의', 'Remote') + '</button>' +
     '<button class="btn sm" data-act="edit-show" data-id="' + s.id + '">🖊 ' + T('공연 정보', 'Details') + '</button>' +
-    '<button class="btn sm" data-act="export-menu" data-id="' + s.id + '">⤓ ' + T('내보내기', 'Export') + '</button>' +
+    (locked ? '' : '<button class="btn sm" data-act="export-menu" data-id="' + s.id + '">⤓ ' + T('내보내기', 'Export') + '</button>') +
     '<button class="btn sm" data-act="to-plot" data-id="' + s.id + '">🎚 W Sound Plot</button>' +
     '<button class="btn sm" data-act="toggle-archive" data-id="' + s.id + '">' + (s.archived ? '↩ ' + T('아카이브 해제', 'Unarchive') : '🗄 ' + T('아카이브', 'Archive')) + '</button>' +
   '</div>' +
-  '<div class="tabs">' + tabs.map(t => '<button class="tab ' + (tab === t.id ? 'on' : '') + '" data-act="tab" data-v="' + t.id + '" data-id="' + s.id + '">' +
+  (locked || checking
+    ? '<div class="page" style="padding-top:14px"><div class="card" style="text-align:center;padding:24px 16px">' +
+        '<div style="font-size:26px;line-height:1">🔒</div>' +
+        '<b style="display:block;margin-top:8px;font-size:14px;font-weight:900">' +
+          (checking ? T('참석 인증을 확인하고 있어요', 'Checking attendance') : T('이 회의록은 참석한 사람만 볼 수 있어요', 'Only attendees can open these minutes')) + '</b>' +
+        '<p class="note-line" style="margin-top:6px">' +
+          (checking ? T('잠시만 기다려 주세요.', 'One moment.')
+                    : T('요청·반입·주의·결정, 크로스체크, 녹음과 전사 파일은 이 회의에 참석 인증한 기기에서만 열립니다. 4자리 PIN 으로 인증해 주세요.', 'Requests, gear, risks, decisions, the crosscheck and the recording & transcript open only on devices verified for this meeting. Enter the 4-digit PIN.')) + '</p>' +
+        (locked ? '<div class="row" style="margin-top:12px;justify-content:center"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(s.room) + '">🔑 ' + T('PIN 으로 인증하고 열기', 'Verify with PIN') + '</button></div>' : '') +
+      '</div></div>'
+    : '') +
+  '<div class="tabs"' + (locked || checking ? ' style="display:none"' : '') + '>' + tabs.map(t => '<button class="tab ' + (tab === t.id ? 'on' : '') + '" data-act="tab" data-v="' + t.id + '" data-id="' + s.id + '">' +
       (t.ic ? t.ic + ' ' : '') + esc(t.t) + (t.n ? '<span class="n">' + t.n + '</span>' : '<span class="n zero">0</span>') + '</button>').join('') + '</div>' +
-  '<div class="page" style="padding-top:14px">' +
+  '<div class="page" style="padding-top:14px"' + (locked || checking ? ' hidden' : '') + '>' +
     (tab === 'all' ? viewAllParts(s) : viewPart(s, tab)) +
     '<div class="row" style="margin-top:4px">' +
-      '<button class="btn sm ghost" data-act="del-show" data-id="' + s.id + '" style="color:var(--dim)">' + T('이 공연 삭제', 'Delete show') + '</button>' +
+      (isHost()
+        ? '<button class="btn sm ghost" data-act="del-show" data-id="' + s.id + '" style="color:var(--dim)">🗑 ' + T('이 공연 삭제', 'Delete show') + '</button>'
+        : '<span class="note-line" style="font-size:10.5px">🔒 ' + T('일정 삭제는 주최자만 할 수 있습니다', 'Only the host can delete a show') + '</span>') +
       '<span class="grow"></span>' +
       '<span style="font-family:var(--mono);font-size:10px;color:var(--dim)">' + T('수정 ', 'edited ') + new Date(s.updatedAt || Date.now()).toLocaleDateString('ko-KR') + '</span>' +
     '</div>' +
@@ -964,6 +1576,7 @@ function viewAllParts(s) {
     '<div><label class="lbl">' + T('회의 메모', 'Meeting memo') + '</label>' +
       '<textarea class="field" data-m="memo" placeholder="' + T('논의 중 나온 말, 다음 회의로 넘길 것', 'Anything to carry over') + '">' + esc(s.meeting.memo) + '</textarea></div>' +
   '</div>' +
+  partSendCard(s) +
   '<div class="sec-t"><h2>' + T('녹음 · 전사', 'RECORDING') + '</h2><span class="line"></span></div>' +
   recCard(s.id) +
   '<div class="sec-t"><h2>' + T('미확인 · 누락 위험', 'OPEN & AT RISK') + '</h2><span class="line"></span>' +
@@ -987,14 +1600,14 @@ function viewAllParts(s) {
     return '<div class="partmini">' +
       '<div class="ph"><span>' + p.ic + '</span><b style="color:var(--' + p.v.replace('--', '') + ')">' + esc(EN() ? p.en : p.ko) + '</b>' +
         '<span class="n">' + (ps.t ? T('체크 ', 'check ') + ps.done + '/' + ps.t : T('체크 없음', 'no check')) + '</span></div>' +
-      '<div class="pb">' +
+      '<div class="pb">' + (
         FIELDS.map(f => {
           const arr = pp[f.k].filter(x => x.text);
           if (!arr.length) return '';
           return '<div class="mini-line"><b>' + esc(EN() ? f.en : f.ko) + '</b><span>' + esc(arr.slice(0, 2).map(x => x.text).join(' · ')) + (arr.length > 2 ? ' …+' + (arr.length - 2) : '') + '</span></div>';
         }).join('') ||
-        '<div class="mini-line" style="color:var(--dim)">' + T('아직 적은 내용이 없어요', 'Nothing written yet') + '</div>' +
-      '</div></div>';
+        '<div class="mini-line" style="color:var(--dim)">' + T('아직 적은 내용이 없어요', 'Nothing written yet') + '</div>'
+      ) + '</div></div>';
   }).join('') +
   '<div class="row" style="margin-top:2px">' +
     '<button class="btn sm" data-act="template-all" data-id="' + s.id + '">✚ ' + T('표준 체크리스트 채우기', 'Fill standard checklist') + '</button>' +
@@ -1244,6 +1857,11 @@ function exportMenu(s) {
         (recOf(s).key ? '<button class="btn" data-act="rec-dl-audio" data-id="' + s.id + '">🎧 ' + T('회의 오디오 저장', 'Save meeting audio') + '</button>' : '') : '') +
       '<button class="btn" data-act="dl-json" data-id="' + s.id + '">⤓ ' + T('이 공연 JSON 저장', 'Save this show as JSON') + '</button>' +
       '<button class="btn" data-act="dl-all" data-id="' + s.id + '">🗄 ' + T('전체 백업 (모든 공연 JSON)', 'Full backup (all shows)') + '</button>' +
+    '</div>' +
+    '<div style="margin-top:14px"><b style="font-size:12.5px;font-weight:900">' + T('파트 앱으로', 'To part apps') + '</b>' +
+      PART_APPS.map(a => '<div class="app-row"><span class="ic">' + a.ic + '</span><span class="tx"><b>' + esc(T(a.ko, a.en)) + ' → ' + a.app + '</b>' +
+        '<span>' + (a.ready ? T('회의록이 바뀌면 자동 전송 · [보내기]로 바로', 'Auto on change · [Send] now') : T('출시 예정 · 연동 예정', 'Coming soon · will connect')) + '</span></span>' +
+        (a.ready ? '<button class="btn xs" data-act="send-part" data-p="sound" data-id="' + s.id + '">' + T('보내기', 'Send') + '</button>' : '<span class="badge mute">' + T('예정', 'Soon') + '</span>') + '</div>').join('') +
     '</div>' +
     '<button class="close" data-act="close-sheet" style="margin-top:12px">' + T('닫기', 'Close') + '</button>');
 }
@@ -1674,10 +2292,12 @@ function currentInviteCode() {
   return cleanCode(el && el.value) || cleanCode(UI.roomDraft);
 }
 function inviteBox(code) {
+  const pin = roomPin(code);
   return '<div class="invite">' +
     '<div class="lb">🔗 ' + T('회의실 초대', 'Invite to the room') +
-      '<span class="badge mute" id="meetCodeChip" style="margin-left:auto">' + esc(code) + '</span></div>' +
-    '<span class="lk" id="meetLinkText">' + esc(meetLink(code)) + '</span>' +
+      (pin ? '<span class="badge up" style="margin-left:auto">PIN ' + esc(pin) + '</span>' : '') +
+      '<span class="badge mute" id="meetCodeChip" style="' + (pin ? '' : 'margin-left:auto') + '">' + esc(code) + '</span></div>' +
+    '<span class="lk" id="meetLinkText">' + esc(meetLink(code, pin)) + '</span>' +
     '<div class="acts2" style="grid-template-columns:1fr">' +
       '<button class="btn primary" data-act="meet-share">📤 ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
     '</div>' +
@@ -1686,10 +2306,12 @@ function inviteBox(code) {
 function shareInvite(code) {
   const c = cleanCode(code) || currentInviteCode();
   if (!c) { toast(T('방 코드를 먼저 만들어 주세요', 'Make a room code first')); return; }
-  const url = meetLink(c);
+  const pin = roomPin(c);
+  const url = meetLink(c, pin);
   const data = {
     title: 'W Stage Meet · ' + c,
-    text: T('W Stage Meet 원격 회의에 들어와 주세요. 방 코드 ' + c, 'Join the W Stage Meet call — room ' + c),
+    text: T('W Stage Meet 원격 회의에 들어와 주세요. 방 코드 ' + c + (pin ? ' · PIN ' + pin : ''),
+            'Join the W Stage Meet call — room ' + c + (pin ? ' · PIN ' + pin : '')),
     url: url
   };
   const toClip = () => copyText(url).then(ok => toast(ok ? T('링크를 복사했어요. 카톡·문자에 붙여넣어 보내세요.', 'Link copied — paste it into KakaoTalk or a text.') : url));
@@ -1726,10 +2348,13 @@ function roomCode() {
   for (let i = 0; i < 6; i++) s += A[Math.floor(Math.random() * A.length)];
   return 'WArtSound-' + s;
 }
-function meetLink(room) {
+function meetLink(room, pin) {
   const base = location.origin + location.pathname;
-  return base + '#/meet/' + encodeURIComponent(room);
+  return base + '#/meet/' + encodeURIComponent(room) + (pin ? '?pin=' + encodeURIComponent(pin) : '');
 }
+/* 주최자 기기에 기억된 PIN (없으면 빈 값) */
+function roomPin(room) { const r = S.rooms && S.rooms[room]; return r && r.pin ? String(r.pin) : ''; }
+function isRoomHost(room) { const r = S.rooms && S.rooms[room]; return !!(r && r.host); }
 /* 혼자서도 바로 점검하는 장비·연결 테스트 — 기본은 접힌 카드, 누르면 펼쳐진다 */
 function selfTestCard() {
   const open = !!UI.stOpen;
@@ -1777,6 +2402,11 @@ function viewMeet(showId) {
   const prevShow = prev ? S.shows.find(x => x.room === prev) : null;
   return topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: room ? room : T('링크만 보내면 바로 시작', 'Send one link and go') }) +
   '<div class="page">' +
+    (room ? '<div class="onair" data-onair data-room="' + esc(room) + '"></div>' : '') +
+    (UI.meetShow && getShow(UI.meetShow) && meetWhen(getShow(UI.meetShow))
+      ? '<div class="card flat"><div class="row"><b style="font-size:12.5px;font-weight:900">' + esc(getShow(UI.meetShow).title || '') + '</b><span class="grow"></span>' + meetDdayChip(getShow(UI.meetShow), true) + '</div>' +
+        '<p class="note-line" style="margin-top:6px">' + T('약속한 회의 시간을 기준으로 표시합니다. 회의 일시는 공연 상세의 [회의 정보]에서 고칠 수 있어요.', 'Shown against the agreed meeting time — edit it in the show’s meeting info.') + '</p></div>'
+      : '') +
     (!room
       ? '<div class="card">' +
           '<b style="font-size:14px;font-weight:900">' + T('회의 방을 만듭니다', 'Create a meeting room') + '</b>' +
@@ -1789,8 +2419,11 @@ function viewMeet(showId) {
             '<input class="field" id="meetRoom" value="' + esc(draft) + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" /></div>' +
             '<button class="btn sm" data-act="meet-newroom" style="margin-top:16px">' + T('새 코드', 'New') + '</button></div>' +
           inviteBox(draft) +
-          '<div style="margin-top:10px"><label class="lbl">' + T('내 이름 (참가자에게 보임)', 'My name (shown to staff)') + '</label>' +
-            '<input class="field" id="meetName" value="' + esc(S.myName || '') + '" placeholder="' + T('예: 우성민 (음향)', 'e.g. Sound director') + '" /></div>' +
+          '<div style="margin-top:10px"><label class="lbl">' + T('내 이름 · 직책 (참가자에게 보임)', 'My name & role (shown to staff)') + '</label>' +
+            '<button class="field" type="button" data-act="profile" style="text-align:left;justify-content:flex-start;display:flex;align-items:center;gap:8px">' +
+              '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+                esc(profileChip() || T('내 프로필에서 직책과 이름을 넣어 주세요', 'Set your role and name in My profile')) + '</span>' +
+              '<span style="color:var(--dim);font-size:12px">✎</span></button></div>' +
           '<button class="btn primary" style="margin-top:12px" data-act="meet-start">🎧 ' + T('회의 시작', 'Start meeting') + '</button>' +
           '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>' +
         '</div>' +
@@ -1816,6 +2449,7 @@ function viewMeet(showId) {
             '<button class="btn primary" data-act="meet-window">↗ ' + T('회의 창 열기', 'Open the meeting window') + '</button>' +
           '</div>') +
         inviteBox(room) +
+        hostRoomCard(room) +
         '<div class="mt-chips">' +
           '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
           '<span class="mt-chip" id="chipCam"><i></i>' + T('카메라', 'Camera') + '</span>' +
@@ -1844,13 +2478,7 @@ function releaseRoom() {
   try { stopSelfTest(); } catch (e) {}
   UI.room = ''; UI.roomJoin = ''; UI.roomDraft = ''; UI.stOpen = false;
 }
-function enterRoom(code) {
-  const c = cleanCode(code);
-  if (!c) return;
-  UI.room = c; UI.roomJoin = c; UI.roomDraft = '';
-  const h = '#/meet/' + encodeURIComponent(c);
-  if (location.hash === h) render(); else go(h);
-}
+/* enterRoom 은 위(PIN 인증)에서 정의한다 — 방에 들어가기 전에 참석 인증을 거친다. */
 function mountMeet() {
   if (!UI.room) return;
   if (!document.getElementById('jitsiHost')) return;   /* 회의 화면이 아니면 여기서 끝 */
@@ -2412,8 +3040,14 @@ function startMeet() {
   }
   S.lastRoom = code;
   save();
-  enterRoom(code);
-  toast(T('방이 열렸어요. 초대 링크를 스태프에게 보내세요.', 'Room open — send the invite link to your staff.'));
+  apiJSON('/api/meet-room/' + encodeURIComponent(code), { action: 'ensure', cid: meetCid(), name: presName() })
+    .then(function (j) {
+      if (j && j.ok && j.host) rememberRoom(code, { host: true, pin: j.pin || '', locked: !!j.locked });
+      doEnter(code);
+      toast(j && j.host
+        ? T('방이 열렸어요 · PIN ' + (j.pin || '') + ' · 초대 링크를 스태프에게 보내세요.', 'Room open · PIN ' + (j.pin || '') + ' · send the link to your staff.')
+        : T('방이 열렸어요. 초대 링크를 스태프에게 보내세요.', 'Room open — send the invite link to your staff.'));
+    });
 }
 function openRecordSheet(showId) {
   const shows = S.shows.filter(x => !x.archived);
@@ -2464,11 +3098,13 @@ function viewSettings() {
   '<div class="page">' +
     '<div class="card">' +
       '<div class="set-row"><div class="t"><b>' + T('언어', 'Language') + '</b><span>' + T('화면 문구를 바꿉니다', 'Switch the interface language') + '</span></div>' +
-        '<div class="seg"><button class="' + (lang === 'ko' ? 'on' : '') + '" data-act="lang" data-v="ko">KOR</button>' +
-        '<button class="' + (lang === 'en' ? 'on' : '') + '" data-act="lang" data-v="en">EN</button></div></div>' +
+        walSwitch('lang', lang) + '</div>' +
       '<div class="set-row"><div class="t"><b>' + T('테마', 'Theme') + '</b><span>' + T('공연장 어두운 환경에 맞춘 다크가 기본', 'Dark by default for dark venues') + '</span></div>' +
-        '<div class="seg"><button class="' + (theme === 'dark' ? 'on' : '') + '" data-act="theme" data-v="dark">☾</button>' +
-        '<button class="' + (theme === 'light' ? 'on' : '') + '" data-act="theme" data-v="light">☀</button></div></div>' +
+        walSwitch('theme', theme) + '</div>' +
+      '<div class="set-row"><div class="t"><b>' + T('회의실 잠금', 'Room access') + '</b><span>' + T('방마다 4자리 PIN · 주최자는 신규 입장 마감', '4-digit PIN per room · hosts can close new arrivals') + '</span></div>' +
+        '<span class="badge mute">🔒 PIN</span></div>' +
+      '<div class="set-row"><div class="t"><b>' + T('내 직책 · 이름', 'My role & name') + '</b><span>' + esc(profileChip() || T('직책과 이름을 넣으면 회의·ON AIR·회의록에 그대로 쓰입니다', 'Used for meetings, ON AIR and minutes')) + '</span></div>' +
+        '<button class="btn xs" data-act="profile">✎ ' + T('수정', 'Edit') + '</button></div>' +
       '<div class="set-row"><div class="t"><b>' + T('홈 화면에 추가', 'Add to Home Screen') + '</b><span>' + T('앱처럼 전체 화면으로 열립니다', 'Opens full screen like an app') + '</span></div>' +
         '<button class="btn xs" data-act="install">📲 ' + T('설치', 'Install') + '</button></div>' +
       '<div class="set-row"><div class="t"><b>' + T('사용 설명서', 'User guide') + '</b><span>' + T('앱 소개 · 단계별 사용법 · 설치', 'Intro · step by step · install') + '</span></div>' +
@@ -2542,17 +3178,37 @@ document.addEventListener('click', function (ev) {
   const id = el.dataset.id || (show && show.id);
 
   switch (act) {
-    case 'go': ev.preventDefault(); go(el.dataset.v); return;
+    case 'go': ev.preventDefault(); if (document.getElementById('sheetHost') && document.getElementById('sheetHost').innerHTML) closeSheet(); go(el.dataset.v); return;
     case 'back': history.length > 1 ? history.back() : go('#/home'); return;
     case 'lang': {
-      const v = el.dataset.v === 'en' ? 'en' : 'ko';
+      const v = el.dataset.v ? (el.dataset.v === 'en' ? 'en' : 'ko') : (document.documentElement.lang === 'en' ? 'ko' : 'en');
       document.documentElement.lang = v; S.lang = v; save(); render(); return;
     }
     case 'theme': {
       const v = el.dataset.v || (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-      document.documentElement.dataset.theme = v; S.theme = v; save(); render(); return;
+      document.documentElement.dataset.theme = v; S.theme = v; applyThemeMeta(); save(); render(); return;
     }
     case 'install': installApp(); return;
+    case 'menu': openMenuSheet(); return;
+    case 'profile': openProfileSheet({}); return;
+    case 'close-sheet': closeSheet(); return;
+    case 'pf-skip': S.seen = S.seen || {}; S.seen.pfSkipped = true; save(); closeSheet(); return;
+    case 'pf-save': {
+      const nm = (document.getElementById('pfName') || {}).value || '';
+      if (!String(nm).trim()) { toast(T('이름을 입력해 주세요', 'Please enter your name')); const f = document.getElementById('pfName'); if (f) f.focus(); return; }
+      const picked = (UI.pfPick || []).slice();
+      if (!picked.length) { toast(T('직책을 1개 이상 골라 주세요', 'Pick at least one role')); return; }
+      saveProfile(nm, picked, !!(document.getElementById('pfHost') || {}).checked);
+      closeSheet(); render(); presPing(PRES.room || UI.room, false);
+      toast(T('내 프로필을 저장했어요 · ', 'Profile saved · ') + profileChip());
+      return;
+    }
+    case 'send-part': sendPart(getShow(el.dataset.id), el.dataset.p || 'sound'); return;
+    case 'toggle-autosend': {
+      S.sendAuto = !S.sendAuto; save(); render();
+      toast(S.sendAuto ? T('회의 결과를 파트 앱으로 자동 전송합니다', 'Meeting results will be sent to part apps automatically') : T('자동 전송을 껐어요. [보내기]로 직접 보낼 수 있습니다.', 'Auto-send off — use [Send] to pass it over.'));
+      return;
+    }
     case 'filter': UI.filter = el.dataset.v; render(); return;
     case 'tab': go('#/show/' + encodeURIComponent(el.dataset.id) + '/' + el.dataset.v); return;
     case 'jump': go('#/show/' + encodeURIComponent(el.dataset.id) + '/' + el.dataset.v); return;
@@ -2589,6 +3245,7 @@ document.addEventListener('click', function (ev) {
     }
     case 'del-show': {
       const s = getShow(id); if (!s) return;
+      if (!isHost()) { toast(T('일정 삭제는 주최자만 할 수 있어요. 프로필에서 주최자로 설정하세요.', 'Only the host can delete a show — set it in My profile.')); return; }
       openModal('<h3>' + T('이 공연을 지울까요?', 'Delete this show?') + '</h3>' +
         '<p class="sub">' + esc(s.title || '') + ' — ' + T('회의록과 크로스체크가 함께 지워지며 되돌릴 수 없습니다.', 'Its minutes and checks go with it. This cannot be undone.') + '</p>' +
         '<div class="foot"><button class="btn danger" data-act="del-show-ok" data-id="' + s.id + '">' + T('지우기', 'Delete') + '</button>' +
@@ -2596,6 +3253,7 @@ document.addEventListener('click', function (ev) {
       return;
     }
     case 'del-show-ok': {
+      if (!isHost()) { closeModal(); toast(T('일정 삭제는 주최자만 할 수 있습니다', 'Only the host can delete a show')); return; }
       S.shows = S.shows.filter(x => x.id !== el.dataset.id); save(); closeModal(); go('#/shows');
       toast(T('지웠어요', 'Deleted')); return;
     }
@@ -2761,6 +3419,34 @@ document.addEventListener('click', function (ev) {
       const v = cleanCode(el.dataset.v || (j ? j.value : ''));
       if (!v) { toast(T('방 코드를 넣어 주세요', 'Type a room code')); return; }
       enterRoom(v);
+      return;
+    }
+    case 'pin-ok': {
+      const pin = ((document.getElementById('pinIn') || {}).value || '');
+      joinRoom(el.dataset.v, pin);
+      return;
+    }
+    case 'room-pin-gate': openPinModal(el.dataset.v, ''); return;
+    case 'room-lock': {
+      const room = el.dataset.v;
+      const cur = !!(S.rooms[room] && S.rooms[room].locked);
+      apiJSON('/api/meet-room/' + encodeURIComponent(room), { action: 'lock', cid: meetCid(), locked: !cur }).then(function (j) {
+        if (!j || !j.ok) { toast(T('주최자만 바꿀 수 있어요', 'Only the host can change this')); return; }
+        rememberRoom(room, { locked: !!j.locked, host: true });
+        render();
+        toast(j.locked ? T('🔒 신규 입장을 마감했어요. 참석자만 다시 들어올 수 있습니다.', '🔒 Closed to new arrivals — only past attendees can rejoin.')
+                       : T('🔓 신규 입장을 다시 열었어요.', '🔓 Open to new arrivals again.'));
+      });
+      return;
+    }
+    case 'room-pin': {
+      const room = el.dataset.v;
+      apiJSON('/api/meet-room/' + encodeURIComponent(room), { action: 'pin', cid: meetCid() }).then(function (j) {
+        if (!j || !j.ok || !j.pin) { toast(T('주최자만 PIN 을 바꿀 수 있어요', 'Only the host can change the PIN')); return; }
+        rememberRoom(room, { pin: j.pin, host: true });
+        render();
+        toast(T('새 PIN 은 ' + j.pin + ' 입니다', 'New PIN: ' + j.pin));
+      });
       return;
     }
     case 'meet-mic': toggleMeet('toggleAudio'); return;
@@ -2972,15 +3658,22 @@ function installApp() {
 /* ═══════════════════════════════════════════════════════════════
    시작
    ═══════════════════════════════════════════════════════════════ */
+function applyThemeMeta() {
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', document.documentElement.dataset.theme === 'light' ? '#F4F7FC' : '#030C29');
+}
 (function init() {
   S = loadState();
   const nav = (navigator.language || 'ko').toLowerCase();
   const lang = S.lang || (nav.indexOf('ko') === 0 ? 'ko' : 'en');
   document.documentElement.lang = lang;
   document.documentElement.dataset.theme = S.theme || 'dark';
+  applyThemeMeta();
   bindInstall();
   if (!location.hash) location.replace('#/home');
   render();
+  /* 첫 방문 — 직책과 이름을 한 번만 묻는다 (건너뛰면 다시 묻지 않는다) */
+  if (!profileName() && !(S.seen && S.seen.pfSkipped)) setTimeout(function () { try { openProfileSheet({ firstRun: true }); } catch (e) {} }, 800);
   window.addEventListener('hashchange', render);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

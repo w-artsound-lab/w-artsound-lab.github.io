@@ -15,7 +15,7 @@
 <style>
 
  :root {
-  --bg:#0b0f17; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
+  --bg:#030C29; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
   --border:rgba(255,255,255,0.09); --text:#f3f6fc; --muted:#93a1ba;
   --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.14);
   --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.14);
@@ -38,7 +38,7 @@
  }
  /* ---------- 테마 (앱과 같은 저장 키 sdt_theme_v1 공유) ---------- */
  html[data-theme="dark"] {
-  --bg:#0b0f17; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
+  --bg:#030C29; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
   --border:rgba(255,255,255,0.09); --text:#f3f6fc; --muted:#93a1ba;
   --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.14);
   --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.14);
@@ -173,6 +173,30 @@
  .theme-switch.is-en .theme-switch-thumb { transform: translateX(16px); }
  .theme-switch-ico { font-size:10.5px; font-weight:800; line-height:1; color:var(--text); }
 
+ /* ── W ArtSound Lab 공통 토글 스위치 (BRAND-UI-GUIDE 5장) ── */
+ .wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+  border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
+ .wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);transition:background .18s,border-color .18s}
+ .wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+ .wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+ .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
+  color:rgba(238,243,255,.55);transition:color .18s}
+ .wal-switch-ico.on{color:#F1B846}
+ html[data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
+ html[data-theme="light"] .wal-switch-thumb{background:#FFFFFF}
+ html[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
+ html[data-theme="light"] .wal-switch-ico.on{color:#A6700A}
+ /* 헤더의 [📲 앱 설치] — [앱 열기 →] 바로 옆 */
+ .open-install{display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;
+  padding:0 10px;height:30px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;
+  background:var(--surface-2);color:var(--text);border:1px solid var(--border);font-family:inherit}
+ .open-install:hover{border-color:var(--accent);color:var(--accent)}
+ .open-install .oi-tag{font-size:10px;font-weight:800;opacity:.7}
+ @media (max-width:520px){ .open-install{padding:0 8px;font-size:11px} .open-install .oi-tag{display:none} }
+
+
  /* ---------- 사용 설명서 목차 · 업데이트 기록 (2026.12.09) ---------- */
  .toc { display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 16px; }
  .toc a { text-decoration:none; font-size:12px; font-weight:800; color:var(--text); background:var(--surface);
@@ -268,16 +292,17 @@
    </div>
   </div>
   <div class="head-tools">
-   <button class="theme-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/화이트 모드 전환" title="라이트 / 다크 전환">
-    <span class="theme-switch-ico">☀️</span>
-    <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-    <span class="theme-switch-ico">🌙</span>
+   <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
+    <span class="wal-switch-ico on">KOR</span>
+    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+    <span class="wal-switch-ico">EN</span>
    </button>
-   <button class="theme-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
-    <span class="theme-switch-ico">KOR</span>
-    <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-    <span class="theme-switch-ico">EN</span>
+   <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="true" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
+    <span class="wal-switch-ico">☀️</span>
+    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+    <span class="wal-switch-ico on">🌙</span>
    </button>
+   <a class="open-install" href="#" data-install title="앱 설치"><span aria-hidden="true">📲</span><span class="lang-ko">앱 설치</span><span class="lang-en" hidden>Install</span></a>
    <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span></a>
   </div>
  </div>
@@ -288,8 +313,19 @@
  </div>
 
  <section class="pane" id="paneIntro"><div class="lang-ko">
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
+  </div>
+  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
+  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
+ </section>
+
   <div class="hero">
    <h1>회의는 한 번,<br>확인은 <span class="wmark">다섯 파트</span>.</h1>
+   <p class="lead" style="margin-bottom:0"><b>가장 합리적인 스태프회의 올인원 툴</b> — 일정 · 회의록 · 크로스체크 · 원격 회의 · 녹음 · 아카이브를 한 곳에서.</p>
    <p class="lead">공연장 일정을 그대로 <strong>회의 프로젝트</strong>로 만듭니다. 공연장 이름이나 공연명만 넣으면 공연이 들어오고,
     <strong>무대 · 음향 · 조명 · 영상 · 하우스</strong> 다섯 파트가 함께 확인하는 <strong>당일 크로스체크</strong>까지 한곳에서.
     끝난 공연은 <strong>아카이브</strong>에 차곡차곡 쌓입니다.</p>
@@ -309,7 +345,7 @@
      회의 <b>일시 · 장소 · 진행 · 참석 · 메모</b>도 한 화면에 남아, 회의록이 그 자리에서 완성됩니다.</p></div>
    <div class="feat"><h3>4. 표준 크로스체크 <span class="tag pro">CORE</span></h3>
     <p>국내 주요 공연장의 <b>대관 규약 · 기술회의 제출서류</b>에서 실제로 공연을 막는 지점만 남겨
-     <b>파트당 3항목</b>으로 정리했습니다. 항목마다 <b>담당자</b>를 붙이고, 확인되지 않은 항목은 <b>미확인</b>,
+     <b>파트당 3~4항목</b>으로 정리했습니다. 항목마다 <b>담당자</b>를 붙이고, 확인되지 않은 항목은 <b>미확인</b>,
      담당자가 비어 있으면 <b>담당자 없음</b>으로 눈에 띄게 표시됩니다.</p></div>
    <div class="feat"><h3>5. 통합 뷰에서 한눈에</h3>
     <p><b>확인 완료 · 미확인 · 담당자 없음</b> 숫자를 맨 위에 세우고, <b>누락 위험 목록</b>을 한 화면에 모읍니다.
@@ -318,20 +354,33 @@
     <p>회의 방을 만들면 <b>방 코드</b>가 나오고, 링크만 있으면 스태프가 <b>앱 설치 없이</b> 브라우저로 들어옵니다.
      <b>마이크 레벨 · 4초 녹음 다시 듣기 · 카메라</b>로 무대에 올라가기 전에 장비를 확인하고,
      회의를 <b>녹음하면 오디오 · 전사 원본 · 요약</b>이 그 공연의 회의록에 함께 남습니다.</p></div>
-   <div class="feat"><h3>7. W Sound Plot으로, 그리고 아카이브로</h3>
-    <p>회의에서 정한 음향 내용을 <b>W Sound Plot이 바로 여는 JSON</b>으로 만들어 넘깁니다(파일 저장 + 복사).
-     회의록은 <b>텍스트 · JSON</b>으로 내보내고, 끝난 공연은 <b>아카이브</b>로 넘겨 지난 공연을 다시 꺼내 봅니다.</p></div>
+   <div class="feat"><h3>7. 회의 결과가 파트 앱으로 자동으로</h3>
+    <p>회의에서 정리한 <b>요청 · 반입 · 주의 · 결정 · 체크리스트</b>가 파트별 앱으로 그대로 넘어갑니다.
+     <b>음향 파트 → <b class="k">W Sound Plot</b></b> (지금 바로 · 회의록이 바뀔 때마다 자동 전송, [보내기]로 즉시).
+     <b>무대 파트 → <b class="k">W Stage Plot</b></b> · <b>조명 파트 → <b class="k">W Light Plot</b></b> 은 <b>출시 예정</b>이며, 나오면 같은 방식으로 자동 전송됩니다.
+     회의록은 <b>텍스트 · JSON</b>으로 내보내고, 끝난 공연은 <b>아카이브</b>로 넘겨 다시 꺼내 봅니다.</p></div>
+  </div>
+
+  <h2 class="section">회의실 들어가기 — 직책 · PIN · ON AIR</h2>
+  <div class="card">
+   <ul class="tight">
+    <li><b>내 직책과 이름</b> — 처음 한 번 넣으면 원격 회의 참가자 이름, ON AIR 칩, 회의록 진행자에 그대로 쓰입니다. 직책은 <b>무대감독 · 음향감독 · 조명감독 · 영상감독 · 하우스매니저 · 기획/연출</b>에서 여러 개를 고를 수 있고, <b>주최자</b>로 체크하면 공연 일정을 삭제할 수 있습니다.</li>
+    <li><b>🔒 4자리 PIN</b> — 방을 열면 PIN 이 자동으로 생깁니다. 초대 링크(<code>?pin=</code>)나 PIN 으로 한 번 들어오면 <b>그 기기는 참석자로 기억</b>되어 다음부터는 묻지 않습니다. 참석한 적 없는 기기는 PIN 없이 들어올 수 없습니다.</li>
+    <li><b>🔓 신규 입장 마감</b> — 주최자는 회의 화면의 스위치로 신규 입장을 닫을 수 있습니다. 이미 참석한 기기만 다시 들어옵니다.</li>
+    <li><b>🕒 회의 D-day</b> — <b>회의 일시</b>(예: <code>2026-12-10 14:00</code>, <code>12/10(수) 14:00</code>)를 넣으면 초대 카드·회의 화면·공연 카드에 <b>회의 D-1 · 회의까지 2시간 15분</b>, 시작 뒤에는 <b>회의 D+0 · 회의 +35분 경과</b> 처럼 나옵니다. 공연일 기준 D-day 와 따로 셉니다.</li>
+    <li><b>● ON AIR</b> — 지금 방에 들어와 있는 사람의 <b>이름(직책)</b>이 칩으로 뜨고 <b>ON AIR · N명 접속</b> 이 실시간으로 갱신됩니다. W Sound Plot 과 같은 접속자 API 를 씁니다.</li>
+   </ul>
   </div>
 
   <h2 class="section">표준 크로스체크는 이렇게 생겼습니다</h2>
   <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table>
-   <thead><tr><th>파트</th><th>당일 확인하는 핵심 3항목</th></tr></thead>
+   <thead><tr><th>파트</th><th>당일 확인하는 항목</th></tr></thead>
    <tbody>
-    <tr><td><b>🎭 무대</b></td><td>반입·셋업·철수 동선과 작업 시간 · 세트 방염 서류·무대배치도·배튼리스트 · 화기·특수효과·고하중 장치 사전 승인</td></tr>
+    <tr><td><b>🎭 무대</b></td><td>반입·셋업·철수 동선과 작업 시간 · 세트 방염 서류·무대배치도·배튼리스트 · 화기·특수효과·고하중 장치 사전 승인 · 안전교육 수료증과 작업자 명단</td></tr>
     <tr><td><b>🔊 음향</b></td><td>라이더 채널 패치와 하우스·모니터 구성 · 무선 주파수(RF) 조율과 무선 마이크 담당 · 반입 장비 전원·접지와 케이블 동선</td></tr>
     <tr><td><b>💡 조명</b></td><td>큐시트·회로(DMX) 패치 확정 · 팔로우 스팟·추가 조명과 운용 인력 · 포그·헤이저 승인과 암전 타이밍</td></tr>
     <tr><td><b>🎬 영상</b></td><td>프로젝터·LED 위치와 시야제한석 홀드 · 영상·자막 파일과 재생 담당 · 촬영·중계 승인과 카메라 위치</td></tr>
-    <tr><td><b>🏛️ 하우스</b></td><td>객석 오픈·러닝타임·인터미션 · 관람권 검인과 현장 매표 담당 · 출입증 명부와 안전교육 수료증</td></tr>
+    <tr><td><b>🏛️ 하우스</b></td><td>객석 오픈·러닝타임·인터미션 · 관람권 검인과 현장 매표 담당 · 출입증 명부와 백스테이지 출입 관리</td></tr>
    </tbody>
   </table></div></div>
   <div class="tip">표준 항목은 <b>표준 체크리스트 채우기</b> 한 번으로 다섯 파트에 모두 들어갑니다. 우리 공연장 사정에 맞게 고치거나 지우면 됩니다.</div>
@@ -342,17 +391,11 @@
   <div class="cta"><a href="index.html">공연장 일정 불러오고 시작하기</a>
    <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 데이터는 내 브라우저에만</div></div>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
-  </div>
-  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
-  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
- </section>
 
   <h2 class="section">자주 묻는 질문</h2>
+  <details><summary>스태프가 들어올 때 인증이 필요한가요?</summary>
+   <p>방마다 <b>4자리 PIN</b> 이 있습니다. <b>[회의실 초대하기]</b>로 보낸 링크에는 PIN 이 함께 들어 있어 한 번만 누르면 들어옵니다.
+    링크를 다시 보낼 수 없을 때는 주최자가 화면의 PIN 을 숫자로 불러 주면 됩니다. 한 번 들어온 기기는 기억되어 다음부터 묻지 않습니다.</p></details>
   <details><summary>스태프도 같은 앱을 설치해야 하나요?</summary>
    <p>아닙니다. 회의는 <b>링크</b>로 들어오므로 스태프는 앱 설치도 가입도 필요 없습니다.
     회의록을 함께 볼 사람은 같은 공연을 각자 기기에서 열어 확인하는 방식이 편합니다.</p></details>
@@ -370,8 +413,18 @@
    문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
   </footer>
  </div><div class="lang-en" hidden>
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
+  </div>
+  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
+  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
+ </section>
   <div class="hero">
    <h1>One meeting,<br>checked across <span class="wmark">five parts</span>.</h1>
+   <p class="lead" style="margin-bottom:0"><b>The smartest all-in-one tool for crew meetings</b> — schedule · minutes · crosscheck · remote meeting · recording · archive in one place.</p>
    <p class="lead">Turn a venue calendar straight into a <strong>meeting project</strong>. Type a venue or a show name and the shows come in,
     then <strong>stage · sound · light · video · house</strong> confirm the day together — the <strong>day-of crosscheck</strong> — in one place.
     Finished shows settle into the <strong>archive</strong>.</p>
@@ -397,20 +450,33 @@
     <p>A room code is created with one link staff open in a browser — <b>nothing to install</b>.
      <b>Mic level, a 4-second recording played back, and camera</b> check the gear before the show,
      and <b>recording the meeting keeps the audio, the transcript and a summary</b> in that show's minutes.</p></div>
-   <div class="feat"><h3>7. Into W Sound Plot, and into the archive</h3>
-    <p>Sound notes become <b>JSON that W Sound Plot opens directly</b> (saved and copied).
+   <div class="feat"><h3>7. Results flow into each part's app</h3>
+    <p>Requests, gear, risks, decisions and checks hand over to the part apps.
+     <b>Sound → <b class="k">W Sound Plot</b></b> (now — sent automatically as the minutes change, or at once with [Send]).
+     <b>Stage → <b class="k">W Stage Plot</b></b> and <b>Light → <b class="k">W Light Plot</b></b> are <b>coming soon</b> and will connect the same way.
      Minutes export as <b>text or JSON</b>, and finished shows move to the <b>archive</b>.</p></div>
+  </div>
+
+  <h2 class="section">Getting into the room — role · PIN · ON AIR</h2>
+  <div class="card">
+   <ul class="tight">
+    <li><b>Your role and name</b> — set once and they become your meeting display name, your ON AIR chip and the minutes' host. Pick several of <b>stage manager · sound director · lighting director · video director · house manager · production</b>; tick <b>host</b> to be able to delete shows.</li>
+    <li><b>🔒 4-digit PIN</b> — every room gets one automatically. Entering once with the invite link (<code>?pin=</code>) or the PIN remembers <b>this device</b> as an attendee, so it is never asked again; a device that never attended cannot get in.</li>
+    <li><b>🔓 Closed to new arrivals</b> — the host can close the room from the meeting screen; only devices that already attended can rejoin.</li>
+    <li><b>🕒 Meeting D-day</b> — enter the <b>meeting time</b> (e.g. <code>2026-12-10 14:00</code>) and the invite card, meeting screen and show card show <b>D-1 · in 2h 15m</b>, then <b>D+0 · meeting +35m</b> after it starts — counted separately from the show date.</li>
+    <li><b>● ON AIR</b> — everyone in the room right now appears by <b>name (role)</b>, with a live <b>ON AIR · N online</b> badge (same presence API as W Sound Plot).</li>
+   </ul>
   </div>
 
   <h2 class="section">What the standard crosscheck looks like</h2>
   <div class="card" style="padding:0; overflow:hidden"><div class="table-wrap" style="border:none"><table>
-   <thead><tr><th>Part</th><th>Three items checked on the day</th></tr></thead>
+   <thead><tr><th>Part</th><th>Items checked on the day</th></tr></thead>
    <tbody>
-    <tr><td><b>🎭 Stage</b></td><td>Load-in, setup and strike routes and hours · Flame-proof docs, stage plan and batten list · Flame, SFX and heavy-load approvals</td></tr>
+    <tr><td><b>🎭 Stage</b></td><td>Load-in, setup and strike routes and hours · Flame-proof docs, stage plan and batten list · Flame, SFX and heavy-load approvals · Safety training certificates and crew list</td></tr>
     <tr><td><b>🔊 Sound</b></td><td>Rider patch, house and monitor setup · RF coordination and who owns the wireless · Power, ground and cable runs for our gear</td></tr>
     <tr><td><b>💡 Light</b></td><td>Cue sheet and DMX patch locked · Follow spot, extra fixtures and operators · Fog/hazer approval and blackout timing</td></tr>
     <tr><td><b>🎬 Video</b></td><td>Projector/LED position and sightline holds · Video and caption files with a playback owner · Recording and camera positions approved</td></tr>
-    <tr><td><b>🏛️ House</b></td><td>House open, running time, interval · Ticket validation and box office staff · Backstage pass list and safety certificates</td></tr>
+    <tr><td><b>🏛️ House</b></td><td>House open, running time, interval · Ticket validation and box office staff · Backstage pass list and access control</td></tr>
    </tbody>
   </table></div></div>
   <div class="tip"><b>Fill standard checklist</b> puts all five parts in at once. Edit or delete anything that does not fit your venue.</div>
@@ -421,15 +487,6 @@
   <div class="cta"><a href="index.html">Import a venue calendar and start</a>
    <div class="small muted" style="margin-top:10px">No install to try · no sign-up · data stays in your browser</div></div>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
-  </div>
-  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
-  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
- </section>
 
   <h2 class="section">FAQ</h2>
   <details><summary>Does the crew need the app too?</summary>
@@ -567,15 +624,6 @@
   <details><summary>회의가 앱 안에서 안 열려요</summary>
    <p>서버에 따라 새 창으로 열립니다. 안내 창의 <b>회의 창 열기</b>를 누르고, 앱은 옆에 두고 기록하세요.</p></details>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
-  </div>
-  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
-  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
- </section>
 
   <footer>
    <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
@@ -700,15 +748,6 @@
   <details><summary>The meeting does not open inside the app</summary>
    <p>Some servers open in their own window. Press <b>Open the meeting window</b> and keep this app beside it for notes.</p></details>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
-  </div>
-  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
-  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
- </section>
 
   <footer>
    <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Meet<br>
@@ -772,6 +811,13 @@
  }
 };
 
+ function paintSwitch(id, rightOn) {
+  var b = document.getElementById(id);
+  if (!b) return;
+  b.setAttribute('aria-checked', rightOn ? 'true' : 'false');
+  var ic = b.querySelectorAll('.wal-switch-ico');
+  if (ic.length >= 2) { ic[0].classList.toggle('on', !rightOn); ic[1].classList.toggle('on', rightOn); }
+ }
  function applyLang() {
   var en = curLang === 'en';
   var koEls = document.querySelectorAll('.lang-ko');
@@ -780,8 +826,7 @@
   for (var i = 0; i < enEls.length; i++) enEls[i].hidden = !en;
   var btn = document.getElementById('langBtn');
   if (btn) {
-   btn.classList.toggle('is-en', en);
-   btn.setAttribute('aria-checked', en ? 'true' : 'false');
+   paintSwitch('langBtn', en);
    btn.setAttribute('aria-label', (en ? META.en : META.ko).label);
    btn.setAttribute('title', (en ? META.en : META.ko).tip);
   }
@@ -798,11 +843,10 @@
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   var tb = document.getElementById('themeBtn');
   if (tb) {
-   tb.classList.toggle('is-dark', dark);
-   tb.setAttribute('aria-checked', dark ? 'true' : 'false');
+   paintSwitch('themeBtn', dark);
   }
   var mc = document.querySelector('meta[name="theme-color"]');
-  if (mc) mc.setAttribute('content', dark ? '#0b0f17' : '#f1f5f9');
+  if (mc) mc.setAttribute('content', dark ? '#030C29' : '#F4F7FC');
  }
  var initTheme = 'light';
  try { var savedTheme = localStorage.getItem(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') initTheme = savedTheme; } catch (e) {}

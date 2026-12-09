@@ -72,14 +72,64 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(3,12,41,.30) 0%,rgba(3,12,41,0) 34%,rgba(4,16,47,.72) 82%,#050F30 100%)}
 
- /* 언어 토글 */
- .lang{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:2px;padding:3px;
-  border-radius:999px;background:rgba(3,12,41,.55);border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);line-height:1}
- .lang button{border:0;background:transparent;color:rgba(238,243,255,.62);font-family:var(--mono);
-  font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:6px 10px;border-radius:999px;cursor:pointer;transition:.18s}
- .lang button.on{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#221503}
- .lang button:not(.on):hover{color:#fff}
+ /* 공통 토글 스위치 (BRAND-UI-GUIDE 5장) — 히어로 위에 얹는다 */
+ .hdr-tools{position:absolute;top:10px;right:10px;z-index:3;display:flex;align-items:center;gap:4px;
+  padding:3px 5px;border-radius:999px;background:rgba(3,12,41,.55);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+ .wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+  border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
+ .wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);transition:background .18s,border-color .18s}
+ .wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+ .wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+ .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
+  color:rgba(238,243,255,.62);transition:color .18s}
+ .wal-switch-ico.on{color:var(--gold)}
+
+ /* ── 라이트 테마 ───────────────────────── */
+ [data-theme="light"]{
+  --navy:#F4F7FC; --navy-2:#FFFFFF; --navy-3:#EEF3FA;
+  --text:#0A1432; --muted:#5A6B8C; --dim:rgba(70,90,120,.80);
+  --line:rgba(10,20,50,.10);
+ }
+ [data-theme="light"] body{
+  background:
+    radial-gradient(120% 46% at 50% -8%, rgba(19,198,214,.12), transparent 62%),
+    radial-gradient(80% 40% at 8% 4%, rgba(241,184,70,.14), transparent 58%),
+    #F4F7FC;
+ }
+ [data-theme="light"] .shell{background:linear-gradient(180deg,#FFFFFF 0%,#F8FBFF 38%,#F4F7FC 100%)}
+ @media (min-width:560px){
+  [data-theme="light"] .shell{border-color:rgba(10,20,50,.10);
+   box-shadow:0 40px 110px -34px rgba(10,20,50,.35), 0 0 0 1px rgba(255,255,255,.8) inset}
+ }
+ [data-theme="light"] .name h1{background:linear-gradient(96deg,#0A1432 10%,#16274B 60%,#2A3F6B 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+ [data-theme="light"] .slogan .mark{color:#0A1432}
+ [data-theme="light"] .tagline{color:#22314F}
+ [data-theme="light"] .hero::after{background:linear-gradient(180deg,rgba(3,12,41,.28) 0%,rgba(3,12,41,0) 34%,rgba(244,247,252,.62) 82%,#FFFFFF 100%)}
+ [data-theme="light"] .card{background:linear-gradient(140deg,#FFFFFF,#F7FAFF);border-color:rgba(10,20,50,.10);
+  box-shadow:0 6px 18px -14px rgba(10,20,50,.26)}
+ [data-theme="light"] .card .ico{background:#EFF4FC;border-color:rgba(10,20,50,.10)}
+ [data-theme="light"] .card .s{color:#5A6B8C}
+ [data-theme="light"] .card .note{color:#0B7C96}
+ [data-theme="light"] .card .go{color:rgba(10,20,50,.32)}
+ [data-theme="light"] .card.featured{background:linear-gradient(140deg,rgba(241,184,70,.20),rgba(19,198,214,.10) 70%,#FFF);
+  border-color:rgba(196,140,20,.42)}
+ [data-theme="light"] .card.soon{background:#F7F9FE}
+ [data-theme="light"] .badge.soon{background:rgba(10,20,50,.05);color:#5A6B8C;border-color:rgba(10,20,50,.12)}
+ [data-theme="light"] .badge.guide{background:rgba(11,124,150,.10);color:#0B7C96;border-color:rgba(11,124,150,.30)}
+ [data-theme="light"] .andmore{background:linear-gradient(150deg,#FFFFFF,#F5F8FE);border-color:rgba(10,20,50,.14)}
+ [data-theme="light"] .andmore .am-t{color:#22314F}
+ [data-theme="light"] .andmore .am-s{color:rgba(70,90,120,.8)}
+ [data-theme="light"] .sbtn{background:#FFFFFF;border-color:rgba(10,20,50,.10);color:#22314F}
+ [data-theme="light"] .teaser-btn{background:rgba(19,198,214,.14);color:#0B7C96;border-color:rgba(11,124,150,.42)}
+ [data-theme="light"] footer{border-top-color:rgba(10,20,50,.08)}
+ [data-theme="light"] .foot-mark{color:rgba(166,112,10,.85)}
+ [data-theme="light"] .copy{color:rgba(70,90,120,.8)}
+ [data-theme="light"] .rule::before,[data-theme="light"] .rule::after{
+  background:linear-gradient(90deg,transparent,rgba(196,140,20,.5),rgba(11,124,150,.5),transparent)}
 
  /* 브랜드 락업 */
  .lockup{position:relative;z-index:2;display:flex;align-items:center;gap:13px;padding:0 22px;margin-top:-34px}
@@ -249,9 +299,17 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
       <source type="image/webp" srcset="hero-banner.webp" />
       <img src="hero-banner.png" alt="W ArtSound Lab — 무대 조명과 사운드 콘솔, 금빛과 시안빛 사운드 웨이브" width="1600" height="686" fetchpriority="high" />
     </picture>
-    <div class="lang" role="group" aria-label="Language / 언어">
-      <button type="button" data-lang-btn="ko" class="on" aria-pressed="true">KOR</button>
-      <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+    <div class="hdr-tools" role="group" aria-label="Language / Theme">
+      <button class="wal-switch" id="langSwitch" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English">
+        <span class="wal-switch-ico on">KOR</span>
+        <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+        <span class="wal-switch-ico">EN</span>
+      </button>
+      <button class="wal-switch" id="themeSwitch" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
+        <span class="wal-switch-ico">☀️</span>
+        <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+        <span class="wal-switch-ico on">🌙</span>
+      </button>
     </div>
     <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열어도 항상 표시 -->
     <button class="install-pill" id="installPill" type="button">
@@ -389,8 +447,10 @@ const PROJECTS = [
     title: [ 'W Stage Meet', 'W Stage Meet' ],
     badge: [ '🚧 개발 중 · Coming Soon', '🚧 In development' ],
     badgeStyle: 'soon',
-    sub: [ '공연 일정 → 스태프 회의 → 5파트 크로스체크 → 원격 회의·장비 테스트 → 아카이브',
-           'Venue calendar → staff meeting → 5-part crosscheck → remote meeting & gear test → archive' ],
+    sub: [ '가장 합리적인 스태프회의 올인원 툴 — 흩어진 회의 자료, 끝나면 못 찾는 회의록은 이제 그만. 일정·크로스체크·원격 회의·녹음까지 하나로',
+           'The smartest all-in-one tool for crew meetings — no more scattered notes or lost logs: schedule, crosscheck, remote meeting & archive in one' ],
+    eco: [ '회의 결과는 W Sound Plot 으로 바로 · W Stage Plot · W Light Plot 연동 예정',
+           'Minutes flow into W Sound Plot now · W Stage Plot & W Light Plot coming' ],
     teaser: 'videos/w-stage-meet-teaser.mp4',
     soon: true
   }
@@ -423,6 +483,7 @@ function renderLinks(lang){
       <span class="body">
         <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span>
         <span class="s">${pick(p.sub, lang)}</span>
+        ${p.eco ? `<span class="note">${pick(p.eco, lang)}</span>` : ''}
         ${p.freeNote ? `<span class="note">${freeNote(lang)}</span>` : ''}
         ${p.teaser ? `<button class="teaser-btn" type="button" data-teaser="${p.teaser}">▶ ${lang === 'en' ? 'Teaser' : '티저 영상'}</button>` : ''}
       </span>`;
@@ -475,15 +536,19 @@ const TITLE = {
   en: 'W ArtSound Lab — You & You = W'
 };
 
+/* 공통 스위치 상태 — aria-checked 는 '오른쪽(EN / 다크)'이 켜졌을 때 true */
+function paintSwitch(id, rightOn){
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.setAttribute('aria-checked', rightOn ? 'true' : 'false');
+  const icos = btn.querySelectorAll('.wal-switch-ico');
+  if (icos.length >= 2) { icos[0].classList.toggle('on', !rightOn); icos[1].classList.toggle('on', rightOn); }
+}
 function setLang(lang){
   lang = (lang === 'en') ? 'en' : 'ko';
   document.documentElement.lang = lang;
   document.title = TITLE[lang];
-  document.querySelectorAll('[data-lang-btn]').forEach(b => {
-    const on = b.dataset.langBtn === lang;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
+  paintSwitch('langSwitch', lang === 'en');
   document.querySelectorAll('[data-ko]').forEach(el => {
     const v = el.dataset[lang];
     if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
@@ -498,9 +563,28 @@ function setLang(lang){
   const nav = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
   const auto = nav.startsWith('ko') ? 'ko' : 'en';
   setLang(saved || auto);
-  document.querySelectorAll('[data-lang-btn]').forEach(b => {
-    b.addEventListener('click', () => setLang(b.dataset.langBtn));
-  });
+  const sw = document.getElementById('langSwitch');
+  if (sw) sw.addEventListener('click', () => setLang(document.documentElement.lang === 'en' ? 'ko' : 'en'));
+})();
+
+/* ── 배경색(다크 ↔ 라이트) 스위치 ── */
+const HUB_THEME_KEY = 'wal-hub-theme';
+function setTheme(t){
+  const theme = (t === 'light') ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  paintSwitch('themeSwitch', theme === 'dark');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#030C29' : '#F4F7FC');
+  try { localStorage.setItem(HUB_THEME_KEY, theme); } catch (e) {}
+}
+(function initTheme(){
+  let saved = null;
+  try { saved = localStorage.getItem(HUB_THEME_KEY); } catch (e) {}
+  /* 앱과 같은 키(wal_theme_v1)도 함께 본다 — 한 번 고른 배경이 대문에서도 유지되게 */
+  if (!saved) { try { saved = localStorage.getItem('wal_theme_v1'); } catch (e) {} }
+  setTheme(saved === 'light' ? 'light' : 'dark');
+  const sw = document.getElementById('themeSwitch');
+  if (sw) sw.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
 })();
 
 /* ═══════════════════════════════════════════════════════════

@@ -15,7 +15,7 @@
 <style>
 
  :root {
-  --bg:#0b0f17; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
+  --bg:#030C29; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
   --border:rgba(255,255,255,0.09); --text:#f3f6fc; --muted:#93a1ba;
   --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.14);
   --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.14);
@@ -38,7 +38,7 @@
  }
  /* ---------- 테마 (앱과 같은 저장 키 sdt_theme_v1 공유) ---------- */
  html[data-theme="dark"] {
-  --bg:#0b0f17; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
+  --bg:#030C29; --surface:#121826; --surface-2:#1a2234; --surface-3:#222c42;
   --border:rgba(255,255,255,0.09); --text:#f3f6fc; --muted:#93a1ba;
   --accent:#38bdf8; --accent-dim:rgba(56,189,248,0.14);
   --amber:#fbbf24; --amber-dim:rgba(251,191,36,0.14);
@@ -173,6 +173,30 @@
  .theme-switch.is-en .theme-switch-thumb { transform: translateX(16px); }
  .theme-switch-ico { font-size:10.5px; font-weight:800; line-height:1; color:var(--text); }
 
+ /* ── W ArtSound Lab 공통 토글 스위치 (BRAND-UI-GUIDE 5장) ── */
+ .wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+  border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
+ .wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);transition:background .18s,border-color .18s}
+ .wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+ .wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+ .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
+  color:rgba(238,243,255,.55);transition:color .18s}
+ .wal-switch-ico.on{color:#F1B846}
+ html[data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
+ html[data-theme="light"] .wal-switch-thumb{background:#FFFFFF}
+ html[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
+ html[data-theme="light"] .wal-switch-ico.on{color:#A6700A}
+ /* 헤더의 [📲 앱 설치] — [앱 열기 →] 바로 옆 */
+ .open-install{display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;
+  padding:0 10px;height:30px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;
+  background:var(--surface-2);color:var(--text);border:1px solid var(--border);font-family:inherit}
+ .open-install:hover{border-color:var(--accent);color:var(--accent)}
+ .open-install .oi-tag{font-size:10px;font-weight:800;opacity:.7}
+ @media (max-width:520px){ .open-install{padding:0 8px;font-size:11px} .open-install .oi-tag{display:none} }
+
+
  /* ---------- 사용 설명서 목차 · 업데이트 기록 (2026.12.09) ---------- */
  .toc { display:flex; gap:6px; flex-wrap:wrap; margin:-4px 0 16px; }
  .toc a { text-decoration:none; font-size:12px; font-weight:800; color:var(--text); background:var(--surface);
@@ -268,16 +292,17 @@
    </div>
   </div>
   <div class="head-tools">
-   <button class="theme-switch" id="themeBtn" type="button" role="switch" aria-checked="false" aria-label="다크/화이트 모드 전환" title="라이트 / 다크 전환">
-    <span class="theme-switch-ico">☀️</span>
-    <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-    <span class="theme-switch-ico">🌙</span>
+   <button class="wal-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
+    <span class="wal-switch-ico on">KOR</span>
+    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+    <span class="wal-switch-ico">EN</span>
    </button>
-   <button class="theme-switch" id="langBtn" type="button" role="switch" aria-checked="false" aria-label="한영 전환" title="한국어 / English 전환">
-    <span class="theme-switch-ico">KOR</span>
-    <span class="theme-switch-track"><span class="theme-switch-thumb"></span></span>
-    <span class="theme-switch-ico">EN</span>
+   <button class="wal-switch" id="themeBtn" type="button" role="switch" aria-checked="true" aria-label="다크/라이트 모드 전환" title="라이트 / 다크 전환">
+    <span class="wal-switch-ico">☀️</span>
+    <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+    <span class="wal-switch-ico on">🌙</span>
    </button>
+   <a class="open-install" href="#" data-install title="앱 설치"><span aria-hidden="true">📲</span><span class="lang-ko">앱 설치</span><span class="lang-en" hidden>Install</span></a>
    <a class="open-app" href="index.html"><span class="lang-ko">앱 열기 →</span><span class="lang-en" hidden>Open App →</span></a>
   </div>
  </div>
@@ -288,6 +313,16 @@
  </div>
 
  <section class="pane" id="paneIntro"><div class="lang-ko">
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
+  </div>
+  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
+  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
+ </section>
+
   <div class="hero">
    <h1>말 대신 화면 한 번.<br>공연 중 시선은 무대에.</h1>
    <p class="lead">스태프 · FOH · 모니터가 주고받는 요청과 확인을, 폰을 <strong>1~2m</strong> 떨어뜨려 놔도 읽히는
@@ -340,15 +375,6 @@
   <div class="cta"><a href="index.html">지금 방 만들고 시작하기</a>
    <div class="small muted" style="margin-top:10px">설치 없이 바로 실행 · 회원가입 없음 · 코드만 알면 입장</div></div>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
-  </div>
-  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
-  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
- </section>
 
   <h2 class="section">자주 묻는 질문</h2>
   <details><summary>로그인이나 회원가입이 필요한가요?</summary>
@@ -369,6 +395,15 @@
    문의 · 개발 중인 앱입니다. 의견은 <b>W ArtSound Lab</b>로 보내 주세요
   </footer>
  </div><div class="lang-en" hidden>
+  <section class="install-cta">
+  <div class="install-cta-head">
+   <span class="install-cta-ico" aria-hidden="true">📲</span>
+   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
+  </div>
+  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
+  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
+  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
+ </section>
   <div class="hero">
    <h1>One glance instead of a shout.<br>Keep your eyes on the stage.</h1>
    <p class="lead">Requests and confirmations between crew, FOH and monitors, shown in <strong>oversized text and colour</strong>
@@ -421,15 +456,6 @@
   <div class="cta"><a href="index.html">Create a room and start</a>
    <div class="small muted" style="margin-top:10px">No install to try · no sign-up · join with a code</div></div>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
-  </div>
-  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
-  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
- </section>
 
   <h2 class="section">FAQ</h2>
   <details><summary>Do I need an account?</summary>
@@ -555,15 +581,6 @@
   <details><summary>공연이 끝났어요. 기록은 남나요?</summary>
    <p>방의 대화는 서버에 남아 있어 나중에 다시 들어가 볼 수 있습니다. 다음 공연은 <b>새 방</b>으로 만들어 주세요.</p></details>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>앱으로 설치해서 쓰세요</b><span>한 번 설치하면 주소창 없이 전체 화면으로 열립니다</span></div>
-  </div>
-  <p class="install-cta-note">앱을 설치해 두셔야 새 기능과 개선 사항이 나올 때 원활하게 자동 업데이트가 적용됩니다.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>앱 설치하기 <span class="ib-tag">홈 화면 · 바탕화면</span></button>
-  <p class="install-cta-foot">안드로이드 크롬 · 삼성 인터넷 · 아이폰 사파리 · PC 크롬·엣지</p>
- </section>
 
   <footer>
    <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Talk<br>
@@ -671,15 +688,6 @@
   <details><summary>Is the conversation kept after the show?</summary>
    <p>The room's messages stay on the server, so you can look back later. Start a <b>new room</b> for the next show.</p></details>
 
-  <section class="install-cta">
-  <div class="install-cta-head">
-   <span class="install-cta-ico" aria-hidden="true">📲</span>
-   <div class="install-cta-t"><b>Install it and use it as an app</b><span>Once installed, it opens full screen with no address bar</span></div>
-  </div>
-  <p class="install-cta-note">Install the app to receive automatic updates smoothly whenever new features or improvements arrive.</p>
-  <button class="install-cta-btn" type="button" data-install><span class="ib-ico" aria-hidden="true">📲</span>Install the app <span class="ib-tag">Home screen · Desktop</span></button>
-  <p class="install-cta-foot">Android Chrome · Samsung Internet · iOS Safari · Chrome/Edge on PC</p>
- </section>
 
   <footer>
    <b style="color:var(--text)">© W ArtSound Lab</b> · W Stage Talk<br>
@@ -743,6 +751,13 @@
  }
 };
 
+ function paintSwitch(id, rightOn) {
+  var b = document.getElementById(id);
+  if (!b) return;
+  b.setAttribute('aria-checked', rightOn ? 'true' : 'false');
+  var ic = b.querySelectorAll('.wal-switch-ico');
+  if (ic.length >= 2) { ic[0].classList.toggle('on', !rightOn); ic[1].classList.toggle('on', rightOn); }
+ }
  function applyLang() {
   var en = curLang === 'en';
   var koEls = document.querySelectorAll('.lang-ko');
@@ -751,8 +766,7 @@
   for (var i = 0; i < enEls.length; i++) enEls[i].hidden = !en;
   var btn = document.getElementById('langBtn');
   if (btn) {
-   btn.classList.toggle('is-en', en);
-   btn.setAttribute('aria-checked', en ? 'true' : 'false');
+   paintSwitch('langBtn', en);
    btn.setAttribute('aria-label', (en ? META.en : META.ko).label);
    btn.setAttribute('title', (en ? META.en : META.ko).tip);
   }
@@ -769,11 +783,10 @@
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   var tb = document.getElementById('themeBtn');
   if (tb) {
-   tb.classList.toggle('is-dark', dark);
-   tb.setAttribute('aria-checked', dark ? 'true' : 'false');
+   paintSwitch('themeBtn', dark);
   }
   var mc = document.querySelector('meta[name="theme-color"]');
-  if (mc) mc.setAttribute('content', dark ? '#0b0f17' : '#f1f5f9');
+  if (mc) mc.setAttribute('content', dark ? '#030C29' : '#F4F7FC');
  }
  var initTheme = 'light';
  try { var savedTheme = localStorage.getItem(THEME_KEY); if (savedTheme === 'dark' || savedTheme === 'light') initTheme = savedTheme; } catch (e) {}

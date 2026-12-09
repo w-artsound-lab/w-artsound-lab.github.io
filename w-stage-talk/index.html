@@ -90,18 +90,46 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 /* ── 홈 ───────────────────────────────── */
 .home{padding:calc(22px + var(--safe-t)) 20px calc(26px + var(--safe-b));display:flex;flex-direction:column;gap:18px;flex:1}
 .home-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.home-logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.home-logo{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0}
+.home-logo .lg-tx{min-width:0;display:block}
+.home-logo .lg-sub{display:block;font-size:9.5px;font-weight:700;color:var(--dim);letter-spacing:-.01em;
+  margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .home-logo .mark{
   width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;
   background:#030C29;border:1px solid rgba(241,184,70,.32);box-shadow:0 10px 24px -12px rgba(241,184,70,.6)
 }
 .home-logo .mark svg{width:34px;height:34px;display:block}
-.home-logo b{font-size:14px;letter-spacing:-.01em;color:var(--muted);font-weight:800}
-.toggles{display:flex;gap:6px}
-.tgl{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 12px;border-radius:999px;
-  background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--muted);font-family:var(--mono);letter-spacing:.03em}
+.home-logo{min-width:0}
+.home-logo b{font-size:12.5px;letter-spacing:-.01em;color:var(--muted);font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-logo .mark{width:36px;height:36px;border-radius:11px}
+.home-logo .mark svg{width:27px;height:27px}
+.toggles{display:flex;gap:5px;flex:none}
+/* 사용 설명서 — W Sound Plot 과 같은 자리(앱명 옆)·같은 모양의 알약 */
+.brand-guide-btn{flex:none;margin-left:2px;padding:1px 7px;border-radius:999px;text-decoration:none;
+  border:1px solid var(--line);background:var(--panel2);color:var(--cyan2);
+  font-size:10px;font-weight:800;line-height:1.35;white-space:nowrap}
+[data-theme="light"] .brand-guide-btn{color:#0B7C96}
+.tgl{display:flex;align-items:center;gap:5px;min-height:30px;padding:0 8px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--muted);font-family:var(--mono);letter-spacing:.03em}
 .tgl.on{color:var(--text)}
 .tgl:active{transform:scale(.97)}
+
+/* ── W ArtSound Lab 공통 토글 스위치 (BRAND-UI-GUIDE 5장) ── */
+.wal-switch{display:inline-flex;align-items:center;gap:5px;padding:0 2px;border:0;background:none;
+  border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none;line-height:1}
+.wal-switch-track{position:relative;width:36px;height:20px;border-radius:999px;flex:none;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);transition:background .18s,border-color .18s}
+.wal-switch-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#EEF3FF;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s ease}
+.wal-switch[aria-checked="true"] .wal-switch-thumb{transform:translateX(16px)}
+.wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
+  color:rgba(238,243,255,.55);transition:color .18s}
+.wal-switch-ico.on{color:var(--gold)}
+[data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
+[data-theme="light"] .wal-switch-thumb{background:#FFF}
+[data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
+[data-theme="light"] .wal-switch-ico.on{color:#A6700A}
 
 .hero{padding:12px 0 2px}
 .hero h1{font-size:34px;line-height:1.1;letter-spacing:-.035em;font-weight:900}
@@ -491,12 +519,20 @@ body.display .exit-display{display:grid}
     <div class="home-top">
       <a class="home-logo" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab">
         <span class="mark"><svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="hW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"><stop offset="0%" stop-color="#F1B846"/><stop offset="25%" stop-color="#DFA53B"/><stop offset="50%" stop-color="#A8BE83"/><stop offset="75%" stop-color="#10B7C5"/><stop offset="100%" stop-color="#13C6D6"/></linearGradient></defs><g transform="translate(76.43 172.74) scale(0.55404)"><path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#hW)" stroke-width="45" stroke-linecap="round" stroke-linejoin="round"/></g></svg></span>
-        <b>W ArtSound Lab</b>
+        <span class="lg-tx"><b>W Stage Talk</b><span class="lg-sub">무대 소통 · by W ArtSound Lab</span></span>
       </a>
+      <a class="brand-guide-btn" id="btnGuide" href="guide.html" aria-label="사용 설명서" title="사용 설명서">설명서</a>
       <div class="toggles">
-        <a class="tgl" id="btnGuide" href="guide.html" aria-label="사용 설명서" title="사용 설명서" style="text-decoration:none">📖</a>
-        <button class="tgl" id="btnLang" type="button">KOR</button>
-        <button class="tgl" id="btnTheme" type="button">🌙</button>
+        <button class="wal-switch" id="btnLang" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English">
+          <span class="wal-switch-ico on">KOR</span>
+          <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+          <span class="wal-switch-ico">EN</span>
+        </button>
+        <button class="wal-switch" id="btnTheme" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
+          <span class="wal-switch-ico">☀️</span>
+          <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
+          <span class="wal-switch-ico on">🌙</span>
+        </button>
       </div>
     </div>
 
@@ -829,6 +865,13 @@ const I18N = {
     fileNo: 'Could not read the file'
   }
 };
+/* 공통 스위치 상태 — aria-checked 는 '오른쪽(EN / 다크)'이 켜졌을 때 true */
+function paintSwitch(btn, rightOn) {
+  if (!btn) return;
+  btn.setAttribute('aria-checked', rightOn ? 'true' : 'false');
+  const icos = btn.querySelectorAll('.wal-switch-ico');
+  if (icos.length >= 2) { icos[0].classList.toggle('on', !rightOn); icos[1].classList.toggle('on', rightOn); }
+}
 let LANG = LS.get('lang', (navigator.language || 'ko').toLowerCase().startsWith('ko') ? 'ko' : 'en');
 function T(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.ko[k] || k; }
 function applyLang() {
@@ -840,15 +883,14 @@ function applyLang() {
   $('#joinCode').placeholder = 'ABC123';
   const addPh = $('#btnAddPhrase');
   if (addPh) addPh.setAttribute('aria-label', T('addPhrase'));
-  $('#btnLang').textContent = LANG === 'ko' ? 'KOR' : 'EN';
+  paintSwitch($('#btnLang'), LANG === 'en');
   const sheetX = $('#sheetWrap .sheet-head .x');
   if (sheetX) sheetX.setAttribute('aria-label', T('close'));
   const shareBtn = $('#btnShare');
   if (shareBtn) shareBtn.setAttribute('aria-label', LANG === 'ko' ? '초대' : 'Invite');
   const gb = $('#btnGuide');
   if (gb) { gb.setAttribute('aria-label', T('guide')); gb.title = T('guide'); }
-  $('#btnLang').classList.toggle('on', LANG === 'en');
-  $('#btnTheme').textContent = THEME === 'dark' ? '🌙' : '☀️';
+  paintSwitch($('#btnTheme'), THEME === 'dark');
   const ab = $('#iosBannerTitle'); if (ab) ab.textContent = T('iosTitle');
   const ab2 = $('#iosBannerBody'); if (ab2) ab2.textContent = T('iosBody');
   const at = $('#btnAttach'); if (at) at.textContent = T('attach');
@@ -867,8 +909,9 @@ function applyTheme() {
   document.documentElement.dataset.theme = THEME;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', THEME === 'dark' ? '#050A17' : '#EDF1F8');
-  const b = $('#btnTheme');
-  if (b) b.textContent = THEME === 'dark' ? '🌙' : '☀️';
+  paintSwitch($('#btnTheme'), THEME === 'dark');
+  const meta2 = document.querySelector('meta[name="theme-color"]');
+  if (meta2) meta2.setAttribute('content', THEME === 'dark' ? '#030C29' : '#F4F7FC');
   LS.set('theme', THEME);
 }
 
