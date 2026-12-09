@@ -943,7 +943,7 @@ function renderSystem() {
     '</div>' +
 
     '<section class="card mt12">' +
-      '<div class="card-h"><h3>보안 · 세션</h3><span class="sub">대표 · 만복이 전용</span></div>' +
+      '<div class="card-h"><h3>보안 · 세션</h3><span class="sub">김현미 대표 · 우성민 님</span></div>' +
       '<div class="statline"><span class="k">현재 세션 만료</span><span class="v">' + esc(exp ? fmtDT(exp) : '—') + '</span></div>' +
       '<div class="statline"><span class="k">로그인 방식</span><span class="v">비밀번호 → 서버 서명 세션 (12시간)</span></div>' +
       '<div class="statline"><span class="k">비밀번호 보관</span><span class="v">Cloudflare Secret 에만 · 화면·저장소에 없음</span></div>' +
