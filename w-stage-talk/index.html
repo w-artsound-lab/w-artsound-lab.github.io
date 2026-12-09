@@ -126,6 +126,14 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 .wal-switch-ico{font-size:10.5px;font-weight:800;line-height:1;letter-spacing:.02em;
   color:rgba(238,243,255,.55);transition:color .18s}
 .wal-switch-ico.on{color:var(--gold)}
+
+/* 폰(≤430px) — LIGHT|DARK 라벨이 들어와도 헤더가 넘치지 않게 간격·글자를 조인다 */
+@media (max-width:430px){
+  .wal-switch{gap:3px;padding:0}
+  .wal-switch-ico{font-size:9.5px;letter-spacing:0}
+}
+/* 폰 — 설명서 알약은 ☰ 메뉴·푸터에 있으니 헤더에서는 앱명 자리를 비켜 준다 */
+@media (max-width:430px){ .home-top .brand-guide-btn{display:none} }
 [data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
 [data-theme="light"] .wal-switch-thumb{background:#FFF}
 [data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
@@ -249,6 +257,9 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 
 /* ── 백그라운드 알림 ─────────────────── */
 .icon-btn.on{color:var(--gold);border-color:rgba(241,184,70,.42);background:rgba(241,184,70,.12)}
+.icon-btn>svg{display:block;pointer-events:none}
+.icon-btn .ico-bell{display:none}.icon-btn.on .ico-bell{display:block}
+.icon-btn .ico-bell-off{display:block}.icon-btn.on .ico-bell-off{display:none}
 .icon-btn.ring{animation:bellRing 1.6s ease-in-out 3}
 @keyframes bellRing{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(12deg)}30%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}50%{transform:rotate(0)}}
 .ios-banner{position:relative;z-index:3;display:flex;gap:10px;align-items:flex-start;margin:10px 12px 0;padding:11px 12px;border-radius:14px;
@@ -529,9 +540,9 @@ body.display .exit-display{display:grid}
           <span class="wal-switch-ico">EN</span>
         </button>
         <button class="wal-switch" id="btnTheme" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환">
-          <span class="wal-switch-ico"></span>
+          <span class="wal-switch-ico">LIGHT</span>
           <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span>
-          <span class="wal-switch-ico on"></span>
+          <span class="wal-switch-ico on">DARK</span>
         </button>
       </div>
     </div>
@@ -587,7 +598,7 @@ body.display .exit-display{display:grid}
       <h2 id="rmName">공연</h2>
       <div class="code"><b id="rmCode">------</b><span class="dot" id="rmDot"></span><span id="rmOnline">1</span></div>
     </div>
-    <button class="icon-btn" id="btnBell" type="button" aria-label="백그라운드 알림" title="백그라운드 알림"></button>
+    <button class="icon-btn" id="btnBell" type="button" aria-label="백그라운드 알림" title="백그라운드 알림"><svg class="ico-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.6a6 6 0 1 0-12 0c0 4.2-1.1 5.6-1.7 6.4-.3.4 0 1 .5 1h14.4c.5 0 .8-.6.5-1-.6-.8-1.7-2.2-1.7-6.4z"/><path d="M9.9 19a2.2 2.2 0 0 0 4.2 0"/></svg><svg class="ico-bell-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.6a6 6 0 1 0-12 0c0 4.2-1.1 5.6-1.7 6.4-.3.4 0 1 .5 1h14.4c.5 0 .8-.6.5-1-.6-.8-1.7-2.2-1.7-6.4z"/><path d="M9.9 19a2.2 2.2 0 0 0 4.2 0"/><path d="M3.4 3.4l17.2 17.2"/></svg></button>
     <button class="icon-btn" id="btnShare" type="button" aria-label="초대">⤴</button>
     <button class="icon-btn" id="btnMenu" type="button" aria-label="메뉴">☰</button>
   </div>
@@ -2084,7 +2095,6 @@ function updateBell() {
   if (!b) return;
   const on = pushOn && ('Notification' in window) && Notification.permission === 'granted' && PUSH_OK;
   b.classList.toggle('on', !!on);
-  b.textContent = on ? '' : '';
   const label = pushStateLabel();
   b.setAttribute('aria-label', label);
   b.title = label;
