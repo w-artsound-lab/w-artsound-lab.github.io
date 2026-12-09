@@ -3418,7 +3418,7 @@ function viewMeet(showId) {
   return topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: room ? room : T('링크만 보내면 바로 시작', 'Send one link and go') }) +
   '<div class="page">' +
     (room ? '<div data-recst="' + esc(room) + '" hidden></div>' : '') +
-    (room ? '<div class="onair" data-onair data-room="' + esc(room) + '"></div>' : '') +
+    (room ? '<div class="onair idle" data-onair data-room="' + esc(room) + '"><span class="dot"></span><b>● ON AIR</b></div>' : '') +
     (room ? '<div id="archRoomCard">' + roomArchiveCard(room) + '</div>' : '') +
     (room ? materialCard(isRoomHost(room) ? meetPanelShow() : null) : '') +
     (UI.meetShow && getShow(UI.meetShow) && meetWhen(getShow(UI.meetShow))
