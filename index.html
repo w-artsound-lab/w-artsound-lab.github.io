@@ -156,6 +156,23 @@
   animation:pulse 2s ease-in-out infinite}
  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 
+ /* ── And more... (계속 연구 중) ──────────── */
+ .andmore{position:relative;margin:11px 18px 0;padding:16px 18px 17px;border-radius:18px;text-align:center;
+  border:1px dashed rgba(255,255,255,.14);
+  background:linear-gradient(150deg,rgba(255,255,255,.032),rgba(255,255,255,.008));
+  animation:rise .55s cubic-bezier(.22,.9,.3,1) .28s backwards}
+ .andmore .am-dots{display:inline-flex;align-items:center;gap:4px;margin-bottom:9px}
+ .andmore .am-dots i{width:4px;height:4px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));
+  opacity:.45;animation:amBreathe 2.6s ease-in-out infinite}
+ .andmore .am-dots i:nth-child(2){animation-delay:.35s}
+ .andmore .am-dots i:nth-child(3){animation-delay:.7s}
+ @keyframes amBreathe{0%,100%{opacity:.22;transform:scale(.85)}50%{opacity:.9;transform:scale(1.2)}}
+ .andmore .am-t{margin:0;font-size:14.2px;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:#DCE6FA}
+ .andmore .am-t .am-or{background:linear-gradient(100deg,var(--gold),var(--gold-2) 45%,var(--cyan-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+ .andmore .am-s{margin:6px auto 0;max-width:326px;font-size:11.4px;line-height:1.65;color:var(--dim);letter-spacing:-.004em;
+  word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+
  /* ── SNS ────────────────────────────────── */
  .social{display:flex;gap:9px;padding:14px 18px 0}
  .sbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 14px;border-radius:16px;
@@ -270,6 +287,14 @@
   <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav>
 
   <!-- ── 앱 설치 (홈 화면에 추가)는 히어로 상단 좌측 [📲 앱 설치] 알약만 둔다 (2026-12-09 사용자 요청: 하단 카드 제거) -->
+
+  <!-- ── And more... (계속 연구 중인 도구들) ── -->
+  <section class="andmore" aria-labelledby="andMoreTitle">
+    <span class="am-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="am-t" id="andMoreTitle">And <span class="am-or">more</span>...</p>
+    <p class="am-s" data-ko="현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다."
+                    data-en="More stage &amp; sound tools are continuously being researched and built.">현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다.</p>
+  </section>
 
   <!-- ── SNS ──────────────────────────────── -->
   <div class="social">
