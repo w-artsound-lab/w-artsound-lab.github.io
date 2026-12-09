@@ -1689,7 +1689,7 @@ function viewHome() {
       '<p>' + T('공연장 일정을 불러와 공연별 회의록을 만들고, 무대·음향·조명·영상·하우스가 함께 확인하는 당일 크로스체크까지 한곳에서.', 'Pull the venue calendar in, keep one meeting record per show, and let stage · sound · light · video · house check the day together.') + '</p>' +
     '</section>' +
     '<button class="me" data-act="profile">' +
-      '<span class="av"></span>' +
+      '<span class="av">' + (profileName() ? esc(profileName().slice(0,1)) : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.9-3.4 3.6-5.2 7.2-5.2s6.3 1.8 7.2 5.2"/></svg>') + '</span>' +
       '<span class="tx"><b>' + (profileName() ? esc(profileName()) + (isHost() ? '<span class="host">' + T('주최자', 'HOST') + '</span>' : '') : T('내 직책 · 이름을 넣어 주세요', 'Add your role and name')) + '</b>' +
         '<span>' + esc(profileRoleText()) + '</span></span>' +
       '<span class="go">›</span>' +
