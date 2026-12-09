@@ -1340,6 +1340,11 @@ function impReportRow(showMode) {
     '<button class="btn xs ghost" data-act="imp-report" style="color:var(--dim)">⚑ ' + label + '</button></div>';
 }
 
+/* 출처 표기 — 공식 / KOPIS / NOL */
+function srcLabel(e) {
+  const list = (e.checked && e.checked.length ? e.checked : [e.source || 'official']).filter(Boolean);
+  return list.map(x => x === 'official' ? T('공식', 'official') : x).join(' · ');
+}
 function impList() {
   const evs = (UI.impEvents || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const ym = curYM();
@@ -1354,7 +1359,8 @@ function impList() {
       return '<div class="ev ' + (on ? 'picked' : '') + '">' +
         '<div class="dt"><b>' + esc(String(e.date || '').slice(8, 10)) + '</b><span>' + esc(String(e.date || '').slice(5, 7)) + T('월', '') + '</span></div>' +
         '<div class="bd"><b>' + esc(e.title || T('(제목 없음)', '(untitled)')) + '</b>' +
-          '<span>' + esc([e.time || T('시간 확인 필요', 'time TBC'), e.venue || impPlace(e)].filter(Boolean).join(' · ')) + '</span></div>' +
+          '<span>' + esc([e.time || T('시간 확인 필요', 'time TBC'), e.venue || impPlace(e)].filter(Boolean).join(' · ')) + '</span>' +
+          '<span style="font-size:10px;color:var(--dim)">' + esc(srcLabel(e)) + '</span></div>' +
         '<button class="add" data-act="imp-pick" data-k="' + esc(k) + '" aria-label="' + T('추가', 'Add') + '">' + (on ? '✓' : '＋') + '</button>' +
       '</div>';
     }).join('');
