@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>W Stage Meet — 스태프 회의 · 크로스체크 · 공연 아카이브</title>
-<meta name="description" content="공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 파트별 요청·반입·주의·결정과 당일 크로스체크를 한곳에. 오프라인 대면 회의 현장 녹음·실시간 전사와 원격 회의, 공연별 아카이브. W ArtSound Lab." />
+<title>W Stage Meet — 스태프 회의 · 부대설비 대여 · 사용료 산출</title>
+<meta name="description" content="공연장 일정을 그대로 회의 프로젝트로. 무대·음향·조명·영상·하우스 파트별 요청·반입·주의·결정과 부대설비·비품 대여(수량·단가), 대관·부대설비 예상 사용료를 한곳에. 오프라인 대면 회의 현장 녹음·실시간 전사와 원격 회의, 공연별 아카이브. W ArtSound Lab." />
 <meta name="theme-color" content="#030C29" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -375,6 +375,81 @@ label.lbl{display:block;font-size:11px;font-weight:800;color:var(--dim);letter-s
 .chk.risk .box{border-color:rgba(255,176,32,.7)}
 .owner-warn{font-size:9.5px;font-weight:900;color:#FFC861;background:rgba(255,176,32,.14);border:1px solid rgba(255,176,32,.34);
   padding:1px 5px;border-radius:5px;white-space:nowrap}
+
+/* ── 부대설비·비품 대여 (사용 여부 + 수량 + 단가 + 비고) ── */
+.rit{display:flex;flex-direction:column;gap:5px;padding:8px 9px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line2)}
+.rit.on{border-color:rgba(47,208,107,.38);background:rgba(47,208,107,.07)}
+.rit .r1{display:flex;align-items:center;gap:8px}
+.rit .box{flex:none;width:22px;height:22px;border-radius:7px;border:1.6px solid var(--line);display:grid;place-items:center;
+  font-size:12px;color:transparent;background:var(--panel)}
+.rit.on .box{background:linear-gradient(135deg,var(--ok),#1DA757);border-color:transparent;color:#fff}
+.rit .nm{flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:13.5px;font-weight:700;line-height:1.45;
+  padding:1px 0;border-radius:4px}
+.rit .nm:focus{background:rgba(19,198,214,.08);box-shadow:0 0 0 2px rgba(19,198,214,.2)}
+.rit .x{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--dim);font-size:13px}
+.rit .x:hover{background:rgba(255,90,90,.14);color:#FF9A9A}
+.rit .r2{display:flex;align-items:center;gap:5px;padding-left:30px;flex-wrap:wrap}
+.rit input.sm{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:7px;padding:3px 6px;
+  font-size:11.5px;font-weight:700;outline:none;color:var(--muted);min-width:0}
+.rit input.sm:focus{border-color:var(--cyan);color:var(--text)}
+.rit input.sm::placeholder{color:var(--dim);font-weight:700}
+.rit .qty{width:42px;text-align:center}
+.rit .unit{width:46px;text-align:center}
+.rit .pr{width:88px;text-align:right}
+.rit .mul{font-size:10px;font-weight:800;color:var(--dim)}
+.rit .sum{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--dim);white-space:nowrap}
+.rit.on .sum{color:#7CE3A4}
+.rit.risk{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.06)}
+.rit.risk .box{border-color:rgba(255,176,32,.7)}
+.rit .r3{display:flex;align-items:center;gap:5px;padding-left:30px}
+.rit .note{flex:1;min-width:0}
+.rit .own{width:74px;flex:none}
+.rsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;border-radius:11px;
+  border:1px solid rgba(19,198,214,.3);background:linear-gradient(180deg,rgba(19,198,214,.1),rgba(19,198,214,.03))}
+.rsum .lbl2{font-size:10px;font-weight:900;letter-spacing:.04em;color:var(--dim)}
+.rsum .big{font-family:var(--mono);font-size:16px;font-weight:900;color:var(--cyan2);letter-spacing:-.01em}
+.rsum .dl{display:flex;align-items:center;gap:4px}
+.rsum input.dn{width:42px;text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:7px;
+  padding:3px 4px;font-size:11.5px;font-weight:800;outline:none;color:var(--text)}
+.rsum .sp{flex:1 1 auto}
+.rto{display:flex;gap:6px;flex-wrap:wrap}
+.rto .btn{flex:1 1 auto}
+/* 대관·부대설비 사용료 카드 */
+.fee{border-radius:14px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.fee .fh{display:flex;align-items:center;gap:7px;padding:11px 13px;background:var(--panel2);border-bottom:1px solid var(--line2)}
+.fee .fh b{font-size:12px;font-weight:900;letter-spacing:.02em}
+.fee .fh .n{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.fee .fb{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.fee .dtline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--muted)}
+.fee .tbox{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.fee input.tm{width:74px;text-align:center;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:8px;
+  padding:5px 6px;font-size:12px;font-weight:800;outline:none;color:var(--text);font-family:var(--mono)}
+.fee input.tm:focus{border-color:var(--cyan)}
+.fband{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 9px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line2)}
+.fband.on{border-color:rgba(19,198,214,.4);background:rgba(19,198,214,.08)}
+.fband .box{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;
+  font-size:11px;color:transparent;background:var(--panel)}
+.fband.on .box{background:linear-gradient(135deg,var(--cyan),#0E9DAB);border-color:transparent;color:#04202A}
+.fband .bn{font-size:12px;font-weight:900;white-space:nowrap}
+.fband .bh2{font-family:var(--mono);font-size:10px;font-weight:800;color:var(--dim);white-space:nowrap}
+.fband .fp{width:80px;text-align:right;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:7px;
+  padding:3px 6px;font-size:11.5px;font-weight:800;outline:none;color:var(--muted);font-family:var(--mono);margin-left:auto}
+.fband .fp:focus{border-color:var(--cyan);color:var(--text)}
+.seg2{display:flex;gap:0;border:1px solid var(--line2);border-radius:7px;overflow:hidden;flex:none}
+.seg2 button{padding:3px 7px;font-size:10px;font-weight:900;color:var(--dim);background:transparent;border:0;letter-spacing:.01em}
+.seg2 button.on{background:rgba(19,198,214,.18);color:var(--cyan2)}
+.seg2 button.on.prep{background:rgba(255,176,32,.18);color:#FFC861}
+.auto-b{font-size:9px;font-weight:900;color:var(--dim);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.auto-b.on{color:var(--cyan2);border-color:rgba(19,198,214,.4)}
+.frow{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:800;color:var(--muted);padding:2px 1px}
+.frow b{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:900;color:var(--text);white-space:nowrap}
+.ftot{display:flex;align-items:baseline;gap:6px;padding:10px 12px;border-radius:11px;
+  background:linear-gradient(135deg,rgba(19,198,214,.16),rgba(19,198,214,.04));border:1px solid rgba(19,198,214,.4)}
+.ftot span{font-size:10.5px;font-weight:900;letter-spacing:.03em;color:var(--cyan2)}
+.ftot b{margin-left:auto;font-family:var(--mono);font-size:20px;font-weight:900;color:var(--text);letter-spacing:-.02em;white-space:nowrap}
+.fnote{font-size:10.5px;line-height:1.6;color:var(--dim);font-weight:700;word-break:keep-all}
 
 /* 통합 뷰 */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -859,7 +934,17 @@ details.brf-sec>pre{margin-top:6px}
 .mp-chk .box{width:24px;height:24px;flex:none;border-radius:7px;border:1px solid var(--line);display:grid;place-items:center;
   color:transparent;font-size:11px;font-weight:900;background:var(--panel)}
 .mp-chk.done .box{background:rgba(47,208,107,.2);border-color:rgba(47,208,107,.55);color:#7CE3A4}
-.mp-chk .tx{flex:1;min-width:0;font-size:11.5px;line-height:1.45;word-break:keep-all}
+.mp-chk .tx{flex:1;min-width:0;font-size:11.5px;line-height:1.45;word-break:keep-all;display:flex;flex-direction:column;gap:3px}
+.mp-chk .mq{flex:none;width:46px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
+  font-size:11px;font-weight:800;text-align:center;color:var(--text);outline:none}
+.mp-chk .mq:focus{border-color:var(--cyan)}
+.mp-sub{display:flex;gap:4px;align-items:center}
+.mp-sub .mnote{flex:1;min-width:0;padding:4px 6px;border-radius:7px;border:1px solid var(--line);background:var(--panel);
+  font-size:10px;font-weight:700;color:var(--muted);outline:none}
+.mp-sub .mnote:focus{border-color:var(--cyan);color:var(--text)}
+.mp-tot{display:flex;align-items:baseline;gap:6px;margin-top:8px;padding:8px 10px;border-radius:9px;
+  background:rgba(19,198,214,.08);border:1px solid rgba(19,198,214,.3);font-size:10.5px;font-weight:900;color:var(--cyan2)}
+.mp-tot b{margin-left:auto;font-family:var(--mono);font-size:14px;font-weight:900;color:var(--text);white-space:nowrap}
 .mp-chk .ow{flex:none;width:72px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--panel);
   font-size:10.5px;font-weight:700}
 .mp-chk.risk{border-color:rgba(255,176,32,.4)}
@@ -941,47 +1026,123 @@ const FIELDS = [
   { k:'risk',     ko:'주의점',   en:'Watch out' },
   { k:'decision', ko:'결정사항', en:'Decisions' }
 ];
-/* 표준 크로스체크 — 국내 주요 공연장 대관규약·기술(스태프)회의 제출서류에서
-   실제로 공연을 막는 지점만 남긴 3항목 × 5파트.
-   (예술의전당·세종문화회관·국립극장·부산문화회관·대구콘서트하우스 등 국내 주요 공연장) */
-const TEMPLATE = {
+/* ═══════════════════════════════════════════════════════════════
+   표준 부대설비 · 비품 대여 항목 (사용 여부 + 수량 + 단가 + 비고)
+   ─────────────────────────────────────────────────────────────
+   국내 주요 공연장의 대관 부속설비 사용료 표와 기술(스태프)회의
+   제출서류(대관 신청 내역서)를 참고해, 회의에서 실제로 '몇 대·몇 개를
+   빌릴지' 정하는 항목만 파트별로 남겼다.
+     · 단가는 1회(오전·오후·야간 중 1회) 기준의 참고값이며 항목마다 고칠 수 있다.
+     · 0원은 공연장이 기본으로 제공하는 항목이다(사용 여부만 표시).
+     · 사용자가 [내 기본 포맷으로 저장]을 하면 이 목록 대신 저장본이 쓰인다.
+   ═══════════════════════════════════════════════════════════════ */
+const RENTAL_TPL = {
   stage: [
-    { ko:'반입·셋업·철수 동선과 작업 시간', en:'Load-in, setup, strike routes and hours' },
-    { ko:'세트 방염 서류·무대배치도·배튼리스트', en:'Flame-proof docs, stage plan, batten list' },
-    { ko:'화기·특수효과·고하중 장치 사전 승인', en:'Flame, SFX and heavy-load approvals' },
-    { ko:'안전교육 수료증과 작업자 명단', en:'Safety training certificates and crew list' }
+    { ko:'음향반사판 (풀세트)', en:'Acoustic shell (full)', unit:'식', price:150000 },
+    { ko:'음향반사판 (부분)', en:'Acoustic shell (partial)', unit:'식', price:80000 },
+    { ko:'그랜드 피아노', en:'Grand piano', unit:'대', price:200000, note:'조율 신청 여부 확인' },
+    { ko:'피아노 조율', en:'Piano tuning', unit:'회', price:150000 },
+    { ko:'오케스트라 피트 · 리프트', en:'Orchestra pit / lift', unit:'식', price:40000 },
+    { ko:'덧마루 (33㎡ 기준)', en:'Stage extension (33 m²)', unit:'식', price:33000 },
+    { ko:'합창단 계단', en:'Choir risers', unit:'조', price:100000 },
+    { ko:'지휘자 단상', en:'Conductor podium', unit:'개', price:20000 },
+    { ko:'보면대', en:'Music stands', unit:'개', price:2000 },
+    { ko:'연주자 의자', en:'Player chairs', unit:'개', price:2000 },
+    { ko:'댄스플로어', en:'Dance floor', unit:'식', price:50000 },
+    { ko:'배경막 · 호리존', en:'Backdrop / horizon', unit:'식', price:100000 },
+    { ko:'바텐 (칸막이 커튼)', en:'Borders / masking', unit:'식', price:10000 },
+    { ko:'무대 반입구 · 화물 리프트', en:'Load-in door / freight lift', unit:'회', price:0 },
+    { ko:'세트 방염 처리', en:'Flame-proofing', unit:'건', price:0 }
   ],
   sound: [
-    { ko:'라이더 채널 패치와 하우스·모니터 구성', en:'Rider patch, house and monitor setup' },
-    { ko:'무선 주파수(RF) 조율과 무선 마이크 담당', en:'RF coordination and wireless mic owner' },
-    { ko:'반입 장비 전원·접지와 케이블 동선', en:'Power, ground and cable runs for our gear' }
+    { ko:'무선 마이크 (핸드)', en:'Wireless handheld mic', unit:'대', price:20000 },
+    { ko:'무선 마이크 (핀)', en:'Wireless lavalier mic', unit:'대', price:20000 },
+    { ko:'무선 마이크 (헤드셋)', en:'Wireless headset mic', unit:'대', price:20000 },
+    { ko:'유선 마이크 (다이나믹)', en:'Wired dynamic mic', unit:'대', price:5000 },
+    { ko:'유선 마이크 (콘덴서)', en:'Wired condenser mic', unit:'대', price:8000 },
+    { ko:'DI 박스', en:'DI box', unit:'개', price:5000 },
+    { ko:'모니터 스피커 · 웨지', en:'Monitor speaker / wedge', unit:'대', price:30000 },
+    { ko:'메인 콘솔 (FOH)', en:'House console (FOH)', unit:'대', price:0 },
+    { ko:'모니터 콘솔', en:'Monitor console', unit:'대', price:0 },
+    { ko:'인터컴 벨트팩 · 헤드셋', en:'Intercom beltpack & headset', unit:'조', price:10000 },
+    { ko:'음원 재생 · 녹음', en:'Playback / recording', unit:'회', price:50000 },
+    { ko:'객석 보조 스피커', en:'Front-fill / delay speaker', unit:'대', price:20000 },
+    { ko:'무선 주파수(RF) 조율', en:'RF coordination', unit:'회', price:0 }
   ],
   light: [
-    { ko:'큐시트·회로(DMX) 패치 확정', en:'Cue sheet and circuit (DMX) patch' },
-    { ko:'팔로우 스팟·추가 조명과 운용 인력', en:'Follow spot, extra fixtures and operators' },
-    { ko:'포그·헤이저 승인과 암전 타이밍', en:'Fog/hazer approval and blackout timing' }
+    { ko:'기본 조명 (화이트 워시)', en:'House lighting (white wash)', unit:'식', price:0 },
+    { ko:'컬러 워시 조명', en:'Colour wash', unit:'대', price:10000 },
+    { ko:'무빙 라이트 (스팟)', en:'Moving light (spot)', unit:'대', price:30000 },
+    { ko:'무빙 라이트 (워시)', en:'Moving light (wash)', unit:'대', price:30000 },
+    { ko:'무빙 라이트 (빔)', en:'Moving light (beam)', unit:'대', price:30000 },
+    { ko:'팔로우 스팟 (+오퍼)', en:'Follow spot (with operator)', unit:'대', price:50000 },
+    { ko:'호리존 · LED 바', en:'Horizon / LED bar', unit:'대', price:30000 },
+    { ko:'포그 · 헤이저 머신', en:'Fog / hazer', unit:'대', price:27000 },
+    { ko:'DMX · 네트워크 라인', en:'DMX / network line', unit:'회', price:0 },
+    { ko:'젤 · 고보', en:'Gel / gobo', unit:'매', price:0 },
+    { ko:'보면대 조명', en:'Music stand light', unit:'대', price:5000 },
+    { ko:'객석 조명 조절', en:'House light control', unit:'회', price:0 }
   ],
   video: [
-    { ko:'프로젝터·LED 위치와 시야제한석 홀드', en:'Projector/LED position, sightline holds' },
-    { ko:'영상·자막 파일과 재생 담당', en:'Video/caption files and playback operator' },
-    { ko:'촬영·중계 승인과 카메라 위치', en:'Recording/broadcast approval, camera spots' }
+    { ko:'빔프로젝터', en:'Projector', unit:'대', price:100000 },
+    { ko:'LED 스크린', en:'LED screen', unit:'식', price:300000 },
+    { ko:'스크린 (프로젝션)', en:'Projection screen', unit:'식', price:30000 },
+    { ko:'중계 카메라', en:'Broadcast camera', unit:'대', price:100000 },
+    { ko:'영상 모니터 (무대 · FOH)', en:'Video monitor (stage / FOH)', unit:'대', price:30000 },
+    { ko:'자막 · 영상 재생 담당', en:'Caption / playback operator', unit:'회', price:0 },
+    { ko:'녹화 · 중계 승인', en:'Recording / broadcast approval', unit:'회', price:0 }
   ],
   house: [
-    { ko:'객석 오픈·러닝타임·인터미션', en:'House open, running time, interval' },
-    { ko:'관람권 검인과 현장 매표 담당', en:'Ticket validation and box office staff' },
-    { ko:'출입증 명부와 백스테이지 출입 관리', en:'Backstage pass list and access control' }
+    { ko:'냉 · 난방 (대공연장)', en:'Heating / cooling (main hall)', unit:'회', price:200000 },
+    { ko:'로비 안내 데스크', en:'Lobby info desk', unit:'개', price:0 },
+    { ko:'티켓 데스크 · 발권', en:'Ticket desk / ticketing', unit:'개', price:0 },
+    { ko:'화환 · 포토존 위치', en:'Wreaths / photo zone', unit:'개', price:0 },
+    { ko:'스태프 출입증 명부', en:'Staff pass list', unit:'부', price:0 },
+    { ko:'안전교육 수료증 · 작업자 명단', en:'Safety certificates & crew list', unit:'부', price:0 },
+    { ko:'주차 · 차량 출입', en:'Parking / vehicle access', unit:'대', price:0 },
+    { ko:'관람권 검인 인력', en:'Ticket validation staff', unit:'명', price:0 }
   ]
 };
-/* 예전 표준 항목 — 손대지 않은 채 남아 있으면 새 표준으로 바꿔 준다 */
-const LEGACY_TEMPLATE = {
-  stage: ['무대 리셋·전환 순서 확인', '소품·가구 위치와 이동 동선', '세트 고정과 날카로운 모서리 안전',
-    '화기·특수효과·고하중 장치 사전 승인', '안전교육 수료증과 작업자 명단'],
-  sound: ['무선 마이크 주파수 스캔·배터리', '모니터·IEM 세팅 확인', 'FOH·모니터 최종 게인과 인터컴 채널'],
-  light: ['큐시트·판넬 번호 확인', '암전·반암전 타이밍', '특수 조명·연기 장비 안전'],
-  video: ['프로젝터·LED 위치와 포커스', '영상 소스·자막 파일 확인', '녹화 시작·종료 시점'],
-  house: ['객석 오픈과 관객 동선', '비상구·안전 요원 확인', '종료 후 하차·철수 순서',
-    '출입증 명부와 안전교육 수료증']
+/* 옛 표준 크로스체크 항목 — 손대지 않은 채 남아 있으면 새 대여 항목으로 바꿔 준다 */
+const LEGACY_STD = {
+  stage: ['반입·셋업·철수 동선과 작업 시간', '세트 방염 서류·무대배치도·배튼리스트',
+    '화기·특수효과·고하중 장치 사전 승인', '안전교육 수료증과 작업자 명단',
+    '무대 리셋·전환 순서 확인', '소품·가구 위치와 이동 동선', '세트 고정과 날카로운 모서리 안전'],
+  sound: ['라이더 채널 패치와 하우스·모니터 구성', '무선 주파수(RF) 조율과 무선 마이크 담당',
+    '반입 장비 전원·접지와 케이블 동선',
+    '무선 마이크 주파수 스캔·배터리', '모니터·IEM 세팅 확인', 'FOH·모니터 최종 게인과 인터컴 채널'],
+  light: ['큐시트·회로(DMX) 패치 확정', '팔로우 스팟·추가 조명과 운용 인력', '포그·헤이저 승인과 암전 타이밍',
+    '큐시트·판넬 번호 확인', '암전·반암전 타이밍', '특수 조명·연기 장비 안전'],
+  video: ['프로젝터·LED 위치와 시야제한석 홀드', '영상·자막 파일과 재생 담당', '촬영·중계 승인과 카메라 위치',
+    '프로젝터·LED 위치와 포커스', '영상 소스·자막 파일 확인', '녹화 시작·종료 시점'],
+  house: ['객석 오픈·러닝타임·인터미션', '관람권 검인과 현장 매표 담당', '출입증 명부와 백스테이지 출입 관리',
+    '객석 오픈과 관객 동선', '비상구·안전 요원 확인', '종료 후 하차·철수 순서', '출입증 명부와 안전교육 수료증']
 };
+/* 대관 회차(시간대) — 국내 문예회관이 공통으로 쓰는 오전·오후·야간 구분 */
+const BANDS = [
+  { k: 'morning',   ko: '오전', en: 'Morning',   h: '09:00–12:00', s: 540,  e: 720 },
+  { k: 'afternoon', ko: '오후', en: 'Afternoon', h: '13:00–17:00', s: 780,  e: 1020 },
+  { k: 'evening',   ko: '야간', en: 'Evening',   h: '18:00–22:00', s: 1080, e: 1320 }
+];
+/* 참고 대관 단가 (대공연장 1회 기준) — 공연장마다 직접 고칠 수 있다 */
+const RATE_DEF = { morning: 150000, afternoon: 200000, evening: 250000, over: 100000, holidayPct: 30, prepPct: 50 };
+/* 주요 법정공휴일 (양력 고정 + 음력 연휴) — 참고 표이며 화면에서 평일/휴일을 직접 고를 수 있다 */
+const HOLIDAYS = {
+  '2025-01-01': '신정', '2025-01-28': '설 연휴', '2025-01-29': '설날', '2025-01-30': '설 연휴',
+  '2025-03-01': '삼일절', '2025-05-05': '어린이날·부처님오신날', '2025-06-06': '현충일', '2025-08-15': '광복절',
+  '2025-10-03': '개천절', '2025-10-05': '추석 연휴', '2025-10-06': '추석', '2025-10-07': '추석 연휴',
+  '2025-10-09': '한글날', '2025-12-25': '성탄절',
+  '2026-01-01': '신정', '2026-02-16': '설 연휴', '2026-02-17': '설날', '2026-02-18': '설 연휴',
+  '2026-03-01': '삼일절', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날', '2026-06-06': '현충일',
+  '2026-08-15': '광복절', '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+  '2026-10-03': '개천절', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+  '2027-01-01': '신정', '2027-02-06': '설 연휴', '2027-02-07': '설날', '2027-02-08': '설 연휴',
+  '2027-03-01': '삼일절', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날', '2027-06-06': '현충일',
+  '2027-08-15': '광복절', '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+  '2027-10-03': '개천절', '2027-10-09': '한글날', '2027-12-25': '성탄절'
+};
+/* 내 기본 포맷(항목·단가·대관 단가) — 기존 localStorage 키와 겹치지 않는 별도 키 */
+const TPL_KEY = 'wsm_rental_tpl_v1';
 const PRESET_VENUES = ['구미문화예술회관','강동문화복지회관','대구 서구문화회관','대구콘서트하우스','국립극장','안동문화예술의전당','경주예술의전당','상주문화예술회관'];
 
 let S = null;
@@ -1037,6 +1198,313 @@ function defaultState() {
     shows: [], venues: [], lastRoom: '', seen: {}
   };
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   부대설비·비품 대여 · 대관 사용료 산출
+   ─────────────────────────────────────────────────────────────
+   · 항목: 사용 여부 + 수량 + 단위 + 단가 + 비고 (+ 담당자)
+   · 부대설비 합계 = 체크된 항목의 (단가 × 수량) 합 × 사용 일수/회차
+   · 시설 대관료 = 시간대(오전·오후·야간)별 1회 단가
+                   × 공연/준비·철수 요율 × 평일·주말 공휴일 할증 + 심야·초과
+   · 단가는 공연장별 저장본 → 서버 요금표 → 참고 평균 순으로 따른다.
+   ═══════════════════════════════════════════════════════════════ */
+const VRATES_KEY = 'wsm_venue_rates_v1';   /* 공연장별 요금표 (사용자가 저장한 값·서버 확인분) */
+function numOf(v) {
+  const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, ''));
+  return isFinite(n) ? n : 0;
+}
+function won(n) {
+  const v = Math.round(numOf(n));
+  return EN() ? '₩' + v.toLocaleString('en-US') : v.toLocaleString('ko-KR') + '원';
+}
+function tplText(it) { return typeof it === 'string' ? it : (it.text || T(it.ko || '', it.en || '')); }
+
+/* ── 내 기본 포맷 (항목 · 단가 · 대관 단가) ── */
+function myTemplate() {
+  try {
+    const d = JSON.parse(localStorage.getItem(TPL_KEY) || 'null');
+    return (d && d.v === 1 && d.parts) ? d : null;
+  } catch (e) { return null; }
+}
+function tplFor(pid) {
+  const t = myTemplate();
+  if (t && t.parts && Array.isArray(t.parts[pid]) && t.parts[pid].length) return t.parts[pid];
+  return RENTAL_TPL[pid] || [];
+}
+function tplRates() {
+  const t = myTemplate();
+  const r = (t && t.rates) ? t.rates : {};
+  return {
+    bands: {
+      morning: numOf(r.bands && r.bands.morning != null ? r.bands.morning : RATE_DEF.morning),
+      afternoon: numOf(r.bands && r.bands.afternoon != null ? r.bands.afternoon : RATE_DEF.afternoon),
+      evening: numOf(r.bands && r.bands.evening != null ? r.bands.evening : RATE_DEF.evening)
+    },
+    over: numOf(r.over != null ? r.over : RATE_DEF.over),
+    holidayPct: r.holidayPct != null ? numOf(r.holidayPct) : RATE_DEF.holidayPct,
+    prepPct: r.prepPct != null ? numOf(r.prepPct) : RATE_DEF.prepPct
+  };
+}
+
+/* ── 공연장별 요금표 ── */
+function venueKeyOf(s) {
+  if (!s) return '';
+  return String(s.venue || '').trim() + (String(s.hall || '').trim() ? ' · ' + String(s.hall).trim() : '');
+}
+function venuePresets() {
+  try {
+    const d = JSON.parse(localStorage.getItem(VRATES_KEY) || 'null');
+    return (d && typeof d === 'object') ? d : {};
+  } catch (e) { return {}; }
+}
+function venuePresetOf(s) {
+  const k = venueKeyOf(s);
+  if (!k) return null;
+  const all = venuePresets();
+  return all[k] || null;
+}
+function saveVenuePreset(s, src) {
+  const k = venueKeyOf(s);
+  if (!k) return false;
+  const r = rentalOf(s);
+  const all = venuePresets();
+  const items = {};
+  PARTS.forEach(p => {
+    (s.parts[p.id].checks || []).forEach(c => { if (c.text && numOf(c.price) > 0) items[c.text] = numOf(c.price); });
+  });
+  all[k] = {
+    venue: String(s.venue || ''), hall: String(s.hall || ''),
+    bands: { morning: numOf(r.bands.morning.price), afternoon: numOf(r.bands.afternoon.price), evening: numOf(r.bands.evening.price) },
+    over: numOf(r.over), holidayPct: numOf(r.holidayPct), prepPct: numOf(r.prepPct),
+    items: items, savedAt: Date.now(), src: src || 'mine'
+  };
+  try { localStorage.setItem(VRATES_KEY, JSON.stringify(all)); } catch (e) { return false; }
+  return true;
+}
+/* 저장본·서버 요금표를 이 공연에 적용한다. 반환: 적용한 출처 ('mine' | 'venue') 또는 '' */
+function applyVenueRates(s, preset, src) {
+  const p = preset || venuePresetOf(s);
+  if (!p) return '';
+  const r = rentalOf(s);
+  BANDS.forEach(b => {
+    const v = p.bands ? p.bands[b.k] : null;
+    if (v != null && v !== '') r.bands[b.k].price = numOf(v);
+  });
+  if (p.over != null && p.over !== '') r.over = numOf(p.over);
+  if (p.holidayPct != null && p.holidayPct !== '') r.holidayPct = numOf(p.holidayPct);
+  if (p.prepPct != null && p.prepPct !== '') r.prepPct = numOf(p.prepPct);
+  if (p.items && typeof p.items === 'object') {
+    PARTS.forEach(pt => {
+      (s.parts[pt.id].checks || []).forEach(c => {
+        if (c.text && p.items[c.text] != null) c.price = numOf(p.items[c.text]);
+      });
+    });
+  }
+  r.src = src || p.src || 'mine';
+  r.venueKey = venueKeyOf(s);
+  return r.src;
+}
+/* 서버 요금표 (워커 엔드포인트는 따로 붙는다 — 없으면 조용히 기존 단가를 쓴다) */
+function fetchVenueRates(s) {
+  const k = venueKeyOf(s);
+  if (!k || !String(s.venue || '').trim()) return;
+  if (s.rental && (s.rental.venueKey === k || s.rental.noServer)) return;
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const tm = ctl ? setTimeout(() => ctl.abort(), 2500) : null;
+  fetch(API + '/api/venue-rental?venue=' + encodeURIComponent(s.venue || '') + '&hall=' + encodeURIComponent(s.hall || ''), {
+    cache: 'no-store', signal: ctl ? ctl.signal : undefined
+  }).then(r => (r.ok ? r.json() : null)).then(d => {
+    if (tm) clearTimeout(tm);
+    if (!d || !d.rates) { s.rental = s.rental || {}; if (s.rental.venueKey !== k) s.rental.noServer = true; return; }
+    const r = d.rates;
+    const preset = {
+      bands: r.bands || { morning: r.morning, afternoon: r.afternoon, evening: r.evening },
+      over: r.over, holidayPct: r.holidayPct, prepPct: r.prepPct,
+      items: r.items || d.items || {}
+    };
+    if (!preset.bands || (!preset.bands.morning && !preset.bands.afternoon && !preset.bands.evening)) return;
+    applyVenueRates(s, preset, 'venue');
+    saveVenuePreset(s, 'venue');
+    save();
+    if (parseRoute().v === 'show' && parseRoute().id === s.id) render();
+  }).catch(() => { if (tm) clearTimeout(tm); try { s.rental = s.rental || {}; s.rental.noServer = true; } catch (e) {} });
+}
+
+/* ── 공연의 대관 설정 (없으면 기본값으로 만든다) ── */
+function rentalOf(s) {
+  if (!s) return null;
+  if (!s.rental || typeof s.rental !== 'object') s.rental = {};
+  const r = s.rental;
+  const base = tplRates();
+  if (!(numOf(r.days) > 0)) r.days = 1;
+  if (r.kind !== 'weekday' && r.kind !== 'holiday') r.kind = 'auto';
+  if (r.useStart == null) r.useStart = '';
+  if (r.useEnd == null) r.useEnd = '';
+  if (r.over == null) r.over = base.over;
+  if (r.holidayPct == null) r.holidayPct = base.holidayPct;
+  if (r.prepPct == null) r.prepPct = base.prepPct;
+  if (!r.bands || typeof r.bands !== 'object') r.bands = {};
+  BANDS.forEach(b => {
+    const cur = r.bands[b.k];
+    if (!cur || typeof cur !== 'object') r.bands[b.k] = { price: base.bands[b.k], on: null, mode: null };
+    else {
+      if (cur.price == null) cur.price = base.bands[b.k];
+      if (cur.on !== true && cur.on !== false) cur.on = null;
+      if (cur.mode !== 'show' && cur.mode !== 'prep') cur.mode = null;
+    }
+  });
+  return r;
+}
+
+/* ── 날짜 · 공휴일 ── */
+function autoDateKind(date) {
+  const d = parseDate(date);
+  if (!d) return 'weekday';
+  if (HOLIDAYS[date]) return 'holiday';
+  const w = d.getDay();
+  return (w === 0 || w === 6) ? 'holiday' : 'weekday';
+}
+function dateKindOf(s) {
+  const r = rentalOf(s);
+  if (r.kind === 'weekday' || r.kind === 'holiday') return r.kind;
+  return autoDateKind(s.date);
+}
+function dateKindLabel(s) {
+  const holiday = (dateKindOf(s) === 'holiday');
+  const nm = HOLIDAYS[s.date] || '';
+  if (EN()) return holiday ? ('Weekend' + (nm ? ' / holiday' : '') + ' +' + numOf(rentalOf(s).holidayPct) + '%') : 'Weekday';
+  return holiday ? ('주말·공휴일' + (nm ? ' (' + nm + ')' : '') + ' +' + numOf(rentalOf(s).holidayPct) + '%') : '평일';
+}
+
+/* ── 시간 ── */
+function hm2m(t) {
+  const m = /^(\d{1,2})[:.]?(\d{2})$/.exec(String(t || '').trim());
+  if (!m) return null;
+  const h = +m[1], mi = +m[2];
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+function m2hm(n) {
+  n = Math.max(0, Math.round(n));
+  return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+}
+/* 회의 자료의 반입~철수 시간표에서 공연장 사용 구간을 찾는다 */
+function briefWindow(s) {
+  const b = (typeof briefOf === 'function') ? briefOf(s) : null;
+  if (!b || !Array.isArray(b.timeline) || !b.timeline.length) return null;
+  const inRe = /반입|로드\s*인|load[\s-]?in|셋업|세팅/i;
+  const outRe = /철수|하차|load[\s-]?out|strike|정리|퇴장/i;
+  let a = null, e = null;
+  b.timeline.forEach(r => {
+    if (!r) return;
+    const t = hm2m(r.time);
+    const txt = String(r.label || '') + ' ' + String(r.note || '');
+    if (a == null && t != null && inRe.test(txt)) a = t;
+  });
+  for (let i = b.timeline.length - 1; i >= 0; i--) {
+    const r = b.timeline[i];
+    if (!r) continue;
+    const txt = String(r.label || '') + ' ' + String(r.note || '');
+    const t = hm2m(r.end) != null ? hm2m(r.end) : hm2m(r.time);
+    if (e == null && t != null && outRe.test(txt)) { e = t; break; }
+  }
+  if (a == null && e == null) return null;
+  const st = hm2m(s.time);
+  if (a == null) a = (st != null ? st - 60 : 540);
+  if (e == null) e = (st != null ? st + 60 : 1320);
+  if (e <= a) e = a + 60;
+  return [a, e];
+}
+/* 이 공연이 공연장을 쓰는 구간 (분). 자동=회의 자료 → 공연 시간 기준 */
+function useWindow(s) {
+  const r = rentalOf(s);
+  let a = hm2m(r.useStart), e = hm2m(r.useEnd);
+  if (a == null || e == null) {
+    const bw = briefWindow(s);
+    if (bw) { if (a == null) a = bw[0]; if (e == null) e = bw[1]; }
+  }
+  if (a == null || e == null) {
+    const t = hm2m(s.time);
+    if (t != null) { if (a == null) a = t - 180; if (e == null) e = t + 60; }
+  }
+  if (a == null) return null;
+  if (e == null || e <= a) e = a + 60;
+  return [a, e];
+}
+/* 심야·조기 사용 시간 (직접 넣은 사용 구간에서만 계산) */
+function overHours(s) {
+  const r = rentalOf(s);
+  let a = hm2m(r.useStart), e = hm2m(r.useEnd);
+  if (a == null || e == null) return 0;
+  if (e <= a) e = a + 60;
+  let h = 0;
+  if (a < 540) h += (540 - a) / 60;
+  if (e > 1320) h += (e - 1320) / 60;
+  return Math.round(h * 10) / 10;
+}
+/* 한 시간대의 사용 여부·공연/준비·금액 */
+function bandState(s, b) {
+  const r = rentalOf(s);
+  const st = r.bands[b.k];
+  const w = useWindow(s);
+  const t = hm2m(s.time);
+  let on = false, mode = 'show';
+  if (w) {
+    const ov = Math.min(w[1], b.e) - Math.max(w[0], b.s);
+    on = ov >= 60;
+    mode = (t != null && t >= b.s && t < b.e) ? 'show' : 'prep';
+    if (!on && ov > 0 && mode === 'show') on = true;
+  } else if (t != null) {
+    on = (t >= b.s && t < b.e);
+    mode = on ? 'show' : 'prep';
+  }
+  if (st.on === true || st.on === false) on = st.on;
+  if (st.mode === 'show' || st.mode === 'prep') mode = st.mode;
+  const rate = mode === 'prep' ? numOf(r.prepPct) / 100 : 1;
+  return {
+    b: b, on: on, mode: mode, price: numOf(st.price), rate: rate,
+    amount: on ? Math.round(numOf(st.price) * rate) : 0,
+    autoOn: st.on == null, autoMode: st.mode == null
+  };
+}
+/* 시설 대관료 · 부대설비 · 총합 */
+function facilityInfo(s) {
+  const r = rentalOf(s);
+  const rows = BANDS.map(b => bandState(s, b));
+  const base = rows.reduce((a, x) => a + x.amount, 0);
+  const oh = overHours(s);
+  const overAmt = Math.round(oh * numOf(r.over));
+  const factor = dateKindOf(s) === 'holiday' ? (1 + numOf(r.holidayPct) / 100) : 1;
+  return {
+    rows: rows, base: base + overAmt, bandsBase: base, overHours: oh, overAmt: overAmt,
+    factor: factor, total: Math.round((base + overAmt) * factor)
+  };
+}
+function equipTotal(s) {
+  const days = numOf(rentalOf(s).days) || 1;
+  return Math.round(PARTS.reduce((a, p) => a + partRentalTotal(s, p.id), 0) * days);
+}
+function partRentalTotal(s, pid) {
+  const pp = (s && s.parts) ? s.parts[pid] : null;
+  if (!pp) return 0;
+  return (pp.checks || []).reduce((a, c) => a + itemAmount(c), 0);
+}
+function itemQty(c) {
+  const n = numOf(c && c.qty);
+  return n > 0 ? n : 1;
+}
+function itemAmount(c) {
+  if (!c || !c.done) return 0;
+  return Math.round(numOf(c.price) * itemQty(c));
+}
+function grandTotal(s) {
+  return facilityInfo(s).total + equipTotal(s);
+}
+function newCheck(text, extra) {
+  const o = { id: uid('c'), text: String(text || ''), qty: '', unit: '', price: 0, note: '', owner: '', done: false };
+  if (extra) Object.keys(extra).forEach(k => { o[k] = extra[k]; });
+  return o;
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(SKEY);
@@ -1047,7 +1515,15 @@ function loadState() {
         if (typeof d.sendAuto !== 'boolean') d.sendAuto = true;
         if (d.meetMode !== 'audio' && d.meetMode !== 'video' && d.meetMode !== 'offline') d.meetMode = 'video';
         if (!d.rooms || typeof d.rooms !== 'object') d.rooms = {};
-        d.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
+        d.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart();
+          /* 예전 체크 항목에는 수량·단가가 없다 — 빈 값으로 맞춰 둔다 (기존 기록은 그대로) */
+          (s.parts[p.id].checks || []).forEach(c => {
+            if (c.qty == null) c.qty = '';
+            if (c.unit == null) c.unit = '';
+            if (c.note == null) c.note = '';
+            c.price = numOf(c.price);
+          });
+        }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
         /* 예전 기본 서버(Jit.si 로그인 필요·새 창 서버)는 로그인 없는 서버로 한 번만 옮긴다 */
         if (!d.meetMigrated) {
           if (!d.server || d.server === 'meet.jit.si' || d.server === 'meet.ffmuc.net') d.server = 'jitsi.private.coffee';
@@ -1244,6 +1720,11 @@ function render() {
   afterRender(r);
 }
 function afterRender(r) {
+  /* 공연장이 바뀌었고 그 공연장의 저장 요금표가 있으면 단가를 따라오게 한다 (한 번만) */
+  if (r.v === 'show') {
+    const sv = getShow(r.id);
+    if (sv && syncVenueRates(sv)) { render(); return; }
+  }
   const liveCall = !!window.__jitsiApi;
   /* 회의 화면을 벗어났고 연결도 없을 때만 방을 놓는다.
      연결이 살아 있으면 다른 화면으로 가도 끊지 않고 미니 창으로 따라간다. */
@@ -1790,31 +2271,33 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.4', build: 'wsm-v35', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.5', build: 'wsm-v36', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
-    '회의 자료의 스태프 · 출연진 연락처와 담당자 연락처를 눌러 바로 전화를 걸고, [저장]으로 이름 · 직책 · 휴대폰 · 공연명 · 공연일을 담은 연락처 파일(.vcf)을 내려받아 휴대폰 연락처에 넣습니다.',
-    '외부팀이 파일로 보내온 진행 스케줄표·테크니컬 라이더·스태프 명단(PDF · Excel · Word · CSV · 텍스트 · 사진)을 앱이 직접 읽어, 기본 정보 · 시간표 · 파트별 요청 · 스태프 · 특이사항으로 나눈 표준 규격(w_stage_meet_brief_v1)으로 정리합니다. 참석자는 원문 PDF 뷰어 없이 앱 화면으로 열람합니다.',
-    '회의 자료의 보관 기한을 공연이 끝난 날 기준으로 바꿨습니다 — 공연 종료일 23:59:59(KST)부터 30일입니다.',
-    '회의를 마치면 회의록·전사 원본·요약본과 녹음 오디오를 서버에 올려, 같은 방 코드와 4자리 PIN 을 아는 참석자가 공연이 끝난 뒤 30일 동안 다시 열람합니다.',
-    '녹음 중인 기기의 상태가 방에 함께 표시됩니다 — 참석자 화면 위에 녹음 중 표시가 빨간 점과 함께 떠서, 지금 회의가 기록되고 있음을 서로 압니다.',
-    '외부팀이 가져온 진행 스케줄표·공연 팜플렛·회의 자료를 휴대폰 카메라로 찍어 라벨을 붙이고, 당일 회의록과 함께 참석자에게 공개합니다.',
-    '오프라인 회의 화면과 공연 회의록에 현장 자료 촬영·첨부와 참석자 공유(공연 종료 후 30일) 카드를 더했습니다.'
+    '체크리스트를 공연장 부대설비·비품 사용 신청 내역서 형식으로 바꿨습니다 — 항목마다 사용 여부 + 수량 + 단위 + 단가 + 비고를 적고, 항목은 직접 추가·수정·삭제합니다.',
+    '표준 항목은 주요 공연장의 대관 부속설비 사용료 표와 기술회의 제출서류를 참고해 파트별로 다시 구성했습니다(음향반사판·그랜드 피아노·무선/유선 마이크 대수·무빙 라이트·팔로우 스팟 등). 단가는 참고값이며 항목마다 고칠 수 있습니다.',
+    '체크된 항목의 (단가 × 수량) 합에 사용 일수·회차를 곱해 부대설비 사용료를 실시간으로 계산하고, 파트별 소계와 전체 합계를 함께 보여 줍니다.',
+    '공연 날짜로 평일과 주말·공휴일(2026~2027 주요 법정공휴일 표)을 자동 판별해 할증률을 적용하고, 필요하면 평일/휴일과 할증률을 직접 고릅니다.',
+    '공연 시간과 회의 자료의 반입~철수 시간표로 공연장 사용 구간을 잡아 오전·오후·야간 회차를 자동 선택하고, 회차마다 공연(100%)과 준비·철수(50%) 요율을 구분합니다. 심야·초과는 시간당으로 계산합니다.',
+    '시설 대관료 + 부대설비 사용료를 합친 총 예상 사용료를 한 카드에 보여 주고, 참고 산출 금액임을 함께 적었습니다.',
+    '공연장별 요금표를 저장합니다 — 단가를 한 번 맞춰 [이 공연장 요금표로 저장]을 누르면 같은 공연장 공연에서 그 단가가 자동으로 따라오고, 서버 요금표(GET /api/venue-rental)가 준비되면 그것을 먼저 씁니다. 출처(공연장 요금표·내 저장 단가·참고 평균)를 카드에 표시합니다.',
+    '[내 기본 포맷으로 저장]에 항목·수량·단가와 함께 그 공연장의 대관 단가·할증률도 저장되어, 다음 공연을 만들 때 그대로 시작합니다.'
   ] : [
-    'Tap a crew or contact phone number in the meeting documents to call right away, or press [Save] to download a contact file (.vcf) with the name, role, mobile, show and show date for the phone’s contacts app.',
-    'The app reads the run of show, technical rider or crew list the visiting team sends (PDF, Excel, Word, CSV, text, photo) and sorts it into a standard form (w_stage_meet_brief_v1): details, timeline, part requests, crew and notes. Attendees read it in the app with no PDF viewer.',
-    'The retention window now counts from the show: 30 days from 23:59:59 KST of the closing night.',
-    'When the meeting ends, the minutes, transcript, summary and audio go to the server so attendees with the room code and 4-digit PIN can open them again for 30 days after the show.',
-    'The recording device shows its state in the room — attendees see a live recording badge with a red dot, so everyone knows the meeting is being recorded.',
-    'Photograph the run-of-show, program or meeting sheets the visiting team brings, label them, and share them with the minutes.',
-    'The in-person screen and show minutes now carry capture-and-attach and attendee sharing (30 days) cards.'
+    'The checklist now follows a venue facilities-and-equipment request sheet: use, quantity, unit, unit price and note per item, with items you can add, edit and delete yourself.',
+    'Standard items are rebuilt per part from the equipment rate cards and technical-meeting documents of major Korean venues — acoustic shell, grand piano, wireless and wired mic counts, moving lights, follow spots and more. Prices are references you can change per item.',
+    'Checked items are multiplied out (price × quantity × days/sessions) into a live equipment fee, with a per-part subtotal and a grand total.',
+    'The show date sets weekday versus weekend/holiday automatically (Korean public holidays 2026–2027) with the uplift applied, and you can override the day type and the percentage.',
+    'The show time and the run-of-show load-in/strike timetable set the hall window, which picks the morning, afternoon and evening sessions — each marked show (100%) or prep/strike (50%), with late hours charged per hour.',
+    'One card shows hall rental + equipment as a total estimate, with a plain note that it is a reference figure.',
+    'Rates can be saved per venue: set the prices once, press [Save as this venue’s rates], and shows at that venue start with them; a server rate card (GET /api/venue-rental) takes priority when available. The card shows where the rates came from.',
+    '[Save as my default] keeps items, quantities and prices together with the hall rates and uplift, so the next show starts from them.'
   ];
   openModal(
     '<h3>' + T('이 앱에 대해서', 'About this app') + '</h3>' +
     '<div class="ab-hero"><img src="icon-192.png" alt="" width="54" height="54" />' +
       '<div><div class="nm">W Stage Meet</div>' +
-      '<div class="ds">' + T('공연 일정 → 스태프 회의 → 크로스체크 → 현장·원격 회의 → 아카이브', 'Show schedule → staff meeting → cross-check → in-person & remote → archive') + '</div></div></div>' +
+      '<div class="ds">' + T('공연 일정 → 스태프 회의 → 부대설비 대여 → 사용료 산출 → 아카이브', 'Show schedule → meeting → rental list → fee estimate → archive') + '</div></div></div>' +
     '<div class="ab-ver">' +
       '<span class="ab-chip gold">' + T('버전', 'Version') + ' <b>v' + ABOUT_VER.ver + '</b></span>' +
       '<span class="ab-chip">' + T('최종 업데이트', 'Last updated') + ' <b>' + ABOUT_VER.date + '</b></span>' +
@@ -2020,7 +2503,7 @@ function viewHome() {
     '<section class="hero">' +
       '<span class="kicker">MEET · CHECK · ARCHIVE</span>' +
       '<h1>' + T('회의는 한 번,', 'One meeting,') + '<br>' + T('확인은 <span class="w">다섯 파트</span>.', 'checked across <span class="w">five parts</span>.') + '</h1>' +
-      '<p>' + T('공연장 일정을 불러와 공연별 회의록을 만들고, 무대·음향·조명·영상·하우스가 함께 확인하는 당일 크로스체크까지 한곳에서.', 'Pull the venue calendar in, keep one meeting record per show, and let stage · sound · light · video · house check the day together.') + '</p>' +
+      '<p>' + T('공연장 일정을 불러와 공연별 회의록을 만들고, 무대·음향·조명·영상·하우스가 함께 정하는 부대설비·비품 대여와 대관·부대설비 예상 사용료까지 한곳에서.', 'Pull the venue calendar in, keep one meeting record per show, and let stage, sound, light, video and house agree what to rent and what it will cost.') + '</p>' +
     '</section>' +
     '<button class="me" data-act="profile">' +
       '<span class="av">' + (profileName() ? esc(profileName().slice(0,1)) : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.9-3.4 3.6-5.2 7.2-5.2s6.3 1.8 7.2 5.2"/></svg>') + '</span>' +
@@ -2043,11 +2526,11 @@ function viewHome() {
           '<h3>' + esc(upcoming.title || T('(제목 없음)', '(untitled)')) + '</h3>' +
           '<div class="meta">' + esc(fmtDate(upcoming.date, true)) + (upcoming.time ? ' · ' + esc(upcoming.time) : '') + (upcoming.venue ? ' · ' + esc(upcoming.venue) : '') + '</div>' +
           '<div class="foot">' + statusBadge(upcoming) + (meetWhen(upcoming) ? ' ' + meetDdayChip(upcoming, true) : '') +
-            (st.open ? '<span class="badge warn">' + T('미확인 ', 'Open ') + st.open + '</span>' : (st.t ? '<span class="badge done">' + T('크로스체크 완료', 'All checked') + '</span>' : '<span class="badge mute">' + T('크로스체크 없음', 'No checks yet') + '</span>')) +
+            (st.open ? '<span class="badge warn">' + T('미사용 ', 'Not set ') + st.open + '</span>' : (st.t ? '<span class="badge done">' + T('사용 여부 정함', 'All set') + '</span>' : '<span class="badge mute">' + T('대여 항목 없음', 'No items yet') + '</span>')) +
             '<span class="dday">' + dday(upcoming.date) + '</span>' +
           '</div>' +
         '</button>'
-      : '<div class="empty"><b>' + T('아직 공연이 없어요', 'No shows yet') + '</b>' + T('공연장 일정에서 가져오면 회의·크로스체크·아카이브가 공연마다 만들어집니다.', 'Import from a venue calendar and each show gets its own meeting, crosscheck and archive.') + '</div>') +
+      : '<div class="empty"><b>' + T('아직 공연이 없어요', 'No shows yet') + '</b>' + T('공연장 일정에서 가져오면 회의·대여·사용료·아카이브가 공연마다 만들어집니다.', 'Import from a venue calendar and each show gets its own meeting, rental list, fee estimate and archive.') + '</div>') +
     meetingsHTML() +
     (recent.length
       ? '<div class="sec-t"><h2>' + T('최근 공연', 'RECENT') + '</h2><span class="line"></span><button data-act="go" data-v="#/shows">' + T('전체', 'All') + '</button></div>' +
@@ -2056,8 +2539,8 @@ function viewHome() {
     '<div class="sec-t"><h2>' + T('이렇게 씁니다', 'HOW IT WORKS') + '</h2><span class="line"></span></div>' +
     '<div class="card flat" style="display:flex;flex-direction:column;gap:9px">' +
       howRow('1', T('일정 → 공연', 'Calendar → show'), T('공연장 이름만 넣으면 공연 일정이 프로젝트로 들어옵니다. 구글 캘린더(.ics)와 직접 만들기도 됩니다.', 'Type a venue name and its shows become projects. Google Calendar (.ics) and manual entry work too.')) +
-      howRow('2', T('회의 → 다섯 파트', 'Meeting → five parts'), T('파트별 요청·반입·주의·결정을 적고 당일 크로스체크 항목에 담당자를 붙입니다.', 'Note requests, gear, risks and decisions per part, then give each day-of check an owner.')) +
-      howRow('3', T('크로스체크 → 아카이브', 'Crosscheck → archive'), T('미확인·담당자 없는 항목을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See unchecked and unassigned items in one place, then archive finished shows.')) +
+      howRow('2', T('회의 → 다섯 파트', 'Meeting → five parts'), T('파트별 요청·반입·주의·결정을 적고, 부대설비·비품 항목에 수량과 단가를 붙입니다.', 'Note requests, gear, risks and decisions per part, then set quantities and prices on what you rent.')) +
+      howRow('3', T('사용료 → 아카이브', 'Fee → archive'), T('사용 여부가 비었거나 담당자가 없는 항목을 한 화면에 모아 보고, 끝난 공연은 아카이브로 넘깁니다.', 'See items with no decision or no owner in one place, then archive finished shows.')) +
     '</div>' +
   '</div>' +
   '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab · <button class="flink" type="button" data-act="about">' + T('이 앱에 대해서', 'About this app') + '</button></div></footer>';
@@ -2129,7 +2612,7 @@ function showCard(s) {
     '</div>' +
     '<div class="m">' + esc(fmtDate(s.date, true)) + '<span class="sep">·</span>' + esc(s.time || T('시간 확인 필요', 'time TBC')) + (s.venue ? '<span class="sep">·</span>' + esc(s.venue) : '') + '</div>' +
     '<div class="m">' + statusBadge(s) +
-      (st.t ? '<span class="sep">·</span>' + T('크로스체크 ', 'checks ') + st.done + '/' + st.t : '<span class="sep">·</span>' + T('크로스체크 없음', 'no checks')) +
+      (st.t ? '<span class="sep">·</span>' + T('대여 ', 'rental ') + st.done + '/' + st.t + (st.t ? ' · ' + won(equipTotal(s)) : '') : '<span class="sep">·</span>' + T('대여 항목 없음', 'no rental items')) +
       (st.open ? ' <span class="badge warn">' + T('미확인 ', 'open ') + st.open + '</span>' : '') +
       (meetWhen(s) ? ' ' + meetDdayChip(s, false) : '') +
     '</div>' +
@@ -2237,7 +2720,7 @@ function viewShow(id, tab) {
           (checking ? T('참석 인증을 확인하고 있어요', 'Checking attendance') : T('이 회의록은 참석한 사람만 볼 수 있어요', 'Only attendees can open these minutes')) + '</b>' +
         '<p class="note-line" style="margin-top:6px">' +
           (checking ? T('잠시만 기다려 주세요.', 'One moment.')
-                    : T('요청·반입·주의·결정, 크로스체크, 녹음과 전사 파일은 이 회의에 참석 인증한 기기에서만 열립니다. 4자리 PIN 으로 인증해 주세요.', 'Requests, gear, risks, decisions, the crosscheck and the recording & transcript open only on devices verified for this meeting. Enter the 4-digit PIN.')) + '</p>' +
+                    : T('요청·반입·주의·결정, 대여 항목, 녹음과 전사 파일은 이 회의에 참석 인증한 기기에서만 열립니다. 4자리 PIN 으로 인증해 주세요.', 'Requests, gear, risks, decisions, the rental list and the recording & transcript open only on devices verified for this meeting. Enter the 4-digit PIN.')) + '</p>' +
         (locked ? '<div class="row" style="margin-top:12px;justify-content:center"><button class="btn sm primary" data-act="room-pin-gate" data-v="' + esc(s.room) + '"> ' + T('PIN 으로 인증하고 열기', 'Verify with PIN') + '</button></div>' : '') +
       '</div></div>'
     : '') +
@@ -2265,17 +2748,19 @@ function viewAllParts(s) {
     const ps = partStats(s.parts[p.id], s);
     s.parts[p.id].checks.forEach(c => {
       if (c.done || autoCheckInfo(s, c)) return;
-      risks.push({ part: p, text: c.text, owner: c.owner, noOwner: !String(c.owner || '').trim() });
+      risks.push({ part: p, text: c.text, owner: c.owner, price: numOf(c.price), noOwner: !String(c.owner || '').trim() });
     });
   });
   risks.sort((a, b) => (b.noOwner ? 1 : 0) - (a.noOwner ? 1 : 0));
   const emptyParts = PARTS.filter(p => partStats(s.parts[p.id], s).t === 0);
   return '' +
   '<div class="kpis">' +
-    '<div class="kpi ok"><b>' + st.done + '/' + st.t + '</b><span>' + T('확인 완료', 'CHECKED') + '</span></div>' +
-    '<div class="kpi ' + (st.open ? (lvl === 'bad' ? 'bad' : 'warn') : 'ok') + '"><b>' + st.open + '</b><span>' + T('미확인', 'OPEN') + '</span></div>' +
-    '<div class="kpi ' + (st.noOwner ? 'warn' : 'ok') + '"><b>' + st.noOwner + '</b><span>' + T('담당자 없음', 'NO OWNER') + '</span></div>' +
+    '<div class="kpi ok"><b>' + st.done + '/' + st.t + '</b><span>' + T('사용 표시', 'IN USE') + '</span></div>' +
+    '<div class="kpi ' + (st.open ? (lvl === 'bad' ? 'bad' : 'warn') : 'ok') + '"><b>' + st.open + '</b><span>' + T('미사용', 'NOT USED') + '</span></div>' +
+    '<div class="kpi ' + (st.noOwner ? 'warn' : 'ok') + '"><b>' + won(grandTotal(s)) + '</b><span>' + T('예상 사용료', 'EST. FEE') + '</span></div>' +
   '</div>' +
+  '<div class="sec-t"><h2>' + T('대관 · 부대설비 사용료 (예상)', 'HALL & EQUIPMENT FEE') + '</h2><span class="line"></span></div>' +
+  feeCard(s) +
   '<div class="sec-t"><h2>' + T('회의 정보', 'MEETING') + '</h2><span class="line"></span></div>' +
   '<div class="card flat" style="display:flex;flex-direction:column;gap:9px">' +
     '<div class="row"><div class="grow"><label class="lbl">' + T('회의 일시', 'Meeting time') + '</label>' +
@@ -2297,27 +2782,28 @@ function viewAllParts(s) {
   '<div class="sec-t"><h2>' + T('현장 자료 · 참석자 공유', 'MATERIALS & SHARING') + '</h2><span class="line"></span></div>' +
   materialCard(s) +
   archiveCard(s) +
-  '<div class="sec-t"><h2>' + T('미확인 · 누락 위험', 'OPEN & AT RISK') + '</h2><span class="line"></span>' +
+  '<div class="sec-t"><h2>' + T('미사용 · 담당자 없음', 'NOT USED & NO OWNER') + '</h2><span class="line"></span>' +
     '<span style="font-size:11px;font-weight:800;color:var(--dim)">' + (risks.length + emptyParts.length) + '</span></div>' +
   (risks.length
     ? '<div class="risk-list">' + risks.slice(0, 40).map(r =>
         '<div class="risk-item ' + (r.noOwner ? 'bad' : '') + '">' +
           '<span class="pt" style="color:var(--' + r.part.v.replace('--', '') + ')">' + r.part.ic + ' ' + esc(EN() ? r.part.en : r.part.ko) + '</span>' +
           '<div class="tx">' + esc(r.text || T('(내용 없음)', '(empty)')) +
-            '<div class="meta">' + (r.noOwner ? '<span class="owner-warn">' + T('담당자 없음', 'no owner') + '</span> ' : '') + (r.owner ? esc(r.owner) : '') + '</div></div>' +
+            '<div class="meta">' + (r.noOwner ? '<span class="owner-warn">' + T('담당자 없음', 'no owner') + '</span> ' : '') + (r.owner ? esc(r.owner) : '') + (r.price ? ' · ' + won(r.price) : '') + '</div></div>' +
           '<button class="btn xs" data-act="jump" data-id="' + s.id + '" data-v="' + r.part.id + '">' + T('가기', 'Open') + '</button>' +
         '</div>').join('') + '</div>'
-    : (st.t ? '<div class="card flat" style="text-align:center;color:#7CE3A4;font-size:12.5px;font-weight:800">✓ ' + T('모든 크로스체크 항목이 확인됐습니다', 'Every crosscheck item is checked') + '</div>'
-            : '<div class="empty">' + T('아직 크로스체크 항목이 없어요. 파트 탭에서 표준 템플릿을 불러와 보세요.', 'No crosscheck items yet — load the standard template in a part tab.') + '</div>')) +
+    : (st.t ? '<div class="card flat" style="text-align:center;color:#7CE3A4;font-size:12.5px;font-weight:800">✓ ' + T('모든 항목의 사용 여부를 정했습니다', 'Every item has a use set') + '</div>'
+            : '<div class="empty">' + T('아직 대여 항목이 없어요. 파트 탭에서 표준 항목을 불러와 보세요.', 'No rental items yet — load the standard items in a part tab.') + '</div>')) +
   (emptyParts.length ? '<div class="card flat" style="border-color:rgba(255,176,32,.3);color:#FFC861;font-size:11.5px;line-height:1.6;font-weight:700"> ' +
-    T('크로스체크가 비어 있는 파트: ', 'Parts with no checks: ') + emptyParts.map(p => (EN() ? p.en : p.ko)).join(' · ') + '</div>' : '') +
+    T('대여 항목이 비어 있는 파트: ', 'Parts with no rental items: ') + emptyParts.map(p => (EN() ? p.en : p.ko)).join(' · ') + '</div>' : '') +
   '<div class="sec-t"><h2>' + T('파트 요약', 'PART SUMMARY') + '</h2><span class="line"></span></div>' +
   PARTS.map(p => {
     const ps = partStats(s.parts[p.id], s);
     const pp = s.parts[p.id];
+    const pt = partRentalTotal(s, p.id);
     return '<div class="partmini">' +
       '<div class="ph"><span>' + p.ic + '</span><b style="color:var(--' + p.v.replace('--', '') + ')">' + esc(EN() ? p.en : p.ko) + '</b>' +
-        '<span class="n">' + (ps.t ? T('체크 ', 'check ') + ps.done + '/' + ps.t : T('체크 없음', 'no check')) + '</span></div>' +
+        '<span class="n">' + (ps.t ? T('사용 ', 'used ') + ps.done + '/' + ps.t + (pt ? ' · ' + won(pt) : '') : T('항목 없음', 'no items')) + '</span></div>' +
       '<div class="pb">' + (
         FIELDS.map(f => {
           const arr = pp[f.k].filter(x => x.text);
@@ -2328,7 +2814,7 @@ function viewAllParts(s) {
       ) + '</div></div>';
   }).join('') +
   '<div class="row" style="margin-top:2px">' +
-    '<button class="btn sm" data-act="template-all" data-id="' + s.id + '"> ' + T('표준 체크리스트 채우기', 'Fill standard checklist') + '</button>' +
+    '<button class="btn sm" data-act="template-all" data-id="' + s.id + '"> ' + T('표준 대여 항목 채우기', 'Fill standard items') + '</button>' +
     '<button class="btn sm" data-act="copy-text" data-id="' + s.id + '"> ' + T('텍스트 복사', 'Copy text') + '</button>' +
   '</div>';
 }
@@ -2343,7 +2829,7 @@ function viewPart(s, pid) {
   return '<div class="part-h">' +
       '<span class="pi" style="color:' + color + '">' + p.ic + '</span>' +
       '<b style="color:' + color + '">' + esc(EN() ? p.en : p.ko) + '</b>' +
-      '<span class="cnt">' + (ps.t ? T('체크 ', 'check ') + ps.done + '/' + ps.t + (ps.open ? ' · ' + T('미확인 ', 'open ') + ps.open : '') : T('체크 없음', 'no check')) + '</span>' +
+      '<span class="cnt">' + (ps.t ? T('사용 ', 'used ') + ps.done + '/' + ps.t + (ps.open ? ' · ' + T('미사용 ', 'not used ') + ps.open : '') : T('항목 없음', 'no items')) + '</span>' +
     '</div>' +
     FIELDS.map(f => fieldBlock(s, pid, f)).join('') +
     checkBlock(s, pid, p) +
@@ -2369,33 +2855,139 @@ function checkBlock(s, pid, p) {
   const pp = s.parts[pid] || newPart();
   const arr = pp.checks || [];
   const ps = partStats(pp, s);
+  const r = rentalOf(s);
+  const days = numOf(r.days) || 1;
+  const sub = partRentalTotal(s, pid);
+  const all = equipTotal(s);
+  const tpl = myTemplate();
+  const usedN = arr.filter(c => c.done).length;
+  const rows = arr.map(c => {
+    const auto = autoCheckInfo(s, c);
+    const done = !!c.done || !!auto;
+    const risk = !done && !String(c.owner || '').trim();
+    return '<div class="rit ' + (done ? 'on' : '') + ' ' + (risk ? 'risk' : '') + '">' +
+      '<div class="r1">' +
+        '<button class="box" data-act="tog" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('사용', 'In use') + '">✓</button>' +
+        '<input class="nm" data-f="chk" data-c="text" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.text) + '" placeholder="' + T('항목명', 'Item') + '" />' +
+        '<button class="x" data-act="del-chk" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('삭제', 'Delete') + '">✕</button>' +
+      '</div>' +
+      '<div class="r2">' +
+        '<input class="sm qty" data-f="chk" data-c="qty" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.qty) + '" inputmode="decimal" placeholder="' + T('수량', 'Qty') + '" aria-label="' + T('수량', 'Quantity') + '" />' +
+        '<input class="sm unit" data-f="chk" data-c="unit" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.unit) + '" placeholder="' + T('단위', 'Unit') + '" aria-label="' + T('단위', 'Unit') + '" />' +
+        '<span class="mul">×</span>' +
+        '<input class="sm pr" data-f="chk" data-c="price" data-p="' + pid + '" data-i="' + c.id + '" value="' + (numOf(c.price) ? numOf(c.price).toLocaleString('en-US') : '') + '" inputmode="numeric" placeholder="' + T('단가', 'Price') + '" aria-label="' + T('단가', 'Unit price') + '" />' +
+        '<span class="sum" data-sum="' + c.id + '">' + (done && numOf(c.price) ? won(itemAmount(c)) : '') + '</span>' +
+      '</div>' +
+      '<div class="r3">' +
+        '<input class="sm note" data-f="chk" data-c="note" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.note || '') + '" placeholder="' + T('비고 — 조율 신청·색 지정·설치 위치', 'Note — tuning, colour, position') + '" />' +
+        '<input class="sm own" data-f="chk" data-c="owner" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당', 'Owner') + '" />' +
+      '</div>' +
+      (auto ? '<div class="r2" style="padding-left:30px"><span class="auto-line">✓ ' + esc(auto) + '</span></div>' : '') +
+    '</div>';
+  }).join('');
   return '<div class="blk" style="border-color:' + (ps.open ? 'rgba(255,176,32,.35)' : 'var(--line)') + '">' +
-    '<div class="bh"><b>' + T('당일 크로스체크', 'Day-of crosscheck') + '</b>' +
-      '<span class="n">' + (arr.length ? ps.done + '/' + arr.length : '') + '</span>' +
-      (ps.open ? '<span class="badge warn" style="margin-left:6px">' + T('미확인 ', 'open ') + ps.open + '</span>' : '') +
+    '<div class="bh"><b>' + T('부대설비 · 비품 대여', 'FACILITIES & RENTAL') + '</b>' +
+      '<span class="n">' + (arr.length ? usedN + '/' + arr.length : '') + '</span>' +
+      (ps.open ? '<span class="badge warn" style="margin-left:6px">' + T('미사용 ', 'not used ') + ps.open + '</span>' : '') +
       (ps.noOwner ? '<span class="badge warn" style="margin-left:4px">' + T('담당자 없음 ', 'no owner ') + ps.noOwner + '</span>' : '') +
     '</div>' +
-    '<div class="bb">' + arr.map(c => {
-      const auto = autoCheckInfo(s, c);
-      const done = !!c.done || !!auto;
-      const risk = !done && !String(c.owner || '').trim();
-      return '<div class="chk ' + (done ? 'done' : '') + ' ' + (risk ? 'risk' : '') + '">' +
-        '<button class="box" data-act="tog" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('확인', 'Check') + '">✓</button>' +
-        '<div class="cm">' +
-          '<input class="tx" data-f="chk" data-c="text" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.text) + '" placeholder="' + T('확인할 항목', 'What to check') + '" />' +
-          (auto ? '<div class="auto-line">✓ ' + T('일정에서 가져옴 · ', 'from the listing · ') + esc(auto) + '</div>' : '') +
-          '<div class="who"><input class="ow" data-f="chk" data-c="owner" data-p="' + pid + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당자', 'Owner') + '" />' +
-            (auto ? '<span class="badge up" style="margin-left:6px">' + T('자동 채움', 'auto') + '</span>' : '') +
-            (risk ? '<span class="owner-warn">' + T('누락 위험', 'at risk') + '</span>' : '') + '</div>' +
+    '<div class="bb">' +
+      '<div class="rsum">' +
+        '<span class="lbl2">' + T('사용 일수 · 회차', 'DAYS / SESSIONS') + '</span>' +
+        '<div class="dl"><input class="dn" data-rental="days" data-id="' + s.id + '" inputmode="decimal" value="' + days + '" aria-label="' + T('사용 일수', 'Days') + '" /><span class="lbl2">' + T('일', 'day') + '</span></div>' +
+        '<span class="sp"></span>' +
+        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px">' +
+          '<span class="lbl2">' + T('이 파트', 'THIS PART') + '</span>' +
+          '<b class="big" data-parttot="' + pid + '">' + won(sub * days) + '</b>' +
         '</div>' +
-        '<button class="x" data-act="del-chk" data-p="' + pid + '" data-i="' + c.id + '" aria-label="' + T('삭제', 'Delete') + '">✕</button>' +
-      '</div>';
-    }).join('') + '</div>' +
-    '<div class="bb"><div class="add-row"><input data-addchk="1" data-p="' + pid + '" placeholder="＋ ' + T('확인 항목 추가', 'add a check') + '" />' +
-      '<button class="btn xs" data-act="add-chk" data-p="' + pid + '">' + T('추가', 'Add') + '</button></div></div>' +
-    (arr.length ? '' : '<div class="bb"><button class="btn xs" data-act="template" data-p="' + pid + '"> ' + T('표준 항목 불러오기', 'Load standard items') + '</button></div>') +
+        '<div style="width:100%;display:flex;align-items:baseline;justify-content:space-between;gap:6px;border-top:1px dashed var(--line2);padding-top:6px;margin-top:2px">' +
+          '<span class="lbl2">' + T('전체 부대설비 합계', 'ALL PARTS') + '</span>' +
+          '<b class="big" style="font-size:13.5px" data-equtot="' + s.id + '">' + won(all) + '</b>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="bb">' + (rows || '<div class="mp-empty" style="padding:10px 4px">' + T('이 파트에 대여 항목이 없습니다. 아래 [＋ 항목 추가]나 [표준 항목 채우기]로 시작하세요.', 'No rental items yet — use [＋ Add item] or [Load standard items].') + '</div>') + '</div>' +
+    '<div class="bb"><div class="rto">' +
+      '<button class="btn sm" data-act="rent-add" data-id="' + s.id + '" data-p="' + pid + '">＋ ' + T('항목 추가', 'Add item') + '</button>' +
+      '<button class="btn sm" data-act="template" data-p="' + pid + '"> ' + T('표준 항목', 'Standard items') + '</button>' +
+      '<button class="btn sm" data-act="rent-save" data-id="' + s.id + '" data-p="' + pid + '"> ' + T('내 기본 포맷으로 저장', 'Save as my default') + '</button>' +
+      '<button class="btn sm ghost" data-act="rent-restore" data-id="' + s.id + '" data-p="' + pid + '"> ' + T('기본값 복원', 'Restore default') + '</button>' +
+    '</div>' +
+    (tpl && tpl.savedAt ? '<div class="fnote" style="padding:0 2px">' + T('내 기본 포맷 · ' + new Date(tpl.savedAt).toLocaleDateString('ko-KR') + ' 저장본을 기준으로 채웁니다.', 'My default saved ' + new Date(tpl.savedAt).toLocaleDateString('en-US') + ' is used as the base.') + '</div>' : '') +
+    '</div>' +
   '</div>';
 }
+
+/* ── 대관 · 부대설비 사용료 카드 (통합 뷰) ── */
+function feeCard(s) {
+  const r = rentalOf(s);
+  const fi = facilityInfo(s);
+  const eq = equipTotal(s);
+  const total = fi.total + eq;
+  const days = numOf(r.days) || 1;
+  const w = useWindow(s);
+  const kind = dateKindOf(s);
+  const hol = HOLIDAYS[s.date] || '';
+  const srcTxt = r.src === 'venue' ? T('공연장 요금표 적용', 'Venue rate card') : (r.src === 'mine' ? T('내 저장 단가 적용', 'My saved rates') : T('참고 평균 단가 · 수정 가능', 'Reference rates · editable'));
+  const srcBox = '<span class="auto-b on" data-feesrc="1">' + esc(srcTxt) + '</span>';
+  const bandRows = fi.rows.map(x => {
+    const b = x.b;
+    return '<div class="fband ' + (x.on ? 'on' : '') + '">' +
+      '<button class="box" data-act="fee-band" data-id="' + s.id + '" data-k="' + b.k + '" aria-label="' + T('이 회차 사용', 'Use this session') + '">✓</button>' +
+      '<span class="bn">' + esc(T(b.ko, b.en)) + '</span>' +
+      '<span class="bh2">' + b.h + '</span>' +
+      '<span class="auto-b' + (x.autoOn ? ' on' : '') + '" title="' + T('공연 시간에서 자동 선택', 'Picked from the show time') + '">' + (x.autoOn ? T('자동', 'auto') : T('직접', 'set')) + '</span>' +
+      '<input class="fp" data-fee="band" data-id="' + s.id + '" data-k="' + b.k + '" inputmode="numeric" value="' + numOf(x.price).toLocaleString('en-US') + '" aria-label="' + esc(T(b.ko + ' 단가', b.en + ' rate')) + '" />' +
+      '<div class="seg2">' +
+        '<button class="' + (x.mode === 'show' ? 'on' : '') + '" data-act="fee-mode" data-id="' + s.id + '" data-k="' + b.k + '" data-v="show">' + T('공연', 'Show') + '</button>' +
+        '<button class="' + (x.mode === 'prep' ? 'on prep' : 'prep') + '" data-act="fee-mode" data-id="' + s.id + '" data-k="' + b.k + '" data-v="prep">' + T('준비·철수 ' + numOf(r.prepPct) + '%', 'Prep ' + numOf(r.prepPct) + '%') + '</button>' +
+      '</div>' +
+      '<span class="famt" style="margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:900;color:' + (x.on ? 'var(--cyan2)' : 'var(--dim)') + ';white-space:nowrap">' + (x.on ? won(x.amount) : '—') + '</span>' +
+    '</div>';
+  }).join('');
+  return '<div class="fee">' +
+    '<div class="fh"><b>' + T('대관 · 부대설비 사용료 (예상)', 'HALL & EQUIPMENT FEE (EST.)') + '</b><span class="n">' + srcBox + '</span></div>' +
+    '<div class="fb">' +
+      '<div class="dtline">' +
+        '<span>' + esc(fmtDate(s.date, true) || T('날짜 없음', 'No date')) + '</span>' +
+        '<span class="badge ' + (kind === 'holiday' ? 'warn' : 'up') + '">' + esc(dateKindLabel(s)) + '</span>' +
+        '<span class="sp" style="flex:1"></span>' +
+        '<select class="field" data-fee="kind" data-id="' + s.id + '" style="width:auto;min-height:30px;padding:3px 6px;font-size:11px;font-weight:800" aria-label="' + T('평일·휴일', 'Weekday / holiday') + '">' +
+          '<option value="auto"' + (r.kind === 'auto' ? ' selected' : '') + '>' + T('자동', 'Auto') + '</option>' +
+          '<option value="weekday"' + (r.kind === 'weekday' ? ' selected' : '') + '>' + T('평일', 'Weekday') + '</option>' +
+          '<option value="holiday"' + (r.kind === 'holiday' ? ' selected' : '') + '>' + T('주말·공휴일', 'Weekend / holiday') + '</option>' +
+        '</select>' +
+        '<input class="tm" style="width:46px" data-fee="holidayPct" data-id="' + s.id + '" inputmode="numeric" value="' + numOf(r.holidayPct) + '" aria-label="' + T('할증률', 'Uplift %') + '" /><span class="fnote">%</span>' +
+      '</div>' +
+      '<div class="dtline" style="font-size:10.5px">' + T('공연장', 'Venue') + ': <b>' + esc(venueKeyOf(s) || T('아직 없음', 'not set')) + '</b>' +
+        (hol ? ' · <span style="color:#FFC861;font-weight:900">' + esc(hol) + '</span>' : '') +
+        (w ? ' · ' + T('사용 ', 'using ') + m2hm(w[0]) + '–' + m2hm(w[1]) + (r.useStart || r.useEnd ? '' : T(' (자동)', ' (auto)')) : '') + '</div>' +
+      '<div class="tbox">' +
+        '<span class="lbl2" style="font-size:10px;font-weight:900;letter-spacing:.04em;color:var(--dim)">' + T('사용 시작 · 종료', 'IN · OUT') + '</span>' +
+        '<input class="tm" data-fee="useStart" data-id="' + s.id + '" value="' + esc(r.useStart || (w ? m2hm(w[0]) : '')) + '" placeholder="09:00" aria-label="' + T('사용 시작', 'Start') + '" />' +
+        '<span class="bh2">–</span>' +
+        '<input class="tm" data-fee="useEnd" data-id="' + s.id + '" value="' + esc(r.useEnd || (w ? m2hm(w[1]) : '')) + '" placeholder="22:00" aria-label="' + T('사용 종료', 'End') + '" />' +
+        '<button class="btn xs" data-act="fee-auto" data-id="' + s.id + '">' + T('자동', 'Auto') + '</button>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:5px">' + bandRows + '</div>' +
+      '<div class="fband" style="background:transparent;border-style:dashed">' +
+        '<span class="bn">' + T('심야 · 초과', 'Late / extra') + '</span>' +
+        '<span class="bh2">' + T('22시 이후 · 09시 이전 1시간당', 'per hour after 22:00 / before 09:00') + '</span>' +
+        '<input class="fp" data-fee="over" data-id="' + s.id + '" inputmode="numeric" value="' + numOf(r.over).toLocaleString('en-US') + '" aria-label="' + T('심야 단가', 'Late rate') + '" />' +
+        '<span class="famt" style="margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:900;color:' + (fi.overHours ? 'var(--cyan2)' : 'var(--dim)') + ';white-space:nowrap">' + (fi.overHours ? fi.overHours + T('시간 · ', 'h · ') + won(fi.overAmt) : T('0시간', '0 h')) + '</span>' +
+      '</div>' +
+      '<div class="frow">' + T('① 시설 대관료', '① Hall rental') + '<b>' + won(fi.total) + '</b></div>' +
+      '<div class="frow">' + T('② 부대설비 · 비품 사용료 (회차 ' + days + ')', '② Equipment & rental (' + days + ' session)') + '<b>' + won(eq) + '</b></div>' +
+      '<div class="ftot"><span>' + T('총 예상 사용료', 'TOTAL ESTIMATE') + '</span><b>' + won(total) + '</b></div>' +
+      '<div class="fnote">' + T('※ 공연장별 조례 · 대관규칙 · 감면 조건 · 부가세에 따라 달라질 수 있는 참고 산출 금액입니다.', '※ A reference estimate — venue ordinances, discounts and VAT change the final bill.') + '</div>' +
+      '<div class="rto">' +
+        '<button class="btn sm" data-act="venue-save" data-id="' + s.id + '"> ' + T('이 공연장 요금표로 저장', 'Save as this venue’s rates') + '</button>' +
+        '<button class="btn sm ghost" data-act="fee-ref" data-id="' + s.id + '">' + T('참고 단가로 되돌리기', 'Back to reference rates') + '</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
 
 /* ── 입력 바인딩 ─────────────────────── */
 function curShow() {
@@ -2419,11 +3011,18 @@ function bindShowInputs() {
     });
   });
   $$('[data-f="chk"]').forEach(el => {
+    const k = el.dataset.c;
     el.addEventListener('input', () => {
       const arr = s.parts[el.dataset.p].checks;
       const c = arr.find(x => x.id === el.dataset.i);
-      if (c) { c[el.dataset.c] = el.value; touch(s); }
-      if (el.dataset.c === 'owner') {
+      if (!c) return;
+      if (k === 'price') c.price = numOf(el.value);
+      else if (k === 'qty') c.qty = String(el.value || '').replace(/[^0-9.]/g, '');
+      else if (k === 'unit') c.unit = String(el.value || '').slice(0, 8);
+      else c[k] = el.value;
+      touch(s);
+      paintTotals(s, el.dataset.p);
+      if (k === 'owner') {
         const row = el.closest('.chk');
         if (!row) return;
         const risk = !c.done && !String(c.owner || '').trim();
@@ -2437,6 +3036,43 @@ function bindShowInputs() {
         } else if (!risk && badge) { badge.remove(); }
       }
     });
+    if (k === 'price') el.addEventListener('blur', () => {
+      const c = (s.parts[el.dataset.p].checks || []).find(x => x.id === el.dataset.i);
+      if (c) el.value = numOf(c.price) ? numOf(c.price).toLocaleString('en-US') : '';
+    });
+  });
+  /* 사용 일수·회차 */
+  $$('[data-rental="days"]').forEach(el => {
+    el.addEventListener('input', () => {
+      const r = rentalOf(s);
+      r.days = Math.max(1, Math.round(numOf(el.value) || 1));
+      touch(s);
+      paintTotals(s, null);
+    });
+    el.addEventListener('blur', () => { el.value = numOf(rentalOf(s).days) || 1; paintTotals(s, null); });
+  });
+  /* 대관 단가·시간·할증 (바꾸면 금액을 다시 계산한다) */
+  $$('[data-fee]').forEach(el => {
+    const apply = () => {
+      const r = rentalOf(s);
+      const k = el.dataset.fee;
+      if (k === 'band') {
+        const b = r.bands[el.dataset.k];
+        if (b) b.price = numOf(el.value);
+      } else if (k === 'holidayPct') r.holidayPct = numOf(el.value);
+      else if (k === 'over') r.over = numOf(el.value);
+      else if (k === 'useStart' || k === 'useEnd') {
+        const v = String(el.value || '').trim();
+        const m = hm2m(v);
+        r[k] = (v === '' || m == null) ? '' : m2hm(m);
+      } else if (k === 'kind') {
+        r.kind = (el.value === 'weekday' || el.value === 'holiday') ? el.value : 'auto';
+      }
+      if (k !== 'band') r.src = r.src || 'mine';
+      touch(s);
+      render();
+    };
+    el.addEventListener('change', apply);
   });
   $$('[data-add]').forEach(el => {
     el.addEventListener('keydown', ev => {
@@ -2467,29 +3103,85 @@ function addCheck(s, pid, text, inputEl) {
   const val = String(text || '').trim();
   if (inputEl) inputEl.value = '';
   if (!val) { if (inputEl) inputEl.focus(); return; }
-  s.parts[pid].checks.push({ id: uid('c'), text: val, owner: '', done: false });
+  s.parts[pid].checks.push(newCheck(val));
   touch(s);
   render();
   const el = $('[data-addchk][data-p="' + pid + '"]');
   if (el) el.focus();
 }
+/* 화면을 다시 그리지 않고 금액만 다시 쓴다 (수량·단가를 치는 동안 커서가 튀지 않게) */
+function paintTotals(s, pid) {
+  const days = numOf(rentalOf(s).days) || 1;
+  if (pid) {
+    $$('[data-sum]').forEach(node => {
+      const c = (s.parts[pid].checks || []).find(x => x.id === node.dataset.sum);
+      if (!c) return;
+      node.textContent = (c.done && numOf(c.price)) ? won(itemAmount(c)) : '';
+    });
+    const pt = document.querySelector('[data-parttot="' + pid + '"]');
+    if (pt) pt.textContent = won(partRentalTotal(s, pid) * days);
+  }
+  $$('[data-equtot]').forEach(node => { node.textContent = won(equipTotal(s)); });
+}
+/* 항목 추가 시트 — 항목명·수량·단위·단가·비고를 한 번에 */
+function rentalAddSheet(s, pid) {
+  const p = PARTS.find(x => x.id === pid) || PARTS[0];
+  const units = ['대', '개', '조', '식', '회', '매', '부', '명', '일', '시간'];
+  openSheet(
+    '<div class="grip"></div><h3>' + T('부대설비 · 비품 항목 추가', 'Add a rental item') + '</h3>' +
+    '<p class="sub">' + esc(EN() ? p.en : p.ko) + ' — ' + T('이 공연에만 들어갑니다. 다음 공연에도 쓰려면 [내 기본 포맷으로 저장]을 누르세요.', 'This show only. Press [Save as my default] to reuse it next time.') + '</p>' +
+    '<label class="lbl">' + T('항목명', 'Item') + '</label>' +
+    '<input class="field" id="rnText" maxlength="60" placeholder="' + T('예: 무선 마이크 (헤드셋)', 'e.g. Wireless headset mic') + '" />' +
+    '<div class="row" style="margin-top:10px">' +
+      '<div style="width:78px"><label class="lbl">' + T('수량', 'Qty') + '</label>' +
+        '<input class="field" id="rnQty" inputmode="decimal" placeholder="1" /></div>' +
+      '<div style="width:86px"><label class="lbl">' + T('단위', 'Unit') + '</label>' +
+        '<input class="field" id="rnUnit" list="rnUnits" maxlength="6" value="' + T('대', 'ea') + '" /></div>' +
+      '<div class="grow"><label class="lbl">' + T('단가 (1회 기준)', 'Price per use') + '</label>' +
+        '<input class="field" id="rnPrice" inputmode="numeric" placeholder="0" /></div>' +
+    '</div>' +
+    '<datalist id="rnUnits">' + units.map(u => '<option value="' + u + '"></option>').join('') + '</datalist>' +
+    '<label class="lbl" style="margin-top:10px">' + T('비고', 'Note') + '</label>' +
+    '<input class="field" id="rnNote" maxlength="80" placeholder="' + T('예: 조율 신청 · 색 지정 · 설치 위치', 'e.g. tuning, colour, position') + '" />' +
+    '<div class="row" style="margin-top:14px">' +
+      '<button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button>' +
+      '<span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="rent-add-ok" data-id="' + s.id + '" data-p="' + pid + '">' + T('추가', 'Add') + '</button>' +
+    '</div>');
+  const f = document.getElementById('rnText');
+  if (f) setTimeout(() => f.focus(), 60);
+}
+/* 공연장이 바뀌었으면 그 공연장의 저장 요금표를 따라오게 한다 */
+function syncVenueRates(s) {
+  if (!s) return false;
+  const k = venueKeyOf(s);
+  if (!k) return false;
+  const r = rentalOf(s);
+  if (r.venueKey === k) return false;
+  const p = venuePresetOf(s);
+  if (p) { applyVenueRates(s, p, p.src === 'venue' ? 'venue' : 'mine'); save(); return true; }
+  r.venueKey = '';
+  fetchVenueRates(s);
+  return false;
+}
 function stdText(t) { return typeof t === 'string' ? t : T(t.ko, t.en); }
+/* 표준 = 내 기본 포맷(있으면) 또는 참고 기본 목록. 손대지 않은 옛 표준 항목은 걷어낸다. */
 function applyTemplate(s, pid) {
   const list = pid ? [pid] : PARTS.map(p => p.id);
   let added = 0, removed = 0;
   list.forEach(id => {
     const pp = s.parts[id];
-    const items = TEMPLATE[id] || [];
-    const next = items.map(stdText);
-    const variants = items.map(t => [stdText(t), t.ko, t.en]);
-    const legacy = LEGACY_TEMPLATE[id] || [];
-    const untouched = c => !c.done && !String(c.owner || '').trim();
-    /* 예전 표준 항목 중 손대지 않은 것은 걷어내고(직접 고쳤·체크한 항목은 유지) 새 항목을 채운다 */
+    const items = tplFor(id);
+    const legacy = LEGACY_STD[id] || [];
+    const untouched = c => !c.done && !String(c.owner || '').trim() && !numOf(c.price) && !String(c.qty || '').trim() && !String(c.note || '').trim();
     const before = pp.checks.length;
     pp.checks = pp.checks.filter(c => !(untouched(c) && legacy.indexOf(c.text) >= 0));
     removed += before - pp.checks.length;
-    next.forEach((tx, i) => {
-      if (!pp.checks.some(c => variants[i].indexOf(c.text) >= 0)) { pp.checks.push({ id: uid('c'), text: tx, owner: '', done: false }); added++; }
+    items.forEach(it => {
+      const tx = tplText(it);
+      if (pp.checks.some(c => c.text === tx)) return;
+      pp.checks.push(newCheck(tx, { qty: it.qty == null ? '' : String(it.qty), unit: it.unit || '', price: numOf(it.price), note: it.note || '' }));
+      added++;
     });
   });
   touch(s);
@@ -2498,6 +3190,35 @@ function applyTemplate(s, pid) {
     : added ? T(added + '개 항목을 채웠어요', added + ' items added')
     : removed ? T('표준 항목을 최신 기준으로 바꿨어요', 'Standard items updated')
     : T('이미 모두 들어 있어요', 'Already there'));
+}
+/* 현재 공연의 항목을 내 기본 포맷으로 저장한다 (단가 · 수량 · 비고 · 대관 단가) */
+function saveMyTemplate(s, pid) {
+  const cur = myTemplate();
+  const parts = {};
+  PARTS.forEach(p => {
+    if (pid && pid !== p.id) parts[p.id] = (cur && cur.parts && cur.parts[p.id]) ? cur.parts[p.id] : (RENTAL_TPL[p.id] || []).map(it => ({ text: tplText(it), unit: it.unit, price: it.price, note: it.note || '' }));
+    else parts[p.id] = (s.parts[p.id].checks || []).map(c => ({ text: c.text, qty: c.qty || '', unit: c.unit || '', price: numOf(c.price), note: c.note || '' }));
+  });
+  const r = rentalOf(s);
+  const rates = {
+    bands: { morning: numOf(r.bands.morning.price), afternoon: numOf(r.bands.afternoon.price), evening: numOf(r.bands.evening.price) },
+    over: numOf(r.over), holidayPct: numOf(r.holidayPct), prepPct: numOf(r.prepPct)
+  };
+  try {
+    localStorage.setItem(TPL_KEY, JSON.stringify({ v: 1, savedAt: Date.now(), parts: parts, rates: rates }));
+  } catch (e) { toast(T('저장 공간이 부족해 저장하지 못했어요', 'Could not save — storage is full')); return; }
+  touch(s);
+  render();
+  toast(T('내 기본 포맷으로 저장했어요 · 다음 공연부터 이 항목·단가로 시작합니다', 'Saved as my default — new shows start with these items and prices'));
+}
+/* 기본값 복원 — 이 파트 항목을 표준 목록으로 되돌린다 */
+function restoreTemplate(s, pid) {
+  const pp = s.parts[pid];
+  const items = tplFor(pid);
+  pp.checks = items.map(it => newCheck(tplText(it), { qty: it.qty == null ? '' : String(it.qty), unit: it.unit || '', price: numOf(it.price), note: it.note || '' }));
+  touch(s);
+  render();
+  toast(T('표준 항목으로 되돌렸어요', 'Restored the standard items'));
 }
 
 /* ── 텍스트 · JSON ─────────────────────── */
@@ -2523,13 +3244,35 @@ function showText(s) {
       arr.forEach(x => L.push('   - ' + x.text));
     });
     if (pp.checks.length) {
-      L.push('· ' + T('당일 크로스체크', 'Day-of crosscheck'));
-      pp.checks.forEach(c => L.push('   ' + (c.done ? '' : '') + ' ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
+      const usedN = pp.checks.filter(c => c.done).length;
+      L.push('· ' + T('부대설비·비품 대여 ', 'Facilities & rental ') + T('사용 ' + usedN + '/' + pp.checks.length, usedN + '/' + pp.checks.length + ' in use'));
+      pp.checks.forEach(c => {
+        const qs = String(c.qty || (c.done ? '1' : '') || '') + String(c.unit || '');
+        const bits = [c.done ? T('[사용]', '[in use]') : T('[미사용]', '[not used]'), c.text + (qs ? ' ' + qs : '')];
+        if (numOf(c.price)) bits.push(T('단가 ', '') + won(numOf(c.price)) + (c.done ? T(' → ', ' → ') + won(itemAmount(c)) : ''));
+        if (c.note) bits.push(c.note);
+        if (c.owner) bits.push(c.owner);
+        L.push('   - ' + bits.join(' · '));
+      });
+      const sub = partRentalTotal(s, p.id);
+      if (sub) L.push('   ' + T('소계 ', 'Subtotal ') + won(sub));
     }
   });
   const st = showStats(s);
+  const fi = facilityInfo(s);
+  const eq = equipTotal(s);
+  const days = numOf(rentalOf(s).days) || 1;
+  const win = useWindow(s);
   L.push('');
-  L.push(T('크로스체크 ' + st.done + '/' + st.t + ' 확인 · 미확인 ' + st.open, 'crosscheck ' + st.done + '/' + st.t + ' · open ' + st.open));
+  L.push('── ' + T('사용료 (예상)', 'FEE (EST.)') + ' ──');
+  L.push('· ' + T('날짜 ', 'Date ') + (fmtDate(s.date, true) || '') + ' · ' + dateKindLabel(s));
+  if (win) L.push('· ' + T('사용 시간 ', 'Using ') + m2hm(win[0]) + '–' + m2hm(win[1]) + ' · ' +
+    fi.rows.filter(x => x.on).map(x => T(x.b.ko, x.b.en) + (x.mode === 'prep' ? T('(준비·철수)', '(prep)') : T('(공연)', '(show)'))).join(', '));
+  L.push('· ' + T('① 시설 대관료 ', '① Hall rental ') + won(fi.total) + (fi.overHours ? T(' (심야·초과 ' + fi.overHours + '시간 포함)', ' (incl. ' + fi.overHours + ' h late)') : ''));
+  L.push('· ' + T('② 부대설비·비품 ', '② Equipment ') + won(eq) + T(' (회차 ' + days + ')', ' (' + days + ' session)'));
+  L.push('· ' + T('총 예상 사용료 ', 'Total estimate ') + won(fi.total + eq));
+  L.push(T('※ 공연장별 조례·대관규칙·감면 조건·부가세에 따라 달라질 수 있는 참고 산출 금액입니다.', '※ A reference estimate — venue ordinances, discounts and VAT change the final bill.'));
+  L.push(T('사용 표시 ' + st.done + '/' + st.t, st.done + '/' + st.t + ' in use'));
   L.push('— W Stage Meet · W ArtSound Lab');
   return L.join('\n');
 }
@@ -2597,7 +3340,13 @@ function plotProject(s, onlyPart) {
       });
     });
     pp.checks.forEach(c => {
-      if (c.text) checks.push({ id: uid('c'), text: c.text + (c.owner ? ' — ' + c.owner : ''), done: !!c.done });
+      if (!c.text) return;
+      const bits = [];
+      if (c.qty || c.unit) bits.push(String(c.qty || '1') + String(c.unit || ''));
+      if (c.note) bits.push(c.note);
+      if (numOf(c.price)) bits.push(won(numOf(c.price)));
+      if (c.owner) bits.push(c.owner);
+      checks.push({ id: uid('c'), text: c.text + (bits.length ? ' (' + bits.join(' · ') + ')' : ''), done: !!c.done });
     });
   });
   return {
@@ -2614,6 +3363,7 @@ function plotProject(s, onlyPart) {
       accessories: [],
       checks: checks,
       notes: notes.concat(s.meeting && s.meeting.attendees ? [{ id: uid('n'), text: T('참석: ', 'Attendees: ') + s.meeting.attendees }] : [])
+        .concat([{ id: uid('n'), text: T('[사용료] 예상 ' + won(grandTotal(s)) + ' — 시설 ' + won(facilityInfo(s).total) + ' + 부대설비 ' + won(equipTotal(s)) + ' · 공연장 조례에 따라 달라질 수 있는 참고 금액', '[Fee] est. ' + won(grandTotal(s)) + ' — hall ' + won(facilityInfo(s).total) + ' + equipment ' + won(equipTotal(s)) + ' · reference estimate') }])
         .concat(recOf(s) ? keySentences((recOf(s).lines || []), 5).map(k => ({ id: uid('n'), text: T('[회의] ', '[Meeting] ') + k.t })) : [])
         .concat(recOf(s) && recOf(s).manual ? [{ id: uid('n'), text: T('[회의 메모] ', '[Meeting notes] ') + String(recOf(s).manual).replace(/\n+/g, ' / ') }] : []),
       gearChecks: {}
@@ -3602,8 +4352,8 @@ function meetPanelBody() {
   const pick = '<select class="field" id="meetPanelShow" aria-label="' + T('회의 공연', 'Meeting show') + '" style="margin-top:8px">' +
     '<option value="">' + T('공연을 고르세요', 'Pick a show') + '</option>' + options + '</select>';
   if (!s) {
-    return '<div class="mp-card"><div class="mp-h"><b>' + T('실시간 5파트 크로스체크', 'LIVE 5-PART CROSSCHECK') + '</b></div>' + pick +
-      '<p class="note-line" style="margin-top:8px">' + T('회의 중 체크할 공연을 고르면, 회의 창을 벗어나지 않고 파트별 항목을 바로 확인할 수 있습니다.', 'Pick the show and check items part by part without leaving this screen.') + '</p></div>';
+    return '<div class="mp-card"><div class="mp-h"><b>' + T('실시간 5파트 대여·비품', 'LIVE 5-PART RENTAL') + '</b></div>' + pick +
+      '<p class="note-line" style="margin-top:8px">' + T('회의 중 대여할 공연을 고르면, 회의 창을 벗어나지 않고 파트별 항목과 수량을 바로 정할 수 있습니다.', 'Pick the show and set items and quantities part by part without leaving this screen.') + '</p></div>';
   }
   const pid = UI.meetPart || 'all';
   const st = showStats(s);
@@ -3619,26 +4369,29 @@ function meetPanelBody() {
       const done = !!c.done || !!auto;
       const risk = !done && !String(c.owner || '').trim();
       rows.push('<div class="mp-chk ' + (done ? 'done' : '') + (risk ? ' risk' : '') + '" data-row="' + c.id + '">' +
-        '<button class="box" data-act="mp-tog" data-p="' + p.id + '" data-i="' + c.id + '" aria-label="' + T('확인', 'Check') + '">✓</button>' +
-        '<span class="tx">' + (pid === 'all' ? p.ic : '') + esc(c.text || '') +
+        '<button class="box" data-act="mp-tog" data-p="' + p.id + '" data-i="' + c.id + '" aria-label="' + T('사용', 'In use') + '">✓</button>' +
+        '<div class="tx"><span>' + (pid === 'all' ? p.ic : '') + esc(c.text || '') +
           (auto ? '<br><span style="font-size:10px;color:var(--cyan2);font-weight:800">✓ ' + esc(auto) + '</span>' : '') + '</span>' +
-        '<input class="ow" data-mow="1" data-p="' + p.id + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당', 'Owner') + '" />' +
+          '<div class="mp-sub"><input class="mnote" data-mnote="1" data-p="' + p.id + '" data-i="' + c.id + '" value="' + esc(c.note || '') + '" placeholder="' + T('비고', 'Note') + '" />' +
+          '<input class="ow" data-mow="1" data-p="' + p.id + '" data-i="' + c.id + '" value="' + esc(c.owner || '') + '" placeholder="' + T('담당', 'Owner') + '" /></div></div>' +
+        '<input class="mq" data-mqty="1" data-p="' + p.id + '" data-i="' + c.id + '" value="' + esc(c.qty || '') + '" inputmode="decimal" placeholder="' + T('수량', 'Qty') + '" aria-label="' + T('수량', 'Quantity') + '" />' +
       '</div>');
     });
   };
   if (pid === 'all') PARTS.forEach(pushRows);
   else { const p = PARTS.find(x => x.id === pid); if (p) pushRows(p); }
   const addBox = pid === 'all' ? '' :
-    '<div class="mp-add"><input id="mpAdd" data-p="' + pid + '" placeholder="＋ ' + T('확인 항목 추가', 'add a check') + '" />' +
+    '<div class="mp-add"><input id="mpAdd" data-p="' + pid + '" placeholder="＋ ' + T('항목 추가', 'add an item') + '" />' +
     '<button class="btn xs" data-act="mp-add" data-p="' + pid + '">' + T('추가', 'Add') + '</button></div>';
   return '<div class="mp-card">' +
-    '<div class="mp-h"><b>' + T('실시간 5파트 크로스체크', 'LIVE 5-PART CROSSCHECK') + '</b>' +
+    '<div class="mp-h"><b>' + T('실시간 5파트 대여·비품', 'LIVE 5-PART RENTAL') + '</b>' +
       '<span class="badge ' + (st.open ? 'warn' : 'done') + '">' + st.done + '/' + st.t + '</span></div>' +
     pick +
     '<div class="mp-tabs">' + tabs + '</div>' +
     (rows.length
       ? '<div class="mp-list">' + rows.join('') + '</div>'
-      : '<div class="mp-empty">' + T('이 파트에는 확인 항목이 없어요. 아래에서 추가하거나, 공연 화면에서 표준 체크리스트를 채워 주세요.', 'No checks in this part yet — add one below, or fill the standard checklist on the show.') + '</div>') +
+      : '<div class="mp-empty">' + T('이 파트에는 항목이 없어요. 아래에서 추가하거나, 공연 화면에서 표준 항목을 채워 주세요.', 'No items in this part yet — add one below, or fill the standard items on the show.') + '</div>') +
+    '<div class="mp-tot">' + T('예상 부대설비 사용료', 'Est. rental') + ' <b id="mpTotal">' + won(equipTotal(s)) + '</b></div>' +
     addBox +
     '<label class="lbl" style="margin-top:12px">' + T('회의 메모', 'Meeting memo') + '</label>' +
     '<textarea class="mp-memo" data-mmemo="1" placeholder="' + T('회의 중 나온 말, 결정, 다음 회의로 넘길 것', 'What was said, decided, carried over') + '">' + esc(s.meeting.memo || '') + '</textarea>' +
@@ -4304,12 +5057,12 @@ function summaryText(s) {
     rows.forEach(x => { L.push('· ' + (EN() ? x.f.en : x.f.ko)); x.arr.forEach(it => L.push('   - ' + it.text)); });
     if (cks.length) {
       const open = cks.filter(c => !c.done);
-      L.push('· ' + T('크로스체크 ', 'Crosscheck ') + (cks.length - open.length) + '/' + cks.length + (open.length ? ' · ' + T('미확인 ', 'open ') + open.length : ''));
+      L.push('· ' + T('대여 ', 'Rental ') + (cks.length - open.length) + '/' + cks.length + (open.length ? ' · ' + T('미사용 ', 'not used ') + open.length : '') + ' · ' + T('예상 사용료 ', 'fee ') + won(grandTotal(s)));
       open.slice(0, 6).forEach(c => L.push('    ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
     }
   });
   L.push('');
-  L.push('── ' + T('크로스체크 현황', 'Crosscheck status') + ' ──');
+  L.push('── ' + T('대여 · 사용료 현황', 'Rental & fee status') + ' ──');
   L.push('· ' + T('확인 ' + st.done + '/' + st.t + ' · 미확인 ' + st.open + ' · 담당자 없음 ' + st.noOwner, st.done + '/' + st.t + ' checked · ' + st.open + ' open · ' + st.noOwner + ' without an owner'));
   L.push('');
   L.push(T('※ 요약의 핵심 논의는 전사 문장에서 요청·결정·주의가 담긴 문장을 골라 자동으로 정리한 것입니다.', 'Key points are picked automatically from the transcript — sentences about requests, decisions and cautions.'));
@@ -5617,7 +6370,7 @@ function applyBriefToChecklist(s, b, opts) {
     const p = s.parts[pid];
     if (!p) return;
     if (p.checks.some(function (c) { return c.text === txt; })) return;
-    p.checks.push({ id: uid('c'), text: txt, owner: '', done: false });
+    p.checks.push(newCheck(txt));
     n++;
   });
   if (n && !(opts && opts.silent)) touch(s);
@@ -5839,7 +6592,7 @@ function showMinutesPayload(s, room) {
     }).filter(function (x) { return x.items.length; });
     return {
       id: p.id, name: EN() ? p.en : p.ko, fields: fields,
-      checks: (pp.checks || []).map(function (c) { return { text: c.text || '', owner: c.owner || '', done: !!c.done }; })
+      checks: (pp.checks || []).map(function (c) { return { text: c.text || '', qty: c.qty || '', unit: c.unit || '', price: numOf(c.price), note: c.note || '', owner: c.owner || '', done: !!c.done }; })
     };
   });
   return {
@@ -6075,7 +6828,7 @@ function archiveBody(j, room, pin) {
       const open = (p.checks || []).filter(function (c) { return !c.done; });
       h += '<div class="arch-part"><b>' + esc(p.name || '') + '</b>' +
         (p.fields || []).map(function (f) { return '<div class="ln"><b style="font-size:10.5px;color:var(--dim)">' + esc(f.label) + '</b> ' + esc((f.items || []).join(' · ')) + '</div>'; }).join('') +
-        ((p.checks || []).length ? '<div class="ck">' + T('크로스체크 ', 'Crosscheck ') + ((p.checks || []).filter(function (c) { return c.done; }).length) + '/' + p.checks.length +
+        ((p.checks || []).length ? '<div class="ck">' + T('대여 ', 'Rental ') + ((p.checks || []).filter(function (c) { return c.done; }).length) + '/' + p.checks.length +
           open.slice(0, 4).map(function (c) { return '<br>· ' + esc(c.text || '') + (c.owner ? ' (' + esc(c.owner) + ')' : ''); }).join('') + '</div>' : '') +
         '</div>';
     });
@@ -6858,7 +7611,7 @@ function recAdd(pid, k) {
   const text = tx.value.trim();
   if (!s) { toast(T('공연을 골라 주세요', 'Pick a show')); return; }
   if (!text) { toast(T('내용을 적어 주세요', 'Type something')); tx.focus(); return; }
-  if (k === 'check') s.parts[pid].checks.push({ id: uid('c'), text: text, owner: '', done: false });
+  if (k === 'check') s.parts[pid].checks.push(newCheck(text, { done: true }));
   else s.parts[pid][k].push({ id: uid('i'), text: text });
   touch(s);
   tx.value = '';
@@ -6910,7 +7663,7 @@ function viewSettings() {
       '<button class="btn" data-act="dl-alltxt">⤓ ' + T('모든 공연 텍스트로 저장', 'Save all shows as text') + '</button>' +
       '<label class="btn" style="position:relative;overflow:hidden">⤒ ' + T('백업 JSON 불러오기', 'Restore from JSON') +
         '<input type="file" id="impFile" accept="application/json,.json" style="position:absolute;inset:0;opacity:0" /></label>' +
-      '<p class="note-line">' + T('백업 파일에는 공연·회의록·크로스체크가 모두 들어갑니다. 이 기기 밖으로 내보내 두면 안전합니다.', 'A backup holds every show, minute and check. Keep one off this device.') + '</p>' +
+      '<p class="note-line">' + T('백업 파일에는 공연·회의록·대여 항목과 단가가 모두 들어갑니다. 이 기기 밖으로 내보내 두면 안전합니다.', 'A backup holds every show, minute, rental item and price. Keep one off this device.') + '</p>' +
     '</div>' +
     (S.venues.length ? '<div class="sec-t"><h2>' + T('연결된 공연장', 'LINKED VENUES') + '</h2><span class="line"></span></div>' +
       '<div class="card">' + S.venues.map((v, i) => '<div class="set-row"><div class="t"><b>' + esc(v.name) + '</b><span style="word-break:break-all">' + esc(v.url) + '</span></div>' +
@@ -7077,9 +7830,9 @@ document.addEventListener('click', function (ev) {
       s.ageLimit = ($('#eAge') || {}).value || '';
       s.organizer = ($('#eOrg') || {}).value || '';
       s.inquiry = ($('#eInq') || {}).value || '';
-      touch(s); closeSheet(); render(); toast(T('저장했어요', 'Saved')); return;
-    }
-    case 'toggle-archive': {
+      touch(s); syncVenueRates(s); closeSheet(); render();
+      toast(T('저장했어요', 'Saved')); return;
+    }    case 'toggle-archive': {
       const s = getShow(id); if (!s) return;
       s.archived = !s.archived; touch(s); render();
       toast(s.archived ? T('아카이브로 넘겼어요', 'Archived') : T('아카이브에서 되돌렸어요', 'Unarchived')); return;
@@ -7088,7 +7841,7 @@ document.addEventListener('click', function (ev) {
       const s = getShow(id); if (!s) return;
       if (!isHost()) { toast(T('일정 삭제는 주최자만 할 수 있어요. 프로필에서 주최자로 설정하세요.', 'Only the host can delete a show — set it in My profile.')); return; }
       openModal('<h3>' + T('이 공연을 지울까요?', 'Delete this show?') + '</h3>' +
-        '<p class="sub">' + esc(s.title || '') + ' — ' + T('회의록과 크로스체크가 함께 지워지며 되돌릴 수 없습니다.', 'Its minutes and checks go with it. This cannot be undone.') + '</p>' +
+        '<p class="sub">' + esc(s.title || '') + ' — ' + T('회의록과 대여 항목이 함께 지워지며 되돌릴 수 없습니다.', 'Its minutes and rental items go with it. This cannot be undone.') + '</p>' +
         '<div class="foot"><button class="btn danger" data-act="del-show-ok" data-id="' + s.id + '">' + T('지우기', 'Delete') + '</button>' +
         '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
       return;
@@ -7100,6 +7853,80 @@ document.addEventListener('click', function (ev) {
     }
     case 'template': applyTemplate(show, el.dataset.p); return;
     case 'template-all': applyTemplate(show, null); return;
+    case 'rent-add': rentalAddSheet(show, el.dataset.p); return;
+    case 'rent-add-ok': {
+      const txt = (($('#rnText') || {}).value || '').trim();
+      if (!txt) { toast(T('항목명을 적어 주세요', 'Type the item name')); return; }
+      const c = newCheck(txt, {
+        qty: String((($('#rnQty') || {}).value) || '').replace(/[^0-9.]/g, ''),
+        unit: String((($('#rnUnit') || {}).value) || '').trim().slice(0, 8),
+        price: numOf((($('#rnPrice') || {}).value) || ''),
+        note: String((($('#rnNote') || {}).value) || '').trim().slice(0, 80),
+        done: true
+      });
+      show.parts[el.dataset.p].checks.push(c);
+      touch(show); closeSheet(); render();
+      toast(T('항목을 추가했어요 · 수량과 단가는 그 자리에서 고칠 수 있습니다', 'Item added — edit quantity and price in place'));
+      return;
+    }
+    case 'rent-save': saveMyTemplate(show, el.dataset.p); return;
+    case 'rent-restore': {
+      const pnm = PARTS.find(x => x.id === el.dataset.p);
+      openModal('<h3>' + T('기본값으로 되돌릴까요?', 'Restore the default items?') + '</h3>' +
+        '<p class="sub">' + esc(pnm ? T(pnm.ko, pnm.en) : '') + ' — ' + T('이 파트에 적어 둔 항목·수량·단가가 기본 목록으로 바뀝니다. 되돌릴 수 없습니다.', 'This part\u2019s items, quantities and prices go back to the default list. This cannot be undone.') + '</p>' +
+        '<div class="foot"><button class="btn danger" data-act="rent-restore-ok" data-id="' + show.id + '" data-p="' + el.dataset.p + '">' + T('되돌리기', 'Restore') + '</button>' +
+        '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
+      return;
+    }
+    case 'rent-restore-ok': {
+      const s2 = getShow(el.dataset.id); if (!s2) return;
+      closeModal(); restoreTemplate(s2, el.dataset.p); return;
+    }
+    case 'fee-band': {
+      const r = rentalOf(show);
+      const st = r.bands[el.dataset.k];
+      const b = BANDS.find(x => x.k === el.dataset.k);
+      if (!st || !b) return;
+      const cur = bandState(show, b);
+      st.on = !cur.on;
+      if (!st.on) st.mode = null;
+      touch(show); render(); return;
+    }
+    case 'fee-mode': {
+      const r = rentalOf(show);
+      const st = r.bands[el.dataset.k];
+      if (!st) return;
+      st.on = true;
+      st.mode = el.dataset.v === 'prep' ? 'prep' : 'show';
+      touch(show); render(); return;
+    }
+    case 'fee-auto': {
+      const r = rentalOf(show);
+      r.useStart = ''; r.useEnd = '';
+      BANDS.forEach(b => { r.bands[b.k].on = null; r.bands[b.k].mode = null; });
+      touch(show); render();
+      toast(T('공연 시간과 회의 자료 시간표로 다시 계산했어요', 'Recalculated from the show time and the run of show'));
+      return;
+    }
+    case 'venue-save': {
+      const k = venueKeyOf(show);
+      if (!k) { toast(T('먼저 공연장을 정해 주세요 (기본 정보 수정)', 'Set the venue first (Edit details)')); return; }
+      saveVenuePreset(show, 'mine');
+      rentalOf(show).src = 'mine';
+      rentalOf(show).venueKey = k;
+      touch(show); render();
+      toast(T('[' + k + '] 요금표로 저장했어요 · 이 공연장 공연은 이 단가로 시작합니다', 'Saved as the rate card for ' + k + ' — shows here start with these rates'));
+      return;
+    }
+    case 'fee-ref': {
+      const r = rentalOf(show);
+      BANDS.forEach(b => { r.bands[b.k].price = RATE_DEF[b.k]; });
+      r.over = RATE_DEF.over; r.holidayPct = RATE_DEF.holidayPct; r.prepPct = RATE_DEF.prepPct;
+      r.src = ''; r.venueKey = venueKeyOf(show);
+      touch(show); render();
+      toast(T('참고 평균 단가로 되돌렸어요', 'Back to the reference rates'));
+      return;
+    }
     case 'add-item': {
       const inp = $('[data-add="' + el.dataset.k + '"][data-p="' + el.dataset.p + '"]');
       addItem(show, el.dataset.p, el.dataset.k, inp ? inp.value : '', inp); return;
@@ -7139,6 +7966,7 @@ document.addEventListener('click', function (ev) {
       s2.intermission = ($('#bInter') || {}).value || '';
       s2.doorsOpen = ($('#bDoors') || {}).value || '';
       touch(s2);
+      syncVenueRates(s2);
       registerWatchNow(s2);
       closeSheet(); render();
       toast(T('기본 정보를 저장했어요 · 회의 기준값도 함께 바뀝니다', 'Saved — the meeting baseline changed with it'));
@@ -7244,7 +8072,7 @@ document.addEventListener('click', function (ev) {
       const inp = document.getElementById('mpAdd');
       const txt = inp ? inp.value : '';
       if (!String(txt).trim()) { toast(T('확인할 항목을 적어 주세요', 'Type the item to check')); return; }
-      ms2.parts[el.dataset.p].checks.push({ id: uid('c'), text: String(txt).trim(), owner: '', done: false });
+      ms2.parts[el.dataset.p].checks.push(newCheck(String(txt).trim()));
       if (inp) inp.value = '';
       touch(ms2);
       paintMeetPanel();
@@ -7466,7 +8294,7 @@ document.addEventListener('click', function (ev) {
       if (!sb || !bb) { toast(T('먼저 회의 자료를 가져와 주세요', 'Import a document first')); return; }
       const n = applyBriefToChecklist(sb, bb);
       render();
-      toast(n ? T('요청 ' + n + '건을 파트 크로스체크에 넣었습니다', n + ' request(s) added to the part checks')
+      toast(n ? T('요청 ' + n + '건을 파트 대여 항목에 넣었습니다', n + ' request(s) added to the part list')
              : T('이미 모두 체크리스트에 들어 있습니다', 'Everything is already in the checklist'));
       return;
     }
@@ -7531,7 +8359,7 @@ document.addEventListener('click', function (ev) {
       if (!so || !line) return;
       const pid = (UI.meetPart && UI.meetPart !== 'all') ? UI.meetPart : ((myProfile().roles || [])[0] || 'stage');
       if (!so.parts[pid]) return;
-      so.parts[pid].checks.push({ id: uid('c'), text: line.t, owner: '', done: false });
+      so.parts[pid].checks.push(newCheck(line.t));
       UI.meetPart = pid;
       touch(so);
       paintMeetPanel();
@@ -7650,7 +8478,7 @@ document.addEventListener('click', function (ev) {
     /* ── 설정 ── */
     case 'wipe': {
       openModal('<h3>' + T('모든 데이터를 지울까요?', 'Erase everything?') + '</h3>' +
-        '<p class="sub">' + T('공연·회의록·크로스체크·연결된 공연장이 이 기기에서 사라집니다. 되돌릴 수 없으니 먼저 백업해 두세요.', 'Shows, minutes, checks and linked venues disappear from this device. Back up first — this cannot be undone.') + '</p>' +
+        '<p class="sub">' + T('공연·회의록·대여 항목·연결된 공연장이 이 기기에서 사라집니다. 되돌릴 수 없으니 먼저 백업해 두세요.', 'Shows, minutes, rental items and linked venues disappear from this device. Back up first — this cannot be undone.') + '</p>' +
         '<div class="foot"><button class="btn danger" data-act="wipe-ok">' + T('지우기', 'Erase') + '</button>' +
         '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
       return;
@@ -7733,6 +8561,19 @@ document.addEventListener('input', function (ev) {
         const row = t.closest ? t.closest('.mp-chk') : null;
         const auto = autoCheckInfo(ms, c);
         if (row) row.classList.toggle('risk', !c.done && !auto && !String(t.value || '').trim());
+      }
+    }
+  }
+  if (t.dataset && (t.dataset.mqty || t.dataset.mnote)) {
+    const ms = getShow(UI.meetShow);
+    if (ms && ms.parts[t.dataset.p]) {
+      const c = ms.parts[t.dataset.p].checks.find(x => x.id === t.dataset.i);
+      if (c) {
+        if (t.dataset.mqty) c.qty = String(t.value || '').replace(/[^0-9.]/g, '');
+        else c.note = String(t.value || '').slice(0, 80);
+        touch(ms);
+        const tot = document.getElementById('mpTotal');
+        if (tot) tot.textContent = won(equipTotal(ms));
       }
     }
   }
