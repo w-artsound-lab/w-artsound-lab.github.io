@@ -1927,6 +1927,11 @@ function afterRender(r) {
     const sx = getShow(r.id);
     if (sx) { registerWatchNow(sx); checkShowNow(sx); }
   }
+  /* 처음 여는 공연은 구조화 데이터를 한 번 뽑아 둔다 (회의록을 고치기 전에도 카드가 채워져 있게) — 저장만 하고 수정 시각·자동 전송은 건드리지 않는다 */
+  if (r.v === 'show') {
+    const sb = getShow(r.id);
+    if (sb && !((sb.structuredSound || {}).at)) { sdAuto(sb); save(); }
+  }
   if (r.v === 'import' && UI.popular === null) loadPopular();
   if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) roomGatePaint(getShow(r.id).room);
   if (r.v === 'meet') {
@@ -3590,7 +3595,7 @@ const SD_CAT = {
     { k:'모니터 콘솔', en:'Monitor console', re:'(?:모니터\\s*콘솔|monitor\\s*console)' },
     { k:'메인 콘솔 (FOH)', en:'House console (FOH)', re:'(?:(?:메인|하우스|FOH)\\s*콘솔|FOH\\s*믹서|house\\s*console)' },
     { k:'인터컴 벨트팩', en:'Intercom beltpack', re:'(?:인터컴|intercom)', unit:'조' },
-    { k:'마이크', en:'Microphone', re:'(?:마이크|마이크로폰|\\bmic\\b)' }
+    { k:'마이크', en:'Microphone', re:'(?:마이크|마이크로폰|\\bmic\\b)(?!\\s*(?:스탠드|stand|받침))' }
   ],
   soundOut: [
     { k:'모니터 스피커 · 웨지', en:'Monitor speaker / wedge', re:'(?:모니터\\s*(?:스피커|웨지|speaker)?|웨지|wedge|monitor\\s*speaker)' },
@@ -3599,12 +3604,13 @@ const SD_CAT = {
     { k:'프론트 필', en:'Front fill', re:'(?:프론트\\s*필|객석\\s*(?:보조\\s*)?스피커|front\\s*fill)' },
     { k:'서브우퍼', en:'Subwoofer', re:'(?:서브\\s*우퍼|서브우퍼|sub\\s*woofer|subwoofer)' },
     { k:'메인 PA', en:'Main PA', re:'(?:메인\\s*(?:PA|스피커|시스템)|\\bPA\\b|main\\s*(?:\'?PA|speaker))' },
-    { k:'스피커', en:'Speaker', re:'(?:스피커|speaker)' }
+    { k:'스피커', en:'Speaker', re:'(?:스피커|speaker)(?!\\s*(?:스탠드|stand|받침))' }
   ],
   stage: [
     { k:'덧마루', en:'Stage extension', re:'(?:덧\\s*마루|확장\\s*무대|stage\\s*extension)' },
     { k:'음향반사판', en:'Acoustic shell', re:'(?:음향\\s*반사판|반사판|acoustic\\s*shell)' },
     { k:'그랜드 피아노', en:'Grand piano', re:'(?:그랜드\\s*피아노|grand\\s*piano)' },
+    { k:'피아노 조율', en:'Piano tuning', re:'(?:피아노\\s*조율|piano\\s*tun(?:e|ing))', unit:'회' },
     { k:'피아노', en:'Piano', re:'(?:피아노|piano)' },
     { k:'보면대', en:'Music stand', re:'(?:보면대|music\\s*stand)' },
     { k:'연주자 의자', en:'Player chair', re:'(?:연주자\\s*의자|player\\s*chair)' },
