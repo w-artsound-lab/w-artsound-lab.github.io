@@ -314,10 +314,10 @@
    <div class="feat"><h3>5. 통합 뷰에서 한눈에</h3>
     <p><b>확인 완료 · 미확인 · 담당자 없음</b> 숫자를 맨 위에 세우고, <b>누락 위험 목록</b>을 한 화면에 모읍니다.
      크로스체크가 비어 있는 파트도 경고로 알려 줍니다. 현장에 들어가기 전에 무엇이 남았는지 바로 보입니다.</p></div>
-   <div class="feat"><h3>6. 로그인 없는 원격 회의 · 장비 테스트</h3>
+   <div class="feat"><h3>6. 로그인 없는 원격 회의 · 장비 테스트 · 녹음·전사</h3>
     <p>회의 방을 만들면 <b>방 코드</b>가 나오고, 링크만 있으면 스태프가 <b>앱 설치 없이</b> 브라우저로 들어옵니다.
-     <b>마이크 레벨 · 4초 녹음 다시 듣기 · 카메라</b>로 무대에 올라가기 전에 장비를 미리 확인합니다.
-     회의하면서 바로 회의록에 기록할 수 있습니다.</p></div>
+     <b>마이크 레벨 · 4초 녹음 다시 듣기 · 카메라</b>로 무대에 올라가기 전에 장비를 확인하고,
+     회의를 <b>녹음하면 오디오 · 전사 원본 · 요약</b>이 그 공연의 회의록에 함께 남습니다.</p></div>
    <div class="feat"><h3>7. W Sound Plot으로, 그리고 아카이브로</h3>
     <p>회의에서 정한 음향 내용을 <b>W Sound Plot이 바로 여는 JSON</b>으로 만들어 넘깁니다(파일 저장 + 복사).
      회의록은 <b>텍스트 · JSON</b>으로 내보내고, 끝난 공연은 <b>아카이브</b>로 넘겨 지난 공연을 다시 꺼내 봅니다.</p></div>
@@ -393,9 +393,10 @@
    <div class="feat"><h3>5. One screen for what is left</h3>
     <p><b>Checked · open · no owner</b> counts sit at the top with an <b>at-risk list</b>, and parts with no checks are flagged.
      You see what is still missing before you walk on stage.</p></div>
-   <div class="feat"><h3>6. Remote meeting without sign-in · gear test</h3>
+   <div class="feat"><h3>6. Remote meeting without sign-in · gear test · recording</h3>
     <p>A room code is created with one link staff open in a browser — <b>nothing to install</b>.
-     <b>Mic level, a 4-second recording played back, and camera</b> let you check gear before the show, and notes can be taken during the call.</p></div>
+     <b>Mic level, a 4-second recording played back, and camera</b> check the gear before the show,
+     and <b>recording the meeting keeps the audio, the transcript and a summary</b> in that show's minutes.</p></div>
    <div class="feat"><h3>7. Into W Sound Plot, and into the archive</h3>
     <p>Sound notes become <b>JSON that W Sound Plot opens directly</b> (saved and copied).
      Minutes export as <b>text or JSON</b>, and finished shows move to the <b>archive</b>.</p></div>
@@ -515,18 +516,22 @@
 
   <h2 class="section" id="km-step6">STEP 6 · 원격 회의와 장비 테스트</h2>
   <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">회의 방 만들기</div>
-   <ul class="tight"><li><b>🎧 원격 회의</b>에서 공연을 고르고 <b>회의 시작</b>을 누르면 <b>방 코드</b>(예: <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>)가 만들어집니다.</li>
-   <li><b>로그인 없이</b> 서버는 방을 처음 여는 사람도 계정 없이 들어옵니다. <b>Jit.si</b>는 처음 여는 한 사람만 구글·깃허브 로그인이 필요합니다.</li>
+   <ul class="tight"><li><b>🎧 원격 회의</b>를 열면 <b>방 코드</b>(예: <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>)가 미리 만들어집니다. 공연을 고르고 <b>회의 시작</b>을 누르세요.</li>
+   <li>로그인·계정이 필요 없습니다. 방과 링크만 오가면 됩니다.</li>
    <li>이름을 적어 두면 참가자에게 그 이름으로 보이고, 카메라는 <b>꺼진 채로</b> 시작합니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">스태프 부르기</div>
-    <ul class="tight"><li><b>🔗 링크 복사</b>로 같은 링크를 보내면, 스태프는 <b>앱 설치 없이</b> 브라우저로 들어옵니다.</li>
-    <li>이미 있는 방은 <b>방 코드</b>로 입장합니다. 회의마다 새 코드를 쓰세요.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">회의실 초대</div>
+    <ul class="tight"><li><b>📤 회의실 초대하기</b>로 링크를 보내면, 스태프는 <b>앱 설치 없이</b> 브라우저로 들어옵니다.</li>
+    <li><b>🧪 테스트 방</b>(<span style="font-family:var(--mono);font-size:11.5px">WArtSound-TEST09</span>)은 코드가 늘 같아서, 회의 전에 연결만 미리 맞춰 볼 때 링크를 한 번만 보내 두면 됩니다.</li>
+    <li>이미 있는 방은 <b>방 코드</b>로 입장하고, 최근 방은 <b>이전 방</b> 카드에서 바로 열립니다. 회의마다 새 코드를 쓰세요.</li></ul></div></div>
    <div class="step"><div class="step-num">3</div><div><div class="step-title">회의하면서 기록</div>
     <ul class="tight"><li>화면 아래 <b>＋ 기록</b>을 누르고 공연을 고르면, 회의 중에 적은 메모와 체크가 <b>그 공연에</b> 쌓입니다.</li></ul></div></div>
-   <div class="step"><div class="step-num">4</div><div><div class="step-title">장비 자가 테스트</div>
-    <ul class="tight"><li><b>마이크</b> — 권한을 허용하면 <b>레벨 미터</b>가 움직입니다. 말해 보며 확인하세요.</li>
-    <li><b>4초 녹음 → 다시 듣기</b> — 그 자리에서 녹음해 들어 보며 잡음과 레벨을 확인합니다.</li>
-    <li><b>카메라</b> — 화면에 미리보기가 뜹니다. 무대에 올라가기 전에 한 번씩 확인하세요.</li></ul></div></div>
+   <div class="step"><div class="step-num">4</div><div><div class="step-title">장비·연결 테스트</div>
+    <ul class="tight"><li><b>🔧 장비·연결 테스트</b>를 펼치면 <b>마이크 레벨</b>이 움직이고, <b>4초 녹음 → 다시 듣기</b>로 잡음과 레벨을 확인합니다.</li>
+    <li><b>카메라</b> 미리보기와 <b>스피커</b> 확인까지 한 번에 — 접으면 장치는 바로 놓아 줍니다.</li></ul></div></div>
+   <div class="step"><div class="step-num">5</div><div><div class="step-title">회의 녹음 · 전사</div>
+    <ul class="tight"><li>공연을 고르고 <b>🎙 녹음 시작</b>을 누르면 회의를 녹음하며 전사합니다.</li>
+    <li><b>중지</b>하면 <b>오디오 · 전사 원본 · 요약본</b>이 함께 만들어져 그 공연의 회의록에 남습니다.</li>
+    <li>지난 녹음은 공연의 <b>녹음 · 전사</b>에서 다시 듣고, 내보내기에서 <b>전사 원본(.txt)</b>으로 저장합니다.</li></ul></div></div>
   </div>
 
   <h2 class="section" id="km-step7">STEP 7 · W Sound Plot으로 넘기기</h2>
@@ -641,20 +646,25 @@
     <ul class="tight"><li><b>📋 Copy text</b> pastes the whole record into a messenger; <b>⤓ Export</b> offers text, JSON or a full backup.</li></ul></div></div>
   </div>
 
-  <h2 class="section" id="kmE-step6">STEP 6 · Remote meeting and gear test</h2>
+  <h2 class="section" id="kmE-step6">STEP 6 · Remote meeting, gear test and recording</h2>
   <div class="card"><div class="step"><div class="step-num">1</div><div><div class="step-title">Create the room</div>
-   <ul class="tight"><li><b>🎧 Remote</b> → pick the show → <b>Start meeting</b>; a <b>room code</b> such as <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span> is created.</li>
-   <li>On the <b>no sign-in</b> server even the first person joins without an account; on <b>Jit.si</b> the first person signs in once with Google or GitHub.</li>
+   <ul class="tight"><li><b>🎧 Remote</b> opens with a <b>room code</b> (e.g. <span style="font-family:var(--mono);font-size:11.5px">WArtSound-ABC123</span>) already made — pick the show and press <b>Start meeting</b>.</li>
+   <li>No sign-in and no account: only the room and its link.</li>
    <li>Cameras start <b>off</b>.</li></ul></div></div>
-   <div class="step"><div class="step-num">2</div><div><div class="step-title">Bring the crew in</div>
-    <ul class="tight"><li><b>🔗 Copy link</b> and staff join in a browser — <b>nothing to install</b>.</li>
-    <li>An existing room is joined by its <b>room code</b>. Use a new code each meeting.</li></ul></div></div>
+   <div class="step"><div class="step-num">2</div><div><div class="step-title">Invite the crew</div>
+    <ul class="tight"><li><b>📤 Invite to room</b> sends the link and staff join in a browser — <b>nothing to install</b>.</li>
+    <li>The <b>🧪 test room</b> (<span style="font-family:var(--mono);font-size:11.5px">WArtSound-TEST09</span>) always keeps the same code, so one link is enough to check the connection before a meeting.</li>
+    <li>An existing room is joined by its <b>room code</b>, and the previous room is one tap away. Use a new code each meeting.</li></ul></div></div>
    <div class="step"><div class="step-num">3</div><div><div class="step-title">Take notes while talking</div>
     <ul class="tight"><li><b>＋ Note</b>, pick a show, and notes and checks land on that show.</li></ul></div></div>
-   <div class="step"><div class="step-num">4</div><div><div class="step-title">Gear self test</div>
-    <ul class="tight"><li><b>Mic</b> — allow permission and the <b>level meter</b> moves as you speak.</li>
+   <div class="step"><div class="step-num">4</div><div><div class="step-title">Gear and connection test</div>
+    <ul class="tight"><li><b>🔧 Gear & connection test</b> shows a <b>mic level</b> meter</li>
     <li><b>Four-second record → play back</b> to check level and noise on the spot.</li>
-    <li><b>Camera</b> — a preview appears. Check both before you walk on stage.</li></ul></div></div>
+    <li><b>Camera</b> preview and the <b>speaker</b> check come with it; collapsing the card releases the devices.</li></ul></div></div>
+   <div class="step"><div class="step-num">5</div><div><div class="step-title">Record and transcribe the meeting</div>
+    <ul class="tight"><li>Pick the show, press <b>🎙 Record</b>, and the meeting is recorded and transcribed.</li>
+    <li><b>Stop</b> builds the <b>audio, the transcript and a summary</b>, kept in that show's minutes.</li>
+    <li>Listen again under the show's <b>Recording</b>, and export the <b>transcript (.txt)</b>.</li></ul></div></div>
   </div>
 
   <h2 class="section" id="kmE-step7">STEP 7 · Send it to W Sound Plot</h2>
