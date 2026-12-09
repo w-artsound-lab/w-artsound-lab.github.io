@@ -3,7 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
-   v15: 실시간 스냅샷(wrf_live_v1)을 데모·연동·브리지 جميع 경우에 갱신 — W Sound Plot 패치 행 미니 아이콘과 양방향
+   v15: 실시간 스냅샷(wrf_live_v1)을 데모·연동·브리지 모든 경우에 갱신 — W Sound Plot 패치 행 미니 아이콘과 양방향
    v14: 설명서 — 소개 문구 자연스럽게 · W Sound Plot ↔ W RF Plot 상호 연동 안내(고급 기능 Pro)
    v13: W Sound Plot 연동 — 진행 중 공연의 무선(TX)·인이어(IEM) 채널을 자동으로 당겨오고
         연동 공연명·채널 수 배지, 실측값은 wrf_live_v1로 남겨 W Sound Plot과 이어 줌
