@@ -5089,9 +5089,12 @@ async function brfPdfContentText(content, fonts, cmapOf) {
       } else if (op === 'Tm' || op === 'cm') {
         const nums = stack.filter(function (t) { return t.n !== undefined; });
         if (nums.length >= 6) {
+          /* Tm 이 0 0 인 문서는 cm 의 이동값이 실제 위치다 — 0 은 위치로 쓰지 않는다 */
           const y = nums[nums.length - 1].n;
-          if (lastY !== null && Math.abs(y - lastY) > 4) flush();
-          lastY = y;
+          if (y) {
+            if (lastY !== null && Math.abs(y - lastY) > 4) flush();
+            lastY = y;
+          }
         }
       } else if (op === 'ET') {
         flush();
