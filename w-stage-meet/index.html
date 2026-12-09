@@ -191,16 +191,16 @@ h1,h2,h3,h4,p{margin:0}
 .app-row .tx span{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin-top:2px;line-height:1.5}
 .app-row .tx span.ok{color:#7CE3A4}
 
-/* W ArtSound Lab 앱 간 연동 — 로고 그라데이션 점 + ON AIR 펄스 (BRAND-UI-GUIDE) */
+/* W ArtSound Lab 앱 간 연동 — ON AIR 빨간 펄스 도트 (BRAND-UI-GUIDE) */
 .wal-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;
-  background:linear-gradient(135deg,#F1B846,#13C6D6);vertical-align:1px;
+  background:#FF3B30;vertical-align:1px;
   animation:walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
 .wal-live-dot.off{background:var(--dim);animation:none;opacity:.55}
 @keyframes walLivePulse{
-  0%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}
-  40%{box-shadow:0 0 0 5px rgba(19,198,214,0);opacity:.7}
-  70%{box-shadow:0 0 0 0 rgba(241,184,70,0);opacity:1}
-  100%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}}
+  0%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  40%{box-shadow:0 0 0 5px rgba(255,59,48,0);opacity:.7}
+  70%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  100%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wal-live-dot{animation:none;box-shadow:none}}
 [data-theme="light"] .app-row .tx span.ok{color:#12813F}
 
@@ -2358,7 +2358,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.5', build: 'wsm-v39', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.5', build: 'wsm-v42', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [

@@ -3,6 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v19: W Sound Plot 연동 바의 ON AIR 펄스 도트를 빨간색(#FF3B30)으로 — 테두리·라벨 그라데이션은 그대로
    v18: 연동 채널 카드에서 브랜드가 장비명에 이미 있으면 한 번만 표시 (Shure Shure ULXD2 → Shure ULXD2)
    v17: W Sound Plot에서 채널이 추가·삭제·변경되면 자동 반영 + 상단 변경 안내(배너) · 설명서 Basic/Pro · 무료·1주일 렌트·평생 소장 · RF 통합 모니터링
    v16: 연동한 공연의 배정표를 함께 저장 — W Sound Plot 패치 행이 같은 이름으로 RF·배터리를 읽을 수 있게 함
@@ -23,7 +24,7 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v18';
+const CACHE_VERSION = 'wrf-v19';
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
   './', './index.html', './app.js?v=13', './guide.html',

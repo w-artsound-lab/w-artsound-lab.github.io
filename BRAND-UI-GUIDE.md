@@ -1,6 +1,6 @@
 # W ArtSound Lab — 브랜드 UI 규격 (앱 간 연동 표시)
 
-버전 1.7 · 2026-12-10 · 대상: `w-artsound-lab.github.io`의 모든 앱(`W Sound Plot` · `W RF Plot` · `W Stage Meet` · `W Stage Plot` · `W Stage Talk` · `W Com Log` · 대문)과 앞으로 만드는 모든 앱
+버전 1.8 · 2026-12-10 · 대상: `w-artsound-lab.github.io`의 모든 앱(`W Sound Plot` · `W RF Plot` · `W Stage Meet` · `W Stage Plot` · `W Stage Talk` · `W Com Log` · 대문)과 앞으로 만드는 모든 앱
 
 > 이 문서는 공개 저장소에 두는 **UI 부품 규격**입니다. 사업·라이선스·세션 설계가 포함된 전체 규격서는 별도 내부 문서에서 관리합니다.
 > **한 줄 원칙** — "같은 회사가 만든 제품"으로 보이게 한다. 화면마다 색을 새로 고르지 않고, 아래 값을 그대로 복사해서 쓴다.
@@ -14,10 +14,11 @@
 | 골드 | `#F1B846` | 로고 라인 시작, 브랜드 포인트 |
 | 골드(중간) | `#E7AC3F` | 그라데이션 중간 |
 | 그린(연결) | `#A8BE83` | 골드 → 시안 사이 연결색 |
-| 시안 | `#13C6D6` | 로고 라인 끝, 라이브 표시 |
+| 시안 | `#13C6D6` | 로고 라인 끝, 그라데이션 끝 |
 | 시안(밝은) | `#12BFCD` | 그라데이션 보조 |
+| 애플 레드 | `#FF3B30` | **ON AIR 펄스 도트**(연동 중 표시) 전용 |
 
-로고 그라데이션은 **골드 → 시안 한 방향(약 100°)** 으로만 쓴다. 넓은 면에 깔지 않고 **테두리 · 배지 · 점 · 라벨 글자**에만 쓴다.
+로고 그라데이션은 **골드 → 시안 한 방향(약 100°)** 으로만 쓴다. 넓은 면에 깔지 않고 **테두리 · 배지 · 라벨 글자**에만 쓴다. **연동 중을 알리는 펄스 도트만 애플 레드(`#FF3B30`)**로 둔다(ON AIR의 빨간 점 — 그라데이션에 섞지 않는다).
 
 ---
 
@@ -29,16 +30,17 @@
 
 | 상태 | 표시 | 규칙 |
 |---|---|---|
-| **연동 중 (살아 있음)** | 로고 그라데이션 테두리 + **펄스 도트** + 은은한 **쉬머** | 도트가 2.4초 주기로 숨 쉬듯 퍼지고, 배지 위로 그라데이션 빛이 4.8초마다 한 번 지나간다 |
+| **연동 중 (살아 있음)** | 로고 그라데이션 테두리 + **빨간 ON AIR 펄스 도트** + 은은한 **쉬머** | 도트(`#FF3B30`)가 2.4초 주기로 빨간 링(`rgba(255,59,48,.45)`)을 숨 쉬듯 퍼뜨리고, 배지 위로 그라데이션 빛이 4.8초마다 한 번 지나간다 |
 | **연동 없음 · 해제 · 받을 데이터 없음** | 정적인 회색 | 테두리 `--sep`, 점 `--label3`, 애니메이션 없음 |
 
+- **테두리 · 라벨 글자만** 로고 그라데이션(골드→시안)을 쓴다. **ON AIR 펄스 도트는 애플 레드 `#FF3B30`, 펄스 링은 `rgba(255,59,48,.45)`** — 라이브 표시는 시안이 아니라 빨강이다. 연동 없음은 회색 정지.
 - 움직임은 **"지금 연결돼 있다"는 뜻일 때만** 쓴다. 자동 전송이 꺼졌거나 받을 채널이 없으면 반드시 정적인 회색으로 둔다.
 - 색만으로 구분하지 않는다. 상태 문구(예: `무선 채널 없음`, `자동 전송이 꺼져 있습니다`)를 항상 함께 적는다.
 
 ### 2-2. CSS (그대로 복사)
 
 ```css
-/* 연동 바 — 로고 그라데이션 테두리 + ON AIR 펄스 + 쉬머 */
+/* 연동 바 — 로고 그라데이션 테두리 + ON AIR 빨간 펄스 + 쉬머 */
 .syncbar{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;min-height:40px;
   border-radius:12px;position:relative;overflow:hidden;border:1px solid transparent;
   background-image:linear-gradient(var(--group),var(--group)),
@@ -47,8 +49,8 @@
 .syncbar .sk{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.02em;
   background:linear-gradient(95deg,#F1B846,#E7AC3F 30%,#12BFCD 72%,#13C6D6);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.syncbar .sk::before{content:'';width:7px;height:7px;border-radius:50%;flex:none;background:#13C6D6;
-  box-shadow:0 0 0 0 rgba(19,198,214,.55);animation:spPulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
+.syncbar .sk::before{content:'';width:7px;height:7px;border-radius:50%;flex:none;background:#FF3B30;
+  box-shadow:0 0 0 0 rgba(255,59,48,.45);animation:spPulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
 .syncbar::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-125%);
   background:linear-gradient(100deg,transparent 18%,rgba(241,184,70,.13) 40%,rgba(19,198,214,.20) 60%,transparent 82%);
   animation:spSweep 4.8s ease-in-out infinite}
@@ -58,10 +60,10 @@
 .syncbar.off .sk::before{background:var(--label3);box-shadow:none;animation:none}
 .syncbar.off::after{display:none}
 @keyframes spPulse{
-  0%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}
-  40%{box-shadow:0 0 0 6px rgba(19,198,214,0);opacity:.72}
-  70%{box-shadow:0 0 0 0 rgba(241,184,70,0);opacity:1}
-  100%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}}
+  0%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  40%{box-shadow:0 0 0 6px rgba(255,59,48,0);opacity:.72}
+  70%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  100%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}}
 @keyframes spSweep{0%,52%{transform:translateX(-125%)}100%{transform:translateX(125%)}}
 /* 라이트 — 글자용은 어둡게(대비 확보) */
 html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8791A,#C08A1E 26%,#0E8794 74%,#0C7C88)}
@@ -72,13 +74,13 @@ html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8
 
 ```css
 .wal-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;
-  background:linear-gradient(135deg,#F1B846,#13C6D6);animation:walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
+  background:#FF3B30;animation:walLivePulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
 .wal-live-dot.off{background:var(--dim);animation:none;opacity:.55}
 @keyframes walLivePulse{
-  0%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}
-  40%{box-shadow:0 0 0 5px rgba(19,198,214,0);opacity:.7}
-  70%{box-shadow:0 0 0 0 rgba(241,184,70,0);opacity:1}
-  100%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}}
+  0%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  40%{box-shadow:0 0 0 5px rgba(255,59,48,0);opacity:.7}
+  70%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  100%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wal-live-dot{animation:none;box-shadow:none}}
 ```
 
@@ -95,9 +97,9 @@ html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8
 
 | 위치 | 요소 | 상태 |
 |---|---|---|
-| `w-rf-plot/index.html` | `W Sound Plot 연동` 바(`#syncBox`) — 그라데이션 테두리 + 펄스 도트 + 쉬머, 무선 채널이 없으면 회색 | 적용 |
+| `w-rf-plot/index.html` | `W Sound Plot 연동` 바(`#syncBox`) — 그라데이션 테두리 + **빨간 ON AIR 펄스 도트**(`#FF3B30`) + 쉬머, 무선 채널이 없으면 회색 | 적용 (wrf-v19) |
 | `w-rf-plot/app.js` | 상대 앱(`sdt_projects_v1`) 변경을 `storage` · `focus` · `visibilitychange` · 수동 새로고침에서 감지해 자동 반영 + 변경 안내 | 적용 |
-| `w-stage-meet/index.html` | `파트 앱으로 전송` 행의 연동 점(`.wal-live-dot`) — 자동 전송이 켜져 있으면 펄스, 꺼져 있으면 회색 | 적용 |
+| `w-stage-meet/index.html` | `파트 앱으로 전송` 행의 연동 점(`.wal-live-dot`) — 자동 전송이 켜져 있으면 **빨간 펄스**(`#FF3B30`), 꺼져 있으면 회색 | 적용 (wsm-v42) |
 | `W Sound Plot` | `W RF Plot` 미니 아이콘 연동 표시 — 같은 규격으로 맞춘다(별도 저장소) | 다음 반영 |
 | `W Stage Plot` · `W Light Plot` | 출시 시 파트 앱 연동 배지에 같은 규격 사용 | 출시 시 |
 
@@ -107,4 +109,5 @@ html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8
 
 | 날짜 | 내용 |
 |---|---|
+| 2026-12-10 | 1.8 — **ON AIR 펄스 도트를 애플 레드(`#FF3B30`)** 로 변경(펄스 링 `rgba(255,59,48,.45)`). 테두리·라벨 글자는 로고 그라데이션(`#F1B846` → `#13C6D6`) 그대로. 연동 없음은 회색 정지 유지. `W RF Plot`(wrf-v19) · `W Stage Meet`(wsm-v42) 반영 |
 | 2026-12-10 | 1.7 — **앱 간 연동 표시 규격 신설.** 로고 그라데이션(`#F1B846` → `#13C6D6`) 테두리 + ON AIR 펄스 도트 + 쉬머, 연동 없음은 정적 회색. `W RF Plot` 연동 바와 `W Stage Meet` 파트 앱 행에 적용. 연동 변경 자동 감지 시 변경 안내(요약: `+1 추가 · 1 수정 · 1 삭제`) 표시 |

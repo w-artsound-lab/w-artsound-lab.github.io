@@ -105,7 +105,7 @@ h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:
 
 /* ── W Sound Plot 연동 바 ────────────────────────────────
    진행 중인 공연의 무선 채널을 당겨온 상태를 한 줄로 보여 준다. */
-/* W Sound Plot 연동 바 — W ArtSound Lab 로고 그라데이션(골드→시안) 테두리 + ON AIR 펄스 */
+/* W Sound Plot 연동 바 — W ArtSound Lab 로고 그라데이션(골드→시안) 테두리 + ON AIR 빨간 펄스 도트 */
 .syncbar{display:flex;align-items:center;gap:8px;margin:-2px 0 16px;padding:7px 8px 7px 12px;
   border-radius:12px;min-height:40px;position:relative;overflow:hidden;
   border:1px solid transparent;
@@ -117,7 +117,7 @@ h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:
   background:linear-gradient(95deg,#F1B846,#E7AC3F 30%,#12BFCD 72%,#13C6D6);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .syncbar .sk::before{content:'';width:7px;height:7px;border-radius:50%;flex:none;
-  background:#13C6D6;box-shadow:0 0 0 0 rgba(19,198,214,.55);
+  background:#FF3B30;box-shadow:0 0 0 0 rgba(255,59,48,.45);
   animation:spPulse 2.4s cubic-bezier(.4,0,.6,1) infinite}
 .syncbar::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(100deg,transparent 18%,rgba(241,184,70,.13) 40%,rgba(19,198,214,.20) 60%,transparent 82%);
@@ -128,10 +128,10 @@ h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:
 .syncbar.off .sk::before{background:var(--label3);box-shadow:none;animation:none}
 .syncbar.off::after{display:none}
 @keyframes spPulse{
-  0%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}
-  40%{box-shadow:0 0 0 6px rgba(19,198,214,0);opacity:.72}
-  70%{box-shadow:0 0 0 0 rgba(241,184,70,.0);opacity:1}
-  100%{box-shadow:0 0 0 0 rgba(19,198,214,.55);opacity:1}}
+  0%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  40%{box-shadow:0 0 0 6px rgba(255,59,48,0);opacity:.72}
+  70%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}
+  100%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}}
 @keyframes spSweep{0%,52%{transform:translateX(-125%)}100%{transform:translateX(125%)}}
 html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8791A,#C08A1E 26%,#0E8794 74%,#0C7C88)}
 @media(prefers-reduced-motion:reduce){.syncbar::after{display:none}.syncbar .sk::before{animation:none;opacity:1;box-shadow:none}}
