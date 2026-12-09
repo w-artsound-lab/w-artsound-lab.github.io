@@ -1840,6 +1840,7 @@ function viewMeet(showId) {
 /* 방을 벗어나기만 해도 방 코드·연결을 놓아 다음에는 깨끗한 화면부터 연다 */
 function releaseRoom() {
   if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
+  window.__jitsiApiRoom = '';
   try { stopSelfTest(); } catch (e) {}
   UI.room = ''; UI.roomJoin = ''; UI.roomDraft = ''; UI.stOpen = false;
 }
@@ -1852,11 +1853,16 @@ function enterRoom(code) {
 }
 function mountMeet() {
   if (!UI.room) return;
-  const host = $('#jitsiHost');
-  if (!host) return;                                  /* 임베드하지 않는 서버면 여기서 끝 */
+  if (!document.getElementById('jitsiHost')) return;   /* 회의 화면이 아니면 여기서 끝 */
   if (!meetEmbeddable()) return;
-  const idle = $('#meetIdle');
+  /* 같은 방이 이미 이 화면에 붙어 있으면 다시 만들지 않는다 (화면이 다시 그려질 때마다 재입장하는 것을 막음) */
+  const liveHost = document.getElementById('jitsiHost');
+  if (window.__jitsiApi && window.__jitsiApiRoom === UI.room && liveHost && liveHost.querySelector('iframe')) return;
   const start = () => {
+    /* 스크립트가 늦게 도착하면 그 사이 화면이 다시 그려졌을 수 있으므로 지금의 #jitsiHost 를 다시 잡는다 */
+    const host = document.getElementById('jitsiHost');
+    if (!host) return;
+    const idle = document.getElementById('meetIdle');
     try {
       if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
       const api = new window.JitsiMeetExternalAPI(meetHost(), {
@@ -1871,9 +1877,9 @@ function mountMeet() {
         },
         interfaceConfigOverwrite: { SHOW_JITSI_WATERMARK: false, MOBILE_APP_PROMO: false, DISABLE_JOIN_LEAVE_NOTIFICATIONS: false }
       });
-      window.__jitsiApi = api;
+      window.__jitsiApi = api; window.__jitsiApiRoom = UI.room;
       ['videoConferenceJoined', 'participantJoined', 'audioMuteStatusChanged', 'videoMuteStatusChanged'].forEach(function (evName) {
-        api.addEventListener(evName, function () { if (idle) idle.style.display = 'none'; });
+        api.addEventListener(evName, function () { const el = document.getElementById('meetIdle'); if (el) el.style.display = 'none'; });
       });
       /* iframe 이 실제로 뜨면 안내 오버레이는 치운다 (이벤트가 늦게 오는 경우 대비) */
       setTimeout(function () { if (host.querySelector('iframe') && idle) idle.style.display = 'none'; }, 1800);
@@ -1887,19 +1893,21 @@ function mountMeet() {
     }
   };
   if (window.JitsiMeetExternalAPI && window.__jitsiApiHost === meetHost()) { start(); return; }
+  if (window.JitsiMeetExternalAPI) { window.__jitsiApiHost = meetHost(); start(); return; }
   const old = document.getElementById('jitsiApiScript');
   if (old) { try { old.remove(); } catch (e) {} }
   window.__jitsiApiHost = meetHost();
-  if (!document.getElementById('jitsiApiScript')) {
+  {
     const sc = document.createElement('script');
     sc.id = 'jitsiApiScript';
     sc.src = 'https://' + meetHost() + '/external_api.js';
     sc.onload = function () { window.__jitsiApiHost = meetHost(); start(); };
     sc.onerror = () => {
+      const idle = document.getElementById('meetIdle');
       if (idle) idle.innerHTML = '<div><b>' + T('회의 화면을 불러오지 못했어요', 'Could not load the meeting') + '</b><p>' + T('아래 [새 창에서 열기]로 회의를 열 수 있습니다.', 'Use [New window] below.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
     };
     document.head.appendChild(sc);
-  } else { start(); }
+  }
 }
 function setChip(id, on) {
   const el = document.getElementById(id);
@@ -2970,8 +2978,7 @@ function installApp() {
   document.documentElement.dataset.theme = S.theme || 'dark';
   bindInstall();
   if (!location.hash) location.replace('#/home');
-  else render();
-  if (location.hash) render();
+  render();
   window.addEventListener('hashchange', render);
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
