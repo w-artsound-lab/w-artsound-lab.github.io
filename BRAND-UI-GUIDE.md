@@ -69,6 +69,7 @@
 @keyframes spSweep{0%,52%{transform:translateX(-125%)}100%{transform:translateX(125%)}}
 /* 라이트 — 글자용은 어둡게(대비 확보) */
 html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8791A,#C08A1E 26%,#0E8794 74%,#0C7C88)}
+html[data-theme="light"] .syncbar.off .sk{background-image:none;color:var(--label2);-webkit-text-fill-color:currentColor}
 @media(prefers-reduced-motion:reduce){.syncbar::after{display:none}.syncbar .sk::before{animation:none;box-shadow:none}}
 ```
 

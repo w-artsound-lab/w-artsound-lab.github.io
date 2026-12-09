@@ -134,6 +134,8 @@ h1{font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:
   100%{box-shadow:0 0 0 0 rgba(255,59,48,.45);opacity:1}}
 @keyframes spSweep{0%,52%{transform:translateX(-125%)}100%{transform:translateX(125%)}}
 html[data-theme="light"] .syncbar .sk{background-image:linear-gradient(95deg,#B8791A,#C08A1E 26%,#0E8794 74%,#0C7C88)}
+/* 라이트에서 연동 없음 — 글자 그라데이션을 벗기고 회색 글자로 (그라데이션 박스가 남지 않게) */
+html[data-theme="light"] .syncbar.off .sk{background-image:none;color:var(--label2);-webkit-text-fill-color:currentColor}
 @media(prefers-reduced-motion:reduce){.syncbar::after{display:none}.syncbar .sk::before{animation:none;opacity:1;box-shadow:none}}
 .syncbar .st{font-size:13px;font-weight:700;letter-spacing:-.01em;flex:1 1 auto;min-width:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
