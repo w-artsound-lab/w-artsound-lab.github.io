@@ -111,6 +111,8 @@ tr:last-child td{border-bottom:0}
 .badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;font-size:9.5px;font-weight:800;
   background:var(--panel3);color:var(--dim);border:1px solid var(--line2)}
 footer{margin-top:26px;padding:20px 14px 10px;text-align:center;border-top:1px solid var(--line2)}
+.foot-install{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 14px;border-radius:11px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:11.5px;font-weight:800;margin-bottom:12px}
 footer .mk{font-size:11.5px;font-weight:800;color:var(--dim)}
 footer .cp{font-size:10.5px;font-weight:600;color:var(--dim);margin-top:3px}
 .hide{display:none!important}
@@ -308,6 +310,7 @@ footer .cp{font-size:10.5px;font-weight:600;color:var(--dim);margin-top:3px}
     </section>
 
     <footer>
+      <button class="foot-install" id="installFoot" type="button" data-k="홈 화면에 추가하여 앱으로 사용" data-e="Add to home screen to use as an app">홈 화면에 추가하여 앱으로 사용</button>
       <div class="mk">W ArtSound Lab</div>
       <div class="cp">© W ArtSound Lab · <a href="index.html" data-k="앱 열기" data-e="Open the app" style="color:var(--dim)">앱 열기</a></div>
     </footer>
@@ -361,10 +364,13 @@ footer .cp{font-size:10.5px;font-weight:600;color:var(--dim);margin-top:3px}
   });
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
-  document.getElementById('installAppBtn').addEventListener('click', function () {
+  function doInstall() {
     if (deferred) { deferred.prompt(); deferred = null; return; }
     alert(lang === 'en' ? 'Use the browser menu → Add to Home screen.' : '브라우저 메뉴에서 [홈 화면에 추가]를 고르세요.');
-  });
+  }
+  document.getElementById('installAppBtn').addEventListener('click', doInstall);
+  var fi = document.getElementById('installFoot');
+  if (fi) fi.addEventListener('click', doInstall);
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js?v=1').catch(function () {}); }
   applyLang(lang); applyTheme(theme);
 })();
