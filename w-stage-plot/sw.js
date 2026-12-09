@@ -1,23 +1,25 @@
 /* W Stage Plot · 서비스 워커
    - 화면(HTML/JS)은 네트워크 우선: 인터넷이 있으면 항상 최신, 없으면 캐시.
    - 아이콘·매니페스트는 캐시 우선.
-   - 외부(CDN pdf.js · API)는 캐시하지 않는다.
+   - 외부(CDN pdf.js · xlsx · API)는 캐시하지 않는다.
    고칠 때마다 CACHE_VERSION 을 올려 주세요.
-   (wsp-v1: 첫 배포 — 공연장 자료 · 1단계 보유 설비 · 2단계 도면·대조 · 3단계 바튼 스케줄·하중 · 4단계 평면/단면 배치도 · 밑도면 JSON)
+   (wsp-v2: 무대 비품 가져오기 — 홈페이지·무대비품내역 문서(xlsx·csv·html·pdf) 읽기, 미리보기 등록,
+            공연장 비품 DB, 4단계 배치의 실제 규격·잔여 수량 연동
+    wsp-v1: 첫 배포 — 공연장 자료 · 1단계 보유 설비 · 2단계 도면·대조 · 3단계 바튼 스케줄·하중 · 4단계 평면/단면 배치도 · 밑도면 JSON)
 */
-const CACHE_VERSION = 'wsp-v1';
+const CACHE_VERSION = 'wsp-v2';
 const CACHE_NAME = 'w-stage-plot-' + CACHE_VERSION;
 
 const PRECACHE = [
   './',
   './index.html',
-  './app.js?v=1',
+  './app.js?v=2',
   './guide.html',
-  './manifest.webmanifest?v=1',
-  './icon.svg?v=1',
-  './icon-192.png?v=1',
-  './icon-512.png?v=1',
-  './apple-touch-icon.png?v=1'
+  './manifest.webmanifest?v=2',
+  './icon.svg?v=2',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2',
+  './apple-touch-icon.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {

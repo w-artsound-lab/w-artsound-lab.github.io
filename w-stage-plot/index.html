@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="W Stage Plot" />
 <meta name="format-detection" content="telephone=no" />
 <link rel="canonical" href="https://w-artsound-lab.github.io/w-stage-plot/" />
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=1" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1" />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1" />
-<link rel="manifest" href="manifest.webmanifest?v=1" />
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=2" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
+<link rel="manifest" href="manifest.webmanifest?v=2" />
 <style>
 /* ═══════════════════════════════════════════════════════
    W Stage Plot — 무대 기계·장치·도면
@@ -26,7 +26,7 @@
   --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.055);
   --text:#EEF4FF; --muted:#93A4C4; --dim:#6C7C9C;
   --ok:#2FD06B; --warn:#FFB020; --bad:#FF5A5A; --info:#2DD4F5;
-  --stage:#F1B846; --sound:#13C6D6; --light:#B06BFF; --video:#2FD06B; --house:#FF8A5B;
+  --stage:#F1B846; --sound:#13C6D6; --light:#B06BFF; --video:#2FD06B; --house:#FF8A5B; --fix:#8FA6FF;
   --sans:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
@@ -37,7 +37,7 @@
   --line:rgba(10,20,40,.14); --line2:rgba(10,20,40,.07);
   --text:#0A1424; --muted:#4E5D78; --dim:#7A88A1;
   --ok:#12813F; --warn:#A26100; --bad:#C81E1E; --info:#0E8FAB;
-  --stage:#A6700A; --sound:#0E8FAB; --light:#6D28D9; --video:#12813F; --house:#C2531F;
+  --stage:#A6700A; --sound:#0E8FAB; --light:#6D28D9; --video:#12813F; --house:#C2531F; --fix:#4A5FC4;
   --shadow:0 20px 44px -30px rgba(20,40,80,.4);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -308,6 +308,17 @@ table.tbl th.first{background:var(--panel3);z-index:3}
   border:1px solid var(--line2);text-decoration:none;font-size:12.5px;font-weight:800}
 .quick a span.ar{margin-left:auto;color:var(--dim)}
 
+/* ── 비품 가져오기 미리보기 ─────────────── */
+.fix-src{font-size:10.5px;font-weight:700;color:var(--dim);line-height:1.5;word-break:break-all;margin:-2px 0 8px}
+.fix-bar{display:flex;align-items:center;gap:6px;margin:2px 0 4px}
+.fix-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.fix-row:last-child{border-bottom:0}
+.fix-row input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--cyan)}
+.fix-row .nm{flex:1;min-width:0}
+.fix-row .nm b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fix-row .nm span{display:block;font-size:10.5px;font-weight:600;color:var(--dim);margin-top:2px}
+.fix-row .cell-in{width:52px;min-width:52px;flex:none}
+
 /* ── 인쇄 ───────────────────────────────── */
 @media print{
   body::before,.top,.steps,#toast,.no-print{display:none!important}
@@ -320,7 +331,7 @@ table.tbl th.first{background:var(--panel3);z-index:3}
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="logo" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=1" width="36" height="36" alt="" /></a>
+    <a class="logo" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=2" width="36" height="36" alt="" /></a>
     <div class="ttl">
       <span class="tl"><b>W Stage Plot</b>
         <a class="guide-pill title-pill" href="guide.html" aria-label="사용 설명서">설명서</a></span>
@@ -348,6 +359,6 @@ table.tbl th.first{background:var(--panel3);z-index:3}
 <div id="modal" hidden><div id="msheet"></div></div>
 <div id="sheetHost"></div>
 <div id="toast"></div>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

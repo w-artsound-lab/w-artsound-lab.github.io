@@ -16,15 +16,16 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '
 const uid = (p) => (p || 'x') + '_' + Math.random().toString(36).slice(2, 8);
 const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : (d == null ? 0 : d); };
 const fmt = (n, d) => { const v = num(n); return v.toLocaleString('ko-KR', { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1' };
+const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1', venStock: 'wsp_venstock_v1' };
 const API = 'https://wal-license-api.gumiartsound.workers.dev';
-const VER = { ver: '1.0', build: 'wsp-v1', date: '2026-12-10' };
+const VER = { ver: '1.1', build: 'wsp-v2', date: '2026-12-10' };
 
 /* ── 상태 ─────────────────────────────────────────────── */
 let DB = { projects: {}, order: [], cur: '' };
-let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null };
+let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null, stockOpen: false, fix: null, vspecMsg: '', vspecSrc: '', vspecFix: null, vspecBusy: false };
 
 function blankStage() {
   return {
@@ -247,17 +248,23 @@ function openMenu() {
 function openAbout() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
+    '무대 비품 가져오기 — 공연장 페이지·무대비품내역 문서(엑셀·CSV·HTML·PDF)에서 덧마루·보면대·의자 목록을 읽어 보유 설비로 등록하고, 공연장별로 저장합니다.',
+    '공연장 제원 자동 조회 — 공연장을 고르면 공개 자료에서 프로시니엄·무대·피트·반입구·바튼 값을 찾아 입력칸을 채우고, 조회한 값은 기기에 저장합니다.',
+    '4단계 무대 비품 도구 — 실제 규격 그대로 배치하고, 배치할 때마다 잔여 수량을 다시 계산해 보유 수량을 넘으면 경고합니다.',
     '공연장 기술 자료 — 이름으로 공연장을 찾고, 규격·바튼·도면 출처를 확인해 1단계로 세팅합니다.',
-    '1단계 — 공연장 규격 프리셋과 바튼(번호·중심위치·길이·S.W.L.·구동), 보유 막·라이저·대도구 등록.',
+    '1단계 — 공연장 규격 프리셋과 바튼(번호·중심위치·길이·S.W.L.·구동), 보유 막·라이저·비품·대도구 등록.',
     '2단계 — 도면(PDF·이미지·DXF)을 얹고 두 점으로 축척을 맞춘 뒤, 라이더 요구와 보유 설비를 자동 대조합니다.',
     '3단계 — 바튼 행잉 스케줄과 하중 사용률(80% 주의·100% 초과), 장면별 트림 표를 만들고 CSV로 내보냅니다.',
-    '4단계 — 평면도와 단면도를 오가며 막·라이저·대도구·치수선·동선을 배치하고 밑도면 JSON을 발행합니다.'
+    '4단계 — 평면도와 단면도를 오가며 막·라이저·비품·대도구·치수선·동선을 배치하고 밑도면 JSON을 발행합니다.'
   ] : [
+    'Fixture import — read decks, music stands and chairs from a venue page or fixture document (Excel, CSV, HTML, PDF), register them as stock and keep them per venue.',
+    'Venue spec lookup — picking a venue fills proscenium, stage, pit, load-in and batten values from published data and stores the result on the device.',
+    'Fixture tool in step 4 — place at real size, recount remaining stock on every placement, and warn when the held quantity is passed.',
     'Venue data — find a theatre by name, check its spec, batten list and drawing sources, then set it into step 1.',
-    'Step 1 — venue spec preset and battens (no., centre line, length, S.W.L., drive), plus masks, risers and props.',
+    'Step 1 — venue spec preset and battens (no., centre line, length, S.W.L., drive), plus masks, risers, fixtures and props.',
     'Step 2 — lay a drawing (PDF, image or DXF) under the stage, calibrate with two points, and compare rider requests with your stock.',
     'Step 3 — batten hanging schedule with load usage (80% caution, over 100% blocked), scene trim table, CSV export.',
-    'Step 4 — switch between plan and side elevation, place masks, risers, props, dimensions and paths, publish the base drawing JSON.'
+    'Step 4 — switch between plan and side elevation, place masks, risers, fixtures, props, dimensions and paths, publish the base drawing JSON.'
   ];
   openModal('<h3>' + T('이 앱에 대해서', 'About this app') + '</h3>' +
     '<div class="row" style="gap:11px;margin-bottom:12px"><img src="icon-192.png" width="54" height="54" alt="" style="border-radius:14px" />' +
@@ -391,8 +398,8 @@ function viewVenue(q) {
       '<a href="https://staffseoul.com/archive/theater-techinfo" target="_blank" rel="noopener"><span class="pdot" style="--c:var(--cyan)"></span>' + T('스탭서울 극장기술정보 아카이브 — 실측 CAD·PDF', 'Staff Seoul tech archive — measured CAD and PDF') + '<span class="ar">→</span></a>' +
       '<a href="https://www.kopis.or.kr/" target="_blank" rel="noopener"><span class="pdot" style="--c:var(--light)"></span>' + T('KOPIS 공연시설 — 주소·객석·무대 넓이', 'KOPIS venues — address, seats, stage area') + '<span class="ar">→</span></a>' +
     '</div>' +
-    '<p class="note-line" style="margin-top:10px">' + T('이 앱은 원본 값을 자동으로 가져오지 않습니다. 원본을 보고 옮겨 적고, 기준일을 남기세요. 도면(DWG)은 앱이 열지 않습니다 — PDF로 받아 4단계에서 깔아 씁니다.',
-      'This app does not pull the original records automatically: read them, enter the values, and keep the reference date. DWG files are not opened — get a PDF and lay it in step 4.') + '</p></div>' +
+    '<p class="note-line" style="margin-top:10px">' + T('자동 조회는 공개 자료에서 읽은 값입니다. 대관 안내서와 다르다면 안내서가 이깁니다. 도면(DWG)은 앱이 열지 않습니다 — PDF로 받아 4단계에서 깔아 씁니다.',
+      'A lookup reads published data. Where the rental guide differs, the guide wins. DWG files are not opened — get a PDF and lay it in step 4.') + '</p></div>' +
     (p ? '<div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn sm" data-act="go" data-v="s1">' + T('1단계로 →', 'To step 1 →') + '</button></div>' : '') +
     '</div>';
 }
@@ -408,8 +415,13 @@ function venueDetailHTML(v) {
       (v.url ? '<a class="btn xs" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + T('홈페이지', 'Site') + '</a>' : '') + '</div>' +
 
     '<div style="border-top:1px solid var(--line2);margin:11px 0"></div>' +
-    '<div class="row" style="justify-content:space-between"><div style="font-size:11px;font-weight:800;color:var(--dim)">' + T('규격 — 원본을 보고 옮겨 적으세요', 'SPEC — COPY FROM THE SOURCE') + '</div>' +
-      '<span class="badge gold">' + T('직접입력', 'manual') + '</span></div>' +
+    '<div class="row wrap-r" style="gap:8px;margin-bottom:8px">' +
+      '<button class="btn sm" data-act="vspec"' + (V.vspecBusy ? ' disabled' : '') + '>' + (V.vspecBusy ? T('찾는 중…', 'Looking up…') : T('무대 제원 찾기', 'Find stage spec')) + '</button>' +
+      '<span class="note-line grow" id="vspecMsg">' + (V.vspecMsg ? esc(V.vspecMsg) : T('공연장을 고르면 공개 자료에서 제원을 찾아 채웁니다.', 'Picking a venue fills the spec from published data.')) +
+        (V.vspecSrc ? ' · <a href="' + esc(V.vspecSrc) + '" target="_blank" rel="noopener" style="color:var(--cyan2)">' + T('출처', 'source') + '</a>' : '') + '</span></div>' +
+    (V.vspecFix ? '<button class="btn sm wide" data-act="vspec-fixtures" style="justify-content:flex-start;margin-bottom:8px">' + T('이 자료의 무대 비품 ', 'Fixtures in this source ') + V.vspecFix.items.length + T('종 가져오기', ' — import') + '</button>' : '') +
+    '<div class="row" style="justify-content:space-between"><div style="font-size:11px;font-weight:800;color:var(--dim)">' + T('규격 — 원본을 보고 확인합니다', 'SPEC — CONFIRM AGAINST THE SOURCE') + '</div>' +
+      '<span class="badge ' + (V.vspecSrc ? 'gold' : '') + '">' + (V.vspecSrc ? T('자료에서 채움', 'from data') : T('직접입력', 'manual')) + '</span></div>' +
     '<div class="fgrid g3" style="margin-top:9px">' +
       f('pw', T('프로시니엄 폭', 'Proscenium W'), 'm') + f('ph', T('개구 높이', 'Opening H'), 'm') +
       f('stageW', T('무대 폭', 'Stage W'), 'm') + f('stageD', T('무대 깊이', 'Stage D'), 'm') +
@@ -454,6 +466,156 @@ function venueSearch(q) {
     }).catch(() => { box.innerHTML = '<p class="note-line">' + T('지금은 목록을 불러올 수 없습니다. 이름은 그대로 입력해 두세요.', 'The list is unavailable now — you can still type the name.') + '</p>'; });
 }
 
+/* ── 공연장 제원 자동 조회 (서버 캐시 → 공개 자료 페이지) ──
+   공연장을 고르면 프로시니엄·무대·그리드·반입구·바튼 값을 찾아 채운다.
+   찾은 값은 이 기기에 캐시해 다음부터는 바로 뜬다.            */
+const VSPEC_KEY = 'wsp_venuespec_v1';
+const VSPEC_FIELDS = ['pw', 'ph', 'stageW', 'stageD', 'grid', 'floor', 'pit', 'doorW', 'doorH', 'bNo', 'bLen', 'bSwl'];
+
+function vSpecCacheAll() {
+  try { const j = JSON.parse(localStorage.getItem(VSPEC_KEY) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; }
+}
+function vSpecCached(key) {
+  const it = vSpecCacheAll()[key];
+  if (!it || !it.at) return null;
+  if (Date.now() - it.at > 30 * 86400000) return null;
+  return it;
+}
+function vSpecCacheSet(key, obj) {
+  const all = vSpecCacheAll();
+  all[key] = obj;
+  try { localStorage.setItem(VSPEC_KEY, JSON.stringify(all)); } catch (e) {}
+}
+/* 원문에서 무대 제원을 읽는다 — 먼저 나온 값(주 공연장)을 쓴다 */
+function specParseText(text) {
+  const one = String(text || '').replace(/[\u00a0]/g, ' ').replace(/\s+/g, ' ');
+  const f = {};
+  const put = (k, v) => { const n = parseFloat(v); if (isFinite(n) && n > 0 && !f[k]) f[k] = Math.round(n * 100) / 100; };
+  let m;
+  m = one.match(/(?:프로[세시][니]?[엄움늄]|proscenium)[^\d]{0,25}(\d{1,2}(?:\.\d+)?)\s*(?:m|미터)?\s*[×xX*]\s*(\d{1,2}(?:\.\d+)?)/i);
+  if (m) { put('pw', m[1]); put('ph', m[2]); }
+  m = one.match(/폭\s*(\d{1,2}(?:\.\d+)?)\s*m?\s*[×xX]\s*(?:깊이|길이)\s*(\d{1,2}(?:\.\d+)?)/);
+  if (m) { put('stageW', m[1]); put('stageD', m[2]); }
+  if (!f.stageW) { m = one.match(/무대\s*폭\s*[:：]?\s*(\d{1,2}(?:\.\d+)?)\s*m/); if (m) put('stageW', m[1]); }
+  if (!f.stageD) { m = one.match(/(?:무대\s*)?깊이\s*[:：]?\s*(\d{1,2}(?:\.\d+)?)\s*m/); if (m) put('stageD', m[1]); }
+  m = one.match(/(?:그리드|grid)[^\d]{0,12}(\d{1,2}(?:\.\d+)?)\s*m/i); if (m) put('grid', m[1]);
+  m = one.match(/(?:장치반입구|반입구|로딩도어|loading\s*door)[^\d]{0,20}폭\s*(\d{1,2}(?:\.\d+)?)\s*m?[^\d]{0,12}높이\s*(\d{1,2}(?:\.\d+)?)/i);
+  if (!m) m = one.match(/(?:장치반입구|반입구)[^\d]{0,12}(\d{1,2}(?:\.\d+)?)\s*m?\s*[×xX]\s*(\d{1,2}(?:\.\d+)?)/);
+  if (m) { put('doorW', m[1]); put('doorH', m[2]); }
+  m = one.match(/(?:오케스트라\s*)?피트[^\d]{0,30}(\d{1,2}(?:\.\d+)?)\s*m?\s*[×xX]\s*(\d{1,2}(?:\.\d+)?)/);
+  if (m) { put('pit', m[2]); }
+  m = one.match(/(?:장치봉|플라이|배튼|바튼)[^\d]{0,30}(\d{1,3})\s*(?:개|본|대)/); if (m) put('bNo', m[1]);
+  m = one.match(/(?:배튼|바튼|장치봉)\s*(?:의\s*)?길이[^\d]{0,8}(\d{1,2}(?:\.\d+)?)\s*m/); if (m) put('bLen', m[1]);
+  m = one.match(/(?:허용하중|S\.?\s?W\.?\s?L\.?)[^\d]{0,12}(\d{1,3}(?:,\d{3})*)\s*(?:kg|㎏)/i); if (m) put('bSwl', String(m[1]).replace(/,/g, ''));
+  m = one.match(/(?:무대\s*바닥|stage\s*floor)[^\d]{0,16}(\d(?:\.\d+)?)\s*m/i); if (m) put('floor', m[1]);
+  return f;
+}
+function specFieldCount(f) { return VSPEC_FIELDS.filter(k => f && f[k] > 0).length; }
+/* 서버 기능 확인 — 새 엔드포인트가 배포되어 있으면 그쪽(D1 캐시)을 먼저 쓴다 */
+function apiCaps() {
+  if (V.apiCaps || V.apiCapsTried) return;
+  V.apiCapsTried = true;
+  fetch(API + '/api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && j.ok) V.apiCaps = j; })
+    .catch(() => {});
+}
+function vSpecFromServer(name) {
+  if (!(V.apiCaps && V.apiCaps.stageVenueSpecs)) return Promise.resolve(null);
+  return fetch(API + '/api/stage-venue-specs?venue=' + encodeURIComponent(name), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => (j && j.ok && j.spec && specFieldCount(j.spec) >= 2) ? { fields: j.spec, src: (j.source && j.source.url) || '', title: (j.source && j.source.title) || '', at: Date.now(), via: 'server' } : null)
+    .catch(() => null);
+}
+function vSpecFromPages(name, url) {
+  const fetchList = (q, limit, extraFirst) => fetch(API + '/api/venue-search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q }) })
+    .then(r => r.json())
+    .then(j => {
+      const seen = {}, cands = [];
+      const add = (u, first) => {
+        u = String(u || '').replace(/&amp;/g, '&');
+        if (!u || seen[u] || /\.(pdf|hwp|xlsx?|zip|jpe?g|png)$/i.test(u)) return;
+        seen[u] = 1;
+        if (first) cands.unshift(u); else cands.push(u);
+      };
+      if (extraFirst) add(extraFirst, true);
+      ((j && j.candidates) || []).forEach(u => add(u, false));
+      const score = u => (/culture\.go\.kr/.test(u) ? 4 : /contents\.do|menu_id=|mId=|시설|facility|venue|space/i.test(u) ? 3 : /kopis\.or\.kr/.test(u) ? 1 : 2);
+      cands.sort((a, b) => score(b) - score(a));
+      const pick = cands.slice(0, limit);
+      if (!pick.length) return null;
+      return Promise.all(pick.map(u => fixFetch(u).then(r => (r && r.text) ? { url: u, text: r.text } : null).catch(() => null)))
+        .then(list => {
+          let best = null;
+          list.filter(Boolean).forEach(x => {
+            const f = specParseText(x.text);
+            const n = specFieldCount(f);
+            if (n >= 2 && (!best || n > best.n)) best = { fields: f, n: n, url: x.url, text: x.text };
+          });
+          return best;
+        });
+    })
+    .catch(() => null);
+  return fetchList(name + ' 무대 제원', 4, url).then(best => {
+    if (best) return best;
+    /* 첫 검색에서 못 찾으면 시설현황으로 한 번 더 */
+    return fetchList(name + ' 시설현황', 2, '');
+  }).then(best => {
+    if (!best) return null;
+    let fixtures = [];
+    try { fixtures = parseFixtureText(best.text).items || []; } catch (e) { fixtures = []; }
+    return { fields: best.fields, src: best.url, title: '', at: Date.now(), via: 'page', fixtures: fixtures.length >= 2 ? fixtures : [] };
+  });
+}
+function vSpecLookup(name, url) {
+  const key = normName(name);
+  if (!key) return Promise.resolve(null);
+  const hit = vSpecCached(key);
+  if (hit) return Promise.resolve(Object.assign({}, hit, { cached: true }));
+  return vSpecFromServer(name).then(r => r || vSpecFromPages(name, url)).then(r => {
+    if (r) vSpecCacheSet(key, r);
+    return r;
+  });
+}
+function vSpecAuto(force) {
+  const v = V.venuePick || null;
+  const name = (v && v.name) || (($('#vsQ') || {}).value || '').trim();
+  if (!name) { toast(T('공연장 이름을 넣어 주세요.', 'Enter the venue name.')); return; }
+  if (V.vspecBusy && !force) return;
+  V.vspecBusy = true;
+  V.vspecMsg = T('무대 제원을 찾는 중…', 'Looking up the stage spec…');
+  V.vspecSrc = '';
+  V.vspecFix = null;
+  render();
+  const t0 = Date.now();
+  vSpecLookup(name, v && v.url).then(r => {
+    V.vspecBusy = false;
+    if (!r) {
+      V.vspecMsg = T('무대 제원을 찾지 못했습니다. 공연장 기술 자료에서 직접 옮겨 적으세요.', 'No spec found — copy the values from the venue data.');
+      render(); return;
+    }
+    const sp = V.venueSpec || (V.venueSpec = {});
+    let filled = 0, kept = 0;
+    VSPEC_FIELDS.forEach(k => {
+      if (!(r.fields[k] > 0)) return;
+      if (sp[k] > 0) { kept++; return; }
+      sp[k] = r.fields[k]; filled++;
+    });
+    if (!sp.date) sp.date = today();
+    V.vspecSrc = r.src || '';
+    if (r.fixtures && r.fixtures.length) V.vspecFix = { items: r.fixtures, src: r.src || '' };
+    const secs = Math.max(0.1, (Date.now() - t0) / 1000).toFixed(1);
+    V.vspecMsg = T(filled + '개 항목을 채웠습니다', filled + ' fields filled') +
+      (kept ? T(' · 이미 있던 ' + kept + '개는 그대로', ' · ' + kept + ' kept') : '') +
+      (r.cached || r.via === 'server' ? T(' · 저장된 값', ' · stored value') : ' · ' + secs + 's');
+    render();
+    toast(T('무대 제원 ', 'Stage spec ') + (r.cached ? T('저장된 값', 'from cache') : secs + 's'));
+  }).catch(() => {
+    V.vspecBusy = false;
+    V.vspecMsg = T('무대 제원을 찾지 못했습니다.', 'Lookup failed.');
+    render();
+  });
+}
+
 /* ── 1단계 · 공연장 프리셋 & 보유 설비 ─────────────────── */
 function viewS1() {
   const p = P(), st = p.stage, v = st.venuePreset;
@@ -491,13 +653,21 @@ function viewS1() {
       '<button class="btn sm" data-act="bgen">' + T('바튼 일괄 만들기', 'Generate battens') + '</button>' +
       '<button class="btn sm" data-act="badd">' + T('한 본 추가', 'Add one') + '</button></div>' +
 
-    '<div class="sec-t"><h2>' + T('보유 막 · 라이저 · 대도구', 'MASKS · RISERS · PROPS') + '</h2><span class="line"></span><span class="cnt">' + st.items.length + ' · ' + T('막', 'mask') + ' ' + masks + '</span></div>' +
+    '<div class="sec-t"><h2>' + T('보유 막 · 라이저 · 비품 · 대도구', 'MASKS · RISERS · FIXTURES · PROPS') + '</h2><span class="line"></span><span class="cnt">' + st.items.length + ' · ' + T('막', 'mask') + ' ' + masks + '</span></div>' +
     (st.items.length ? itemList(st) : '<div class="card"><p class="hint">' + T('보유 자재를 등록하면 2단계 대조와 3단계 하중 계산이 여기서 값을 가져갑니다.', 'Registered stock feeds the step 2 comparison and step 3 load sheet.') + '</p></div>') +
     '<div class="row wrap-r" style="gap:8px;margin:8px 0 4px">' +
       '<button class="btn sm" data-act="iadd">' + T('보유 자재 추가', 'Add item') + '</button>' +
       '<button class="btn sm" data-act="items-import">' + T('CSV로 넣기', 'Import CSV') + '</button>' +
       '<button class="btn sm" data-act="items-csv">' + T('CSV 내려받기', 'Export CSV') + '</button></div>' +
-    '<p class="note-line" style="padding:6px 4px 0">' + T('CSV 첫 줄: 분류,품명,규격W,규격D,규격H,수량,중량kg,방염증서,방염만료', 'CSV header: cat,name,w,d,h,qty,weight,flameNo,flameUntil') + '</p>' +
+    '<p class="note-line" style="padding:6px 4px 0">' + T('CSV 첫 줄: 분류,품명,규격W,규격D,규격H,수량,중량kg,방염증서,방염만료,비품종류', 'CSV header: cat,name,w,d,h,qty,weight,flameNo,flameUntil,sub') + '</p>' +
+
+    '<div class="sec-t"><h2>' + T('무대 비품 가져오기', 'IMPORT FIXTURES') + '</h2><span class="line"></span></div>' +
+    '<div class="card"><p class="hint">' + T('공연장 홈페이지·무대비품내역 문서에서 덧마루·보면대·의자 같은 비품 목록을 읽어 등록합니다. 등록한 비품은 4단계 배치도에서 실제 규격으로 그려지고, 배치할 때마다 잔여 수량이 줄어듭니다.', 'Read decks, music stands, chairs and other fixtures from a venue page or its fixture document. Each one then draws at its real size in the step 4 plot, and every placement uses one from stock.') + '</p>' +
+      '<div class="row wrap-r" style="gap:8px;margin-top:10px">' +
+        '<button class="btn primary sm" data-act="fix-import">' + T('무대 비품 가져오기', 'Import fixtures') + '</button>' +
+        '<button class="btn sm" data-act="fix-db">' + T('공연장 비품 DB', 'Venue fixture DB') + '</button>' +
+        (venStockCount() ? '<span class="chip">' + T('저장된 공연장 ', 'saved venues ') + '<b>' + venStockCount() + '</b></span>' : '') +
+      '</div></div>' +
 
     '<div class="row" style="margin:16px 0 6px"><span class="grow"></span>' +
       '<button class="btn primary sm" data-act="go" data-v="s2">' + T('2단계 · 도면·대조 →', 'To step 2 · drawing →') + '</button></div>' +
@@ -540,14 +710,15 @@ function battenTable(st) {
     '<p class="note-line" style="padding:6px 2px 0">' + T('ZL = 프로시니엄(영점선)에서 무대 쪽으로 잰 중심 위치. 구동 예: P(W) 수동, P(CW) 카운터웨이트, P(WW) 전동.', 'ZL = centre-line distance from the proscenium towards upstage. Drive: P(W) manual, P(CW) counterweight, P(WW) motorised.') + '</p>';
 }
 function itemList(st) {
-  const cats = { mask: [T('막', 'Mask'), 'var(--stage)'], riser: [T('라이저', 'Riser'), 'var(--cyan)'], prop: [T('대도구', 'Prop'), 'var(--light)'], rigging: [T('리깅', 'Rigging'), 'var(--house)'], other: [T('기타', 'Other'), 'var(--muted)'] };
+  const cats = { mask: [T('막', 'Mask'), 'var(--stage)'], riser: [T('라이저', 'Riser'), 'var(--cyan)'], fixture: [T('무대 비품', 'Fixture'), 'var(--fix)'], prop: [T('대도구', 'Prop'), 'var(--light)'], rigging: [T('리깅', 'Rigging'), 'var(--house)'], other: [T('기타', 'Other'), 'var(--muted)'] };
   return '<div class="card" style="padding:6px 14px">' + st.items.map((it, i) => {
     const c = cats[it.cat] || cats.other;
     const dims = [it.w, it.d, it.h].filter(x => x).join(' × ');
     const flame = it.cat === 'mask' && it.flameUntil ? flameFlag(it.flameUntil, P().date) : '';
+    const sub = it.cat === 'fixture' && it.sub && FIX_KIND[it.sub] ? fixSubLabel(it.sub) + ' · ' : '';
     return '<div class="li"><span class="pdot" style="--c:' + c[1] + '"></span>' +
       '<span class="nm"><b>' + esc(it.name || T('이름 없음', 'Untitled')) + '</b>' +
-      '<span>' + esc(c[0]) + (dims ? ' · ' + dims + 'm' : '') + (it.weight ? ' · ' + fmt(it.weight) + 'kg' : '') + (it.qty ? ' · ×' + it.qty : '') + '</span></span>' +
+      '<span>' + esc(sub + c[0]) + (dims ? ' · ' + dims + 'm' : '') + (it.weight ? ' · ' + fmt(it.weight) + 'kg' : '') + (it.qty ? ' · ×' + it.qty : '') + '</span></span>' +
       flame + '<button class="del" data-act="idel" data-i="' + i + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></div>';
   }).join('') + '</div>';
 }
@@ -592,7 +763,7 @@ function viewS2() {
       '<button class="btn primary sm" data-act="go" data-v="s3">' + T('3단계 · 시트·하중 →', 'To step 3 · sheets →') + '</button></div></div>';
 }
 function reqTable(p, cmp) {
-  const cats = [['mask', T('막', 'Mask')], ['riser', T('라이저', 'Riser')], ['prop', T('대도구', 'Prop')], ['rigging', T('리깅', 'Rigging')], ['other', T('기타', 'Other')]];
+  const cats = [['mask', T('막', 'Mask')], ['riser', T('라이저', 'Riser')], ['fixture', T('무대 비품', 'Fixture')], ['prop', T('대도구', 'Prop')], ['rigging', T('리깅', 'Rigging')], ['other', T('기타', 'Other')]];
   const rows = p.reqs.map((r, i) => {
     const res = cmp.rows[i] || { st: 'bad', note: '' };
     const cls = res.st === 'ok' ? 'ok' : res.st === 'sub' ? 'warn' : 'bad';
@@ -666,7 +837,7 @@ function setPath(o, path, v) {
 
 function reqCatSheet(i) {
   const p = P(), r = p.reqs[i]; if (!r) return;
-  const cats = [['mask', T('막', 'Mask')], ['riser', T('라이저', 'Riser')], ['prop', T('대도구', 'Prop')], ['rigging', T('리깅', 'Rigging')], ['other', T('기타', 'Other')]];
+  const cats = [['mask', T('막', 'Mask')], ['riser', T('라이저', 'Riser')], ['fixture', T('무대 비품', 'Fixture')], ['prop', T('대도구', 'Prop')], ['rigging', T('리깅', 'Rigging')], ['other', T('기타', 'Other')]];
   openSheet('<div class="grip"></div><h3>' + T('분류', 'Category') + '</h3>' +
     cats.map(c => '<button class="li" style="width:100%;text-align:left" data-act="req-cat-do" data-i="' + i + '" data-v="' + c[0] + '">' +
       '<span class="pdot"></span><span class="nm"><b>' + c[1] + '</b></span>' + (r.cat === c[0] ? '<span class="badge gold">✓</span>' : '') + '</button>').join('') +
@@ -695,7 +866,12 @@ document.addEventListener('click', ev => {
   if (act === 'install') { installApp(); return; }
   if (act === 'open-json') { closeSheet(); pickJson(); return; }
   if (act === 'export-json') { closeSheet(); exportProject(); return; }
-  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { V.venuePick = it; render(); } return; }
+  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { V.venuePick = it; V.vspecMsg = ''; V.vspecSrc = ''; V.vspecFix = null; render(); vSpecAuto(); } return; }
+  if (act === 'vspec') { vSpecAuto(true); return; }
+  if (act === 'vspec-fixtures') {
+    if (V.vspecFix) fixPreviewItems(V.vspecFix.items, { via: 'page', name: V.vspecFix.src || '' });
+    return;
+  }
   if (act === 'vset-ref' || act === 'ref-preset') { refPresetSheet(); return; }
   if (act === 'vset-apply') { venueApply(); return; }
   if (act === 'ref-apply') { applyRefPreset(a.dataset.v); return; }
@@ -718,12 +894,44 @@ document.addEventListener('click', ev => {
   if (act === 'rdel') { P().reqs.splice(+a.dataset.i, 1); save(); render(); return; }
   if (act === 'rdo') { reqAddDo(); return; }
   if (act === 'pick-drawing') { pickDrawing(); return; }
+  if (act === 'fix-import') { fixImportSheet(); return; }
+  if (act === 'fix-url-go') { fixFromUrl(); return; }
+  if (act === 'fix-paste-go') { fixFromPaste(); return; }
+  if (act === 'fix-file') { fixPickFile(); return; }
+  if (act === 'fix-again') { fixImportSheet(); return; }
+  if (act === 'fix-all') {
+    if (V.fix) { const on = a.dataset.v === '1'; V.fix.rows.forEach(r => { r.on = on; }); fixPreviewSheet(); }
+    return;
+  }
+  if (act === 'fix-do') { fixDoRegister(); return; }
+  if (act === 'fix-db') { fixDbSheet(); return; }
+  if (act === 'fix-db-load') { fixDbLoad(a.dataset.k); return; }
+  if (act === 'fix-db-del') { fixDbDelete(a.dataset.k); return; }
+  if (act === 'fix-db-save') {
+    const venue = (stage().venuePreset.name || (P() && P().venue.name) || '').trim();
+    if (!venue) { toast(T('먼저 공연장 이름을 넣어 주세요.', 'Enter the venue name first.')); return; }
+    venStockSave(venue, stage().items); closeSheet(); render();
+    toast(T(venue + ' 비품을 저장했습니다', 'Saved fixtures for ' + venue)); return;
+  }
+  if (act === 'stock-toggle') { V.stockOpen = !V.stockOpen; paintCanvas(); return; }
   if (act === 'base-remove') { stage().base = blankStage().base; save(); render(); return; }
 });
 
 document.addEventListener('change', ev => {
   const sel = ev.target.closest('[data-req-cat]');
   if (sel) { const i = +sel.dataset.reqCat; const p = P(); if (p && p.reqs[i]) { p.reqs[i].cat = sel.value; save(); render(); } }
+  const on = ev.target.closest('[data-fix-on]');
+  if (on && V.fix) {
+    const r = V.fix.rows[+on.dataset.fixOn];
+    if (r) { r.on = on.checked; const n = V.fix.rows.filter(x => x.on).length; const el = $('.fix-bar .note-line'); if (el) el.textContent = T('선택 ', 'selected ') + n; }
+    return;
+  }
+  const q = ev.target.closest('[data-fix-qty]');
+  if (q && V.fix) {
+    const r = V.fix.rows[+q.dataset.fixQty];
+    if (r) r.qty = Math.max(1, Math.round(num(q.value, 1)));
+    return;
+  }
 });
 
 $('#btnLang').addEventListener('click', () => setLang(document.documentElement.lang === 'en' ? 'ko' : 'en'));
@@ -911,10 +1119,19 @@ function addBatten() {
     drive: 'P(WW)', speed: '', trim: 0, hang: [] });
   save(); render();
 }
+function itemCatOpts() {
+  return [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'fixture', l: T('무대 비품', 'Stage fixture') },
+    { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }];
+}
+function fixSubOpts() {
+  return ['stand', 'chair', 'podium', 'piano', 'steps', 'floor', 'barrier', 'other'].map(k => ({ v: k, l: fixSubLabel(k) }));
+}
 function addItemSheet() {
   openSheet('<div class="grip"></div><h3>' + T('보유 자재 추가', 'Add item') + '</h3>' +
     '<label class="lbl">' + T('분류', 'Category') + '</label>' +
-    cdd('icat', 'mask', [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }]) +
+    cdd('icat', 'mask', itemCatOpts()) +
+    '<label class="lbl" style="margin-top:10px">' + T('무대 비품 종류', 'Fixture kind') + '</label>' +
+    cdd('isub', 'stand', fixSubOpts()) +
     '<label class="lbl" style="margin-top:10px">' + T('품명', 'Name') + '</label><input class="field" id="iname" placeholder="" />' +
     '<div class="fgrid g3" style="margin-top:10px"><div><label class="lbl">W<span class="unit">m</span></label><input class="field mono" id="iw" type="number" step="0.1" /></div>' +
       '<div><label class="lbl">D<span class="unit">m</span></label><input class="field mono" id="idn" type="number" step="0.1" /></div>' +
@@ -926,21 +1143,28 @@ function addItemSheet() {
     '<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
       '<button class="btn primary sm" data-act="ido">' + T('추가', 'Add') + '</button></div>', function () {
       V.newItemCat = 'mask';
+      V.newItemSub = 'stand';
       window.__cddOpts = window.__cddOpts || {};
-      window.__cddOpts.icat = [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }];
+      window.__cddOpts.icat = itemCatOpts();
+      window.__cddOpts.isub = fixSubOpts();
       window.__cddPick = window.__cddPick || {};
       window.__cddPick.icat = function (v) {
         V.newItemCat = v;
         const el = document.querySelector('[data-cdd="icat"] .cdd-btn .v');
-        const lbl = { mask: T('막', 'Mask'), riser: T('라이저', 'Riser'), prop: T('대도구', 'Prop'), rigging: T('리깅', 'Rigging'), other: T('기타', 'Other') }[v];
+        const lbl = (itemCatOpts().find(o => o.v === v) || {}).l || '';
         if (el) { el.textContent = lbl; el.classList.remove('ph'); }
+      };
+      window.__cddPick.isub = function (v) {
+        V.newItemSub = v;
+        const el = document.querySelector('[data-cdd="isub"] .cdd-btn .v');
+        if (el) { el.textContent = fixSubLabel(v); el.classList.remove('ph'); }
       };
       cddBind($('#sheetHost'));
     });
 }
 function itemAddDo() {
   const st = stage();
-  const it = { id: uid('it'), cat: V.newItemCat || 'mask', name: $('#iname').value.trim(),
+  const it = { id: uid('it'), cat: V.newItemCat || 'mask', sub: V.newItemCat === 'fixture' ? (V.newItemSub || 'other') : '', name: $('#iname').value.trim(),
     w: num($('#iw').value), d: num($('#idn').value), h: num($('#ih').value),
     weight: num($('#iwt').value), qty: num($('#iqty').value, 1) || 1,
     flameNo: $('#ifl').value.trim(), flameUntil: $('#iflu').value || '' };
@@ -950,7 +1174,7 @@ function itemAddDo() {
 function addReq() {
   openSheet('<div class="grip"></div><h3>' + T('라이더 요구 추가', 'Add rider request') + '</h3>' +
     '<label class="lbl">' + T('분류', 'Category') + '</label>' +
-    cdd('rcat', 'riser', [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }]) +
+    cdd('rcat', 'riser', itemCatOpts()) +
     '<label class="lbl" style="margin-top:10px">' + T('품명', 'Name') + '</label><input class="field" id="rname" placeholder="" />' +
     '<div class="fgrid g3" style="margin-top:10px"><div><label class="lbl">W<span class="unit">m</span></label><input class="field mono" id="rw" type="number" step="0.1" /></div>' +
       '<div><label class="lbl">D<span class="unit">m</span></label><input class="field mono" id="rd" type="number" step="0.1" /></div>' +
@@ -961,12 +1185,12 @@ function addReq() {
       '<button class="btn primary sm" data-act="rdo">' + T('추가', 'Add') + '</button></div>', function () {
       V.newReqCat = 'riser';
       window.__cddOpts = window.__cddOpts || {};
-      window.__cddOpts.rcat = [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }];
+      window.__cddOpts.rcat = itemCatOpts();
       window.__cddPick = window.__cddPick || {};
       window.__cddPick.rcat = function (v) {
         V.newReqCat = v;
         const el = document.querySelector('[data-cdd="rcat"] .cdd-btn .v');
-        const lbl = { mask: T('막', 'Mask'), riser: T('라이저', 'Riser'), prop: T('대도구', 'Prop'), rigging: T('리깅', 'Rigging'), other: T('기타', 'Other') }[v];
+        const lbl = (itemCatOpts().find(o => o.v === v) || {}).l || '';
         if (el) { el.textContent = lbl; el.classList.remove('ph'); }
       };
       cddBind($('#sheetHost'));
@@ -983,8 +1207,8 @@ function reqAddDo() {
 /* ── 자재 CSV ─────────────────────────────────────────── */
 function exportItemsCsv() {
   const st = stage();
-  const head = '분류,품명,규격W,규격D,규격H,수량,중량kg,방염증서,방염만료';
-  const rows = st.items.map(i => [i.cat, i.name, i.w, i.d, i.h, i.qty, i.weight, i.flameNo || '', i.flameUntil || '']
+  const head = '분류,품명,규격W,규격D,규격H,수량,중량kg,방염증서,방염만료,비품종류';
+  const rows = st.items.map(i => [i.cat, i.name, i.w, i.d, i.h, i.qty, i.weight, i.flameNo || '', i.flameUntil || '', i.sub || '']
     .map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(','));
   download('w-stage-plot-items.csv', '\ufeff' + head + '\n' + rows.join('\n'), 'text/csv');
 }
@@ -1000,7 +1224,7 @@ function importItemsCsv() {
       lines.slice(1).forEach(line => {
         const c = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
         if (!c[1]) return;
-        st.items.push({ id: uid('it'), cat: c[0] || 'other', name: c[1], w: num(c[2]), d: num(c[3]), h: num(c[4]),
+        st.items.push({ id: uid('it'), cat: c[0] || 'other', sub: c[9] || '', name: c[1], w: num(c[2]), d: num(c[3]), h: num(c[4]),
           qty: num(c[5], 1) || 1, weight: num(c[6]), flameNo: c[7] || '', flameUntil: c[8] || '' });
         n++;
       });
@@ -1215,7 +1439,11 @@ function countIssues() {
   });
   // ST-10 인력
   const need = (st.scenes || []).reduce((m, s) => Math.max(m, num(s.crew)), 0);
-  if (v.maxCrew > 0 && need > v.maxCrew) list.push({ lv: 'warn', t: T('전환 인력 ', 'Change crew ') + need + T('명 필요 / 확보 ', ' / have ') + v.maxCrew });
+  if (v.maxCrew > 0 && need > v.maxCrew) list.push({ lv: 'warn', t: T('전환 인력 ', 'Change crew ') + need + T('명 필요 / 확보 ', ' required / have ') + v.maxCrew });
+  // ST-11 보유 수량
+  stockRows(st).forEach(x => {
+    if (x.used > x.qty) list.push({ lv: 'bad', t: (x.it.name || T('비품', 'fixture')) + T(' 배치 ', ' placed ') + x.used + ' / ' + T('보유 ', 'held ') + x.qty + T(' — 보유 수량을 넘었습니다', ' — over stock') });
+  });
   const bad = list.filter(x => x.lv === 'bad').length;
   return { bad: bad, warn: list.length - bad, list: list };
 }
@@ -1309,9 +1537,18 @@ function scset(i, k, v) {
 const NODE_META = {
   mask: { ko: '막', en: 'Mask', c: 'var(--stage)' },
   riser: { ko: '라이저', en: 'Riser', c: 'var(--cyan)' },
+  fixture: { ko: '무대 비품', en: 'Fixture', c: 'var(--fix)' },
   prop: { ko: '대도구', en: 'Prop', c: 'var(--light)' },
   door: { ko: '출입구', en: 'Door', c: 'var(--house)' }
 };
+function nodeFill(n) {
+  const k = n && n.kind;
+  if (k === 'mask') return 'rgba(241,184,70,.16)';
+  if (k === 'riser') return 'rgba(19,198,214,.20)';
+  if (k === 'fixture') return 'rgba(143,166,255,.20)';
+  if (k === 'door') return 'rgba(255,138,91,.20)';
+  return 'rgba(176,107,255,.18)';
+}
 function geom() {
   const st = stage(), v = st.venuePreset;
   const pw = v.pw || 12, ph = v.ph || 7, SW = v.stageW || (pw + 4), SD = v.stageD || 10, grid = v.grid || 10;
@@ -1344,7 +1581,7 @@ function viewS4() {
       '<button class="btn xs" data-act="zoom" data-v="+">+</button></div>' +
     '<div class="tools">' +
       toolBtn('select', T('선택', 'Select')) + toolBtn('mask', T('막', 'Mask')) + toolBtn('riser', T('라이저', 'Riser')) +
-      toolBtn('prop', T('대도구', 'Prop')) + toolBtn('door', T('출입구', 'Door')) +
+      toolBtn('fixture', T('무대 비품', 'Fixture')) + toolBtn('prop', T('대도구', 'Prop')) + toolBtn('door', T('출입구', 'Door')) +
       toolBtn('dim', T('치수', 'Dim')) + toolBtn('path', T('동선', 'Path')) +
       toolBtn('calib', T('축척', 'Scale')) +
       '<button class="tool" data-act="undo">' + T('되돌리기', 'Undo') + '</button>' +
@@ -1352,6 +1589,7 @@ function viewS4() {
     '</div>' +
     '<div id="cvWrap" class="cv-wrap">' + canvasSVG() + '</div>' +
     '<p class="note-line" style="padding:7px 4px 0" id="cvHint">' + canvasHint() + '</p>' +
+    '<div id="stockHost">' + stockHostHTML() + '</div>' +
     '<div id="inspector">' + inspectorHTML() + '</div>' +
     (base && base.kind !== 'none' ? baseControls(base) : '') +
     (iss.list.length ? '<div class="sec-t"><h2>' + T('간섭 · 경고', 'CONFLICTS') + '</h2><span class="line"></span><span class="cnt">' + iss.list.length + '</span></div>' +
@@ -1368,7 +1606,11 @@ function toolBtn(t, label) {
 }
 function canvasHint() {
   if (V.calibMode) return V.calib.length ? T('두 번째 점을 누르세요. (첫 점 찍힘)', 'Tap the second point. (first point set)') : T('도면에서 아는 두 점을 차례로 누르세요 — 축척을 맞춥니다.', 'Tap two points you know the distance between to set the scale.');
-  if (V.placeItem) return T('캔버스를 눌러 배치하세요 — ' + V.placeItem.name, 'Tap the canvas to place — ' + V.placeItem.name);
+  if (V.placeItem) {
+    const q = Math.round(num(V.placeItem.qty));
+    const leftTxt = q > 0 ? T(' · 잔여 ' + Math.max(0, q - usedCount(V.placeItem.id)) + ' / ' + q, ' · ' + Math.max(0, q - usedCount(V.placeItem.id)) + ' of ' + q + ' left') : '';
+    return T('캔버스를 눌러 배치하세요 — ' + V.placeItem.name + leftTxt, 'Tap the canvas to place — ' + V.placeItem.name + leftTxt);
+  }
   if (V.tool === 'dim') return T('치수선의 두 점을 차례로 누르세요.', 'Tap the two ends of the dimension.');
   if (V.tool === 'path') return T('동선을 따라 점을 찍고 [동선 완료]를 누르세요.', 'Tap points along the path, then [Finish path].');
   if (V.tool === 'door') return T('벽 위치를 눌러 출입구를 놓으세요.', 'Tap a wall position to place a door.');
@@ -1436,7 +1678,7 @@ function canvasSVG() {
       const col = (NODE_META[n.kind] || NODE_META.prop).c;
       const sel = V.sel && V.sel.id === n.id;
       out.push('<g data-node="' + n.id + '" style="cursor:move">' +
-        '<rect x="' + (cx - w / 2) + '" y="' + (cy - d / 2) + '" width="' + w + '" height="' + d + '" rx="2" fill="' + (n.kind === 'mask' ? 'rgba(241,184,70,.16)' : n.kind === 'riser' ? 'rgba(19,198,214,.18)' : n.kind === 'door' ? 'rgba(255,138,91,.2)' : 'rgba(176,107,255,.18)') + '" stroke="' + col + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"/>' +
+        '<rect x="' + (cx - w / 2) + '" y="' + (cy - d / 2) + '" width="' + w + '" height="' + d + '" rx="2" fill="' + nodeFill(n) + '" stroke="' + col + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"/>' +
         '<text x="' + cx + '" y="' + (cy + 3.5) + '" fill="' + col + '" font-size="8.5" font-weight="800" text-anchor="middle">' + esc(String(n.name || '').slice(0, 12)) + '</text></g>');
     });
     // 동선
@@ -1527,7 +1769,7 @@ function canvasSVG() {
       const a = S(num(n.y) - w / 2, num(n.z)), b = S(num(n.y) + w / 2, num(n.z) + num(n.h, 0.4));
       const col = (NODE_META[n.kind] || NODE_META.prop).c;
       const sel = V.sel && V.sel.id === n.id;
-      out.push('<g data-node="' + n.id + '" style="cursor:move"><rect x="' + a[0] + '" y="' + b[1] + '" width="' + Math.max(1, Math.abs(b[0] - a[0])) + '" height="' + Math.max(1, Math.abs(a[1] - b[1])) + '" fill="' + (n.kind === 'riser' ? 'rgba(19,198,214,.2)' : 'rgba(241,184,70,.16)') + '" stroke="' + col + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"/>' +
+      out.push('<g data-node="' + n.id + '" style="cursor:move"><rect x="' + a[0] + '" y="' + b[1] + '" width="' + Math.max(1, Math.abs(b[0] - a[0])) + '" height="' + Math.max(1, Math.abs(a[1] - b[1])) + '" fill="' + nodeFill(n) + '" stroke="' + col + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"/>' +
         '<text x="' + ((a[0] + b[0]) / 2) + '" y="' + (b[1] - 4) + '" fill="' + col + '" font-size="8.5" font-weight="800" text-anchor="middle" paint-order="stroke" stroke="rgba(3,10,32,.85)" stroke-width="2.4">' + esc(String(n.name || '').slice(0, 10)) + '</text></g>');
     });
     out.push('<text x="8" y="' + (H - 7) + '" fill="var(--dim)" font-size="9" font-weight="700">← ' + T('프로시니엄', 'proscenium') + ' / ' + T('무대 안쪽', 'upstage') + ' →</text>');
@@ -1557,8 +1799,12 @@ function inspectorHTML() {
   const n = (stage().nodes || []).find(x => x.id === V.sel.id); if (!n) return '';
   const i = stage().nodes.indexOf(n);
   const m = NODE_META[n.kind] || NODE_META.prop;
+  const src = n.srcItem ? (stage().items || []).find(x => x.id === n.srcItem) : null;
+  const srcQ = src ? Math.round(num(src.qty)) : 0;
   return '<div class="card" style="margin-top:8px"><div class="row"><span class="pdot" style="--c:' + m.c + '"></span><h3>' + esc(n.name || T('자재', 'Item')) + '</h3>' +
-    '<span class="badge">' + T(m.ko, m.en) + '</span><span class="grow"></span>' +
+    '<span class="badge">' + T(m.ko, m.en) + '</span>' +
+    (src ? '<span class="chip' + (srcQ > 0 && usedCount(src.id) > srcQ ? ' bad' : '') + '"><b>' + T('잔여 ', 'left ') + Math.max(0, srcQ - usedCount(src.id)) + ' / ' + srcQ + '</b></span>' : '') +
+    '<span class="grow"></span>' +
     '<button class="btn xs danger" data-act="node-del" data-i="' + i + '">' + T('삭제', 'Delete') + '</button></div>' +
     '<div class="fgrid g3" style="margin-top:9px">' +
       '<div><label class="lbl">X<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + fmt(num(n.x), 2) + '" onchange="nset(' + i + ',\'x\',this.value)" /></div>' +
@@ -1599,6 +1845,7 @@ function paintCanvas() {
   wrap.innerHTML = canvasSVG();
   const insp = $('#inspector'); if (insp) insp.innerHTML = inspectorHTML();
   const hint = $('#cvHint'); if (hint) hint.textContent = canvasHint();
+  const stock = $('#stockHost'); if (stock) stock.innerHTML = stockHostHTML();
 }
 function evWorld(ev) {
   const svgEl = $('#cv'); if (!svgEl) return null;
@@ -1653,9 +1900,14 @@ function onCanvasDown(ev) {
     const it = V.placeItem;
     st.nodes.push({ id: uid('n'), kind: kind === 'door' ? 'door' : kind, name: it ? it.name : T('출입구', 'Door'),
       x: snap(w.x), y: snap(w.y), z: 0, rot: 0,
-      w: it ? num(it.w, 1.2) : 1.2, d: it ? num(it.d, 0.3) : 0.3, h: it ? num(it.h, 2.1) : 2.1,
+      w: it ? num(it.w, 1.2) : 1.2, d: it ? num(it.d, 1.2) : 0.3, h: it ? num(it.h, 1.2) : 2.1,
       srcItem: it ? it.id : '' });
     save(); paintCanvas();
+    if (it) {
+      const q = Math.round(num(it.qty)), u = usedCount(it.id);
+      if (q > 0 && u > q) toast(T(it.name + ' — 보유 ' + q + '개를 넘었습니다 (' + u + '/' + q + ')', it.name + ' — over stock (' + u + '/' + q + ')'));
+      else if (q > 0) toast(T(it.name + ' — 잔여 ' + (q - u) + ' / ' + q, it.name + ' — ' + (q - u) + ' of ' + q + ' left'));
+    }
     if (V.tool === 'door') V.placeItem = null;
     return;
   }
@@ -1901,6 +2153,525 @@ function exportSceneCsv() {
   download('w-stage-plot-change-sheet.csv', '\ufeff' + head + '\n' + rows.join('\n'), 'text/csv');
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   무대 비품 임포트 — 공연장 홈페이지 · 무대비품내역 문서
+   ─ 읽기: 주소 · 붙여넣기 · 파일(xlsx · csv · html · txt · pdf)
+   ─ 확인: 미리보기에서 분류·규격·수량을 고치고 필요한 항목만 등록
+   ─ 저장: 1단계 보유 설비 + 공연장 비품 DB(다음 공연에서 다시 불러오기)
+   ─ 연동: 4단계 배치에서 실제 규격으로 그리고 잔여 수량을 센다
+   ═══════════════════════════════════════════════════════════════ */
+const FIX_KIND = {
+  riser:   { ko: '덧마루', en: 'Deck',        w: 1.2,  d: 1.2, h: 0.15 },
+  stand:   { ko: '보면대', en: 'Music stand', w: 0.55, d: 0.55, h: 1.35 },
+  chair:   { ko: '의자',   en: 'Chair',       w: 0.45, d: 0.45, h: 0.9 },
+  podium:  { ko: '단상',   en: 'Podium',      w: 1.2,  d: 1.2, h: 0.3 },
+  piano:   { ko: '피아노', en: 'Piano',       w: 1.5,  d: 2.0, h: 1.0 },
+  steps:   { ko: '계단',   en: 'Steps',       w: 3.0,  d: 1.2, h: 0.6 },
+  floor:   { ko: '플로어', en: 'Floor',       w: 3.6,  d: 3.6, h: 0.02 },
+  barrier: { ko: '바리케이드', en: 'Barrier', w: 2.0,  d: 0.3, h: 1.1 },
+  prop:    { ko: '대도구', en: 'Prop',        w: 1.2,  d: 1.2, h: 1.0 },
+  mask:    { ko: '막',     en: 'Mask',        w: 6.0,  d: 0.2, h: 6.0 },
+  other:   { ko: '기타',   en: 'Other',       w: 1.0,  d: 1.0, h: 1.0 }
+};
+/* 분류는 위에서부터 먼저 맞는 규칙을 쓴다 — '덧마루'가 '마루(플로어)'보다 먼저다 */
+const FIX_RULES = [
+  ['riser',   /(덧마루|라이저|보조무대|riser)/i],
+  ['stand',   /(보면대|악보대|지휘\s*보면|music\s*stand)/i],
+  ['chair',   /(의자|체어|스툴|chair|stool)/i],
+  ['podium',  /(지휘단|지휘대|지휘자|단상|podium|conductor)/i],
+  ['piano',   /(피아노|그랜드|업라이트|piano)/i],
+  ['steps',   /(합창|계단|스텝|chorus|steps?)/i],
+  ['floor',   /(댄스|플로어|마루|dance\s*floor|매트)/i],
+  ['barrier', /(바리케이드|펜스|barrier|fence)/i],
+  ['prop',    /(대도구|소품|세트|prop)/i],
+  ['mask',    /(막|커튼|curtain)/i]
+];
+const FIX_DIM = /\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?\s*[×xX*✕]\s*\d+(?:[.,]\d+)?/;
+
+function fixKindOf(text) {
+  const s = String(text == null ? '' : text).replace(/\s+/g, ' ');
+  for (let i = 0; i < FIX_RULES.length; i++) if (FIX_RULES[i][1].test(s)) return FIX_RULES[i][0];
+  return '';
+}
+function fixCatOf(sub) {
+  return sub === 'riser' ? 'riser' : sub === 'mask' ? 'mask' : sub === 'prop' ? 'prop' : 'fixture';
+}
+function fixSubLabel(sub) {
+  const k = FIX_KIND[sub] || FIX_KIND.other;
+  return T(k.ko, k.en);
+}
+function fixKindColor(sub) {
+  if (sub === 'riser') return 'var(--cyan)';
+  if (sub === 'mask') return 'var(--stage)';
+  if (sub === 'prop') return 'var(--light)';
+  return 'var(--fix)';
+}
+/* 값 → 미터. 단위가 없으면 100 이상은 mm, 25 이상은 cm로 본다 */
+function fixM(v, unit) {
+  const n = parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
+  if (!isFinite(n) || n <= 0) return 0;
+  const u = String(unit || '').toLowerCase();
+  if (u === 'mm') return n / 1000;
+  if (u === 'cm') return n / 100;
+  if (u === 'm') return n;
+  if (n >= 100) return n / 1000;
+  if (n >= 25) return n / 100;
+  return n;
+}
+function fixDims(s) {
+  const m = String(s == null ? '' : s).match(/(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?\s*[×xX*✕]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?(?:\s*[×xX*✕]\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?)?/);
+  if (!m) return null;
+  const u = m[2] || m[4] || m[6];
+  const w = fixM(m[1], m[2] || u), d = fixM(m[3], m[4] || u), h = m[5] ? fixM(m[5], m[6] || u) : 0;
+  if (!(w > 0 && d > 0)) return null;
+  return { w: Math.round(w * 1000) / 1000, d: Math.round(d * 1000) / 1000, h: Math.round(h * 1000) / 1000 };
+}
+function fixQty(s) {
+  const t = String(s == null ? '' : s).replace(/,/g, '').replace(/\s+/g, ' ').trim();
+  if (!t) return 0;
+  let m = t.match(/^(\d{1,4})\s*(?:개|조|매|대|장|set|sets|ea|개입|개소|점)?$/i);
+  if (m && +m[1] <= 999) return +m[1];
+  m = t.match(/(?:수량|보유|개수|qty)\s*[:\-]?\s*(\d{1,4})/i);
+  if (m && +m[1] <= 999) return +m[1];
+  m = t.match(/(\d{1,4})\s*(?:개|조|매|대|장|set|ea)\b/i);
+  if (m && +m[1] <= 999) return +m[1];
+  return 0;
+}
+function fixCleanName(s) {
+  let t = String(s == null ? '' : s).replace(/[\u00a0]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  t = t.replace(/[〃″"]+/g, ' ');
+  t = t.replace(/\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?\s*[×xX*✕]\s*\d+(?:[.,]\d+)?(?:\s*(?:mm|cm|m))?(?:\s*[×xX*✕]\s*\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?)?/g, ' ');
+  t = t.replace(/\d{1,4}\s*(?:개|조|매|대|장|set|EA|ea|개입|개소)/g, ' ');
+  t = t.replace(/^[-–—:·*•+#\s|]+|[-–—:·*•+#\s|]+$/g, '').replace(/\s+/g, ' ').trim();
+  return t.slice(0, 40);
+}
+/* 한 행(칸 배열) → 비품 후보 1건. 분류를 못 찾으면 null.
+   ctx.group·ctx.name 은 병합 칸과 '〃'(위와 같음)을 이어받기 위한 값이다. */
+function fixRowCand(cells, ctx) {
+  ctx = ctx || {};
+  const cl = cells.map(c => String(c == null ? '' : c).replace(/[\u00a0]/g, ' ').replace(/\s+/g, ' ').trim());
+  const all = cl.join(' ').trim();
+  if (!all) return null;
+  if (/^(계|합계|소계|총계|누계|total)(\s|$|:)/i.test(all)) return null;
+  if (/(품명|품목)/.test(all) && /(규\s*격|수량|qty|spec)/i.test(all) && !fixKindOf(all)) return null;
+
+  let specI = -1, qtyI = -1;
+  cl.forEach((c, i) => { if (specI < 0 && FIX_DIM.test(c)) specI = i; });
+  for (let i = cl.length - 1; i >= 0; i--) {
+    if (i === specI) continue;
+    if (FIX_DIM.test(cl[i])) continue;
+    if (fixQty(cl[i]) > 0) { qtyI = i; break; }
+  }
+  const txt = [];
+  cl.forEach((c, i) => {
+    if (i === specI || i === qtyI || !c) return;
+    if (c === '〃' || c === '"' || c === '-') return;
+    if (/^\d{1,4}$/.test(c) || /^\d{1,4}\s*(?:개|조|매|대|장|set|ea)$/i.test(c)) return;
+    txt.push(i);
+  });
+
+  let groupTxt = ctx.group || '', nameTxt = '';
+  if (txt.length >= 2) { groupTxt = cl[txt[0]]; nameTxt = cl[txt[1]]; }
+  else if (txt.length === 1) { nameTxt = cl[txt[0]]; }
+  let kind = fixKindOf(nameTxt);
+  let name = fixCleanName(nameTxt);
+  if (!kind) {
+    /* 이름이 규격 칸에 섞였거나(′덧마루 2,400×1,200′) 한 칸짜리 줄인 경우 */
+    const cands = [];
+    if (specI >= 0) cands.push(fixCleanName(cl[specI]));
+    if (!txt.length) cl.forEach(c => cands.push(fixCleanName(c)));
+    for (let i = 0; i < cands.length; i++) {
+      const k2 = fixKindOf(cands[i]);
+      if (k2) { kind = k2; name = cands[i]; break; }
+    }
+  }
+  if (!kind && !nameTxt && ctx.name) { nameTxt = ctx.name; kind = fixKindOf(nameTxt); name = fixCleanName(nameTxt); }
+  if (!kind && groupTxt) {
+    const gk = fixKindOf(groupTxt);
+    if (gk) { kind = gk; name = fixCleanName(groupTxt + ' ' + (name || nameTxt)); }
+  }
+  if (!kind) return null;
+  const dims = specI >= 0 ? fixDims(cl[specI]) : null;
+  let qty = qtyI >= 0 ? fixQty(cl[qtyI]) : 0;
+  if (!qty && cl.length === 1) {
+    const tail = all.match(/(\d{1,4})\s*(?:개|조|매|대|장)?$/);
+    if (tail && +tail[1] > 0 && +tail[1] <= 999 && !/[×xX]\s*$/.test(all.slice(0, tail.index))) qty = +tail[1];
+  }
+  /* 한 칸짜리 글줄은 목록 항목일 때만 받는다 — 설명문·홍보문이 비품으로 잡히지 않게 */
+  if (cl.length === 1) {
+    if (all.length > 44) return null;
+    if (!dims && !qty) return null;
+  }
+  if (!name) name = fixSubLabel(kind);
+  if (cl.length === 1 && qty > 0) {
+    name = fixCleanName(name.replace(new RegExp('(^|\\s)' + qty + '\\s*(?:개|조|매|대|장|set|EA|ea)?\\s*$', 'i'), ' '));
+  }
+  const k = FIX_KIND[kind] || FIX_KIND.other;
+  return {
+    cat: fixCatOf(kind), sub: kind, name: name, group: groupTxt,
+    w: dims ? dims.w : k.w, d: dims ? dims.d : k.d, h: dims && dims.h ? dims.h : k.h,
+    dimKnown: !!(dims && dims.w && dims.d), qty: qty || 1, qtyKnown: !!qty
+  };
+}
+function fixGridCand(grid) {
+  const out = [], byKey = {}, ctx = { group: '', name: '' };
+  grid.forEach(cells => {
+    const c = fixRowCand(cells, ctx);
+    if (!c) return;
+    ctx.group = c.group || ctx.group;
+    ctx.name = c.name || ctx.name;
+    const key = [c.cat, normName(c.name), c.w, c.d, c.h].join('|');
+    if (byKey[key]) { byKey[key].qty += c.qty; return; }
+    c.id = 'fx_' + out.length;
+    byKey[key] = c;
+    out.push(c);
+  });
+  return out.slice(0, 300);
+}
+function fixLinesGrid(text) {
+  const out = [];
+  String(text == null ? '' : text).replace(/\r/g, '').split('\n').forEach(line => {
+    const t = line.replace(/[\u00a0]/g, ' ').trim();
+    if (!t) return;
+    if (/^[-=_*·.\s]+$/.test(t)) return;
+    if (/^\|?[\s:|-]+\|?$/.test(t) && t.indexOf('-') >= 0) return;
+    if (t.indexOf('|') >= 0) {
+      const cells = t.split('|').map(s => s.trim());
+      while (cells.length && !cells[0]) cells.shift();
+      while (cells.length && !cells[cells.length - 1]) cells.pop();
+      if (cells.length) { out.push(cells); return; }
+    }
+    if (t.indexOf('\t') >= 0) { out.push(t.split('\t').map(s => s.trim())); return; }
+    const segs = t.split(/\s*[,·、]\s*(?=[^\d])/).filter(Boolean);
+    if (segs.length > 1) { segs.forEach(s => out.push([s.trim()])); return; }
+    out.push([t]);
+  });
+  return out;
+}
+function fixHtmlGrid(html) {
+  let doc = null;
+  try { doc = new DOMParser().parseFromString(String(html), 'text/html'); } catch (e) { doc = null; }
+  if (!doc || !doc.body) return [];
+  Array.prototype.forEach.call(doc.querySelectorAll('script,style,noscript'), el => { if (el.parentNode) el.parentNode.removeChild(el); });
+  const rows = [];
+  Array.prototype.forEach.call(doc.querySelectorAll('tr'), tr => {
+    const cells = Array.prototype.map.call(tr.querySelectorAll('th,td'), td => td.textContent || '');
+    if (cells.join('').trim()) rows.push(cells);
+  });
+  if (rows.length) return rows;
+  Array.prototype.forEach.call(doc.querySelectorAll('p,div,li,br,h1,h2,h3,h4,h5,dd,dt'), el => { el.appendChild(doc.createTextNode('\n')); });
+  return fixLinesGrid(doc.body.textContent || '');
+}
+function parseFixtureText(raw) {
+  const text = String(raw == null ? '' : raw);
+  let grid = [];
+  if (/<(table|tr|td|th|li|p|div)[\s>]/i.test(text)) {
+    grid = fixHtmlGrid(text);
+    if (!grid.length) grid = fixLinesGrid(text.replace(/<[^>]+>/g, '\n'));
+  } else {
+    grid = fixLinesGrid(text);
+  }
+  return { grid: grid, items: fixGridCand(grid) };
+}
+/* ── 가져오기 — 주소 · 붙여넣기 · 파일 ───────────────── */
+function fixFetch(url) {
+  const u = /^https?:\/\//i.test(String(url || '').trim()) ? String(url).trim() : 'https://' + String(url || '').trim();
+  const get = (target, kind) => new Promise((res) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; res(null); } }, 10000);
+    fetch(target, { cache: 'no-store' }).then(r => {
+      if (!r || !r.ok) throw new Error('http');
+      return kind === 'json' ? r.json() : r.text();
+    }).then(v => {
+      if (done) return; done = true; clearTimeout(t);
+      const out = kind === 'json' ? (v && (v.text || v.html || v.body)) : v;
+      const s = out == null ? '' : String(out);
+      /* 판독 서비스가 실패하면 오류 JSON 을 돌려준다 — 글로 보지 않는다 */
+      if (/^\s*\{\s*"data"\s*:\s*null/.test(s) || /"readableMessage"\s*:/.test(s.slice(0, 400))) { res(null); return; }
+      res(s.length > 60 ? s : null);
+    }).catch(() => { if (!done) { done = true; clearTimeout(t); res(null); } });
+  });
+  /* 공개 자료 페이지는 브라우저가 직접 열 수 없다(CORS). 판독 서비스를 거쳐 글자로 받는다.
+     배포된 자사 프록시가 있으면(health 가 알려 준다) 그쪽이 먼저다. */
+  const viaOwn = () => (V.apiCaps && V.apiCaps.pageText)
+    ? get(API + '/api/page-text?url=' + encodeURIComponent(u), 'json').then(t => t ? { text: t, via: 'proxy' } : null)
+    : Promise.resolve(null);
+  return viaOwn().then(r => r || get('https://r.jina.ai/' + u, 'text').then(t => t ? { text: t, via: 'reader' } : null));
+}
+function fixLoadXlsx() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('xlsx'));
+    s.onerror = () => rej(new Error('xlsx'));
+    document.head.appendChild(s);
+  });
+}
+function fixLoadPdf() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
+      res(window.pdfjsLib);
+    };
+    s.onerror = () => rej(new Error('pdf'));
+    document.head.appendChild(s);
+  });
+}
+function fixXlsxText(buf) {
+  return fixLoadXlsx().then(XLSX => {
+    const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+    const lines = [];
+    (wb.SheetNames || []).forEach(nm => {
+      const ws = wb.Sheets[nm];
+      if (!ws) return;
+      const grid = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+      grid.forEach(row => {
+        const cells = (row || []).map(c => String(c == null ? '' : c).trim());
+        if (cells.join('')) lines.push(cells.join('\t'));
+      });
+    });
+    return lines.join('\n');
+  });
+}
+function fixPdfText(buf) {
+  return fixLoadPdf().then(lib => lib.getDocument({ data: buf }).promise).then(pdf => {
+    const pages = [];
+    for (let i = 1; i <= Math.min(pdf.numPages, 8); i++) pages.push(i);
+    return pages.reduce((p, n) => p.then(acc => pdf.getPage(n).then(pg => pg.getTextContent()).then(tc => {
+      const rows = {};
+      (tc.items || []).forEach(it => {
+        const y = Math.round((it.transform ? it.transform[5] : 0) / 3);
+        (rows[y] = rows[y] || []).push(it.str);
+      });
+      Object.keys(rows).sort((a, b) => b - a).forEach(k => acc.push(rows[k].join(' ')));
+      return acc;
+    })), Promise.resolve([]));
+  }).then(rows => rows.join('\n'));
+}
+function fixPickFile() {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.xlsx,.xls,.csv,.tsv,.txt,.html,.htm,.pdf';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (!f) return;
+    const nm = String(f.name || '').toLowerCase();
+    const fail = () => toast(T('파일을 읽지 못했습니다. 다른 형식으로 저장해 올려 주세요.', 'Could not read the file — save it in another format and try again.'));
+    if (/\.(xlsx|xls)$/.test(nm)) {
+      toast(T('엑셀 파일을 읽는 중…', 'Reading the spreadsheet…'));
+      f.arrayBuffer().then(b => fixXlsxText(b)).then(txt => fixPreview(txt, { via: 'file', name: f.name }))
+        .catch(() => { toast(T('엑셀을 읽지 못했습니다. CSV로 저장해 올려 주세요.', 'Could not read the spreadsheet — save it as CSV.')); });
+      return;
+    }
+    if (/\.pdf$/.test(nm)) {
+      toast(T('PDF에서 글자를 읽는 중…', 'Reading text from the PDF…'));
+      f.arrayBuffer().then(b => fixPdfText(b)).then(txt => fixPreview(txt, { via: 'file', name: f.name }))
+        .catch(() => { toast(T('PDF를 읽지 못했습니다. 표를 복사해 붙여넣어 주세요.', 'Could not read the PDF — paste the table instead.')); });
+      return;
+    }
+    const rd = new FileReader();
+    rd.onload = () => fixPreview(String(rd.result || ''), { via: 'file', name: f.name });
+    rd.onerror = fail;
+    rd.readAsText(f, 'utf-8');
+  };
+  inp.click();
+}
+function fixFromUrl() {
+  const el = $('#fixUrl'), u = el ? String(el.value || '').trim() : '';
+  if (!u) { toast(T('공연장 무대 설비 페이지 주소를 넣어 주세요.', 'Enter the venue page address.')); return; }
+  const btn = $('[data-act="fix-url-go"]');
+  if (btn) { btn.disabled = true; btn.textContent = T('읽는 중…', 'Reading…'); }
+  fixFetch(u).then(r => {
+    if (btn) { btn.disabled = false; btn.textContent = T('주소에서 읽기', 'Read page'); }
+    if (!r || !r.text) {
+      openModal('<h3>' + T('주소를 읽지 못했습니다', 'Page could not be read') + '</h3>' +
+        '<p class="sub">' + T('브라우저는 다른 사이트의 페이지를 직접 열 수 없습니다. 아래 두 방법 중 하나를 쓰세요.', 'A browser cannot read another site’s page directly. Use one of these instead.') + '</p>' +
+        '<div class="card flat"><p class="hint">' + T('1. 페이지에서 무대 비품 표를 그대로 복사해 [붙여넣기] 칸에 넣습니다.', '1. Copy the fixture table from the page and paste it into the paste box.') + '</p>' +
+        '<p class="hint">' + T('2. 무대비품내역 파일(xlsx · csv · html · pdf)을 내려받아 [파일]로 올립니다. 공연장은 보통 이 문서를 따로 제공합니다.', '2. Download the fixture file (xlsx, csv, html, pdf) and use [File]. Venues usually publish this document separately.') + '</p></div>' +
+        '<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-act="close-modal">' + T('닫기', 'Close') + '</button><span class="grow"></span>' +
+        '<a class="btn primary sm" href="' + esc(u) + '" target="_blank" rel="noopener">' + T('페이지 열기', 'Open page') + '</a></div>');
+      return;
+    }
+    fixPreview(r.text, { via: 'url', name: u });
+  });
+}
+function fixFromPaste() {
+  const el = $('#fixPaste'), t = el ? String(el.value || '') : '';
+  if (t.trim().length < 8) { toast(T('페이지에서 복사한 표를 붙여넣어 주세요.', 'Paste the table you copied from the page.')); return; }
+  fixPreview(t, { via: 'paste', name: '' });
+}
+function fixPreview(text, meta) {
+  const r = parseFixtureText(text);
+  if (!r.items.length) {
+    toast(T('읽을 수 있는 무대 비품을 찾지 못했습니다. 표를 그대로 복사했는지 확인해 주세요.', 'No fixtures found — check that the table was copied whole.'));
+    return;
+  }
+  fixPreviewItems(r.items, meta);
+}
+function fixPreviewItems(items, meta) {
+  const dupKey = {};
+  (stage().items || []).forEach(it => { dupKey[[it.cat, normName(it.name), it.w, it.d, it.h].join('|')] = it; });
+  V.fix = { via: (meta && meta.via) || 'paste', src: (meta && meta.name) || '', date: today(), rows: (items || []).map(x => ({ on: true, cat: x.cat, sub: x.sub, name: x.name, w: x.w, d: x.d, h: x.h, qty: x.qty, dimKnown: x.dimKnown, dup: !!dupKey[[x.cat, normName(x.name), x.w, x.d, x.h].join('|')] })) };
+  fixPreviewSheet();
+}
+function fixPreviewSheet() {
+  const f = V.fix, rows = (f && f.rows) || [];
+  if (!rows.length) { fixImportSheet(); return; }
+  const venue = (stage().venuePreset.name || (P() && P().venue.name) || '').trim();
+  const viaTxt = f.via === 'url' ? T('주소 ', 'page ') + f.src : f.via === 'file' ? T('파일 ', 'file ') + f.src : T('붙여넣은 글', 'pasted text');
+  const sel = rows.filter(r => r.on);
+  openSheet('<div class="grip"></div>' +
+    '<h3>' + T('가져온 무대 비품 ', 'Imported fixtures ') + rows.length + T('건', '') + '</h3>' +
+    '<p class="fix-src">' + esc(viaTxt) + ' · ' + esc(f.date) + '</p>' +
+    '<div class="fix-bar"><button class="btn xs" data-act="fix-all" data-v="1">' + T('전체 선택', 'Select all') + '</button>' +
+      '<button class="btn xs" data-act="fix-all" data-v="0">' + T('전체 해제', 'Clear') + '</button>' +
+      '<span class="grow"></span><span class="note-line">' + T('선택 ', 'selected ') + sel.length + '</span></div>' +
+    '<div>' + rows.map((r, i) =>
+      '<label class="fix-row"><input type="checkbox" data-fix-on="' + i + '"' + (r.on ? ' checked' : '') + ' />' +
+        '<span class="pdot" style="--c:' + fixKindColor(r.sub) + '"></span>' +
+        '<span class="nm"><b>' + esc(r.name) + '</b><span>' + esc(fixSubLabel(r.sub)) +
+          ' · ' + fmt(r.w, 2) + '×' + fmt(r.d, 2) + '×' + fmt(r.h, 2) + 'm' + (r.dimKnown ? '' : T(' (기본값)', ' (default)')) +
+          (r.dup ? ' · <b style="color:var(--warn)">' + T('이미 있음', 'already in list') + '</b>' : '') + '</span></span>' +
+        '<input class="cell-in" type="number" min="1" max="999" data-fix-qty="' + i + '" value="' + (r.qty || 1) + '" aria-label="' + T('수량', 'Qty') + '" />' +
+      '</label>').join('') + '</div>' +
+    '<label class="chk" style="margin-top:12px;font-size:11.5px;display:flex;align-items:center;gap:7px">' +
+      '<input type="checkbox" id="fixSaveDb" checked /> ' + T('공연장 비품 DB에도 저장', 'Also save to the venue fixture DB') +
+      (venue ? ' — ' + esc(venue) : '') + '</label>' +
+    '<p class="note-line" style="margin-top:6px">' + T('값은 문서에서 읽은 그대로입니다. 등록 전에 대관 안내서와 대조해 확인합니다.', 'Values are as read from the document — check them against the rental guide before relying on them.') + '</p>' +
+    '<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-act="fix-again">' + T('다시 가져오기', 'Import again') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="fix-do">' + T('선택 항목 등록', 'Add selected') + '</button></div>');
+}
+function fixImportSheet() {
+  openSheet('<div class="grip"></div><h3>' + T('무대 비품 가져오기', 'Import stage fixtures') + '</h3>' +
+    '<p class="sub">' + T('공연장 홈페이지의 무대 설비 페이지, 무대비품내역 표, 또는 그 문서 파일에서 덧마루·보면대·의자 같은 비품 목록을 읽어 보유 설비로 등록합니다.', 'Read decks, music stands, chairs and other fixtures from a venue page, a copied table or the venue document, then add them to your stock.') + '</p>' +
+    '<label class="lbl">' + T('1. 페이지 주소', '1. Page address') + '</label>' +
+    '<div class="row" style="gap:6px"><input class="field grow" id="fixUrl" type="url" inputmode="url" placeholder="https://" autocomplete="off" />' +
+      '<button class="btn sm" data-act="fix-url-go">' + T('주소에서 읽기', 'Read page') + '</button></div>' +
+    '<div class="row" style="gap:8px;margin:14px 0 8px"><span class="line" style="flex:1;height:1px;background:var(--line2)"></span><span class="note-line">' + T('또는', 'or') + '</span><span class="line" style="flex:1;height:1px;background:var(--line2)"></span></div>' +
+    '<label class="lbl">' + T('2. 표를 복사해 붙여넣기', '2. Paste the table') + '</label>' +
+    '<textarea class="field" id="fixPaste" rows="4" placeholder="' + T('예: 덧마루 3,600×1,200×150 22', 'e.g. 덧마루 3,600×1,200×150 22') + '"></textarea>' +
+    '<div class="row" style="margin-top:8px"><span class="grow"></span><button class="btn sm" data-act="fix-paste-go">' + T('붙여넣은 글 읽기', 'Read pasted text') + '</button></div>' +
+    '<div class="row" style="gap:8px;margin:14px 0 8px"><span class="line" style="flex:1;height:1px;background:var(--line2)"></span><span class="note-line">' + T('또는', 'or') + '</span><span class="line" style="flex:1;height:1px;background:var(--line2)"></span></div>' +
+    '<label class="lbl">' + T('3. 문서 파일', '3. Document file') + '</label>' +
+    '<button class="btn wide" data-act="fix-file" style="justify-content:flex-start">' + T('파일 선택 — xlsx · csv · html · txt · pdf', 'Choose file — xlsx, csv, html, txt, pdf') + '</button>' +
+    '<p class="note-line" style="margin-top:8px">' + T('공연장은 무대비품내역을 엑셀이나 PDF로 따로 제공하는 경우가 많습니다. 그 파일을 그대로 올리면 됩니다.', 'Venues often publish the fixture list as a spreadsheet or PDF — upload that file as it is.') + '</p>' +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>');
+}
+function fixDoRegister() {
+  const f = V.fix; if (!f) return;
+  const st = stage();
+  const rows = f.rows.filter(r => r.on);
+  if (!rows.length) { toast(T('등록할 항목을 선택해 주세요.', 'Select the items to add.')); return; }
+  const keyOf = it => [it.cat, normName(it.name), it.w, it.d, it.h].join('|');
+  const have = {};
+  st.items.forEach(it => { have[keyOf(it)] = it; });
+  let add = 0, skip = 0;
+  rows.forEach(r => {
+    const it = { id: uid('it'), cat: r.cat, sub: r.sub, name: r.name, w: r.w, d: r.d, h: r.h,
+      qty: Math.max(1, Math.round(num(r.qty, 1))), weight: 0, flameNo: '', flameUntil: '',
+      src: { via: f.via, url: f.src, date: f.date } };
+    const hit = have[keyOf(it)];
+    if (hit) { skip++; return; }
+    have[keyOf(it)] = it; st.items.push(it); add++;
+  });
+  const dbBox = $('#fixSaveDb');
+  if (dbBox && dbBox.checked) {
+    const venue = (st.venuePreset.name || (P() && P().venue.name) || '').trim();
+    if (venue) venStockSave(venue, st.items);
+  }
+  save(); closeSheet(); render();
+  toast(T(add + '개를 보유 설비에 등록했습니다', add + ' added to stock') + (skip ? T(' · 이미 있던 ' + skip + '개는 건너뛰었습니다', ' · ' + skip + ' already listed') : ''));
+}
+/* ── 공연장 비품 DB (이 기기에 남는 공연장별 목록) ───── */
+function venStockAll() {
+  try { const j = JSON.parse(localStorage.getItem(LS.venStock) || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; }
+}
+function venStockSave(name, items) {
+  const all = venStockAll();
+  const key = normName(name) || 'default';
+  all[key] = {
+    name: name, date: today(), savedAt: Date.now(),
+    items: (items || []).map(it => ({ cat: it.cat, sub: it.sub || '', name: it.name, w: it.w, d: it.d, h: it.h, qty: it.qty, weight: it.weight || 0 }))
+  };
+  try { localStorage.setItem(LS.venStock, JSON.stringify(all)); } catch (e) {}
+}
+function venStockCount() { return Object.keys(venStockAll()).length; }
+function fixDbSheet() {
+  const all = venStockAll();
+  const keys = Object.keys(all).sort((a, b) => (all[b].savedAt || 0) - (all[a].savedAt || 0));
+  const venue = (stage().venuePreset.name || (P() && P().venue.name) || '').trim();
+  openSheet('<div class="grip"></div><h3>' + T('공연장 비품 DB', 'Venue fixture DB') + '</h3>' +
+    '<p class="sub">' + T('가져와 등록한 공연장의 비품 목록입니다. 같은 공연장에서 다시 작업할 때 그대로 불러옵니다.', 'Fixture lists saved from earlier imports. Load one when you work in the same venue again.') + '</p>' +
+    (keys.length ? keys.map(k => {
+      const v = all[k];
+      return '<div class="li"><span class="pdot" style="--c:var(--fix)"></span>' +
+        '<span class="nm"><b>' + esc(v.name || k) + '</b><span>' + (v.items || []).length + T('종 · ', ' kinds · ') + esc(v.date || '') + '</span></span>' +
+        '<button class="btn xs" data-act="fix-db-load" data-k="' + esc(k) + '">' + T('불러오기', 'Load') + '</button>' +
+        '<button class="del" data-act="fix-db-del" data-k="' + esc(k) + '" aria-label="' + T('삭제', 'Delete') + '" title="' + T('삭제', 'Delete') + '">✕</button></div>';
+    }).join('') : '<p class="note-line">' + T('아직 저장한 공연장이 없습니다. 비품을 가져와 등록할 때 함께 저장됩니다.', 'No venue saved yet — importing fixtures stores the venue too.') + '</p>') +
+    (venue ? '<button class="btn wide" data-act="fix-db-save" style="margin-top:10px;justify-content:flex-start">' + T('지금 보유 설비를 이 공연장으로 저장 — ', 'Save current stock as ') + esc(venue) + '</button>' : '') +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>');
+}
+function fixDbLoad(k) {
+  const v = venStockAll()[k]; if (!v) return;
+  const st = stage();
+  const keyOf = it => [it.cat, normName(it.name), it.w, it.d, it.h].join('|');
+  const have = {}; st.items.forEach(it => { have[keyOf(it)] = 1; });
+  let n = 0;
+  (v.items || []).forEach(it => {
+    const c = { id: uid('it'), cat: it.cat || 'fixture', sub: it.sub || '', name: it.name, w: num(it.w), d: num(it.d), h: num(it.h),
+      qty: Math.max(1, Math.round(num(it.qty, 1))), weight: num(it.weight), flameNo: '', flameUntil: '', src: { via: 'db', url: '', date: v.date || '' } };
+    if (have[keyOf(c)]) return;
+    have[keyOf(c)] = 1; st.items.push(c); n++;
+  });
+  save(); closeSheet(); render();
+  toast(T(v.name + ' 비품 ' + n + '개를 불러왔습니다', n + ' fixtures loaded from ' + v.name));
+}
+function fixDbDelete(k) {
+  const all = venStockAll(); if (!all[k]) return;
+  delete all[k];
+  try { localStorage.setItem(LS.venStock, JSON.stringify(all)); } catch (e) {}
+  fixDbSheet();
+}
+/* ── 잔여 수량 — 배치도와 공유하는 계산 ─────────────── */
+function usedMap(st) {
+  const m = {};
+  ((st || stage()).nodes || []).forEach(n => { if (n.srcItem) m[n.srcItem] = (m[n.srcItem] || 0) + 1; });
+  return m;
+}
+function usedCount(id) { return usedMap(stage())[id] || 0; }
+function stockRows(st) {
+  const u = usedMap(st);
+  return ((st || stage()).items || []).map(it => ({ it: it, qty: Math.max(0, Math.round(num(it.qty))), used: u[it.id] || 0 }))
+    .filter(x => x.qty > 0 || x.used > 0);
+}
+function stockHostHTML() {
+  const rows = stockRows(stage());
+  if (!rows.length) return '';
+  const placed = rows.reduce((a, x) => a + x.used, 0);
+  const hold = rows.reduce((a, x) => a + Math.max(x.qty, x.used), 0);
+  const over = rows.filter(x => x.used > x.qty).length;
+  const show = (V.stockOpen ? rows : rows.filter(x => x.used > 0)).slice(0, 60);
+  return '<div class="sec-t" style="margin-top:12px"><h2>' + T('보유 비품 잔여', 'STOCK LEFT') + '</h2><span class="line"></span>' +
+      '<span class="cnt">' + T('배치 ', 'used ') + placed + ' / ' + hold + '</span>' +
+      (over ? '<span class="chip bad">' + T('초과 ', 'over ') + over + '</span>' : '') +
+      '<button class="btn xs" data-act="stock-toggle">' + (V.stockOpen ? T('접기', 'Less') : T('전체', 'All')) + '</button></div>' +
+    '<div class="card" style="padding:4px 14px">' +
+      (show.length ? show.map(x => {
+        const left = x.qty - x.used;
+        const cls = left < 0 ? 'bad' : left === 0 ? 'ok' : '';
+        return '<div class="li" style="padding:7px 2px"><span class="pdot" style="--c:' + fixKindColor(x.it.sub || x.it.cat) + '"></span>' +
+          '<span class="nm"><b>' + esc(x.it.name) + '</b><span>' + fmt(x.it.w, 2) + '×' + fmt(x.it.d, 2) + '×' + fmt(x.it.h, 2) + 'm</span></span>' +
+          '<span class="chip ' + cls + '"><b>' + T('잔여 ', 'left ') + Math.max(0, left) + ' / ' + x.qty + '</b></span></div>';
+      }).join('') : '<p class="note-line" style="padding:8px 0">' + T('아직 배치한 비품이 없습니다.', 'Nothing placed yet.') + '</p>') +
+    '</div>';
+}
+
 /* ── 3·4단계 클릭 액션 ───────────────────────────────── */
 document.addEventListener('click', function (ev) {
   const a = ev.target.closest('[data-act]');
@@ -1928,7 +2699,7 @@ document.addEventListener('click', function (ev) {
   if (act === 'tool') {
     const t = a.dataset.v;
     if (t === 'calib') { V.calibMode = true; V.calib = []; V.tool = 'select'; paintCanvas(); toast(T('도면에서 아는 두 점을 차례로 누르세요.', 'Tap two points you know the distance between.')); return; }
-    if (t === 'mask' || t === 'riser' || t === 'prop') { pickPlaceItem(t); return; }
+    if (t === 'mask' || t === 'riser' || t === 'fixture' || t === 'prop') { pickPlaceItem(t); return; }
     if (V.tool === 'path' && V.draftPath.length > 1) finishPath();
     V.tool = (V.tool === t) ? 'select' : t;
     V.placeItem = null;
@@ -1950,12 +2721,19 @@ function pickPlaceItem(cat) {
   const list = st.items.filter(i => i.cat === cat);
   if (!list.length) {
     V.placeItem = { cat: cat, name: T('빈 ', 'Blank ') + T((NODE_META[cat] || {}).ko || '', (NODE_META[cat] || {}).en || ''), w: 1.2, d: 1.2, h: cat === 'riser' ? 0.4 : 2 };
-    V.tool = 'select'; paintCanvas(); toast(T('보유 자재가 없어 빈 자재로 놓습니다. 1단계에서 등록하면 규격이 자동으로 잡힙니다.', 'No stock in this category — placing a blank. Register it in step 1 for real sizes.')); return;
+    V.tool = 'select'; paintCanvas();
+    toast(T('보유 목록이 없습니다. 1단계 [무대 비품 가져오기]로 등록하면 실제 규격과 수량으로 배치됩니다.', 'Nothing in this category yet — import fixtures in step 1 to place with real sizes and stock.'));
+    return;
   }
   openSheet('<div class="grip"></div><h3>' + T('놓을 자재', 'Place an item') + '</h3>' +
-    list.map((it, i) => '<button class="li" style="width:100%;text-align:left" data-act="place-pick" data-i="' + i + '">' +
-      '<span class="pdot" style="--c:' + (NODE_META[cat] || {}).c + '"></span><span class="nm"><b>' + esc(it.name) + '</b><span>' +
-      [it.w, it.d, it.h].filter(x => x).join(' × ') + 'm' + (it.weight ? ' · ' + fmt(it.weight) + 'kg' : '') + '</span></span><span class="ar" style="color:var(--dim)">›</span></button>').join('') +
+    list.map((it, i) => {
+      const q = Math.round(num(it.qty)), left = q - usedCount(it.id);
+      return '<button class="li" style="width:100%;text-align:left" data-act="place-pick" data-i="' + i + '">' +
+        '<span class="pdot" style="--c:' + (NODE_META[cat] || {}).c + '"></span><span class="nm"><b>' + esc(it.name) + '</b><span>' +
+        [it.w, it.d, it.h].filter(x => x).join(' × ') + 'm' + (it.weight ? ' · ' + fmt(it.weight) + 'kg' : '') + '</span></span>' +
+        (q > 0 ? '<span class="chip' + (left < 0 ? ' bad' : left === 0 ? ' ok' : '') + '"><b>' + T('잔여 ', 'left ') + Math.max(0, left) + ' / ' + q + '</b></span>' : '') +
+        '<span class="ar" style="color:var(--dim)">›</span></button>';
+    }).join('') +
     '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>', function () { V._placeList = list; });
 }
 document.addEventListener('click', function (ev) {
@@ -1976,6 +2754,7 @@ function boot() {
   document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
   loadDB();
   setLang(lang, true); setTheme(theme);
+  apiCaps();
   if (!location.hash) location.hash = '#/home';
   render();
   // 공연장 검색 입력 바인딩 (뷰가 그려질 때마다)
