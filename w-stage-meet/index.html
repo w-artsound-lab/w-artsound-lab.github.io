@@ -741,13 +741,16 @@ function viewShows() {
     const st = statusOf(s);
     if (UI.filter === 'all') return true;
     if (UI.filter === 'archive') return st === 'archive';
-    if (UI.filter === 'upcoming') return st === 'upcoming' || st === 'live';
+    if (UI.filter === 'upcoming') return st === 'upcoming';
+    if (UI.filter === 'live') return st === 'live';
     if (UI.filter === 'past') return st === 'past';
     return true;
   });
-  const counts = { all: S.shows.length, upcoming: 0, past: 0, archive: 0 };
-  S.shows.forEach(s => { const st = statusOf(s); if (st === 'upcoming' || st === 'live') counts.upcoming++; else if (st === 'past') counts.past++; else counts.archive++; });
-  const chips = [['all', T('전체','All'), counts.all], ['upcoming', T('예정','Upcoming'), counts.upcoming], ['past', T('지난','Past'), counts.past], ['archive', T('아카이브','Archived'), counts.archive]];
+  const counts = { all: S.shows.length, upcoming: 0, live: 0, past: 0, archive: 0 };
+  S.shows.forEach(s => { const st = statusOf(s); if (st === 'upcoming') counts.upcoming++; else if (st === 'live') counts.live++; else if (st === 'past') counts.past++; else counts.archive++; });
+  const chips = [['all', T('전체','All'), counts.all], ['upcoming', T('예정','Upcoming'), counts.upcoming],
+    ['live', T('진행중','Live'), counts.live], ['past', T('지난','Past'), counts.past],
+    ['archive', T('아카이브','Archived'), counts.archive]];
   return topBar({ back: true, title: T('공연 아카이브', 'Show archive'), sub: T('회의록 · 크로스체크 · 자료', 'Minutes · crosscheck · files') }) +
   '<div class="page">' +
     '<div class="search-box"><input class="field" id="q" placeholder="' + T('공연명 · 공연장 검색', 'Search show or venue') + '" value="' + esc(UI.q) + '" data-act="q" />' +
