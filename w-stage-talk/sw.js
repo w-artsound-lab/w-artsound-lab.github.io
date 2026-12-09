@@ -8,7 +8,7 @@
    - v6: 자주 쓰는 문장 머리줄 · 최근 10개 목록 · 사진 카드 높이 조정
    - v7: 앱 설치 안내를 화면 정가운데 카드로
 */
-const CACHE_VERSION = 'wst-v7';
+const CACHE_VERSION = 'wst-v8';
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [
   './', './index.html', './manifest.webmanifest?v=3.2',
