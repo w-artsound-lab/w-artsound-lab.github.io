@@ -451,6 +451,34 @@ body.display .exit-display{display:grid}
 .sheet-head .x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line2);color:var(--muted);font-size:15px}
 .sheet-body{padding:2px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .sheet-note{font-size:12px;line-height:1.6;color:var(--muted);font-weight:600;padding:0 2px 4px;word-break:keep-all}
+/* 이 앱에 대해서 (About) */
+.ab-hero{display:flex;align-items:center;gap:12px;padding:2px 2px 0}
+.ab-hero img{width:54px;height:54px;border-radius:15px;flex:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+.ab-hero .nm{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.ab-hero .ds{font-size:11.3px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:3px;word-break:keep-all}
+.ab-ver{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.ab-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;font-size:10.8px;font-weight:800;
+  font-family:var(--mono);background:rgba(19,198,214,.12);border:1px solid rgba(19,198,214,.3);color:var(--cyan2)}
+.ab-chip b{color:var(--text)}
+.ab-chip.gold{background:rgba(241,184,70,.12);border-color:rgba(241,184,70,.32);color:var(--gold2)}
+[data-theme="light"] .ab-chip{background:rgba(11,124,150,.08);border-color:rgba(11,124,150,.24);color:#0B7C96}
+[data-theme="light"] .ab-chip.gold{background:rgba(166,112,10,.08);border-color:rgba(166,112,10,.26);color:#A6700A}
+.ab-sec{margin-top:10px;padding:12px 13px 11px;border-radius:14px;background:var(--panel);border:1px solid var(--line2)}
+.ab-lb{font-size:9.6px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,184,70,.85);margin-bottom:8px}
+[data-theme="light"] .ab-lb{color:#A6700A}
+.ab-li{display:flex;gap:8px;font-size:12px;line-height:1.65;color:var(--text);margin-bottom:6px;word-break:keep-all}
+.ab-li:last-child{margin-bottom:0}
+.ab-li i{flex:none;width:4px;height:4px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));margin-top:8px}
+.ab-co{margin-top:2px;padding:12px 13px 12px;border-radius:14px;background:rgba(241,184,70,.07);border:1px solid rgba(241,184,70,.24)}
+.ab-co .cn{font-size:14px;font-weight:900;letter-spacing:-.01em}
+.ab-co .cs{font-family:var(--mono);font-size:10.8px;font-weight:800;color:var(--gold2);margin:4px 0 6px;letter-spacing:.05em}
+[data-theme="light"] .ab-co .cs{color:#A6700A}
+.ab-co .cd{font-size:11.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
+.ab-hub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:9px 11px;border-radius:11px;
+  background:rgba(19,198,214,.1);border:1px solid rgba(19,198,214,.28);text-decoration:none;color:var(--cyan2);
+  font-size:11px;font-weight:800;font-family:var(--mono)}
+[data-theme="light"] .ab-hub{background:rgba(11,124,150,.07);color:#0B7C96;border-color:rgba(11,124,150,.22)}
+.ab-cp{text-align:center;font-size:10.4px;color:var(--dim);letter-spacing:.02em;padding-top:2px}
 .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:62px;padding:9px 13px;
   border-radius:14px;background:var(--panel);border:1.5px solid var(--line);text-align:left}
@@ -587,6 +615,7 @@ body.display .exit-display{display:grid}
     <div class="home-foot">
       <p id="footNote">소리를 내지 않습니다 · 화면 번쩍 + 진동만<br/>로그인·비밀번호 없이 방 코드만으로 입장</p>
       <a href="guide.html" id="footGuide" data-i18n="guideLink"> 사용 설명서 · 앱 소개</a>
+      <button id="footAbout" type="button" data-i18n="aboutLink" style="border:0;background:none;padding:0;font-family:inherit;font-size:inherit;color:inherit;text-decoration:underline;cursor:pointer">이 앱에 대해서</button>
       <a href="https://w-artsound-lab.github.io/" id="footLink">W ArtSound Lab 프로젝트 대문 →</a>
     </div>
   </div>
@@ -731,6 +760,7 @@ const I18N = {
     newRoom: '＋ 새 방 만들기', join: '입장',
     installHome: '홈 화면에 추가', installHomeSub: '앱처럼 전체 화면으로 열립니다',
     guide: '사용 설명서', guideSub: '앱 소개 · 단계별 사용법 · 설치', guideLink: ' 사용 설명서 · 앱 소개',
+    aboutLink: '이 앱에 대해서',
     heroSub: '말 대신 화면 한 번. 공연 중 시선은 무대에 두세요.',
     h1t: '<b>방을 만들면 6자리 코드</b>가 나옵니다. 스태프에게 코드나 QR을 보내세요.',
     h2t: '<b>대상 → 동작 → 정도</b> 세 번이면 현장 문장 그대로 전송. 자주 쓰는 문장은 <b>1탭 추천</b>(전체 팬텀 빼주세요 · 사회자 등장 · 뮤트해 주세요)으로 바로.',
@@ -806,6 +836,7 @@ const I18N = {
     newRoom: '+ New room', join: 'Join',
     installHome: 'Add to Home Screen', installHomeSub: 'Opens full screen like an app',
     guide: 'User guide', guideSub: 'Intro · step by step · install', guideLink: ' User guide · app intro',
+    aboutLink: 'About this app',
     heroSub: 'One glance instead of a shout. Keep your eyes on the stage.',
     h1t: '<b>Create a room</b> for a 6-character code. Send it to the crew.',
     h2t: '<b>Target → Action → Amount</b>: three taps and the sentence sends as you say it. Frequent lines are one tap above.',
@@ -2753,6 +2784,7 @@ async function installApp() {
   installGuide();
 }
 $('#btnInstall').addEventListener('click', installApp);
+$('#footAbout').addEventListener('click', () => openAboutSheet());
 
 $('#btnMenu').addEventListener('click', () => {
   openSheet(T('menu'), `
@@ -2766,6 +2798,7 @@ $('#btnMenu').addEventListener('click', () => {
       <button class="list-row" id="mLang" type="button" style="flex:1"><span class="av">${LANG === 'ko' ? 'KR' : 'EN'}</span><span class="r"><b>${LANG === 'ko' ? '한국어' : 'English'}</b><span>${LANG === 'ko' ? 'KOR / EN' : 'KOR / EN'}</span></span></button>
     </div>
     <a class="list-row" id="mGuide" href="guide.html" style="text-decoration:none;color:inherit"><span class="av"></span><span class="r"><b>${esc(T('guide'))}</b><span>${esc(T('guideSub'))}</span></span></a>
+    <button class="list-row" id="mAbout" type="button"><span class="av"></span><span class="r"><b>${LANG === 'ko' ? '이 앱에 대해서' : 'About this app'}</b><span>${LANG === 'ko' ? '버전 · 최종 업데이트 · 제작사' : 'Version · Last updated · Made by'}</span></span></button>
     ${installRowHtml()}
     <button class="list-row" id="mLeave" type="button" style="border-color:rgba(255,77,77,.35)"><span class="av" style="background:rgba(255,77,77,.14);color:#FF8A8A"></span><span class="r"><b style="color:#FF8A8A">${esc(T('leave'))}</b></span></button>
   `, (b) => {
@@ -2778,8 +2811,50 @@ $('#btnMenu').addEventListener('click', () => {
     $('#mLang', b).addEventListener('click', () => { LANG = LANG === 'ko' ? 'en' : 'ko'; LS.set('lang', LANG); applyLang(); closeSheet(); });
     const mInst = $('#mInstall', b); if (mInst) mInst.addEventListener('click', installApp);
     $('#mLeave', b).addEventListener('click', () => { if (confirm(T('leaveAsk'))) { closeSheet(); leaveRoom(true); } });
+    $('#mAbout', b).addEventListener('click', openAboutSheet);
   });
 });
+
+/* ── 이 앱에 대해서 (About)
+   아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
+const ABOUT_VER = { ver: '1.8', build: 'wst-v18', date: '2026-12-09' };
+function openAboutSheet() {
+  const ko = LANG === 'ko';
+  const body = `
+    <div class="ab-hero">
+      <img src="icon-192.png" alt="" width="54" height="54" />
+      <div><div class="nm">W Stage Talk</div>
+        <div class="ds">${ko ? '무대와 FOH, 한 화면으로 — 공연 중 요청·확인 도구' : 'Stage and FOH on one screen — requests &amp; confirms during the show'}</div></div>
+    </div>
+    <div class="ab-ver">
+      <span class="ab-chip gold">${ko ? '버전' : 'Version'} <b>v${ABOUT_VER.ver}</b></span>
+      <span class="ab-chip">${ko ? '최종 업데이트' : 'Last updated'} <b>${ABOUT_VER.date}</b></span>
+      <span class="ab-chip">${ko ? '빌드' : 'Build'} <b>${ABOUT_VER.build}</b></span>
+    </div>
+    <div class="ab-sec">
+      <div class="ab-lb">${ko ? '마지막 업데이트' : 'What changed'}</div>
+      ${(ko ? [
+        '☰ 메뉴 · 도움말의 빈 아이콘 동그라미를 정리하고, 앱 설치 카드에 내려받기 라인 아이콘을 넣었습니다.',
+        '공연 중 문장을 직접 등록하고 자주 쓰는 문장을 1탭 고정 — 대상 → 동작 → 정도 3탭 전송 유지.',
+        'W Sound Plot 프로젝트(.json)를 불러와 공연명·INPUT/OUTPUT 패치를 그대로 받습니다.'
+      ] : [
+        'Cleaned up the empty icon circles in the ☰ menu and help, and added a download line icon to the install card.',
+        'Register your own show phrases and pin the frequent ones — the target → action → amount 3-tap send stays.',
+        'Load a W Sound Plot project (.json) and take the show name and INPUT/OUTPUT patch as they are.'
+      ]).map(x => `<div class="ab-li"><i></i><span>${x}</span></div>`).join('')}
+    </div>
+    <div class="ab-co">
+      <div class="ab-lb" style="margin-bottom:6px">${ko ? '제작사' : 'Made by'}</div>
+      <div class="cn">W ArtSound Lab</div>
+      <div class="cs">You &amp; You = W</div>
+      <div class="cd">${ko ? '공연을 만드는 사람들을 위한 도구를 만듭니다.' : 'Tools for the people who make live shows happen.'}</div>
+      <a class="ab-hub" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">
+        <span>${ko ? '공식 허브' : 'Official hub'} · w-artsound-lab.github.io</span><span aria-hidden="true">${ko ? '열기 →' : 'Open →'}</span>
+      </a>
+    </div>
+    <div class="ab-cp">© W ArtSound Lab</div>`;
+  openSheet(ko ? '이 앱에 대해서' : 'About this app', body, null, { center: true });
+}
 
 function openStaffSheet() {
   const me = state.me.id;

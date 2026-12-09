@@ -243,6 +243,55 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
  text-transform:uppercase;margin-bottom:7px}
  .copy{font-size:11.2px;line-height:1.7;color:var(--dim);letter-spacing:-.005em}
 
+ /* ── 이 앱에 대해서 (About) ─────────────── */
+ .about-link{display:inline-flex;align-items:center;gap:6px;margin:0 auto 12px;padding:8px 14px;border-radius:999px;
+ border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font-family:var(--sans);
+ font-size:11.5px;font-weight:800;cursor:pointer;letter-spacing:-.005em;transition:.18s}
+ .about-link:hover{color:var(--text);border-color:rgba(19,198,214,.5);background:rgba(19,198,214,.08)}
+ .about-link svg{width:14px;height:14px;flex:none}
+ [data-theme="light"] .about-link{background:#fff;border-color:rgba(10,20,50,.12);color:#5A6B8C}
+ .ab-sheet{position:relative;width:100%;max-width:420px;max-height:88dvh;overflow-y:auto;border-radius:22px;padding:22px 20px 18px;
+ background:linear-gradient(180deg,#081538,#040F2C);border:1px solid rgba(19,198,214,.26);text-align:left;
+ box-shadow:0 40px 90px -30px rgba(0,0,0,.9);animation:rise .28s cubic-bezier(.22,.9,.3,1)}
+ [data-theme="light"] .ab-sheet{background:linear-gradient(180deg,#FFFFFF,#F4F7FC);border-color:rgba(10,20,50,.12)}
+ .ab-x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);
+ background:rgba(255,255,255,.05);color:var(--muted);font-size:12.5px;cursor:pointer;display:grid;place-items:center;font-family:var(--sans)}
+ .ab-x:hover{color:var(--text)}
+ .ab-hero{display:flex;align-items:center;gap:12px;padding-right:34px}
+ .ab-hero img{width:56px;height:56px;border-radius:16px;flex:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.85)}
+ .ab-hero .nm{font-size:17.5px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+ .ab-hero .ds{font-size:11.4px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:3px;
+ word-break:keep-all;overflow-wrap:break-word}
+ .ab-ver{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 2px}
+ .ab-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;font-size:10.8px;font-weight:800;
+ font-family:var(--mono);background:rgba(19,198,214,.12);border:1px solid rgba(19,198,214,.28);color:var(--cyan-2)}
+ .ab-chip b{color:#fff}
+ .ab-chip.gold{background:rgba(241,184,70,.12);border-color:rgba(241,184,70,.3);color:var(--gold-2)}
+ .ab-chip.gold b{color:#fff}
+ [data-theme="light"] .ab-chip{background:rgba(11,124,150,.08);border-color:rgba(11,124,150,.24);color:#0B7C96}
+ [data-theme="light"] .ab-chip.gold{background:rgba(166,112,10,.08);border-color:rgba(166,112,10,.24);color:#A6700A}
+ [data-theme="light"] .ab-chip b{color:#0A1432}
+ .ab-sec{margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+ .ab-lb{font-size:9.6px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(241,184,70,.78);margin-bottom:8px}
+ [data-theme="light"] .ab-lb{color:#A6700A}
+ .ab-li{display:flex;gap:8px;font-size:12px;line-height:1.65;color:#DCE6FA;margin-bottom:6px;
+ word-break:keep-all;overflow-wrap:break-word}
+ .ab-li:last-child{margin-bottom:0}
+ .ab-li i{flex:none;width:4px;height:4px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));margin-top:8px}
+ [data-theme="light"] .ab-li{color:#22314F}
+ .ab-co{margin-top:15px;padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+ [data-theme="light"] .ab-co{background:#fff;border-color:rgba(10,20,50,.1)}
+ .ab-co .cn{font-size:14px;font-weight:900;letter-spacing:-.01em}
+ .ab-co .cs{font-family:var(--mono);font-size:10.8px;font-weight:800;color:rgba(241,184,70,.92);margin:4px 0 7px;letter-spacing:.05em}
+ [data-theme="light"] .ab-co .cs{color:#A6700A}
+ .ab-co .cd{font-size:11.6px;color:var(--muted);line-height:1.6;word-break:keep-all}
+ .ab-hub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 11px;border-radius:11px;
+ background:rgba(19,198,214,.1);border:1px solid rgba(19,198,214,.26);text-decoration:none;color:var(--cyan-2);
+ font-size:11.2px;font-weight:800;font-family:var(--mono);letter-spacing:-.01em}
+ .ab-hub:hover{background:rgba(19,198,214,.18)}
+ [data-theme="light"] .ab-hub{background:rgba(11,124,150,.07);color:#0B7C96;border-color:rgba(11,124,150,.22)}
+ .ab-cp{margin-top:13px;text-align:center;font-size:10.4px;color:var(--dim);letter-spacing:.02em}
+
  /* ── 앱 설치(홈 화면에 추가) ─────────────── */
  [hidden]{display:none!important}
  .install-pill{position:absolute;top:12px;left:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;
@@ -290,11 +339,26 @@ if (location.pathname === '/') { try { history.replaceState(null, '', '/index.ht
 </style>
 </head>
 <body>
-<main class="shell"> <!-- ── 히어로 배너 ───────────────────────── --> <header class="hero"> <picture> <source type="image/webp" srcset="hero-banner.webp" /> <img src="hero-banner.png" alt="W ArtSound Lab — 무대 조명과 사운드 콘솔, 금빛과 시안빛 사운드 웨이브" width="1600" height="686" fetchpriority="high" /> </picture> <div class="hdr-tools" role="group" aria-label="Language / Theme"> <button class="wal-switch" id="langSwitch" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English"> <span class="wal-switch-ico on">KOR</span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico">EN</span> </button> <button class="wal-switch" id="themeSwitch" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환"> <span class="wal-switch-ico">LIGHT</span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico on">DARK</span> </button> </div> <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열어도 항상 표시 --> <button class="install-pill" id="installPill" type="button"> <span class="ip-ico" aria-hidden="true"></span><span data-ko="앱 설치" data-en="Install app">앱 설치</span> </button> </header> <div class="lockup"> <span class="logo" aria-hidden="true"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="W ArtSound Lab"> <defs> <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"> <stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/> <stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/> <stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/> <stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/> <stop offset="100%" stop-color="#13C6D6"/> </linearGradient> </defs> <g transform="translate(76.43 172.74) scale(0.55404)"> <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/> </g> </svg> </span> <div class="name"> <h1>W ArtSound Lab</h1> </div> </div> <!-- ── 브랜드 슬로건 ─────────────────────── --> <section class="slogan"> <p class="mark">You &amp; You = <span class="w">W</span></p> <p class="tagline" data-ko="공연을 만드는 사람들을 위한 도구를 만듭니다." data-en="Tools for the people who make live shows happen.">공연을 만드는 사람들을 위한 도구를 만듭니다.</p> <p class="philosophy" data-ko="나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다." data-en="Just as two U's (You &amp; You) meet to form a W, W ArtSound Lab is a project dedicated to connecting sound engineers and stage crews more closely and creating a better working environment on stage.">나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다.</p> </section> <div class="rule" aria-hidden="true"><i></i></div> <!-- ── 링크 허브 ─────────────────────────── --> <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav> <!-- ── 앱 설치 (홈 화면에 추가)는 히어로 상단 좌측 [ 앱 설치] 알약만 둔다 (2026-12-09 사용자 요청: 하단 카드 제거) --> <!-- ── And more... (계속 연구 중인 도구들) ── --> <section class="andmore" aria-labelledby="andMoreTitle"> <span class="am-dots" aria-hidden="true"><i></i><i></i><i></i></span> <p class="am-t" id="andMoreTitle">And <span class="am-or">more</span>...</p> <p class="am-s" data-ko="현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다." data-en="More stage &amp; sound tools are continuously being researched and built.">현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다.</p> </section> <!-- ── SNS ──────────────────────────────── --> <div class="social"> <a class="sbtn" href="https://www.instagram.com/w_artsound_lab/" aria-label="Instagram @w_artsound_lab"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"> <rect x="3" y="3" width="18" height="18" rx="5.2"/> <circle cx="12" cy="12" r="4.1"/> <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/> </svg> <span>@w_artsound_lab</span> </a> </div> <footer> <div class="foot-mark">W ArtSound Lab</div> <div class="copy">© W ArtSound Lab</div> </footer>
+<main class="shell"> <!-- ── 히어로 배너 ───────────────────────── --> <header class="hero"> <picture> <source type="image/webp" srcset="hero-banner.webp" /> <img src="hero-banner.png" alt="W ArtSound Lab — 무대 조명과 사운드 콘솔, 금빛과 시안빛 사운드 웨이브" width="1600" height="686" fetchpriority="high" /> </picture> <div class="hdr-tools" role="group" aria-label="Language / Theme"> <button class="wal-switch" id="langSwitch" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English"> <span class="wal-switch-ico on">KOR</span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico">EN</span> </button> <button class="wal-switch" id="themeSwitch" type="button" role="switch" aria-checked="true" aria-label="라이트 / 다크" title="라이트 / 다크 전환"> <span class="wal-switch-ico">LIGHT</span> <span class="wal-switch-track"><span class="wal-switch-thumb"></span></span> <span class="wal-switch-ico on">DARK</span> </button> </div> <!-- 앱 설치(홈 화면에 추가) — 설치된 앱에서 열어도 항상 표시 --> <button class="install-pill" id="installPill" type="button"> <span class="ip-ico" aria-hidden="true"></span><span data-ko="앱 설치" data-en="Install app">앱 설치</span> </button> </header> <div class="lockup"> <span class="logo" aria-hidden="true"> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="W ArtSound Lab"> <defs> <linearGradient id="walW" gradientUnits="userSpaceOnUse" x1="19.16" y1="0" x2="629.08" y2="0"> <stop offset="0%" stop-color="#F1B846"/><stop offset="12%" stop-color="#E7AC3F"/> <stop offset="25%" stop-color="#DFA53B"/><stop offset="38%" stop-color="#E9B950"/> <stop offset="50%" stop-color="#A8BE83"/><stop offset="62%" stop-color="#12BFCD"/> <stop offset="75%" stop-color="#10B7C5"/><stop offset="88%" stop-color="#12BDCC"/> <stop offset="100%" stop-color="#13C6D6"/> </linearGradient> </defs> <g transform="translate(76.43 172.74) scale(0.55404)"> <path d="M 19.16 -9.24 L 136.89 276.84 A 53.24 53.24 0 0 0 236.09 274.96 L 281.91 150.37 A 45.38 45.38 0 0 1 324.5 120.65 A 45.38 45.38 0 0 1 367.09 150.37 L 412.91 274.96 A 53.24 53.24 0 0 0 512.11 276.84 L 629.84 -9.24" fill="none" stroke="url(#walW)" stroke-width="45.00" stroke-linecap="round" stroke-linejoin="round"/> </g> </svg> </span> <div class="name"> <h1>W ArtSound Lab</h1> </div> </div> <!-- ── 브랜드 슬로건 ─────────────────────── --> <section class="slogan"> <p class="mark">You &amp; You = <span class="w">W</span></p> <p class="tagline" data-ko="공연을 만드는 사람들을 위한 도구를 만듭니다." data-en="Tools for the people who make live shows happen.">공연을 만드는 사람들을 위한 도구를 만듭니다.</p> <p class="philosophy" data-ko="나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다." data-en="Just as two U's (You &amp; You) meet to form a W, W ArtSound Lab is a project dedicated to connecting sound engineers and stage crews more closely and creating a better working environment on stage.">나와 너(W=U+U)가 만나 W를 이루듯이, 현장의 감독과 스태프를 더욱 끈끈하게 이어 주고 보다 나은 환경에서 일할 수 있도록 연구하는 프로젝트입니다.</p> </section> <div class="rule" aria-hidden="true"><i></i></div> <!-- ── 링크 허브 ─────────────────────────── --> <nav class="links" id="links" aria-label="W ArtSound Lab 프로젝트"></nav> <!-- ── 앱 설치 (홈 화면에 추가)는 히어로 상단 좌측 [ 앱 설치] 알약만 둔다 (2026-12-09 사용자 요청: 하단 카드 제거) --> <!-- ── And more... (계속 연구 중인 도구들) ── --> <section class="andmore" aria-labelledby="andMoreTitle"> <span class="am-dots" aria-hidden="true"><i></i><i></i><i></i></span> <p class="am-t" id="andMoreTitle">And <span class="am-or">more</span>...</p> <p class="am-s" data-ko="현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다." data-en="More stage &amp; sound tools are continuously being researched and built.">현장에서 필요한 새로운 도구들도 계속 연구·개발하고 있습니다.</p> </section> <!-- ── SNS ──────────────────────────────── --> <div class="social"> <a class="sbtn" href="https://www.instagram.com/w_artsound_lab/" aria-label="Instagram @w_artsound_lab"> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"> <rect x="3" y="3" width="18" height="18" rx="5.2"/> <circle cx="12" cy="12" r="4.1"/> <circle cx="17.3" cy="6.7" r="1.15" fill="currentColor" stroke="none"/> </svg> <span>@w_artsound_lab</span> </a> </div> <footer>
+  <button class="about-link" id="aboutBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none"/></svg>
+    <span data-ko="이 앱에 대해서" data-en="About this app">이 앱에 대해서</span>
+  </button>
+  <div class="foot-mark">W ArtSound Lab</div>
+  <div class="copy">© W ArtSound Lab</div>
+</footer>
 </main> <!-- 티저 영상 (세로 9:16) -->
 <div class="teaser-modal" id="teaserModal" hidden role="dialog" aria-modal="true" aria-label="티저 영상"> <div class="teaser-box"> <button class="teaser-x" data-teaser-close type="button" aria-label="닫기">✕</button> <video id="teaserVideo" playsinline controls preload="metadata"></video> <div class="teaser-soon" id="teaserSoon" hidden> <b>티저 영상 준비 중</b> <span>곧 이 자리에서 재생됩니다.</span> </div> </div>
 </div> <!-- 설치 안내 시트 (아이폰·인앱 브라우저·PC 공통) -->
 <div class="inst-modal" id="instModal" hidden> <div class="inst-sheet" role="dialog" aria-modal="true" aria-labelledby="instTitle"> <h3 id="instTitle"></h3> <p class="sub" id="instSub"></p> <ol id="instSteps"></ol> <button class="close" id="instClose" type="button">확인</button> </div>
+</div>
+
+<!-- 이 앱에 대해서 (About) — 앱 아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 내용 · 제작사 -->
+<div class="inst-modal" id="aboutModal" hidden>
+  <div class="ab-sheet" role="dialog" aria-modal="true" aria-labelledby="abName">
+    <button class="ab-x" id="aboutClose" type="button" aria-label="닫기" title="닫기">✕</button>
+    <div id="aboutCard"></div>
+  </div>
 </div> <script>
 /* ═══════════════════════════════════════════════════════════
  프로젝트 목록 — 새 프로젝트(2탄·3탄)는 아래 배열에 한 줄만 추가하면 카드가 자동으로 생깁니다.
@@ -439,6 +503,7 @@ function setLang(lang){
  if (v) el.innerHTML = v;   // EN 문구의 &amp; 등을 그대로 살림
   });
  renderLinks(lang);
+ if (typeof renderAboutCard === 'function') renderAboutCard();
  try { localStorage.setItem('wal-hub-lang', lang); } catch (e) {}
 }
 
@@ -470,6 +535,95 @@ function setTheme(t){
  setTheme(saved === 'light' ? 'light' : 'dark');
  const sw = document.getElementById('themeSwitch');
  if (sw) sw.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+})();
+
+/* ═══════════════════════════════════════════════════════════
+ 이 앱에 대해서 (About)
+   · 푸터 [이 앱에 대해서] → 아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사
+   · 개인 실명은 쓰지 않는다 (© W ArtSound Lab)
+   ═══════════════════════════════════════════════════════════ */
+var ABOUT = {
+  icon: 'icon-192.png',
+  ver: '2.1',                       /* 앱 버전 — sw 캐시 배포 번호를 따른다 (wals-hub-v21 → v2.1) */
+  build: 'wals-hub-v21',
+  date: '2026-12-09',
+  text: {
+    ko: {
+      name: 'W ArtSound Lab',
+      desc: '공연을 만드는 사람들을 위한 도구들 — 공식 대문(허브)',
+      verL: '버전', buildL: '빌드', dateL: '최종 업데이트',
+      updL: '마지막 업데이트',
+      upd: [
+        'W Stage Meet 카드 설명을 한 줄로 정리 — 가장 합리적인 스태프 회의 올인원 툴',
+        '최근 작업·최근 공연 카드의 삭제를 [삭제] 텍스트 버튼으로, 기능 아이콘은 단색 라인 SVG로 통일',
+        '앱 4종 공통 헤더·[KOR|EN]·[LIGHT|DARK] 스위치·부제(· by W ArtSound Lab) 규격 통일'
+      ],
+      coL: '제작사',
+      coName: 'W ArtSound Lab',
+      coSlogan: 'You & You = W',
+      coDesc: '공연을 만드는 사람들을 위한 도구를 만듭니다.',
+      hubL: '공식 허브', openL: '열기 →',
+      cp: '© W ArtSound Lab'
+    },
+    en: {
+      name: 'W ArtSound Lab',
+      desc: 'Tools for the people who make live shows happen — the official hub',
+      verL: 'Version', buildL: 'Build', dateL: 'Last updated',
+      updL: 'What changed',
+      upd: [
+        'W Stage Meet card copy shortened to one line — the most practical all-in-one staff meeting tool',
+        'Delete on recent-show cards is now a text [Delete] button; feature icons use single-line SVGs',
+        'One shared header, [KOR|EN] · [LIGHT|DARK] switches and “· by W ArtSound Lab” subtitle across all four apps'
+      ],
+      coL: 'Made by',
+      coName: 'W ArtSound Lab',
+      coSlogan: 'You & You = W',
+      coDesc: 'Tools for the people who make live shows happen.',
+      hubL: 'Official hub', openL: 'Open →',
+      cp: '© W ArtSound Lab'
+    }
+  }
+};
+function aboutLang(){ return document.documentElement.lang === 'en' ? 'en' : 'ko'; }
+function renderAboutCard(){
+  const box = document.getElementById('aboutCard');
+  if (!box || !ABOUT || !ABOUT.text) return;
+  const t = ABOUT.text[aboutLang()];
+  box.innerHTML = `
+    <div class="ab-hero">
+      <img src="${ABOUT.icon}" alt="" width="56" height="56" />
+      <div><div class="nm" id="abName">${t.name}</div><div class="ds">${t.desc}</div></div>
+    </div>
+    <div class="ab-ver">
+      <span class="ab-chip gold">${t.verL} <b>v${ABOUT.ver}</b></span>
+      <span class="ab-chip">${t.dateL} <b>${ABOUT.date}</b></span>
+      <span class="ab-chip">${t.buildL} <b>${ABOUT.build}</b></span>
+    </div>
+    <div class="ab-sec">
+      <div class="ab-lb">${t.updL}</div>
+      ${t.upd.map(x => `<div class="ab-li"><i></i><span>${x}</span></div>`).join('')}
+    </div>
+    <div class="ab-co">
+      <div class="ab-lb" style="margin-bottom:6px">${t.coL}</div>
+      <div class="cn">${t.coName}</div>
+      <div class="cs">${t.coSlogan}</div>
+      <div class="cd">${t.coDesc}</div>
+      <a class="ab-hub" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener">
+        <span>${t.hubL} · w-artsound-lab.github.io</span><span aria-hidden="true">${t.openL}</span>
+      </a>
+    </div>
+    <div class="ab-cp">${t.cp}</div>`;
+}
+(function initAbout(){
+  const btn = document.getElementById('aboutBtn');
+  const modal = document.getElementById('aboutModal');
+  if (!btn || !modal) return;
+  const open = () => { renderAboutCard(); modal.hidden = false; };
+  const close = () => { modal.hidden = true; };
+  btn.addEventListener('click', open);
+  document.getElementById('aboutClose').addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
 })();
 
 /* ═══════════════════════════════════════════════════════════
