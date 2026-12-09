@@ -3565,6 +3565,7 @@ function exportMenu(s) {
 const SD_VER = 1;
 /* 수량 단위 — 숫자 뒤에 이 단위가 붙어야 수량으로 본다 ("2번 채널" 같은 번호와 구분) */
 const SD_UNIT = '(?:개|대|통|조|식|회|매|부|개소|대수|채널|세트|벌|장|점|곳|군데|CH|ch)';
+const SD_UNITC = '(개|대|통|조|식|회|매|부|개소|대수|채널|세트|벌|장|점|곳|군데|CH|ch)';
 const SD_NUMW = '한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|하나|둘|셋|넷';
 const SD_NUMV = { '한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'하나':1,'둘':2,'셋':3,'넷':4 };
 /* 역할·연주자 낱말이 장비 앞에 붙으면 라벨로 함께 남긴다 (사회자 마이크 · 보컬 마이크) */
@@ -3643,18 +3644,19 @@ function sdNum(v) {
   if (/^\d+$/.test(s)) return Math.max(0, parseInt(s, 10));
   return SD_NUMV[s] || 0;
 }
-/* 장비 낱말에서 가장 가까운 수량 — 뒤쪽을 먼저 보고(유선 마이크 4개), 없으면 앞쪽(4개의 유선 마이크) */
-function sdQty(txt, idx, end) {
+/* 장비 낱말에서 가장 가까운 수량·단위 — 뒤쪽을 먼저 보고(유선 마이크 4개), 없으면 앞쪽(4개의 유선 마이크) */
+function sdQtyU(txt, idx, end) {
   const after = String(txt.slice(end, end + 16)).split(/[,·、;\/\n]/)[0];
-  let m = new RegExp('(\\d{1,3}|' + SD_NUMW + ')\\s*' + SD_UNIT).exec(after);
-  if (m) return sdNum(m[1]);
+  let m = new RegExp('(\\d{1,3}|' + SD_NUMW + ')\\s*' + SD_UNITC).exec(after);
+  if (m) return { n: sdNum(m[1]), u: m[2] };
   m = /[x×*]\s*(\d{1,3})/.exec(after);
-  if (m) return sdNum(m[1]);
+  if (m) return { n: sdNum(m[1]), u: '' };
   const before = String(txt.slice(Math.max(0, idx - 16), idx)).split(/[,·、;\/\n]/).pop();
-  m = new RegExp('(\\d{1,3}|' + SD_NUMW + ')\\s*' + SD_UNIT + '\\s*(?:의|짜리)?\\s*$').exec(before);
-  if (m) return sdNum(m[1]);
-  return 0;
+  m = new RegExp('(\\d{1,3}|' + SD_NUMW + ')\\s*' + SD_UNITC + '\\s*(?:의|짜리)?\\s*$').exec(before);
+  if (m) return { n: sdNum(m[1]), u: m[2] };
+  return { n: 0, u: '' };
 }
+function sdQty(txt, idx, end) { return sdQtyU(txt, idx, end).n; }
 function sdRole(txt, idx) {
   const pre = String(txt.slice(Math.max(0, idx - 10), idx)).replace(/[\s,·\/]+$/, '');
   for (let i = 0; i < SD_ROLES.length; i++) if (pre.endsWith(SD_ROLES[i])) return SD_ROLES[i];
@@ -3693,7 +3695,7 @@ function sdSentences(s) {
     const pp = (s.parts && s.parts[p.id]) || {};
     FIELDS.forEach(f => (pp[f.k] || []).forEach(x => { if (x && x.text) out.push({ t: x.text, qty: 0, src: p.id }); }));
     /* 대여 항목은 [사용]으로 표시한 것만 — 표준 항목을 채워만 두고 쓰지 않은 것은 세지 않는다 */
-    (pp.checks || []).forEach(c => { if (c && c.text && c.done) out.push({ t: c.text, qty: numOf(c.qty), src: p.id + '.rental' }); });
+    (pp.checks || []).forEach(c => { if (c && c.text && c.done) out.push({ t: c.text, qty: numOf(c.qty), unit: String(c.unit || '').trim(), src: p.id + '.rental' }); });
   });
   if (s.meeting && s.meeting.memo) out.push({ t: s.meeting.memo, qty: 0, src: 'memo' });
   if (s.memo) out.push({ t: s.memo, qty: 0, src: 'show' });
@@ -3716,16 +3718,19 @@ function sdExtract(s) {
   sdSentences(s).forEach(sn => {
     const hits = sdScanText(sn.t);
     hits.forEach(h => {
-      const q = sn.qty || sdQty(sn.t, h.i, h.i + h.len);
+      const qu = sn.qty ? { n: sn.qty, u: '' } : sdQtyU(sn.t, h.i, h.i + h.len);
+      const q = qu.n;
       const req = SD_REQ.test(sn.t) || SD_REQEN.test(sn.t);
       if (!q && !req) return;
       const role = sdRole(sn.t, h.i);
       const k = h.e.k + '|' + role;
       if (!acc[h.g][k]) {
-        acc[h.g][k] = { k: h.e.k, en: h.e.en, role: role, qty: 0, unit: h.e.unit || '개', note: '',
+        acc[h.g][k] = { k: h.e.k, en: h.e.en, role: role, qty: 0, unit: h.e.unit || '개', uSet: !!h.e.unit, note: '',
           wireless: !!h.e.w, iem: !!h.e.iem, p48: !!h.e.p48 };
       }
       const it = acc[h.g][k];
+      /* 회의록·전사에 적힌 단위(개·대·통·식·조)를 그대로 쓴다 */
+      if (!it.uSet && (qu.u || sn.unit)) { it.unit = qu.u || sn.unit; it.uSet = true; }
       it.qty += (q || 1);
       if (!it.note) {
         const nt = sdNote(sn.t, h.i + h.len);
