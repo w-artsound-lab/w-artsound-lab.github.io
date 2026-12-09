@@ -21,9 +21,10 @@
     wsp-v2: 무대 비품 가져오기 — 홈페이지·무대비품내역 문서(xlsx·csv·html·pdf) 읽기, 미리보기 등록,
             공연장 비품 DB, 4단계 배치의 실제 규격·잔여 수량 연동
     wsp-v1: 첫 배포 — 공연장 자료 · 1단계 보유 설비 · 2단계 도면·대조 · 3단계 바튼 스케줄·하중 · 4단계 평면/단면 배치도 · 밑도면 JSON)
+   wsp-v13: 바텀시트 핸들을 위로 끌면 92vh까지 커지고(60px 이상이면 고정), 아래로 끌면 닫습니다 — 아래로만 되던 끌기를 위아래로
    (wsp-v12: 설명서 이용 조건 — Basic/Pro 괄호 표기를 BASIC/PRO 풍선 배지로 (W RF Plot과 동일)
 */
-const CACHE_VERSION = 'wsp-v12';
+const CACHE_VERSION = 'wsp-v13';
 const CACHE_NAME = 'w-stage-plot-' + CACHE_VERSION;
 
 const PRECACHE = [

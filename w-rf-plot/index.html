@@ -376,10 +376,12 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* ── 모달 · 바텀 시트 ───────────────────────────────────── */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
   display:flex;align-items:flex-end;justify-content:center}
-@media(min-width:720px){.scrim{align-items:center}}
+@media(min-width:768px){.scrim{align-items:center}}
 .sheet{width:100%;max-width:460px;max-height:88vh;overflow:auto;background:var(--group);
   border-radius:22px 22px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom));animation:up .22s ease}
-@media(min-width:720px){.sheet{border-radius:20px;padding-bottom:10px;max-height:82vh}}
+@media(min-width:768px){.sheet{border-radius:20px;padding-bottom:10px;max-height:82vh}}
+/* 핸들을 위로 끌어 크게 연 상태 — 화면 높이의 92% */
+.sheet.wal-up{height:92vh;height:92dvh;max-height:92vh;max-height:92dvh}
 @keyframes up{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
 .grip{width:auto;height:auto;background:none;margin:0;padding:13px 0 11px;touch-action:none;
   -webkit-user-select:none;user-select:none;cursor:grab;overscroll-behavior:contain}

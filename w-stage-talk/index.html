@@ -454,6 +454,8 @@ body.display .exit-display{display:grid}
 .sheet-head h2{flex:1;font-size:17px;font-weight:900;letter-spacing:-.02em}
 .sheet-head .x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line2);color:var(--muted);font-size:15px}
 .sheet-body{padding:2px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+/* 하단 시트 핸들을 위로 끌어 크게 연 상태 — 화면 높이의 92% */
+.sheet.wal-up{height:92vh;height:92dvh;max-height:92vh;max-height:92dvh}
 .sheet-note{font-size:12px;line-height:1.6;color:var(--muted);font-weight:600;padding:0 2px 4px;word-break:keep-all}
 /* 이 앱에 대해서 (About) */
 .ab-hero{display:flex;align-items:center;gap:12px;padding:2px 2px 0}
@@ -1122,57 +1124,115 @@ function openSheet(title, html, onMount, opts) {
   bindSheetGrip($('#sheetWrap .sheet'), $('#sheetGrip'), closeSheet);
   if (onMount) { try { onMount($('#sheetBody')); } catch (err) { console.warn('sheet mount', err); } }
 }
-/* ── 바텀시트 핸들: 아래로 끌어 닫기 · 톡 눌러 닫기 ───────────── */
-/* 시트 위쪽 회색 핸들을 잡고 아래로 당기면 시트가 손가락을 따라 내려오고,
-   90px 이상 내리거나 빠르게 튕기면 닫힌다. 모자라면 제자리로 돌아간다. */
+/* ── 바텀시트 핸들: 위로 끌어 크게 열기(92vh) · 아래로 끌어 닫기 · 톡 눌러 닫기 ── */
+/* 회색 핸들을 잡고
+   · 위로 끌면 시트가 손가락을 따라 커지고 최대 92vh까지 열린다. 60px 넘게 올리거나 위로 튕기면 그 크기로 고정된다.
+   · 아래로 끌면 확장 상태에서는 먼저 기본 크기로 줄고, 계속 내리면 시트째 내려간다. 90px 넘게 내리거나 빠르게 튕기면 닫힌다.
+   · 모자라면 제자리로 돌아가고, 넓은 화면(768px 이상)은 가운데 카드로 뜨므로 늘리지 않고 아래로만 닫는다. */
 function bindSheetGrip(sheetEl, gripEl, onClose) {
   if (!sheetEl || !gripEl || gripEl.dataset.walGrip === '1') return;
   gripEl.dataset.walGrip = '1';
-  var TAP_PX = 6, CLOSE_PX = 90, FLICK = 0.55, st = null;
+  var TAP_PX = 6, CLOSE_PX = 90, FLICK = 0.55, UP_PX = 60, EXPAND = 0.92, WIDE_PX = 768, st = null, seq = 0;
   /* 닫힌 뒤 같은 자리에서 click이 발생해 뒤 화면 버튼이 눌리는 것을 막는다 */
   function swallowClick() {
     var kill = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
     document.addEventListener('click', kill, true);
     setTimeout(function () { document.removeEventListener('click', kill, true); }, 400);
   }
+  /* 우리가 건 인라인 값과 확장 클래스를 모두 지워 CSS 기본 상태로 되돌린다 */
   function reset() {
+    sheetEl.classList.remove('wal-up');
     sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+    sheetEl.style.height = ''; sheetEl.style.maxHeight = '';
+  }
+  /* 확장 상태에서 '기본 크기'를 재려면 확장 클래스를 잠깐 뺐다가 다시 건다(그리는 사이가 없어 깜빡이지 않는다) */
+  function baseHeight() {
+    if (!sheetEl.classList.contains('wal-up')) return sheetEl.offsetHeight;
+    sheetEl.classList.remove('wal-up'); sheetEl.style.height = '';
+    var h = sheetEl.offsetHeight;
+    sheetEl.classList.add('wal-up');
+    return h;
+  }
+  function expandNow() {
+    sheetEl.classList.add('wal-up');
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+    sheetEl.style.height = ''; sheetEl.style.maxHeight = '';
+  }
+  function collapseNow() {
+    sheetEl.classList.remove('wal-up');
+    sheetEl.style.transition = ''; sheetEl.style.transform = ''; sheetEl.style.willChange = '';
+    sheetEl.style.height = ''; sheetEl.style.maxHeight = '';
+  }
+  /* px=0 이면 기본 크기로 */
+  function settle(px, ms, after) {
+    var my = seq;
+    sheetEl.style.transition = 'height ' + ms + 'ms cubic-bezier(.22,.9,.3,1), transform ' + ms + 'ms cubic-bezier(.22,.9,.3,1)';
+    if (px) { sheetEl.style.maxHeight = px + 'px'; sheetEl.style.height = px + 'px'; }
+    else { sheetEl.style.maxHeight = ''; sheetEl.style.height = ''; }
+    sheetEl.style.transform = 'translateY(0px)';
+    setTimeout(function () { if (my === seq) after(); }, ms);
+  }
+  function closeUp(s) {
+    var my = seq;
+    sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
+    sheetEl.style.transform = 'translateY(' + (Math.max(sheetEl.offsetHeight, s.h || 0) + 24) + 'px)';
+    setTimeout(function () { if (my !== seq) return; reset(); swallowClick(); onClose(); }, 185);
   }
   gripEl.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (sheetEl.scrollTop > 2) return;
-    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, moved: false };
+    var canUp = window.innerWidth < WIDE_PX;
+    var h0 = sheetEl.offsetHeight;
+    seq++;
+    st = { id: e.pointerId, y0: e.clientY, t0: performance.now(), raw: 0, dy: 0, moved: false,
+           up: canUp, exp: sheetEl.classList.contains('wal-up'), h0: h0, h: h0,
+           def: canUp ? baseHeight() : h0, max: canUp ? Math.round(window.innerHeight * EXPAND) : h0 };
     sheetEl.style.transition = 'none';
-    sheetEl.style.willChange = 'transform';
+    sheetEl.style.willChange = 'transform, height';
     try { gripEl.setPointerCapture(e.pointerId); } catch (err) {}
   });
   gripEl.addEventListener('pointermove', function (e) {
     if (!st || e.pointerId !== st.id) return;
     var raw = e.clientY - st.y0;
     if (Math.abs(raw) > TAP_PX) st.moved = true;
-    var dy = raw < 0 ? 0 : raw;   /* 위로는 0으로 제한 */
-    st.dy = dy;
-    sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+    st.raw = raw;
+    if (!st.up || st.max <= st.def + 24) {          /* 늘릴 여지가 없으면 아래로만 */
+      var dy = raw < 0 ? 0 : raw;
+      st.dy = dy; st.h = st.h0;
+      sheetEl.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+      return;
+    }
+    var h = Math.min(st.max, st.h0 - raw);          /* 위로 끌면 커진다 */
+    sheetEl.style.maxHeight = st.max + 'px';
+    if (h > st.def) {                               /* 커지는 중 · 줄어드는 중 */
+      st.h = h; st.dy = 0;
+      sheetEl.style.height = h + 'px';
+      sheetEl.style.transform = '';
+    } else {                                        /* 기본 크기 아래로는 시트째 내려간다 */
+      st.h = st.def; st.dy = st.def - h;
+      sheetEl.style.height = st.def + 'px';
+      sheetEl.style.transform = 'translateY(' + st.dy + 'px)';
+    }
   });
   function finish(e) {
     if (!st || (e && e.pointerId !== undefined && e.pointerId !== st.id)) return;
     var s = st; st = null;
     var dur = Math.max(1, performance.now() - s.t0);
-    var vy = s.dy / dur;
+    var vy = s.raw / dur;                           /* + 아래로 · − 위로 */
     sheetEl.style.willChange = '';
     if (!s.moved && dur < 600) { reset(); swallowClick(); onClose(); return; }
-    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK)) {
-      sheetEl.style.transition = 'transform .2s cubic-bezier(.4,0,.55,1)';
-      sheetEl.style.transform = 'translateY(' + (sheetEl.offsetHeight + 24) + 'px)';
-      setTimeout(function () { reset(); swallowClick(); onClose(); }, 185);
-    } else {
-      sheetEl.style.transition = 'transform .24s cubic-bezier(.22,.9,.3,1)';
-      sheetEl.style.transform = 'translateY(0px)';
-      setTimeout(function () { sheetEl.style.transition = ''; sheetEl.style.transform = ''; }, 250);
-    }
+    var grew = s.up && s.h > s.def + 2;
+    var shrank = s.up && s.exp && s.h0 - s.h > 24;
+    /* 닫기 — 아래로 충분히 내렸거나 내리다 튕겼거나, 확장 상태에서 빠르게 내려 왔을 때 */
+    if (s.dy > CLOSE_PX || (s.dy > 24 && vy > FLICK) || (shrank && vy > 1)) { closeUp(s); return; }
+    /* 위로 충분히 올렸거나 위로 튕김 → 확장 크기로 고정 */
+    if (grew && (s.h - s.def > UP_PX || vy < -FLICK)) { settle(s.max, 240, expandNow); return; }
+    /* 아니면 제자리로 — 확장 상태였으면 확장 크기로, 처음이면 기본 크기로 */
+    if (s.exp && !s.dy) { settle(s.max, 240, expandNow); return; }
+    if (s.dy || grew || s.exp) settle(s.def || 0, 200, collapseNow);
   }
   gripEl.addEventListener('pointerup', finish);
-  gripEl.addEventListener('pointercancel', function () { if (!st) return; st = null; reset(); });
+  gripEl.addEventListener('pointercancel', function () { if (!st) return; st = null; seq++; reset(); });
   gripEl.addEventListener('lostpointercapture', finish);
 }
 
