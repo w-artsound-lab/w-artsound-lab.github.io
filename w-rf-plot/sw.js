@@ -3,6 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v16: 연동한 공연의 배정표를 함께 저장 — W Sound Plot 패치 행이 같은 이름으로 RF·배터리를 읽을 수 있게 함
    v15: 실시간 스냅샷(wrf_live_v1)을 데모·연동·브리지 모든 경우에 갱신 — W Sound Plot 패치 행 미니 아이콘과 양방향
    v14: 설명서 — 소개 문구 자연스럽게 · W Sound Plot ↔ W RF Plot 상호 연동 안내(고급 기능 Pro)
    v13: W Sound Plot 연동 — 진행 중 공연의 무선(TX)·인이어(IEM) 채널을 자동으로 당겨오고
@@ -20,10 +21,10 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v15';
+const CACHE_VERSION = 'wrf-v16';
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './app.js?v=12', './guide.html',
+  './', './index.html', './app.js?v=13', './guide.html',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
   './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'

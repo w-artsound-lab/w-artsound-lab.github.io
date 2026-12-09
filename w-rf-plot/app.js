@@ -434,6 +434,9 @@
     S.spBase = list;
     if (S.bridgeState !== 'live') S.channels = JSON.parse(JSON.stringify(list));
     S.sheet = spSheetRows();
+    /* 배정표도 이 공연 기준으로 맞춰 둔다 — W Sound Plot은 같은 이름의 배정표 행이 있어야
+       실시간 RF·배터리(wrf_live_v1)를 그 행에 이어 보여 준다 */
+    saveSheet();
     spPaint();
     S.liveSaved = 0;
     saveLive();
