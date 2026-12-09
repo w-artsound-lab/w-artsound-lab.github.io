@@ -414,6 +414,7 @@
     '  .pm-head{grid-column:1/-1}',
     '  .pm-stage{grid-column:1;grid-row:2}',
     '  .pm-panel{grid-column:2;grid-row:2;overflow-y:auto;border-top:0;border-left:1px solid var(--line2);padding:14px 14px 16px}',
+    '  .pm-row{flex-wrap:wrap;overflow:visible}',
     '  .pm-loupe{width:150px;height:150px}',
     '  .pm-sheetwrap{align-items:center}',
     '  .pm-sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:80%}',
