@@ -398,6 +398,35 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .st-meter i{display:block;height:100%;width:0%;border-radius:5px;background:linear-gradient(90deg,var(--sound),var(--ok));transition:width .08s linear}
 .st-cam{display:none;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:10px;background:#000;border:1px solid var(--line);margin-top:8px;object-fit:cover}
 .st-cam.on{display:block}
+/* 장비·연결 테스트 — 접었다 펴는 카드 */
+.st-card{padding:0;overflow:hidden}
+.st-top{display:flex;align-items:center;gap:9px;width:100%;padding:13px 14px;text-align:left;color:var(--text)}
+.st-top .st-title{flex:1;min-width:0;font-size:12.5px;font-weight:900}
+.st-top .st-hint{font-size:10.5px;font-weight:800;color:var(--dim);white-space:nowrap}
+.st-top .st-chev{font-size:12px;font-weight:900;color:var(--cyan);width:12px;text-align:center}
+.st-card.open .st-top{border-bottom:1px solid var(--line)}
+.st-bd{padding:12px 14px 13px;animation:stOpen .18s ease}
+@keyframes stOpen{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* 초대 링크 — 방 만들기·회의 중 공통 */
+.invite{margin-top:11px;border-radius:14px;padding:11px 12px;background:rgba(19,198,214,.07);border:1px solid rgba(19,198,214,.34)}
+.invite .lb{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:var(--cyan);letter-spacing:.02em}
+.invite .lk{display:block;margin-top:6px;font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--muted);word-break:break-all}
+.invite .acts2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.invite .acts2 .btn{width:100%;min-height:48px;padding:0 6px;font-size:12.5px;font-weight:900}
+[data-theme="light"] .invite{background:rgba(14,143,171,.06)}
+/* 회의 녹음·전사 */
+.rec-card{margin-top:10px}
+.rec-live{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900}
+.rec-live b{font-family:var(--mono);font-size:13px;color:var(--bad)}
+.rec-live span.dim{font-weight:800;color:var(--muted);font-size:11px}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#FF5A5A;flex:none;animation:recPulse 1.4s infinite}
+@keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(255,90,90,.55)}70%{box-shadow:0 0 0 9px rgba(255,90,90,0)}100%{box-shadow:0 0 0 0 rgba(255,90,90,0)}}
+.rec-lines{margin-top:9px;max-height:150px;overflow-y:auto;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line2);padding:8px 10px}
+.rec-lines .rl{font-size:11.5px;line-height:1.6;color:var(--text);padding:3px 0;word-break:keep-all}
+.rec-lines .rl span{font-family:var(--mono);font-size:10px;color:var(--cyan);margin-right:7px}
+.rec-lines .rl.interim{color:var(--dim);font-style:italic}
+.rec-kv{font-size:11.5px;line-height:1.7;color:var(--muted);word-break:keep-all}
 /* 확보된 기본 정보 (일정에서 옮겨온 값) */
 .basic-info{margin-top:9px;padding:10px 12px;border-radius:12px;border:1px solid rgba(47,208,107,.34);background:rgba(47,208,107,.09)}
 .basic-info .bi-h{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:900;color:#7CE3A4;flex-wrap:wrap}
@@ -501,7 +530,7 @@ let UI = {
   impVenue: null, impPicked: {}, impCands: null, impNote: '', impTab: 'venue',
   impMode: 'venue', impSkip: [], impRemaining: 0,
   showQ: '', showRes: null, showLoading: false, showErr: '',
-  room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false
+  room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false, stOpen: false
 };
 
 const $ = (s, r) => (r || document).querySelector(s);
@@ -715,6 +744,8 @@ function render() {
   afterRender(r);
 }
 function afterRender(r) {
+  /* 회의 화면을 벗어나면 방 코드·영상 연결을 놓아 둔다 (브라우저 뒤로가기로 나가도 마찬가지) */
+  if (r.v !== 'meet' && (UI.room || window.__jitsiApi)) releaseRoom();
   if (r.v === 'show') bindShowInputs();
   if (r.v === 'meet') {
     if (r.id && r.id !== UI.room) {
@@ -726,6 +757,7 @@ function afterRender(r) {
     mountMeet();
     mountSelfTest();
   }
+  mountRecAudio();
 }
 
 /* ── 상단 바 ──────────────────────────── */
@@ -932,6 +964,8 @@ function viewAllParts(s) {
     '<div><label class="lbl">' + T('회의 메모', 'Meeting memo') + '</label>' +
       '<textarea class="field" data-m="memo" placeholder="' + T('논의 중 나온 말, 다음 회의로 넘길 것', 'Anything to carry over') + '">' + esc(s.meeting.memo) + '</textarea></div>' +
   '</div>' +
+  '<div class="sec-t"><h2>' + T('녹음 · 전사', 'RECORDING') + '</h2><span class="line"></span></div>' +
+  recCard(s.id) +
   '<div class="sec-t"><h2>' + T('미확인 · 누락 위험', 'OPEN & AT RISK') + '</h2><span class="line"></span>' +
     '<span style="font-size:11px;font-weight:800;color:var(--dim)">' + (risks.length + emptyParts.length) + '</span></div>' +
   (risks.length
@@ -1205,6 +1239,9 @@ function exportMenu(s) {
     '<div style="display:flex;flex-direction:column;gap:8px">' +
       '<button class="btn" data-act="copy-text" data-id="' + s.id + '">📋 ' + T('회의록 텍스트 복사', 'Copy minutes as text') + '</button>' +
       '<button class="btn" data-act="dl-text" data-id="' + s.id + '">⤓ ' + T('텍스트 파일(.txt) 저장', 'Save as .txt') + '</button>' +
+      (recOf(s) ? '<button class="btn" data-act="rec-dl-orig" data-id="' + s.id + '">🎙 ' + T('전사 원본(.txt)', 'Transcript (.txt)') + '</button>' +
+        '<button class="btn" data-act="rec-dl-sum" data-id="' + s.id + '">📝 ' + T('회의 요약본(.txt)', 'Meeting summary (.txt)') + '</button>' +
+        (recOf(s).key ? '<button class="btn" data-act="rec-dl-audio" data-id="' + s.id + '">🎧 ' + T('회의 오디오 저장', 'Save meeting audio') + '</button>' : '') : '') +
       '<button class="btn" data-act="dl-json" data-id="' + s.id + '">⤓ ' + T('이 공연 JSON 저장', 'Save this show as JSON') + '</button>' +
       '<button class="btn" data-act="dl-all" data-id="' + s.id + '">🗄 ' + T('전체 백업 (모든 공연 JSON)', 'Full backup (all shows)') + '</button>' +
     '</div>' +
@@ -1240,7 +1277,9 @@ function plotProject(s, onlyPart) {
       plotBg: { show: true, opacity: 0.35 },
       accessories: [],
       checks: checks,
-      notes: notes.concat(s.meeting && s.meeting.attendees ? [{ id: uid('n'), text: T('참석: ', 'Attendees: ') + s.meeting.attendees }] : []),
+      notes: notes.concat(s.meeting && s.meeting.attendees ? [{ id: uid('n'), text: T('참석: ', 'Attendees: ') + s.meeting.attendees }] : [])
+        .concat(recOf(s) ? keySentences((recOf(s).lines || []), 5).map(k => ({ id: uid('n'), text: T('[회의] ', '[Meeting] ') + k.t })) : [])
+        .concat(recOf(s) && recOf(s).manual ? [{ id: uid('n'), text: T('[회의 메모] ', '[Meeting notes] ') + String(recOf(s).manual).replace(/\n+/g, ' / ') }] : []),
       gearChecks: {}
     }
   };
@@ -1623,22 +1662,63 @@ async function sendReport(mode) {
 /* ═══════════════════════════════════════════════════════════════
    원격 회의 (Jitsi — 무료 · 설치 없음)
    ═══════════════════════════════════════════════════════════════ */
-const MEET_SERVERS = [
-  { host: 'jitsi.private.coffee', short: '로그인 없이', embed: true,
-    ko: '로그인이 전혀 없습니다. 방을 처음 여는 사람도, 들어오는 스태프도 계정 없이 앱 안에서 바로 회의가 열립니다.',
-    en: 'No sign-in at all — the host and every staff member join inside the app with no account.' },
-  { host: 'meet.jit.si', short: 'Jit.si', embed: true,
-    ko: '공개 Jitsi 기본 서버입니다. 방을 처음 여는 사람 한 명만 구글·깃허브 로그인이 필요합니다.',
-    en: 'The main public Jitsi server. The first person in signs in once with Google or GitHub.' }
-];
-function meetHost() {
-  const h = S && S.server;
-  return (h === 'meet.jit.si') ? 'meet.jit.si' : 'jitsi.private.coffee';
-}
+/* 로그인이 필요 없는 공개 서버를 늘 쓴다 — 고를 것도 설명할 것도 없어 화면에는 내세우지 않는다 */
+const MEET_HOST = 'jitsi.private.coffee';
+function meetHost() { return MEET_HOST; }
 function meetEmbeddable() { return true; }
-function meetServerNote() {
-  const srv = MEET_SERVERS.find(x => x.host === meetHost()) || MEET_SERVERS[0];
-  return esc(EN() ? srv.en : srv.ko);
+function cleanCode(v) { return String(v == null ? '' : v).replace(/[^A-Za-z0-9\-_]/g, '').slice(0, 40); }
+/* 지금 화면에서 초대할 방 코드 — 회의 중이면 그 방, 만들기 화면이면 입력칸/미리 만든 코드 */
+function currentInviteCode() {
+  if (UI.room) return UI.room;
+  const el = $('#meetRoom');
+  return cleanCode(el && el.value) || cleanCode(UI.roomDraft);
+}
+function inviteBox(code) {
+  return '<div class="invite">' +
+    '<div class="lb">🔗 ' + T('회의실 초대', 'Invite to the room') +
+      '<span class="badge mute" id="meetCodeChip" style="margin-left:auto">' + esc(code) + '</span></div>' +
+    '<span class="lk" id="meetLinkText">' + esc(meetLink(code)) + '</span>' +
+    '<div class="acts2" style="grid-template-columns:1fr">' +
+      '<button class="btn primary" data-act="meet-share">📤 ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
+    '</div>' +
+  '</div>';
+}
+function shareInvite(code) {
+  const c = cleanCode(code) || currentInviteCode();
+  if (!c) { toast(T('방 코드를 먼저 만들어 주세요', 'Make a room code first')); return; }
+  const url = meetLink(c);
+  const data = {
+    title: 'W Stage Meet · ' + c,
+    text: T('W Stage Meet 원격 회의에 들어와 주세요. 방 코드 ' + c, 'Join the W Stage Meet call — room ' + c),
+    url: url
+  };
+  const toClip = () => copyText(url).then(ok => toast(ok ? T('링크를 복사했어요. 카톡·문자에 붙여넣어 보내세요.', 'Link copied — paste it into KakaoTalk or a text.') : url));
+  if (navigator.share) {
+    navigator.share(data).catch(function (e) { if (e && e.name === 'AbortError') return; toClip(); });
+    return;
+  }
+  toClip();
+}
+/* 이전에 쓰던 방 — 바로 들여보내지 않고 '다시 들어가기'를 고를 때만 쓴다 */
+function previousRoomCard(code, linkedShow) {
+  return '<div class="card flat">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">' + (linkedShow ? T('이 공연에 연결된 방', 'The room linked to this show') : T('이전에 열었던 방', 'The room you had open')) + '</b></div>' +
+    (linkedShow ? '<p class="note-line" style="margin-top:5px">' + esc(linkedShow.title || '') + '</p>' : '') +
+    '<div class="row" style="margin-top:9px"><span class="room-code" style="font-size:13px;letter-spacing:.06em">' + esc(code) + '</span>' +
+      '<span class="grow"></span><button class="btn sm" data-act="meet-join" data-v="' + esc(code) + '">' + T('다시 들어가기', 'Rejoin') + '</button></div>' +
+  '</div>';
+}
+/* 늘 같은 코드로 쓰는 테스트 방 — 회의 전 연결 확인용 */
+function testRoomCard() {
+  return '<div class="card flat">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">🧪 ' + T('테스트 방', 'Test room') + '</b>' +
+      '<span class="grow"></span><span class="badge mute">WArtSound-TEST09</span></div>' +
+    '<p class="note-line" style="margin-top:5px">' + T('회의 전에 스태프와 연결만 미리 맞춰 보는 방입니다. 코드가 늘 같아서 링크를 한 번만 보내 두면 됩니다.', 'A room for a quick sound-and-video check before the real meeting. The code never changes — send the link once.') + '</p>' +
+    '<div class="row wrap-r" style="margin-top:8px">' +
+      '<button class="btn sm primary" data-act="meet-join" data-v="WArtSound-TEST09">' + T('테스트 방 열기', 'Open test room') + '</button>' +
+      '<button class="btn sm" data-act="meet-share" data-v="WArtSound-TEST09">📤 ' + T('회의실 초대하기', 'Invite to room') + '</button>' +
+    '</div>' +
+  '</div>';
 }
 function roomCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1650,12 +1730,17 @@ function meetLink(room) {
   const base = location.origin + location.pathname;
   return base + '#/meet/' + encodeURIComponent(room);
 }
-/* 혼자서도 바로 점검하는 장비·연결 테스트 */
+/* 혼자서도 바로 점검하는 장비·연결 테스트 — 기본은 접힌 카드, 누르면 펼쳐진다 */
 function selfTestCard() {
-  return '<div class="card" id="selfTest" style="margin-top:10px">' +
-    '<div class="row"><b style="font-size:13px;font-weight:900">🔧 ' + T('장비·연결 테스트', 'Gear & connection test') + '</b>' +
-      '<span class="grow"></span><span class="badge mute">' + T('혼자 점검', 'Solo check') + '</span></div>' +
-    '<p class="note-line" style="margin-top:6px">' + T('회의에 들어가기 전에 마이크·카메라·스피커·서버를 한 번에 확인하세요. 테스트가 끝나면 장치는 자동으로 놓아 줍니다.', 'Check mic, camera, speaker and server before you join. Devices are released when the test ends.') + '</p>' +
+  const open = !!UI.stOpen;
+  return '<div class="card st-card' + (open ? ' open' : '') + '" id="selfTest" style="margin-top:10px">' +
+    '<button class="st-top" data-act="st-toggle" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      '<span class="st-title">🔧 ' + T('장비·연결 테스트', 'Gear & connection test') + '</span>' +
+      '<span class="st-hint">' + (open ? T('접기', 'Close') : T('눌러서 열기', 'Tap to open')) + '</span>' +
+      '<span class="st-chev">' + (open ? '▴' : '▾') + '</span>' +
+    '</button>' +
+    (open ? '<div class="st-bd">' +
+    '<p class="note-line">' + T('회의에 들어가기 전에 마이크·카메라·스피커를 한 번에 확인하세요. 접으면 장치는 바로 놓아 줍니다.', 'Check mic, camera and speaker before you join. Closing this releases the devices.') + '</p>' +
     '<div class="st-row"><span class="st-ic">🎙</span><div class="st-body">' +
       '<div class="st-h">' + T('마이크', 'Microphone') + '<span class="badge mute" id="stMicState">' + T('대기', 'Idle') + '</span></div>' +
       '<div class="st-meter"><i id="stMicBar"></i></div>' +
@@ -1679,62 +1764,59 @@ function selfTestCard() {
         '<button class="btn xs" data-act="st-tone" data-v="440">' + T('440Hz 차임', '440 Hz chime') + '</button>' +
         '<button class="btn xs" data-act="st-stop">' + T('테스트 끝내기', 'Stop test') + '</button>' +
       '</div></div></div>' +
-    '<div class="st-row"><span class="st-ic">🌐</span><div class="st-body">' +
-      '<div class="st-h">' + T('회의 서버', 'Meeting server') + '<span class="badge mute" id="stSrvState">' + esc(meetHost()) + '</span></div>' +
-      '<div class="row wrap-r" style="margin-top:6px"><button class="btn xs" data-act="st-srv">' + T('연결 확인', 'Check connection') + '</button>' +
-      '<span class="note-line" id="stSrvInfo" style="align-self:center">' + T('회의를 열기 전에 서버 응답을 확인합니다.', 'Checks the server replies before you join.') + '</span></div>' +
-    '</div></div>' +
+    '</div>' : '') +
   '</div>';
 }
 function viewMeet(showId) {
-  const s = showId ? getShow(showId) : null;
   const room = UI.room;
   const shows = S.shows.filter(x => !x.archived && statusOf(x) !== 'past');
-  return topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: room ? room : T('음성 · 화상 · 회의록을 한 화면에', 'Voice, video and notes together') }) +
+  /* 회의를 시작하기 전에도 링크를 바로 보낼 수 있게 코드를 미리 만들어 둔다 */
+  if (!room && !cleanCode(UI.roomDraft)) UI.roomDraft = roomCode();
+  const draft = cleanCode(UI.roomDraft);
+  const prev = cleanCode(UI.roomJoin) || cleanCode(S.lastRoom);
+  const prevShow = prev ? S.shows.find(x => x.room === prev) : null;
+  return topBar({ back: true, title: T('원격 회의', 'Remote meeting'), sub: room ? room : T('링크만 보내면 바로 시작', 'Send one link and go') }) +
   '<div class="page">' +
     (!room
       ? '<div class="card">' +
           '<b style="font-size:14px;font-weight:900">' + T('회의 방을 만듭니다', 'Create a meeting room') + '</b>' +
-          '<p class="note-line" style="margin-top:6px">' + T('링크만 있으면 스태프가 앱 설치 없이 브라우저로 들어옵니다. 방 코드는 회의마다 새로 만드세요.', 'Staff join in a browser from a link — nothing to install. Make a new code for each meeting.') + '</p>' +
+          '<p class="note-line" style="margin-top:6px">' + T('링크만 있으면 스태프가 앱 설치 없이 브라우저로 들어옵니다.', 'Staff join in a browser from a link — nothing to install.') + '</p>' +
           '<div style="margin-top:11px"><label class="lbl">' + T('공연', 'Show') + '</label>' +
             '<select class="field" id="meetShow"><option value="">' + T('연결 안 함', 'No show') + '</option>' +
               shows.map(x => '<option value="' + x.id + '"' + ((showId || UI.meetShow) === x.id ? ' selected' : '') + '>' + esc(fmtDate(x.date) + ' · ' + (x.title || '')) + '</option>').join('') +
             '</select></div>' +
-          '<div class="row" style="margin-top:10px"><div class="grow"><label class="lbl">' + T('방 코드 (자동)', 'Room code (auto)') + '</label>' +
-            '<input class="field" id="meetRoom" value="' + esc(UI.roomDraft || '') + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" /></div>' +
+          '<div class="row" style="margin-top:10px"><div class="grow"><label class="lbl">' + T('방 코드', 'Room code') + '</label>' +
+            '<input class="field" id="meetRoom" value="' + esc(draft) + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" /></div>' +
             '<button class="btn sm" data-act="meet-newroom" style="margin-top:16px">' + T('새 코드', 'New') + '</button></div>' +
+          inviteBox(draft) +
           '<div style="margin-top:10px"><label class="lbl">' + T('내 이름 (참가자에게 보임)', 'My name (shown to staff)') + '</label>' +
             '<input class="field" id="meetName" value="' + esc(S.myName || '') + '" placeholder="' + T('예: 우성민 (음향)', 'e.g. Sound director') + '" /></div>' +
-          '<div style="margin-top:10px"><label class="lbl">' + T('회의 서버', 'Meeting server') + '</label>' +
-            '<div class="seg" style="width:100%">' +
-              '<button style="flex:1" class="' + (meetHost() === MEET_SERVERS[0].host ? 'on' : '') + '" data-act="meet-server" data-v="' + MEET_SERVERS[0].host + '">' + MEET_SERVERS[0].short + '</button>' +
-              '<button style="flex:1" class="' + (meetHost() === MEET_SERVERS[1].host ? 'on' : '') + '" data-act="meet-server" data-v="' + MEET_SERVERS[1].host + '">' + MEET_SERVERS[1].short + '</button>' +
-            '</div>' +
-            '<p class="note-line" style="margin-top:6px">' + meetServerNote() + '</p></div>' +
           '<button class="btn primary" style="margin-top:12px" data-act="meet-start">🎧 ' + T('회의 시작', 'Start meeting') + '</button>' +
-          '<p class="note-line" style="margin-top:9px">' + T('들어온 스태프에게는 이 앱과 같은 링크를 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the same link to staff. Cameras start off.') + '</p>' +
+          '<p class="note-line" style="margin-top:9px">' + T('위 링크를 스태프에게 보내면 됩니다. 카메라는 꺼진 채로 시작합니다.', 'Send the link above to your staff. Cameras start off.') + '</p>' +
         '</div>' +
+        (prev ? previousRoomCard(prev, prevShow) : '') +
         '<div class="card flat"><b style="font-size:12.5px;font-weight:900">' + T('이미 있는 방에 들어가기', 'Join an existing room') + '</b>' +
           '<div class="row" style="margin-top:8px"><input class="field" id="joinRoom" placeholder="WArtSound-XXXXXX" value="' + esc(UI.roomJoin) + '" />' +
           '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div></div>' +
-          selfTestCard()
+        testRoomCard() +
+        recCard(UI.meetShow || '') +
+        selfTestCard()
       : (meetEmbeddable()
         ? '<div class="meet-stage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
             '<div class="meet-idle" id="meetIdle"><div>' +
               '<b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
-              '<p>' + T('마이크·카메라를 허용해 주세요. 방을 처음 여는 사람도 로그인 없이 바로 회의가 열립니다.', 'Allow mic and camera. The room opens without any sign-in, even for the first person.') + '</p>' +
+              '<p>' + T('마이크·카메라를 허용해 주세요.', 'Allow mic and camera.') + '</p>' +
               '<div class="room-code">' + esc(room) + '</div>' +
             '</div></div></div>'
         : '<div class="card" style="text-align:center;padding:22px 16px">' +
             '<div style="font-size:26px;line-height:1">🎧</div>' +
             '<b style="display:block;margin-top:8px;font-size:14px;font-weight:900">' + T('회의가 새 창에서 열립니다', 'The meeting opens in its own window') + '</b>' +
-            '<p class="note-line" style="margin-top:6px">' + T('로그인 없는 공개 서버(Freifunk)는 앱 안에 넣을 수 없습니다. 창을 옆에 두고 이 앱에서 기록하세요.', 'The no-sign-in server cannot be embedded. Keep its window beside this app and take notes here.') + '</p>' +
+            '<p class="note-line" style="margin-top:6px">' + T('창을 옆에 두고 이 앱에서 기록하세요.', 'Keep the window beside this app and take notes here.') + '</p>' +
             '<div class="room-code" style="margin:12px 0">' + esc(room) + '</div>' +
             '<button class="btn primary" data-act="meet-window">↗ ' + T('회의 창 열기', 'Open the meeting window') + '</button>' +
           '</div>') +
-        selfTestCard() +
+        inviteBox(room) +
         '<div class="mt-chips">' +
-          '<span class="mt-chip on" id="chipServer"><i></i>' + esc(meetHost()) + '</span>' +
           '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
           '<span class="mt-chip" id="chipCam"><i></i>' + T('카메라', 'Camera') + '</span>' +
           '<span class="mt-chip" id="chipPeople"><i></i>' + T('참가자 ', 'People ') + '<span id="peopleN">1</span></span>' +
@@ -1742,7 +1824,6 @@ function viewMeet(showId) {
         '<div class="row wrap-r">' +
           '<button class="btn sm" data-act="meet-mic">🎙 ' + T('마이크 켜기/끄기', 'Mic on/off') + '</button>' +
           '<button class="btn sm" data-act="meet-cam">🎥 ' + T('카메라', 'Camera') + '</button>' +
-          '<button class="btn sm" data-act="meet-copy">🔗 ' + T('링크 복사', 'Copy link') + '</button>' +
           '<button class="btn sm" data-act="meet-window">↗ ' + T('새 창', 'New window') + '</button>' +
           '<button class="btn sm danger" data-act="meet-end">✕ ' + T('나가기', 'Leave') + '</button>' +
         '</div>' +
@@ -1750,9 +1831,24 @@ function viewMeet(showId) {
           '<div class="row"><b style="font-size:13px;font-weight:900">' + T('회의하면서 바로 기록', 'Take notes while talking') + '</b>' +
           '<span class="grow"></span><button class="btn xs" data-act="meet-record" data-id="' + esc(UI.meetShow || '') + '">＋ ' + T('기록', 'Note') + '</button></div>' +
           (UI.meetShow && getShow(UI.meetShow) ? '<p class="note-line" style="margin-top:6px">' + T('기록 대상: ', 'Recording to: ') + esc(getShow(UI.meetShow).title || '') + '</p>' : '<p class="note-line" style="margin-top:6px">' + T('[기록]을 누르고 공연을 고르면 회의 중 메모·체크가 그 공연에 쌓입니다.', 'Tap [Note], pick a show, and notes and checks land on that show.') + '</p>') +
-        '</div>') +
+        '</div>' +
+        recCard(UI.meetShow || '') +
+        selfTestCard()) +
   '</div>' +
   '<footer><div class="mk">W ArtSound Lab</div><div class="cp">© W ArtSound Lab</div></footer>';
+}
+/* 방을 벗어나기만 해도 방 코드·연결을 놓아 다음에는 깨끗한 화면부터 연다 */
+function releaseRoom() {
+  if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
+  try { stopSelfTest(); } catch (e) {}
+  UI.room = ''; UI.roomJoin = ''; UI.roomDraft = ''; UI.stOpen = false;
+}
+function enterRoom(code) {
+  const c = cleanCode(code);
+  if (!c) return;
+  UI.room = c; UI.roomJoin = c; UI.roomDraft = '';
+  const h = '#/meet/' + encodeURIComponent(c);
+  if (location.hash === h) render(); else go(h);
 }
 function mountMeet() {
   if (!UI.room) return;
@@ -1785,7 +1881,7 @@ function mountMeet() {
       api.addEventListener('videoMuteStatusChanged', (e) => setChip('chipCam', !e.muted));
       api.addEventListener('participantJoined', () => bumpPeople(1));
       api.addEventListener('participantLeft', () => bumpPeople(-1));
-      api.addEventListener('readyToClose', () => { UI.room = ''; render(); });
+      api.addEventListener('readyToClose', () => { leaveMeet(); });
     } catch (e) {
       if (idle) idle.innerHTML = '<div><b>' + T('여기에서는 영상이 열리지 않아요', 'Video did not open here') + '</b><p>' + T('아래 [새 창에서 열기]를 누르면 브라우저 새 창에서 회의가 열립니다.', 'Use [New window] below to open the meeting in a new browser window.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
     }
@@ -1825,9 +1921,306 @@ function toggleMeet(cmd) {
 function leaveMeet() {
   const api = window.__jitsiApi;
   if (api) { try { api.executeCommand('hangup'); } catch (e) {} }
-  UI.room = '';
-  if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
-  render();
+  releaseRoom();
+  /* 주소창에도 방 코드를 남기지 않는다 — 다시 [원격 회의]로 들어오면 새 방 화면부터 */
+  const base = location.origin + location.pathname + location.search;
+  if (location.hash.indexOf('#/meet/') === 0) {
+    try { location.replace(base + '#/meet'); } catch (e) { go('#/meet'); }
+  } else if (location.hash !== '#/meet') {
+    go('#/meet');
+  } else {
+    render();
+  }
+}
+/* ═══════════════════════════════════════════════════════════════
+   회의 녹음·전사 — 오디오는 IndexedDB, 글은 공연 회의록
+   ═══════════════════════════════════════════════════════════════ */
+const REC = { mr: null, stream: null, recog: null, chunks: [], lines: [], t0: 0, iv: 0, showId: '', running: false, interim: '', stt: false };
+const REC_URL = {};
+const REC_DB = 'wsm-rec';
+function recAudioOk() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+function recSttCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function fmtClock(ms) {
+  const t = Math.max(0, Math.floor((ms || 0) / 1000));
+  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function idbOpen() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error('no-idb')); return; }
+    const r = indexedDB.open(REC_DB, 1);
+    r.onupgradeneeded = () => { try { if (!r.result.objectStoreNames.contains('audio')) r.result.createObjectStore('audio'); } catch (e) {} };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(key, val) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('audio', 'readwrite');
+    tx.objectStore('audio').put(val, key);
+    tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbGet(key) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('audio', 'readonly');
+    const rq = tx.objectStore('audio').get(key);
+    rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error);
+  });
+}
+async function idbDel(key) {
+  try {
+    const db = await idbOpen();
+    return await new Promise((res) => {
+      const tx = db.transaction('audio', 'readwrite');
+      tx.objectStore('audio').delete(key);
+      tx.oncomplete = () => res(true); tx.onerror = () => res(false);
+    });
+  } catch (e) { return false; }
+}
+function recOf(s) { return (s && s.meeting && s.meeting.rec) ? s.meeting.rec : null; }
+function recLinesHtml() {
+  const out = REC.lines.slice(-8).map(l => '<div class="rl"><span>' + fmtClock(l.ms) + '</span>' + esc(l.t) + '</div>');
+  if (REC.interim) out.push('<div class="rl interim"><span>···</span>' + esc(REC.interim) + '</div>');
+  return out.join('') || '<div class="rl" style="color:var(--dim)">' + T('말하면 시간과 함께 여기에 적힙니다…', 'Speech appears here with its time…') + '</div>';
+}
+/* 화면 한 장 조각 — 공연 상세와 원격 회의 양쪽에 같은 카드로 들어간다 */
+function recCard(showId) {
+  return '<div class="card flat rec-card" id="recCard" data-id="' + esc(showId || '') + '">' +
+    '<div class="row"><b style="font-size:12.5px;font-weight:900">🎙 ' + T('회의 녹음 · 전사', 'Record & transcribe') + '</b>' +
+      '<span class="grow"></span><span class="badge mute">' + T('원본 · 요약본', 'Transcript · summary') + '</span></div>' +
+    '<div id="recCardBody" style="margin-top:7px">' + recCardBody(showId) + '</div>' +
+  '</div>';
+}
+function recCardBody(showId) {
+  const s = showId ? getShow(showId) : null;
+  if (!s) {
+    const opts = S.shows.filter(x => !x.archived).slice(0, 30);
+    return '<p class="rec-kv">' + T('공연을 고르면 이 회의의 녹음과 전사가 그 공연 회의록에 남습니다.', 'Pick a show and this meeting’s audio and transcript are kept in its minutes.') + '</p>' +
+      (opts.length ? '<select class="field" id="recPick" style="margin-top:7px"><option value="">' + T('공연 고르기', 'Pick a show') + '</option>' +
+        opts.map(x => '<option value="' + esc(x.id) + '">' + esc(fmtDate(x.date) + ' · ' + (x.title || '')) + '</option>').join('') + '</select>' : '');
+  }
+  const rec = recOf(s);
+  if (REC.running) {
+    const mine = REC.showId === s.id;
+    return '<div class="rec-live"><span class="rec-dot"></span><b id="recTime">' + fmtClock(Date.now() - REC.t0) + '</b>' +
+      '<span class="dim">' + (mine ? T('녹음·전사 중', 'Recording & transcribing') : T('다른 공연을 녹음 중', 'Recording another show')) + '</span></div>' +
+      (mine ? '<div class="rec-lines" id="recLive">' + recLinesHtml() + '</div>' : '') +
+      '<button class="btn danger" style="margin-top:9px" data-act="rec-stop">■ ' + T('녹음·전사 중지', 'Stop recording') + '</button>' +
+      '<p class="note-line" style="margin-top:7px">' + T('중지하면 오디오·전사 원본·요약본이 함께 만들어집니다.', 'Stopping builds the audio, the transcript and the summary.') + '</p>';
+  }
+  if (rec) {
+    const n = (rec.lines || []).length;
+    return '<div class="row"><b style="font-size:11.5px;font-weight:900;color:var(--muted)">' + T('지난 녹음', 'Saved recording') + '</b>' +
+        '<span class="grow"></span><span class="badge mute">' + fmtClock((rec.sec || 0) * 1000) + ' · ' + T('전사 ' + n + '문장', n + ' lines') + '</span></div>' +
+      (rec.key ? '<div style="margin-top:8px"><audio id="recAudio" controls preload="none" data-key="' + esc(rec.key) + '" style="width:100%"></audio></div>' : '') +
+      '<div class="row wrap-r" style="margin-top:8px">' +
+        (rec.key ? '<button class="btn xs" data-act="rec-dl-audio" data-id="' + esc(s.id) + '">⤓ ' + T('오디오 저장', 'Save audio') + '</button>' : '') +
+        '<button class="btn xs" data-act="rec-dl-orig" data-id="' + esc(s.id) + '">⤓ ' + T('전사 원본', 'Transcript .txt') + '</button>' +
+        '<button class="btn xs" data-act="rec-dl-sum" data-id="' + esc(s.id) + '">⤓ ' + T('요약본', 'Summary .txt') + '</button>' +
+      '</div>' +
+      '<div class="row wrap-r" style="margin-top:6px">' +
+        '<button class="btn xs" data-act="rec-copy-orig" data-id="' + esc(s.id) + '">📋 ' + T('원본 복사', 'Copy transcript') + '</button>' +
+        '<button class="btn xs" data-act="rec-copy-sum" data-id="' + esc(s.id) + '">📋 ' + T('요약 복사', 'Copy summary') + '</button>' +
+      '</div>' +
+      '<button class="btn sm" style="margin-top:8px" data-act="rec-start" data-id="' + esc(s.id) + '">🎙 ' + T('다시 녹음 · 전사', 'Record again') + '</button>' +
+      '<details class="fold" style="margin-top:8px"><summary>✍ ' + T('전사 직접 보완 · 메모', 'Fix or add transcript text') + '</summary>' +
+        '<div class="fb"><textarea class="field" id="recManual" data-id="' + esc(s.id) + '" placeholder="' + T('음성인식이 놀친 말이나 정리한 내용을 적어 두세요. 원본·요약에 함께 들어갑니다.', 'Type what the recognizer missed — it goes into both files.') + '">' + esc(rec.manual || '') + '</textarea></div></details>';
+  }
+  const sttOk = !!recSttCtor();
+  return '<p class="rec-kv">' + T('회의를 녹음하면서 말한 내용을 시간과 함께 받아 적습니다. 중지하면 ', 'Records the meeting and writes down what is said, with times. On stop you get ') +
+    '<b>' + T('전사 원본', 'the transcript') + '</b>' + T('과 ', ' and ') + '<b>' + T('회의 요약본', 'the summary') + '</b>' + T('.txt 두 가지로 정리됩니다.', ' as two .txt files.') + '</p>' +
+    (recAudioOk() ? '' : '<p class="rec-kv" style="color:#FFC861">' + T('이 브라우저는 녹음을 지원하지 않습니다. 아래 직접 보완에 적어 주세요.', 'This browser cannot record — type into the box below.') + '</p>') +
+    (sttOk ? '' : '<p class="rec-kv" style="color:#FFC861">' + T('실시간 전사는 지원되지 않는 브라우저입니다. 녹음만 하고 전사는 직접 보완해 주세요.', 'This browser has no live transcription — record and type the text yourself.') + '</p>') +
+    '<button class="btn primary" style="margin-top:9px" data-act="rec-start" data-id="' + esc(s.id) + '">🎙 ' + T('녹음 · 전사 시작', 'Start recording') + '</button>' +
+    '<details class="fold" style="margin-top:8px"><summary>✍ ' + T('전사 직접 보완 · 메모', 'Type transcript by hand') + '</summary>' +
+      '<div class="fb"><textarea class="field" id="recManual" data-id="' + esc(s.id) + '" placeholder="' + T('음성인식이 놀친 말이나 정리한 내용을 적어 두세요.', 'Type what was missed here.') + '"></textarea></div></details>';
+}
+function recRefresh() {
+  const card = document.getElementById('recCard');
+  const body = document.getElementById('recCardBody');
+  if (!card || !body) return;
+  body.innerHTML = recCardBody(card.dataset.id);
+  mountRecAudio();
+}
+function recTick() { const el = document.getElementById('recTime'); if (el) el.textContent = fmtClock(Date.now() - REC.t0); }
+function recLiveUpdate() { const el = document.getElementById('recLive'); if (el) el.innerHTML = recLinesHtml(); }
+function recStartStt() {
+  const SR = recSttCtor();
+  REC.stt = false;
+  if (!SR) return;
+  try {
+    const r = new SR();
+    REC.recog = r;
+    r.lang = EN() ? 'en-US' : 'ko-KR';
+    r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = (ev) => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const res = ev.results[i];
+        const tx = (res[0] && res[0].transcript ? res[0].transcript : '').trim();
+        if (res.isFinal) { if (tx) REC.lines.push({ ms: Date.now() - REC.t0, t: tx }); }
+        else interim += tx + ' ';
+      }
+      REC.interim = interim.trim();
+      recLiveUpdate();
+    };
+    r.onerror = (e) => { if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) REC.stt = false; };
+    r.onend = () => { if (REC.running && REC.recog === r) { try { r.start(); } catch (e) {} } };
+    r.start();
+    REC.stt = true;
+  } catch (e) { REC.stt = false; }
+}
+async function recStart(showId) {
+  const s = getShow(showId);
+  if (!s) { toast(T('공연을 먼저 골라 주세요', 'Pick a show first')); return; }
+  if (REC.running) { recStop(); return; }
+  if (!recAudioOk()) { toast(T('이 브라우저는 녹음을 지원하지 않아요', 'This browser cannot record')); return; }
+  try {
+    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) ? 'audio/webm;codecs=opus' : '';
+    REC.mr = mime ? new MediaRecorder(REC.stream, { mimeType: mime }) : new MediaRecorder(REC.stream);
+    REC.chunks = []; REC.lines = []; REC.interim = ''; REC.t0 = Date.now(); REC.showId = s.id; REC.running = true; REC.finishing = false;
+    REC.mr.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+    REC.mr.onstop = () => { recFinish(); };
+    REC.mr.start(1000);
+    recStartStt();
+    if (!REC.iv) REC.iv = setInterval(recTick, 500);
+    recRefresh();
+    toast(T('녹음·전사를 시작했어요. 회의를 진행하세요.', 'Recording and transcribing — carry on with the meeting.'));
+  } catch (e) {
+    REC.running = false;
+    toast(T('마이크를 열 수 없어요. 주소창의 마이크 권한을 확인해 주세요.', 'Could not open the mic — check the mic permission.'));
+  }
+}
+function recStop() {
+  REC.running = false;
+  if (REC.recog) { try { REC.recog.onend = null; REC.recog.stop(); } catch (e) {} REC.recog = null; }
+  if (REC.mr && REC.mr.state !== 'inactive') { try { REC.mr.stop(); } catch (e) { recFinish(); } }
+  else recFinish();
+}
+async function recFinish() {
+  if (REC.finishing) return;
+  REC.finishing = true;
+  if (REC.iv) { clearInterval(REC.iv); REC.iv = 0; }
+  if (REC.recog) { try { REC.recog.onend = null; REC.recog.stop(); } catch (e) {} REC.recog = null; }
+  const s = getShow(REC.showId);
+  const sec = Math.max(1, Math.round((Date.now() - REC.t0) / 1000));
+  const mime = (REC.mr && REC.mr.mimeType) || 'audio/webm';
+  const blob = REC.chunks.length ? new Blob(REC.chunks, { type: mime }) : null;
+  const key = 'rec_' + (REC.showId || 'x') + '_' + Date.now();
+  if (blob) { try { await idbPut(key, { blob: blob, mime: mime, ts: Date.now(), showId: REC.showId }); } catch (e) {} }
+  if (s) {
+    const old = recOf(s) || {};
+    s.meeting.rec = { ts: REC.t0, sec: sec, mime: mime, key: blob ? key : '', lines: REC.lines.slice(), manual: old.manual || '' };
+    if (old.key && old.key !== key) { try { idbDel(old.key); } catch (e) {} if (REC_URL[old.key]) { try { URL.revokeObjectURL(REC_URL[old.key]); } catch (e) {} delete REC_URL[old.key]; } }
+    touch(s);
+  }
+  if (blob) REC_URL[key] = URL.createObjectURL(blob);
+  if (REC.stream) { try { REC.stream.getTracks().forEach(t => t.stop()); } catch (e) {} }
+  REC.stream = null; REC.mr = null; REC.chunks = []; REC.interim = ''; REC.stt = false;
+  recRefresh();
+  toast(T('녹음을 마치고 전사 원본·요약본을 만들었어요', 'Recording finished — transcript and summary are ready'));
+  REC.finishing = false;
+}
+function downloadBlob(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+async function mountRecAudio() {
+  const el = document.getElementById('recAudio');
+  if (!el || el.src) return;
+  const key = el.dataset.key;
+  if (!key) return;
+  if (REC_URL[key]) { el.src = REC_URL[key]; return; }
+  try {
+    const d = await idbGet(key);
+    if (d && d.blob) { REC_URL[key] = URL.createObjectURL(d.blob); el.src = REC_URL[key]; }
+  } catch (e) {}
+}
+/* 전사 원본 · 요약본 */
+function recStamp(s) {
+  const r = recOf(s) || {};
+  return (r.ts ? new Date(r.ts) : new Date()).toLocaleString('ko-KR');
+}
+function transcriptText(s) {
+  const r = recOf(s) || {};
+  const L = [];
+  L.push('■ ' + T('회의 전사 원본', 'Meeting transcript') + ' — ' + (s.title || ''));
+  L.push(T('일시: ', 'When: ') + [s.meeting.date, s.meeting.place].filter(Boolean).join(' · '));
+  if (s.meeting.host) L.push(T('진행: ', 'Led by: ') + s.meeting.host);
+  if (s.meeting.attendees) L.push(T('참석: ', 'With: ') + s.meeting.attendees);
+  L.push(T('녹음: ', 'Recorded: ') + fmtClock((r.sec || 0) * 1000) + ' · ' + recStamp(s));
+  L.push('');
+  const lines = r.lines || [];
+  if (lines.length) lines.forEach(l => L.push('[' + fmtClock(l.ms) + '] ' + l.t));
+  else L.push(T('(자동 전사된 문장이 없습니다.)', '(No automatically transcribed lines.)'));
+  if (r.manual) { L.push(''); L.push(T('── 직접 보완 ──', '── Added by hand ──')); L.push(r.manual); }
+  L.push('');
+  L.push('— W Stage Meet · W ArtSound Lab');
+  return L.join('\n');
+}
+const REC_KEYS = ['요청', '필요', '추가', '확인', '결정', '주의', '반입', '장비', '시간', '마이크', '스피커', '모니터', '조명', '영상', '무대', '음향', '하우스', '인터컴', '케이블', '세팅', '변경', '취소', '리허설', '당일', '안전', '동선', '인원', '마감', 'mic', 'sound', 'light', 'video', 'stage', 'house', 'need', 'request', 'decide', 'check', 'setup', 'cable', 'rehearsal', 'confirm'];
+function keySentences(lines, n) {
+  const cand = []; const seen = {};
+  (lines || []).forEach(l => {
+    String(l.t || '').split(/[.!?。]\s+|\n/).forEach(p => {
+      const t = p.trim();
+      if (t.length < 6) return;
+      if (seen[t]) return;
+      let sc = 0;
+      const low = t.toLowerCase();
+      REC_KEYS.forEach(k => { if (low.indexOf(k) >= 0) sc++; });
+      if (!sc) return;
+      seen[t] = 1;
+      cand.push({ ms: l.ms, t: t, sc: sc });
+    });
+  });
+  if (!cand.length) return (lines || []).slice(0, n);
+  return cand.sort((a, b) => b.sc - a.sc).slice(0, n).sort((a, b) => a.ms - b.ms);
+}
+function summaryText(s) {
+  const r = recOf(s) || {};
+  const lines = r.lines || [];
+  const st = showStats(s);
+  const L = [];
+  L.push('■ ' + T('회의 요약본', 'Meeting summary') + ' — ' + (s.title || ''));
+  L.push(T('공연: ', 'Show: ') + [fmtDate(s.date, true), s.time, s.venue].filter(Boolean).join(' · '));
+  L.push(T('회의: ', 'Meeting: ') + [s.meeting.date, s.meeting.place].filter(Boolean).join(' · '));
+  if (s.meeting.host) L.push(T('진행: ', 'Led by: ') + s.meeting.host);
+  if (s.meeting.attendees) L.push(T('참석: ', 'With: ') + s.meeting.attendees);
+  if (r.sec) L.push(T('녹음 ', 'Recording ') + fmtClock(r.sec * 1000) + ' · ' + T('전사 ' + lines.length + '문장', lines.length + ' lines'));
+  L.push('');
+  L.push('── ' + T('핵심 논의', 'Key points') + ' ──');
+  const key = keySentences(lines, 8);
+  if (key.length) key.forEach(k => L.push('· [' + fmtClock(k.ms) + '] ' + k.t));
+  else L.push('· ' + T('(전사가 비어 있습니다. 아래 파트별 정리를 보세요.)', '(No transcript — see the part-by-part notes below.)'));
+  if (r.manual) { L.push(''); L.push(T('메모: ', 'Notes: ') + r.manual.replace(/\n+/g, ' / ')); }
+  if (s.meeting.memo) { L.push(T('메모: ', 'Notes: ') + s.meeting.memo.replace(/\n+/g, ' / ')); }
+  PARTS.forEach(p => {
+    const pp = s.parts[p.id];
+    const rows = FIELDS.map(f => ({ f: f, arr: pp[f.k].filter(x => x.text) })).filter(x => x.arr.length);
+    const cks = pp.checks || [];
+    if (!rows.length && !cks.length) return;
+    L.push('');
+    L.push('── ' + p.ic + ' ' + (EN() ? p.en : p.ko) + ' ──');
+    rows.forEach(x => { L.push('· ' + (EN() ? x.f.en : x.f.ko)); x.arr.forEach(it => L.push('   - ' + it.text)); });
+    if (cks.length) {
+      const open = cks.filter(c => !c.done);
+      L.push('· ' + T('크로스체크 ', 'Crosscheck ') + (cks.length - open.length) + '/' + cks.length + (open.length ? ' · ' + T('미확인 ', 'open ') + open.length : ''));
+      open.slice(0, 6).forEach(c => L.push('   ☐ ' + c.text + (c.owner ? ' (' + c.owner + ')' : ' (' + T('담당자 없음', 'no owner') + ')')));
+    }
+  });
+  L.push('');
+  L.push('── ' + T('크로스체크 현황', 'Crosscheck status') + ' ──');
+  L.push('· ' + T('확인 ' + st.done + '/' + st.t + ' · 미확인 ' + st.open + ' · 담당자 없음 ' + st.noOwner, st.done + '/' + st.t + ' checked · ' + st.open + ' open · ' + st.noOwner + ' without an owner'));
+  L.push('');
+  L.push(T('※ 요약의 핵심 논의는 전사 문장에서 요청·결정·주의가 담긴 문장을 골라 자동으로 정리한 것입니다.', 'Key points are picked automatically from the transcript — sentences about requests, decisions and cautions.'));
+  L.push('— W Stage Meet · W ArtSound Lab');
+  return L.join('\n');
 }
 /* ── 원격 회의 — 혼자 하는 장비·연결 테스트 ─────────────── */
 const ST = { mic: null, cam: null, ac: null, an: null, src: null, raf: 0, rec: null, chunks: [], url: '', audio: null };
@@ -1852,6 +2245,7 @@ function stopSelfTest() {
   try { if (ST.audio) { ST.audio.pause(); ST.audio = null; } } catch (e) {}
   if (ST.url) { try { URL.revokeObjectURL(ST.url); } catch (e) {} ST.url = ''; }
   ST.chunks = [];
+  UI.stMicOn = false; UI.stCamOn = false;
   const v = document.getElementById('stCam');
   if (v) { try { v.srcObject = null; } catch (e) {} v.classList.remove('on'); }
 }
@@ -1997,38 +2391,19 @@ function stTone(freq) {
     toast(T('소리를 재생하지 못했어요', 'Could not play the sound'));
   }
 }
-async function stCheckServer() {
-  const host = meetHost();
-  stState('stSrvState', 'mute', T('확인 중…', 'Checking…'));
-  const info = document.getElementById('stSrvInfo');
-  if (info) info.textContent = T('응답을 기다리는 중…', 'Waiting for a reply…');
-  const ctl = ('AbortController' in window) ? new AbortController() : null;
-  const to = setTimeout(() => { if (ctl) ctl.abort(); }, 7000);
-  try {
-    await fetch('https://' + host + '/external_api.js?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl ? ctl.signal : undefined });
-    clearTimeout(to);
-    stState('stSrvState', 'done', host + ' · ' + T('응답 있음', 'reachable'));
-    if (info) info.textContent = T('회의 서버가 응답합니다. 이제 회의를 시작해도 됩니다.', 'The server answers — you can start the meeting.');
-  } catch (e) {
-    clearTimeout(to);
-    stState('stSrvState', 'warn', host + ' · ' + T('응답 없음', 'no reply'));
-    if (info) info.textContent = T('서버에 닿지 않았습니다. 네트워크를 확인하거나 다른 서버로 바꿔 보세요.', 'No answer from the server. Check the network or switch servers.');
-  }
-}
 function startMeet() {
   const sel = $('#meetShow');
   const roomEl = $('#meetRoom');
-  const code = (roomEl && roomEl.value.trim()) || roomCode();
-  UI.room = code.replace(/[^A-Za-z0-9\-_]/g, '').slice(0, 40);
+  const code = cleanCode((roomEl && roomEl.value) || UI.roomDraft) || roomCode();
   UI.meetShow = sel ? sel.value : '';
   if (UI.meetShow) {
     const s = getShow(UI.meetShow);
-    if (s) { s.room = UI.room; touch(s); }
+    if (s) { s.room = code; touch(s); }
   }
-  S.lastRoom = UI.room;
+  S.lastRoom = code;
   save();
-  if (location.hash.indexOf('#/meet/' + encodeURIComponent(UI.room)) !== 0) go('#/meet/' + encodeURIComponent(UI.room));
-  else render();
+  enterRoom(code);
+  toast(T('방이 열렸어요. 초대 링크를 스태프에게 보내세요.', 'Room open — send the invite link to your staff.'));
 }
 function openRecordSheet(showId) {
   const shows = S.shows.filter(x => !x.archived);
@@ -2350,33 +2725,49 @@ document.addEventListener('click', function (ev) {
     }
     /* ── 원격 회의 ── */
     case 'meet-open': {
+      /* 공연 상세에서 와도 방에 바로 들여보내지 않는다 — 이어갈 방은 카드로만 제안 */
       const s = getShow(el.dataset.id);
       UI.meetShow = s ? s.id : '';
-      if (s && s.room) { UI.room = s.room; go('#/meet/' + encodeURIComponent(s.room)); }
-      else { UI.room = ''; go('#/meet'); }
+      UI.room = '';
+      UI.roomJoin = (s && s.room) ? cleanCode(s.room) : '';
+      UI.roomDraft = '';
+      if (location.hash === '#/meet') render(); else go('#/meet');
       return;
     }
     case 'meet-start': startMeet(); return;
     case 'meet-newroom': {
-      const el2 = $('#meetRoom'); if (el2) el2.value = roomCode();
-      UI.roomDraft = el2 ? el2.value : ''; return;
+      const el2 = $('#meetRoom');
+      const c = roomCode();
+      if (el2) el2.value = c;
+      UI.roomDraft = c;
+      const lk = document.getElementById('meetLinkText');
+      const chip = document.getElementById('meetCodeChip');
+      if (lk) lk.textContent = meetLink(c);
+      if (chip) chip.textContent = c;
+      return;
     }
     case 'meet-join': {
       const j = $('#joinRoom');
-      const v = (j ? j.value : '').trim().replace(/[^A-Za-z0-9\-_]/g, '');
+      const v = cleanCode(el.dataset.v || (j ? j.value : ''));
       if (!v) { toast(T('방 코드를 넣어 주세요', 'Type a room code')); return; }
-      UI.room = v; render(); return;
+      enterRoom(v);
+      return;
     }
     case 'meet-mic': toggleMeet('toggleAudio'); return;
     case 'meet-cam': toggleMeet('toggleVideo'); return;
     case 'meet-copy': {
-      copyText(meetLink(UI.room)).then(ok => toast(ok ? T('회의 링크를 복사했어요', 'Meeting link copied') : meetLink(UI.room)));
+      const code = cleanCode(el.dataset.v) || currentInviteCode();
+      if (!code) { toast(T('방 코드를 먼저 만들어 주세요', 'Make a room code first')); return; }
+      copyText(meetLink(code)).then(ok => toast(ok ? T('초대 링크를 복사했어요. 카톡·문자에 붙여넣어 보내세요.', 'Invite link copied — paste it into KakaoTalk or a text.') : meetLink(code)));
       return;
     }
+    case 'meet-share': shareInvite(el.dataset.v); return;
     case 'meet-window': window.open('https://' + meetHost() + '/' + encodeURIComponent(UI.room) + '#config.prejoinPageEnabled=false', '_blank', 'noopener'); return;
-    case 'meet-server': {
-      S.server = el.dataset.v === 'meet.jit.si' ? 'meet.jit.si' : 'jitsi.private.coffee';
-      save(); render(); return;
+    case 'st-toggle': {
+      UI.stOpen = !UI.stOpen;
+      stopSelfTest();                                  /* 접을 때는 마이크·카메라를 바로 놓아 준다 */
+      render();
+      return;
     }
     case 'st-mic': stStartMic(); return;
     case 'st-rec': stRecord(); return;
@@ -2388,10 +2779,39 @@ document.addEventListener('click', function (ev) {
       return;
     }
     case 'st-tone': stTone(parseFloat(el.dataset.v) || 1000); return;
-    case 'st-srv': stCheckServer(); return;
     case 'st-stop': { UI.stMicOn = false; UI.stCamOn = false; stopSelfTest(); render(); toast(T('장치를 놓아 주었어요', 'Devices released')); return; }
     case 'meet-end': leaveMeet(); return;
     case 'meet-record': reRecordSheet(el.dataset.id); return;
+    case 'rec-start': recStart(el.dataset.id); return;
+    case 'rec-stop': recStop(); return;
+    case 'rec-dl-orig': {
+      const s = getShow(el.dataset.id); if (!s) return;
+      download(yymmdd() + '_' + safeName(s.title) + '_회의록_원본.txt', transcriptText(s));
+      toast(T('전사 원본을 저장했어요', 'Transcript saved')); return;
+    }
+    case 'rec-dl-sum': {
+      const s = getShow(el.dataset.id); if (!s) return;
+      download(yymmdd() + '_' + safeName(s.title) + '_회의록_요약.txt', summaryText(s));
+      toast(T('회의 요약본을 저장했어요', 'Summary saved')); return;
+    }
+    case 'rec-copy-orig': {
+      const s = getShow(el.dataset.id); if (!s) return;
+      copyText(transcriptText(s)).then(ok => toast(ok ? T('전사 원본을 복사했어요', 'Transcript copied') : T('복사하지 못했어요', 'Copy failed'))); return;
+    }
+    case 'rec-copy-sum': {
+      const s = getShow(el.dataset.id); if (!s) return;
+      copyText(summaryText(s)).then(ok => toast(ok ? T('회의 요약본을 복사했어요', 'Summary copied') : T('복사하지 못했어요', 'Copy failed'))); return;
+    }
+    case 'rec-dl-audio': {
+      const s = getShow(el.dataset.id); const r = recOf(s);
+      if (!r || !r.key) { toast(T('저장된 오디오가 없어요', 'No audio saved')); return; }
+      const ext = /mp4|m4a|aac/.test(String(r.mime || '')) ? 'm4a' : 'webm';
+      idbGet(r.key).then(d => {
+        if (d && d.blob) { downloadBlob(yymmdd() + '_' + safeName(s.title) + '_회의록.' + ext, d.blob); toast(T('회의 오디오를 저장했어요', 'Audio saved')); }
+        else { toast(T('오디오를 찾지 못했어요', 'Could not find the audio')); }
+      }).catch(() => toast(T('오디오를 찾지 못했어요', 'Could not find the audio')));
+      return;
+    }
     case 'rec-add': recAdd(el.dataset.p, el.dataset.k); return;
     /* ── 설정 ── */
     case 'wipe': {
@@ -2402,6 +2822,7 @@ document.addEventListener('click', function (ev) {
       return;
     }
     case 'wipe-ok': {
+      try { indexedDB.deleteDatabase(REC_DB); } catch (e) {}
       S = defaultState(); save(); closeModal(); go('#/home'); toast(T('지웠어요', 'Erased')); return;
     }
   }
@@ -2450,7 +2871,7 @@ document.addEventListener('keydown', function (ev) {
   if (!t) return;
   if (t.id === 'impQ' && ev.key === 'Enter') { ev.preventDefault(); impSearch(t.value); }
   if (t.id === 'showQ' && ev.key === 'Enter') { ev.preventDefault(); impShowSearch(t.value); }
-  if (t.id === 'joinRoom' && ev.key === 'Enter') { ev.preventDefault(); const v = t.value.trim(); if (v) { UI.room = v; render(); } }
+  if (t.id === 'joinRoom' && ev.key === 'Enter') { ev.preventDefault(); const v = cleanCode(t.value); if (v) enterRoom(v); }
   if (ev.key === 'Escape') { closeModal(); closeSheet(); }
 });
 document.addEventListener('input', function (ev) {
@@ -2459,8 +2880,37 @@ document.addEventListener('input', function (ev) {
   if (t.id === 'impQ') UI.impQ = t.value;
   if (t.id === 'showQ') UI.showQ = t.value;
   if (t.id === 'joinRoom') UI.roomJoin = t.value;
-  if (t.id === 'meetRoom') UI.roomDraft = t.value;
+  if (t.id === 'meetRoom') {
+    UI.roomDraft = t.value;
+    const lk = document.getElementById('meetLinkText');
+    const chip = document.getElementById('meetCodeChip');
+    const c = cleanCode(t.value);
+    if (lk) lk.textContent = c ? meetLink(c) : T('방 코드를 넣으면 초대 링크가 만들어집니다', 'Type a code to get the invite link');
+    if (chip) chip.textContent = c || '·';
+  }
   if (t.id === 'meetName') { S.myName = t.value.slice(0, 40); save(); }
+  if (t.id === 'recManual') {
+    const s = getShow(t.dataset.id);
+    if (s && s.meeting) { s.meeting.rec = s.meeting.rec || { ts: Date.now(), sec: 0, mime: '', key: '', lines: [], manual: '' }; s.meeting.rec.manual = t.value; save(); }
+  }
+});
+document.addEventListener('change', function (ev) {
+  const t = ev.target;
+  if (!t) return;
+  if (t.id === 'recPick') {
+    UI.meetShow = t.value;
+    const card = document.getElementById('recCard');
+    const body = document.getElementById('recCardBody');
+    if (card) card.dataset.id = t.value;
+    if (body) body.innerHTML = recCardBody(t.value);
+    return;
+  }
+  if (t.id !== 'meetShow') return;
+  UI.meetShow = t.value;
+  const card = document.getElementById('recCard');
+  const body = document.getElementById('recCardBody');
+  if (card) card.dataset.id = t.value;
+  if (body) body.innerHTML = recCardBody(t.value);
 });
 document.addEventListener('click', function (ev) {
   if (ev.target && (ev.target.id === 'scrim')) closeSheet();
