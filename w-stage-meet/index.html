@@ -1043,7 +1043,7 @@ function addCheck(s, pid, text, inputEl) {
 function stdText(t) { return typeof t === 'string' ? t : T(t.ko, t.en); }
 function applyTemplate(s, pid) {
   const list = pid ? [pid] : PARTS.map(p => p.id);
-  let added = 0, swapped = 0;
+  let added = 0, removed = 0;
   list.forEach(id => {
     const pp = s.parts[id];
     const items = TEMPLATE[id] || [];
@@ -1051,21 +1051,19 @@ function applyTemplate(s, pid) {
     const variants = items.map(t => [stdText(t), t.ko, t.en]);
     const legacy = LEGACY_TEMPLATE[id] || [];
     const untouched = c => !c.done && !String(c.owner || '').trim();
-    /* 예전 표준 항목만 그대로 남아 있으면(직접 고친·체크한 것이 없으면) 새 표준으로 교체 */
-    if (pp.checks.length && pp.checks.every(c => untouched(c) && (legacy.indexOf(c.text) >= 0 || variants.some(v => v.indexOf(c.text) >= 0)))
-        && pp.checks.some(c => legacy.indexOf(c.text) >= 0)) {
-      pp.checks = next.map(tx => ({ id: uid('c'), text: tx, owner: '', done: false }));
-      swapped++;
-      return;
-    }
+    /* 예전 표준 항목 중 손대지 않은 것은 걷어내고(직접 고쳤·체크한 항목은 유지) 새 항목을 채운다 */
+    const before = pp.checks.length;
+    pp.checks = pp.checks.filter(c => !(untouched(c) && legacy.indexOf(c.text) >= 0));
+    removed += before - pp.checks.length;
     next.forEach((tx, i) => {
       if (!pp.checks.some(c => variants[i].indexOf(c.text) >= 0)) { pp.checks.push({ id: uid('c'), text: tx, owner: '', done: false }); added++; }
     });
   });
   touch(s);
   render();
-  toast(added ? T(added + '개 항목을 채웠어요', added + ' items added')
-    : swapped ? T('표준 항목을 최신 기준으로 바꿨어요', 'Standard items updated')
+  toast(added && removed ? T(removed + '개 정리 · ' + added + '개 항목을 채웠어요', removed + ' cleared · ' + added + ' added')
+    : added ? T(added + '개 항목을 채웠어요', added + ' items added')
+    : removed ? T('표준 항목을 최신 기준으로 바꿨어요', 'Standard items updated')
     : T('이미 모두 들어 있어요', 'Already there'));
 }
 
