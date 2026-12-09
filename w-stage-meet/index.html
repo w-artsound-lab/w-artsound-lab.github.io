@@ -5090,7 +5090,7 @@ async function brfPdfContentText(content, fonts, cmapOf) {
         const nums = stack.filter(function (t) { return t.n !== undefined; });
         if (nums.length >= 6) {
           const y = nums[nums.length - 1].n;
-          if (lastY !== null && Math.abs(y - lastY) > 1) flush();
+          if (lastY !== null && Math.abs(y - lastY) > 4) flush();
           lastY = y;
         }
       } else if (op === 'ET') {
@@ -5213,7 +5213,14 @@ function briefNormalize(text, src, show) {
     return '';
   };
   let ln = tryMeta(/공연\s*명|공연\s*제목|프로그램\s*명|Title|Program/i);
-  if (ln) b.meta.title = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim() || ln;
+  if (ln) {
+    let tv = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim();
+    if (!tv) {
+      const m2 = /(?:공연\s*명|공연\s*제목|Title|Program)\s+(.{2,60})/.exec(ln);
+      if (m2) tv = m2[1].trim();
+    }
+    if (tv && tv.length >= 3 && !/^(공연\s*명|공연\s*제목|Title|Program)$/i.test(tv)) b.meta.title = tv;
+  }
   ln = tryMeta(/공연\s*일시|일시|공연일|날짜|Date/i);
   b.meta.date = brfDateIn(ln || head, year);
   const tm = BRF_TIME_RE.exec(ln || '') || BRF_TIME_RE.exec(head);
@@ -5241,6 +5248,7 @@ function briefNormalize(text, src, show) {
     if (/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(line)) return;
     if (/^[\s()\-+.]*0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}[\s()\-+.]*$/.test(line)) return;
     if (letters < 2) return;
+    if (/^(공연\s*정보|공연\s*명|공연\s*일시|공연\s*장소|공연\s*시간|공연\s*단체|주최|주관|주관\s*단체|출연\s*진?|장소|일시|시간|담당자|연락처|문의처|비고|특이\s*사항|요청\s*사항|무대|음향|조명|영상|하우스|안전|사항|구분|내용)$/.test(line)) return;
     const tHit = BRF_TIME_RE.exec(line);
     const hasRange = /[~\-–—]/.test(line.slice(Math.max(0, (tHit ? tHit.index : 0)), (tHit ? tHit.index : 0) + 20));
     if (tHit && /[:시]/.test(tHit[0])) {
