@@ -2516,7 +2516,10 @@ function acPlace() {
   const r = inp.getBoundingClientRect();
   const vw = window.innerWidth || document.documentElement.clientWidth;
   const vh = window.innerHeight || document.documentElement.clientHeight;
-  const w = Math.max(210, Math.min(r.width, vw - 16));
+  /* 입력칸과 옆 버튼을 함께 덮는 폭 — 좁은 칸에서도 제목이 여러 줄로 접히지 않게 */
+  const host = inp.parentElement;
+  const rowW = host ? host.getBoundingClientRect().width : r.width;
+  const w = Math.max(280, Math.min(Math.max(r.width, rowW), vw - 16));
   pop.style.width = Math.round(w) + 'px';
   pop.style.visibility = 'hidden';
   pop.style.display = 'block';
