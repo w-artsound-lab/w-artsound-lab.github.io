@@ -443,6 +443,52 @@ details.fold .fb{padding:0 13px 13px;display:flex;flex-direction:column;gap:9px}
   background:radial-gradient(80% 60% at 50% 30%,rgba(19,198,214,.13),transparent 70%),#04091A}
 .meet-idle b{display:block;font-size:15px;font-weight:900;margin-bottom:6px}
 .meet-idle p{font-size:12px;color:var(--muted);line-height:1.6;max-width:300px;margin:0 auto 12px;word-break:keep-all}
+/* ── 회의 영상 영속 레이어 ───────────────────────────────
+   #wsmMeetStage 는 <body> 바로 아래에 한 번만 만들고 화면(render)은 이 안을 건드리지 않는다.
+   회의실 자리(#meetSlot)에 붙을 때도, 미니 창일 때도 position:fixed 좌표·크기만 바꾼다.
+   → iframe 을 다른 부모로 옮기지 않으므로 Jitsi 세션이 다시 붙지 않는다. */
+#wsmMeetStage{position:fixed;left:0;top:0;width:0;height:0;z-index:20;display:none;
+  border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#wsmMeetStage[hidden]{display:none!important}
+#wsmMeetStage.live{display:block}
+#wsmMeetStage.pip{display:block;z-index:80;border-radius:14px;
+  box-shadow:0 22px 52px -18px rgba(0,0,0,.9),0 0 0 1px rgba(19,198,214,.22)}
+#wsmMeetStage.pip.dragging{box-shadow:0 28px 60px -12px rgba(0,0,0,.95),0 0 0 1px rgba(19,198,214,.5)}
+.wsm-body{position:relative;width:100%;height:100%;background:#000}
+#wsmMeetStage iframe{width:100%;height:100%;border:0;display:block;background:#000}
+#wsmMeetStage.pip .wsm-body{height:calc(100% - 34px)}
+.wsm-bar{display:none;height:34px;align-items:center;gap:6px;padding:0 5px 0 9px;
+  background:linear-gradient(180deg,rgba(9,15,32,.99),rgba(6,10,22,.99));border-bottom:1px solid var(--line);
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+[data-theme="light"] .wsm-bar{background:linear-gradient(180deg,#FAFCFF,#EDF3FB);border-bottom-color:rgba(10,20,50,.14)}
+#wsmMeetStage.pip .wsm-bar{display:flex}
+#wsmMeetStage.dragging .wsm-bar{cursor:grabbing}
+.wsm-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#2FD06B;box-shadow:0 0 0 3px rgba(47,208,107,.16)}
+.wsm-t{flex:1;min-width:0;font-size:10.5px;font-weight:900;letter-spacing:.02em;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.wsm-t small{display:block;font-size:8.5px;font-weight:800;color:var(--dim);letter-spacing:.05em;margin-top:1px}
+.wsm-btn{width:28px;height:28px;flex:none;border-radius:8px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--muted);display:grid;place-items:center;padding:0}
+.wsm-btn:active{transform:scale(.94)}
+.wsm-btn svg{width:14px;height:14px;display:block}
+.wsm-btn.danger{color:#FF9A9A;border-color:rgba(255,90,90,.3)}
+.meet-slot{background:#04091A;border-style:dashed;border-color:rgba(19,198,214,.2)}
+.meet-slot .slot-note{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:12px;
+  font-size:11.5px;font-weight:800;color:var(--dim);line-height:1.55;word-break:keep-all}
+.meet-slot.popped .slot-note{display:grid}
+[data-theme="light"] .meet-slot{background:#E7EEF9;border-color:rgba(14,143,171,.3)}
+/* 영상 회의 · 음성 회의 선택 */
+.meet-mode{display:flex;gap:6px;margin-top:10px}
+.meet-mode button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border-radius:11px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:11.5px;font-weight:900}
+.meet-mode button svg{width:15px;height:15px}
+.meet-mode button.on{color:var(--text);border-color:rgba(19,198,214,.5);background:rgba(19,198,214,.12)}
+.meet-mode-note{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.55;word-break:keep-all}
+.mode-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);font-size:11px;font-weight:900;color:var(--muted)}
+.mode-chip svg{width:13px;height:13px}
+.mode-chip.video{color:var(--cyan2);border-color:rgba(19,198,214,.4)}
+.mode-chip.audio{color:var(--gold2);border-color:rgba(241,184,70,.4)}
 .room-code{font-family:var(--mono);font-size:19px;font-weight:900;letter-spacing:.14em;color:var(--gold2)}
 .mt-chips{display:flex;gap:6px;flex-wrap:wrap}
 .mt-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;
@@ -603,7 +649,7 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 .meet-fold{display:none;width:100%;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border-radius:12px;
   border:1px solid var(--line);background:var(--panel2);font-size:11.5px;font-weight:800;color:var(--muted)}
 @media (max-width:767px){ .meet-fold{display:inline-flex} }
-.meet-stage.compact{aspect-ratio:auto;height:132px;min-height:0}
+.meet-stage.compact{aspect-ratio:auto;height:176px;min-height:0}
 @media (min-width:768px){ .meet-stage.compact{height:auto;aspect-ratio:16/10;min-height:220px} }
 .mp-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px}
 .mp-h{display:flex;align-items:center;gap:8px}
@@ -663,6 +709,19 @@ footer .cp{margin-top:6px;font-size:10.5px;color:var(--dim);line-height:1.7}
 </defs></svg>
 
 <div class="wrap" id="app"></div>
+<!-- 회의 영상 — render() 바깥에 한 번만 만들고, 슬롯/미니 창은 좌표만 바꿔 오간다 -->
+<div id="wsmMeetStage" hidden>
+  <div class="wsm-bar" id="wsmPipBar" role="toolbar">
+    <span class="wsm-dot" aria-hidden="true"></span>
+    <span class="wsm-t"><b id="wsmPipRoom"></b><small id="wsmPipMode"></small></span>
+    <button class="wsm-btn" type="button" data-act="meet-pop-in" aria-label="크게 보기" title="크게 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5"/><path d="M15 4h5v5"/><path d="M15 20h5v-5"/><path d="M9 20H4v-5"/></svg></button>
+    <button class="wsm-btn danger" type="button" data-act="meet-pop-close" aria-label="나가기" title="나가기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+  </div>
+  <div class="wsm-body">
+    <div id="jitsiHost" style="width:100%;height:100%"></div>
+    <div class="meet-idle" id="meetIdle"><div></div></div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" hidden><div class="msheet" id="msheet" role="dialog" aria-modal="true"></div></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -740,6 +799,7 @@ let UI = {
   showQ: '', showRes: null, showLoading: false, showErr: '',
   room: '', roomJoin: '', meetShow: '', stMicOn: false, stCamOn: false, stOpen: false,
   meetPart: 'all', meetFolded: undefined, changes: null, popular: null, showSpan: 0, showMoreNote: '',
+  meetPip: false, pipAuto: false, meetMode: '', modeLive: '',
   roomState: {}      /* { 방코드: 'host' | 'member' | 'locked' } — 회의록·전사 열람 권한 */
 };
 
@@ -776,6 +836,7 @@ function defaultState() {
     /* 내 직책 · 이름 · 주최자 여부 (W Sound Plot 의 '내 프로필' 과 같은 역할) */
     profile: { name: '', roles: [], host: false },
     sendAuto: true,          /* 회의 결과를 파트 앱으로 자동 전송 */
+    meetMode: 'video',       /* 마지막으로 고른 회의 방식 — video | audio */
     rooms: {},               /* { 방코드: { pin, host, locked } } — 주최자가면 PIN 을 이 기기에 기억 */
     shows: [], venues: [], lastRoom: '', seen: {}
   };
@@ -788,6 +849,7 @@ function loadState() {
       if (d && Array.isArray(d.shows)) {
         if (!d.profile) d.profile = { name: d.myName || '', roles: [], host: false };
         if (typeof d.sendAuto !== 'boolean') d.sendAuto = true;
+        if (d.meetMode !== 'audio' && d.meetMode !== 'video') d.meetMode = 'video';
         if (!d.rooms || typeof d.rooms !== 'object') d.rooms = {};
         d.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); }); s.meeting = s.meeting || { date:'',place:'',host:'',attendees:'',memo:'' }; });
         /* 예전 기본 서버(Jit.si 로그인 필요·새 창 서버)는 로그인 없는 서버로 한 번만 옮긴다 */
@@ -985,10 +1047,12 @@ function render() {
   afterRender(r);
 }
 function afterRender(r) {
-  /* 회의 화면을 벗어나면 방 코드·영상 연결을 놓아 둔다 (브라우저 뒤로가기로 나가도 마찬가지) */
-  if (r.v !== 'meet' && (UI.room || window.__jitsiApi)) releaseRoom();
-  /* ON AIR — 회의방에 있는 동안만 접속자 신호를 보낸다 */
-  if (r.v === 'meet' && UI.room) presStart(UI.room);
+  const liveCall = !!window.__jitsiApi;
+  /* 회의 화면을 벗어났고 연결도 없을 때만 방을 놓는다.
+     연결이 살아 있으면 다른 화면으로 가도 끊지 않고 미니 창으로 따라간다. */
+  if (r.v !== 'meet' && !liveCall && UI.room) releaseRoom();
+  /* ON AIR — 회의방에 있는 동안(미니 창 포함) 접속자 신호를 보낸다 */
+  if (UI.room && (r.v === 'meet' || liveCall)) presStart(UI.room);
   else if (r.v === 'show' && getShow(r.id) && getShow(r.id).room) presPing(getShow(r.id).room, true);
   else if (r.v !== 'meet') presStop();
   if (r.v === 'show') bindShowInputs();
@@ -1016,11 +1080,14 @@ function afterRender(r) {
         '<p class="note-line" style="margin-top:6px">' + T('잠시만 기다려 주세요.', 'One moment.') + '</p>' +
         '</div></div>';
       enterRoom(roomToOpen, (r.q && r.q.pin) || '').then(function () { UI.gating = ''; });
+      meetSync();
       return;
     }
     mountMeet();
     mountSelfTest();
   }
+  meetSync();
+  queueStageBox();
   mountRecAudio();
   paintChanges();
 }
@@ -1587,6 +1654,7 @@ function openPinModal(code, prefill) {
     '<label class="lbl">' + T('4자리 PIN', '4-digit PIN') + '</label>' +
     '<input class="field" id="pinIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" value="' + esc(prefill || '') + '" placeholder="0000" style="text-align:center;font-family:var(--mono);font-size:22px;letter-spacing:.45em" />' +
     (isRoomHost(code) && pin ? '<p class="note-line" style="margin-top:8px">' + T('내가 주최자인 방입니다 · PIN ', 'You host this room · PIN ') + esc(pin) + '</p>' : '') +
+    meetModePicker(true) +
     '<div class="foot"><button class="btn primary" data-act="pin-ok" data-v="' + esc(code) + '">' + T('입장', 'Enter') + '</button>' +
     '<button class="btn sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button></div>');
   setTimeout(function () { const el = document.getElementById('pinIn'); if (el) { try { el.focus(); } catch (e) {} } }, 140);
@@ -1614,6 +1682,10 @@ async function joinRoom(code, pin) {
 }
 function doEnter(c) {
   UI.room = c; UI.roomJoin = c; UI.roomDraft = '';
+  UI.meetPip = false; UI.pipAuto = false; UI.modeLive = '';
+  const idle = document.getElementById('meetIdle');
+  if (idle) { idle.dataset.mode = ''; idle.style.display = ''; }
+  paintMeetIdle();
   const h = '#/meet/' + encodeURIComponent(c);
   if (location.hash === h) render(); else go(h);
 }
@@ -2835,6 +2907,36 @@ function selfTestCard() {
     '</div>' : '') +
   '</div>';
 }
+/* ── 회의 방식 — 영상 회의 / 음성 회의 ──────────────────────── */
+const MEET_ICON_VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="11.5" height="11" rx="2.6"/><path d="M14.5 11.2l6-3.4v8.4l-6-3.4"/></svg>';
+const MEET_ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3.5"/></svg>';
+const MEET_ICON_PIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.16em;margin-right:5px"><rect x="3" y="4.5" width="18" height="15" rx="3"/><rect x="12" y="12" width="7.5" height="6" rx="1.6"/></svg>';
+function currentMeetMode() {
+  if (UI.meetMode === 'audio' || UI.meetMode === 'video') return UI.meetMode;
+  return S.meetMode === 'audio' ? 'audio' : 'video';
+}
+function meetModeLabel(m) { return m === 'audio' ? T('음성 회의', 'Audio meeting') : T('영상 회의', 'Video meeting'); }
+function meetModePicker(compact) {
+  const cur = currentMeetMode();
+  const one = function (id, icon, ko, en) {
+    const on = cur === id;
+    return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="meet-mode" data-v="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + icon + esc(T(ko, en)) + '</button>';
+  };
+  return '<div class="meet-mode" role="group" aria-label="' + esc(T('회의 방식', 'Meeting type')) + '">' +
+    one('video', MEET_ICON_VIDEO, '영상 회의', 'Video meeting') +
+    one('audio', MEET_ICON_MIC, '음성 회의', 'Audio meeting') + '</div>' +
+    (compact ? '' : '<p class="meet-mode-note">' + T('음성 회의는 카메라 권한을 묻지 않고 소리만으로 연결합니다. 회의 중에 [카메라]를 눌러 영상으로 바꿀 수 있습니다.', 'An audio meeting asks for no camera — voice only. Press [Camera] during the meeting to switch to video.') + '</p>');
+}
+function paintModePicker() {
+  const cur = currentMeetMode();
+  $$('.meet-mode').forEach(function (box) {
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-act="meet-mode"]'), function (b) {
+      const on = b.dataset.v === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+}
 function viewMeet(showId) {
   const room = UI.room;
   const shows = S.shows.filter(x => !x.archived && statusOf(x) !== 'past');
@@ -2862,8 +2964,9 @@ function viewMeet(showId) {
             '</select></div>' +
           '<div class="row" style="margin-top:10px"><div class="grow"><label class="lbl">' + T('방 코드', 'Room code') + '</label>' +
             '<input class="field" id="meetRoom" value="' + esc(draft) + '" placeholder="' + T('비워 두면 새로 만듭니다', 'Leave empty to create one') + '" /></div>' +
-            '<button class="btn sm" data-act="meet-newroom" style="margin-top:16px">' + T('새 코드', 'New') + '</button></div>' +
+            '<button class="btn xs" data-act="meet-newroom" style="margin-top:16px">' + T('새 코드', 'New') + '</button></div>' +
           inviteBox(draft) +
+          meetModePicker() +
           '<div style="margin-top:10px"><label class="lbl">' + T('내 이름 · 직책 (참가자에게 보임)', 'My name & role (shown to staff)') + '</label>' +
             '<button class="field" type="button" data-act="profile" style="text-align:left;justify-content:flex-start;display:flex;align-items:center;gap:8px">' +
               '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
@@ -2875,7 +2978,8 @@ function viewMeet(showId) {
         (prev ? previousRoomCard(prev, prevShow) : '') +
         '<div class="card flat"><b style="font-size:12.5px;font-weight:900">' + T('이미 있는 방에 들어가기', 'Join an existing room') + '</b>' +
           '<div class="row" style="margin-top:8px"><input class="field" id="joinRoom" placeholder="WArtSound-XXXXXX" value="' + esc(UI.roomJoin) + '" />' +
-          '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div></div>' +
+          '<button class="btn sm" data-act="meet-join">' + T('입장', 'Join') + '</button></div>' +
+          meetModePicker('compact') + '</div>' +
         testRoomCard() +
         recCard(UI.meetShow || '') +
         selfTestCard()
@@ -2884,12 +2988,8 @@ function viewMeet(showId) {
             '<button class="meet-fold" id="meetFold" data-act="meet-fold" aria-expanded="' + (folded ? 'false' : 'true') + '">' +
               '<span id="meetFoldTxt">' + (folded ? T('회의 화면 펼치기', 'Expand meeting') : T('회의 화면 접기', 'Collapse meeting')) + '</span></button>' +
             (meetEmbeddable()
-              ? '<div class="meet-stage' + (folded ? ' compact' : '') + '" id="meetStage"><div id="jitsiHost" style="width:100%;height:100%"></div>' +
-                  '<div class="meet-idle" id="meetIdle"><div>' +
-                    '<b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
-                    '<p>' + T('마이크·카메라를 허용해 주세요.', 'Allow mic and camera.') + '</p>' +
-                    '<div class="room-code">' + esc(room) + '</div>' +
-                  '</div></div></div>'
+              /* 영상은 #wsmMeetStage(<body> 직속)에 있고, 이 자리는 그 영상이 앉을 슬롯만 비워 둔다 */
+              ? '<div class="meet-stage meet-slot' + (folded ? ' compact' : '') + '" id="meetSlot" aria-label="' + esc(T('회의 영상', 'Meeting video')) + '"><span class="slot-note">' + esc(T('영상은 미니 창으로 떠 있습니다. [크게 보기]를 누르면 이 자리로 돌아옵니다.', 'The video is in the mini window — press [Expand] to bring it back here.')) + '</span></div>'
               : '<div class="card" style="text-align:center;padding:22px 16px">' +
                   '<div style="font-size:26px;line-height:1"></div>' +
                   '<b style="display:block;margin-top:8px;font-size:14px;font-weight:900">' + T('회의가 새 창에서 열립니다', 'The meeting opens in its own window') + '</b>' +
@@ -2903,13 +3003,16 @@ function viewMeet(showId) {
               '<span class="mt-chip" id="chipMic"><i></i>' + T('마이크', 'Mic') + '</span>' +
               '<span class="mt-chip" id="chipCam"><i></i>' + T('카메라', 'Camera') + '</span>' +
               '<span class="mt-chip" id="chipPeople"><i></i>' + T('참가자 ', 'People ') + '<span id="peopleN">1</span></span>' +
+              '<span class="mode-chip" id="chipMode"></span>' +
             '</div>' +
             '<div class="row wrap-r">' +
               '<button class="btn sm" data-act="meet-mic"> ' + T('마이크 켜기/끄기', 'Mic on/off') + '</button>' +
               '<button class="btn sm" data-act="meet-cam"> ' + T('카메라', 'Camera') + '</button>' +
+              '<button class="btn sm" data-act="meet-pop-out">' + MEET_ICON_PIP + T('미니 창', 'Mini window') + '</button>' +
               '<button class="btn sm" data-act="meet-window">↗ ' + T('새 창', 'New window') + '</button>' +
               '<button class="btn sm danger" data-act="meet-end">✕ ' + T('나가기', 'Leave') + '</button>' +
             '</div>' +
+            '<p class="note-line" style="margin-top:2px">' + T('미니 창을 띄우면 다른 화면으로 이동해도 영상이 화면에 계속 떠 있습니다.', 'Pop out and the video keeps floating while you move to other screens.') + '</p>' +
           '</div>' +
           '<div class="check-pane" id="meetPanel">' + meetPanelBody() + '</div>' +
         '</div>' +
@@ -3003,50 +3106,71 @@ function releaseRoom() {
   window.__jitsiApiRoom = '';
   try { stopSelfTest(); } catch (e) {}
   UI.room = ''; UI.roomJoin = ''; UI.roomDraft = ''; UI.stOpen = false;
+  UI.meetPip = false; UI.pipAuto = false; UI.modeLive = '';
+  const el = stageEl();
+  if (el) { el.hidden = true; el.classList.remove('live', 'pip'); el.style.left = ''; el.style.top = ''; el.style.width = ''; el.style.height = ''; }
+  const idle = document.getElementById('meetIdle');
+  if (idle) { idle.style.display = ''; idle.dataset.mode = ''; }
 }
 /* enterRoom 은 위(PIN 인증)에서 정의한다 — 방에 들어가기 전에 참석 인증을 거친다. */
 function mountMeet() {
   if (!UI.room) return;
-  if (!document.getElementById('jitsiHost')) return;   /* 회의 화면이 아니면 여기서 끝 */
   if (!meetEmbeddable()) return;
-  /* 같은 방이 이미 이 화면에 붙어 있으면 다시 만들지 않는다 (화면이 다시 그려질 때마다 재입장하는 것을 막음) */
-  const liveHost = document.getElementById('jitsiHost');
-  if (window.__jitsiApi && window.__jitsiApiRoom === UI.room && liveHost && liveHost.querySelector('iframe')) return;
+  /* #jitsiHost 는 <body> 직속 #wsmMeetStage 안에 늘 있다 — 화면을 다시 그려도 사라지지 않는다 */
+  const host = document.getElementById('jitsiHost');
+  if (!host) return;
+  /* 같은 방이 이미 붙어 있으면 절대 다시 만들지 않는다 (재입장·중복 참가자의 원인) */
+  if (window.__jitsiApi && window.__jitsiApiRoom === UI.room) { meetSync(); return; }
   const start = () => {
-    /* 스크립트가 늦게 도착하면 그 사이 화면이 다시 그려졌을 수 있으므로 지금의 #jitsiHost 를 다시 잡는다 */
-    const host = document.getElementById('jitsiHost');
-    if (!host) return;
+    if (!UI.room) return;
+    const hostNow = document.getElementById('jitsiHost');
+    if (!hostNow) return;
     const idle = document.getElementById('meetIdle');
+    const audio = currentMeetMode() === 'audio';
     try {
       if (window.__jitsiApi) { try { window.__jitsiApi.dispose(); } catch (e) {} window.__jitsiApi = null; }
       const api = new window.JitsiMeetExternalAPI(meetHost(), {
         roomName: UI.room,
-        parentNode: host,
+        parentNode: hostNow,
         width: '100%', height: '100%',
         userInfo: { displayName: S.myName || T('스태프', 'Staff') },
         configOverwrite: {
           prejoinPageEnabled: false, startWithVideoMuted: true, disableDeepLinking: true,
           enableWelcomePage: false, prejoinConfig: { enabled: false },
+          /* 음성 회의 — 카메라를 묻지 않고 소리만으로 가볍게 연결 */
+          startAudioOnly: audio, startScreenSharing: false,
           toolbarButtons: ['microphone', 'camera', 'desktop', 'chat', 'raisehand', 'tileview', 'settings', 'hangup']
         },
         interfaceConfigOverwrite: { SHOW_JITSI_WATERMARK: false, MOBILE_APP_PROMO: false, DISABLE_JOIN_LEAVE_NOTIFICATIONS: false }
       });
       window.__jitsiApi = api; window.__jitsiApiRoom = UI.room;
+      UI.modeLive = audio ? 'audio' : 'video';
       ['videoConferenceJoined', 'participantJoined', 'audioMuteStatusChanged', 'videoMuteStatusChanged'].forEach(function (evName) {
-        api.addEventListener(evName, function () { const el = document.getElementById('meetIdle'); if (el) el.style.display = 'none'; });
+        api.addEventListener(evName, function () { hideMeetIdle(); });
       });
       /* iframe 이 실제로 뜨면 안내 오버레이는 치운다 (이벤트가 늦게 오는 경우 대비) */
-      setTimeout(function () { if (host.querySelector('iframe') && idle) idle.style.display = 'none'; }, 1800);
+      setTimeout(function () { if (hostNow.querySelector('iframe')) hideMeetIdle(); }, 1800);
       api.addEventListener('audioMuteStatusChanged', (e) => setChip('chipMic', !e.muted));
-      api.addEventListener('videoMuteStatusChanged', (e) => setChip('chipCam', !e.muted));
+      api.addEventListener('videoMuteStatusChanged', (e) => {
+        setChip('chipCam', !e.muted);
+        /* 음성 회의로 들어와 카메라를 켜면 영상 회의로 바뀜 */
+        if (!e.muted && currentMeetMode() === 'audio') { UI.meetMode = 'video'; S.meetMode = 'video'; save(); paintModePicker(); }
+        UI.modeLive = e.muted ? 'audio' : 'video';
+        paintModeChips();
+      });
       api.addEventListener('participantJoined', () => bumpPeople(1));
       api.addEventListener('participantLeft', () => bumpPeople(-1));
       api.addEventListener('readyToClose', () => { leaveMeet(); });
+      paintModeChips();
+      meetSync();
     } catch (e) {
-      if (idle) idle.innerHTML = '<div><b>' + T('여기에서는 영상이 열리지 않아요', 'Video did not open here') + '</b><p>' + T('아래 [새 창에서 열기]를 누르면 브라우저 새 창에서 회의가 열립니다.', 'Use [New window] below to open the meeting in a new browser window.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
+      if (idle) {
+        idle.dataset.mode = 'error';
+        idle.innerHTML = '<div><b>' + T('여기에서는 영상이 열리지 않아요', 'Video did not open here') + '</b><p>' + T('아래 [새 창에서 열기]를 누르면 브라우저 새 창에서 회의가 열립니다.', 'Use [New window] below to open the meeting in a new browser window.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
+        idle.style.display = '';
+      }
     }
   };
-  if (window.JitsiMeetExternalAPI && window.__jitsiApiHost === meetHost()) { start(); return; }
   if (window.JitsiMeetExternalAPI) { window.__jitsiApiHost = meetHost(); start(); return; }
   const old = document.getElementById('jitsiApiScript');
   if (old) { try { old.remove(); } catch (e) {} }
@@ -3058,11 +3182,169 @@ function mountMeet() {
     sc.onload = function () { window.__jitsiApiHost = meetHost(); start(); };
     sc.onerror = () => {
       const idle = document.getElementById('meetIdle');
-      if (idle) idle.innerHTML = '<div><b>' + T('회의 화면을 불러오지 못했어요', 'Could not load the meeting') + '</b><p>' + T('아래 [새 창에서 열기]로 회의를 열 수 있습니다.', 'Use [New window] below.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
+      if (idle) {
+        idle.dataset.mode = 'error';
+        idle.innerHTML = '<div><b>' + T('회의 화면을 불러오지 못했어요', 'Could not load the meeting') + '</b><p>' + T('아래 [새 창에서 열기]로 회의를 열 수 있습니다.', 'Use [New window] below.') + '</p><div class="room-code">' + esc(UI.room) + '</div></div>';
+        idle.style.display = '';
+      }
     };
     document.head.appendChild(sc);
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   회의 영상 창 — 회의실 자리 ↔ 미니 창
+   ─────────────────────────────────────────────────────────────
+   #wsmMeetStage 는 <body> 바로 아래에 한 번만 만들고, render() 는 이 안을 건드리지 않는다.
+   회의실에 앉힐 때도 미니 창일 때도 position:fixed 의 좌표·크기만 바꾼다.
+   그래서 테마·언어·체크리스트·다른 탭 이동 어디에서도 iframe 은 다시 만들어지지 않는다.
+   ═══════════════════════════════════════════════════════════════ */
+const PIP_KEY = 'wsm_pip_pos_v1';
+const PIPST = { pos: null, drag: null, raf: 0 };
+function stageEl() { return document.getElementById('wsmMeetStage'); }
+function meetingLive() { return !!(window.__jitsiApi && UI.room); }
+function hideMeetIdle() {
+  const el = document.getElementById('meetIdle');
+  if (!el) return;
+  if (el.dataset.mode === 'error') return;
+  el.style.display = 'none';
+}
+function paintMeetIdle() {
+  const el = document.getElementById('meetIdle');
+  if (!el || el.dataset.mode === 'error') return;
+  const audio = currentMeetMode() === 'audio';
+  el.innerHTML = '<div><b>' + T('회의를 준비하고 있어요', 'Getting the room ready') + '</b>' +
+    '<p>' + T(audio ? '음성 회의로 연결합니다. 마이크만 허용해 주세요.' : '마이크·카메라를 허용해 주세요.',
+                 audio ? 'Connecting audio only — allow the mic.' : 'Allow mic and camera.') + '</p>' +
+    '<div class="room-code">' + esc(UI.room || '') + '</div></div>';
+}
+function paintModeChips() {
+  const m = currentMeetMode();
+  const chip = document.getElementById('chipMode');
+  if (chip) {
+    chip.className = 'mode-chip ' + m;
+    chip.innerHTML = (m === 'audio' ? MEET_ICON_MIC : MEET_ICON_VIDEO) + esc(meetModeLabel(m));
+  }
+  const sub = document.getElementById('wsmPipMode');
+  if (sub) sub.textContent = meetModeLabel(m);
+}
+function paintStageChrome() {
+  const room = document.getElementById('wsmPipRoom');
+  if (room) room.textContent = UI.room || '';
+  const bin = document.querySelector('#wsmMeetStage [data-act="meet-pop-in"]');
+  if (bin) { bin.setAttribute('aria-label', T('크게 보기', 'Expand')); bin.title = T('크게 보기 · 회의실로', 'Expand · back to room'); }
+  const bcl = document.querySelector('#wsmMeetStage [data-act="meet-pop-close"]');
+  if (bcl) { bcl.setAttribute('aria-label', T('회의 나가기', 'Leave the meeting')); bcl.title = T('회의 나가기', 'Leave the meeting'); }
+  const bar = document.getElementById('wsmPipBar');
+  if (bar) bar.setAttribute('aria-label', T('회의 미니 창', 'Meeting mini window'));
+  if (!window.__jitsiApi) paintMeetIdle();
+  paintModeChips();
+}
+function pipSize() {
+  const vw = window.innerWidth || 390;
+  let w = Math.round(Math.min(320, Math.max(168, vw * 0.46)));
+  if (vw < 380) w = Math.min(w, vw - 28);
+  return { w: w, h: Math.round(w * 10 / 16) + 34 };
+}
+function pipLimits(w, h) {
+  const vw = window.innerWidth || 390, vh = window.innerHeight || 640, m = 8;
+  return { minX: m, maxX: Math.max(m, vw - w - m), minY: m + 2, maxY: Math.max(m, vh - h - m) };
+}
+function clampPip(x, y) {
+  const s = pipSize(), b = pipLimits(s.w, s.h);
+  return { x: Math.min(Math.max(Math.round(x), b.minX), b.maxX), y: Math.min(Math.max(Math.round(y), b.minY), b.maxY) };
+}
+function loadPipPos() {
+  try {
+    const d = JSON.parse(localStorage.getItem(PIP_KEY) || 'null');
+    if (d && isFinite(d.x) && isFinite(d.y)) return { x: +d.x, y: +d.y };
+  } catch (e) {}
+  return null;
+}
+function savePipPos(p) {
+  if (!p) return;
+  try { localStorage.setItem(PIP_KEY, JSON.stringify({ x: Math.round(p.x), y: Math.round(p.y) })); } catch (e) {}
+}
+function applyStageBox() {
+  const el = stageEl();
+  if (!el || el.hidden) return;
+  const slot = document.getElementById('meetSlot');
+  const wantPip = !!UI.meetPip || !slot;
+  if (slot) slot.classList.toggle('popped', wantPip);
+  if (wantPip) {
+    el.classList.add('pip');
+    const s = pipSize();
+    if (!PIPST.pos) PIPST.pos = loadPipPos() || { x: pipLimits(s.w, s.h).maxX, y: pipLimits(s.w, s.h).maxY };
+    PIPST.pos = clampPip(PIPST.pos.x, PIPST.pos.y);
+    el.style.width = s.w + 'px';
+    el.style.height = s.h + 'px';
+    el.style.left = PIPST.pos.x + 'px';
+    el.style.top = PIPST.pos.y + 'px';
+    el.style.visibility = '';
+    return;
+  }
+  el.classList.remove('pip');
+  const r = slot.getBoundingClientRect();
+  if (r.width < 8 || r.height < 8) { el.style.visibility = 'hidden'; return; }
+  el.style.visibility = '';
+  el.style.left = Math.round(r.left) + 'px';
+  el.style.top = Math.round(r.top) + 'px';
+  el.style.width = Math.round(r.width) + 'px';
+  el.style.height = Math.round(r.height) + 'px';
+}
+function queueStageBox() {
+  if (PIPST.raf) return;
+  PIPST.raf = requestAnimationFrame(function () { PIPST.raf = 0; applyStageBox(); });
+}
+/* 화면(route)과 회의 상태를 보고 영상을 슬롯에 앉힐지 미니 창으로 띄울지 정한다 */
+function meetSync() {
+  const el = stageEl();
+  if (!el) return;
+  const r = parseRoute();
+  const live = !!UI.room && (meetingLive() || r.v === 'meet');
+  if (!live) { el.hidden = true; el.classList.remove('live', 'pip', 'dragging'); return; }
+  el.hidden = false;
+  el.classList.add('live');
+  /* 다른 화면으로 이동하면 자동으로 작은 창이 되어 따라온다 (연결은 그대로) */
+  if (r.v !== 'meet' && !UI.meetPip) { UI.meetPip = true; UI.pipAuto = true; }
+  else if (r.v === 'meet' && UI.pipAuto) { UI.meetPip = false; UI.pipAuto = false; }
+  paintStageChrome();
+  applyStageBox();
+}
+/* 미니 창 끌어 옮기기 — 마우스·터치 모두 (Pointer Events) */
+(function bindPipDrag() {
+  const el = stageEl();
+  const bar = document.getElementById('wsmPipBar');
+  if (!el || !bar) return;
+  const stop = function (ev) {
+    if (!PIPST.drag) return;
+    PIPST.drag = null;
+    el.classList.remove('dragging');
+    savePipPos(PIPST.pos);
+  };
+  bar.addEventListener('pointerdown', function (ev) {
+    if (!el.classList.contains('pip')) return;
+    if (ev.target.closest('button')) return;
+    const r = el.getBoundingClientRect();
+    PIPST.drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId };
+    try { bar.setPointerCapture(ev.pointerId); } catch (e) {}
+    el.classList.add('dragging');
+    ev.preventDefault();
+  });
+  bar.addEventListener('pointermove', function (ev) {
+    const d = PIPST.drag;
+    if (!d || ev.pointerId !== d.id) return;
+    PIPST.pos = clampPip(ev.clientX - d.dx, ev.clientY - d.dy);
+    el.style.left = PIPST.pos.x + 'px';
+    el.style.top = PIPST.pos.y + 'px';
+    ev.preventDefault();
+  });
+  bar.addEventListener('pointerup', stop);
+  bar.addEventListener('pointercancel', stop);
+})();
+window.addEventListener('scroll', queueStageBox, { passive: true });
+window.addEventListener('resize', function () { if (PIPST.pos) PIPST.pos = clampPip(PIPST.pos.x, PIPST.pos.y); queueStageBox(); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', queueStageBox);
 function setChip(id, on) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -3749,11 +4031,17 @@ document.addEventListener('click', function (ev) {
     case 'back': history.length > 1 ? history.back() : go('#/home'); return;
     case 'lang': {
       const v = el.dataset.v ? (el.dataset.v === 'en' ? 'en' : 'ko') : (document.documentElement.lang === 'en' ? 'ko' : 'en');
-      document.documentElement.lang = v; S.lang = v; save(); render(); return;
+      const y = window.scrollY || 0;
+      document.documentElement.lang = v; S.lang = v; save(); render();
+      window.scrollTo(0, y);
+      return;
     }
     case 'theme': {
+      /* 테마는 CSS 만 바꾼다 — 화면을 다시 그리지 않으므로 회의 영상·체크리스트가 그대로 있다 */
       const v = el.dataset.v || (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-      document.documentElement.dataset.theme = v; S.theme = v; applyThemeMeta(); save(); render(); return;
+      document.documentElement.dataset.theme = v; S.theme = v; applyThemeMeta(); save();
+      paintThemeSwitch();
+      return;
     }
     case 'install': installApp(); return;
     case 'imp-venue': UI.impMode = 'venue'; if (location.hash === '#/import') render(); else go('#/import'); return;
@@ -3917,10 +4205,38 @@ document.addEventListener('click', function (ev) {
     /* ── 회의 중 실시간 크로스체크 패널 ── */
     case 'meet-fold': {
       UI.meetFolded = !UI.meetFolded;
-      const stg = document.getElementById('meetStage');
+      const stg = document.getElementById('meetSlot');
       const tx = document.getElementById('meetFoldTxt');
       if (stg) stg.classList.toggle('compact', UI.meetFolded);
       if (tx) tx.textContent = UI.meetFolded ? T('회의 화면 펼치기', 'Expand meeting') : T('회의 화면 접기', 'Collapse meeting');
+      queueStageBox();
+      setTimeout(queueStageBox, 40);
+      return;
+    }
+    /* ── 회의 영상 — 미니 창 · 회의 방식 ── */
+    case 'meet-pop-out': {
+      if (!window.__jitsiApi) { toast(T('회의가 열린 뒤에 쓸 수 있어요', 'Available once the meeting opens')); return; }
+      UI.meetPip = true; UI.pipAuto = false;
+      paintStageChrome(); applyStageBox();
+      toast(T('미니 창을 띄웠어요 · 위 막대를 끌어서 옮길 수 있습니다', 'Mini window on — drag the bar to move it'));
+      return;
+    }
+    case 'meet-pop-in': {
+      UI.meetPip = false; UI.pipAuto = false;
+      if (parseRoute().v === 'meet') render();
+      else go('#/meet');
+      return;
+    }
+    case 'meet-pop-close': leaveMeet(); return;
+    case 'meet-mode': {
+      const v = el.dataset.v === 'audio' ? 'audio' : 'video';
+      UI.meetMode = v; S.meetMode = v; save();
+      paintModePicker();
+      paintModeChips();
+      if (!window.__jitsiApi) paintMeetIdle();
+      toast(v === 'audio'
+        ? T('음성 회의로 연결합니다 · 카메라 권한을 묻지 않아요', 'Audio meeting — no camera permission')
+        : T('영상 회의로 연결합니다', 'Video meeting'));
       return;
     }
     case 'mp-tab': UI.meetPart = el.dataset.v || 'all'; paintMeetPanel(); return;
@@ -4351,6 +4667,16 @@ function installApp() {
 function applyThemeMeta() {
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute('content', document.documentElement.dataset.theme === 'light' ? '#F4F7FC' : '#030C29');
+}
+/* 테마 토글은 화면을 다시 그리지 않는다 — 스위치 모양만 바꿔 준다 */
+function paintThemeSwitch() {
+  const dark = document.documentElement.dataset.theme !== 'light';
+  $$('[data-act="theme"]').forEach(function (b) {
+    b.setAttribute('aria-checked', dark ? 'true' : 'false');
+    const icos = b.querySelectorAll('.wal-switch-ico');
+    if (icos[0]) icos[0].classList.toggle('on', !dark);
+    if (icos[1]) icos[1].classList.toggle('on', dark);
+  });
 }
 (function init() {
   S = loadState();
