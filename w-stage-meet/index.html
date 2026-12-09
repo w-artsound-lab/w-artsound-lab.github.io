@@ -403,6 +403,22 @@ label.lbl{display:block;font-size:11px;font-weight:800;color:var(--dim);letter-s
 .search-box{display:flex;gap:7px}
 .search-box .field{min-height:50px;font-size:15.5px}
 .search-box .btn{width:auto;flex:none;padding:0 16px;min-height:50px}
+/* 공연장·공연명 자동 추천 (2026-12-09) — 입력칸 바로 아래에 뜨는 후보 목록 */
+.wac-pop{position:fixed;z-index:9000;display:none;padding:5px;box-sizing:border-box;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wac-pop.open{display:block}
+.wac-opt{display:flex;align-items:flex-start;gap:8px;width:100%;box-sizing:border-box;
+  border:0;background:transparent;color:var(--text);font-size:13px;font-weight:800;
+  line-height:1.35;text-align:left;padding:10px 9px;border-radius:10px;cursor:pointer}
+.wac-opt.hov,.wac-opt:hover{background:var(--panel2)}
+.wac-opt-lab{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.wac-sub{display:block;font-size:11px;font-weight:700;color:var(--dim);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wac-badge{flex:0 0 auto;margin-top:1px;font-size:9.5px;font-weight:900;letter-spacing:.02em;
+  line-height:1;padding:4px 6px;border-radius:6px;background:var(--panel3);color:var(--dim)}
+.wac-badge.on{background:rgba(19,198,214,.18);color:var(--cyan)}
+.wac-note{padding:10px;font-size:11.5px;font-weight:700;color:var(--dim);line-height:1.6}
 .venues{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .venues::-webkit-scrollbar{display:none}
 .months{display:flex;gap:6px;align-items:center;justify-content:center;padding:2px 0}
@@ -1065,6 +1081,7 @@ function parseRoute() {
 }
 function render() {
   try { stopSelfTest(); } catch (e) {}
+  try { acClose(); } catch (e) {}
   const r = parseRoute();
   const app = $('#app');
   if (r.v === 'home') app.innerHTML = viewHome();
@@ -1605,17 +1622,17 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '2.9', build: 'wsm-v29', date: '2026-12-09' };
+const ABOUT_VER = { ver: '3.0', build: 'wsm-v30', date: '2026-12-09' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
-    '회의 중에 테마·언어를 바꾸거나 체크리스트를 눌러도 영상이 다시 접속되지 않고 참가자가 중복되지 않습니다 (v26 영상 iframe 영속화).',
-    '영상 회의와 음성 회의를 골라 시작하고, 미니 영상 창은 [✕]로 닫으면 보던 화면에 그대로 머뭅니다 (v27·v28).',
-    '공연 일정 → 스태프 회의 → 5파트 크로스체크 → 원격 회의 → 아카이브, 회의 결과는 W Sound Plot으로 바로 전송.'
+    '공연장·공연명 자동 추천 — 공연장 칸에 “구미”처럼 몇 글자만 처도 후보가 뜨고, 한 번 누르면 그 공연장 일정을 바로 불러옵니다.',
+    '공연명은 2자 이상 치면 KOPIS 공연 DB에서 찾아 날짜·공연장과 함께 보여 주고, 고른 공연을 바로 프로젝트로 만듭니다.',
+    '공연일정 주소 직접 넣기·후보 주소로 불러오기가 다시 동작합니다. 연결된 공연장 주소는 서버가 확인한 주소로 스스로 고칩니다.'
   ] : [
-    'Changing theme, language or checklist during a meeting no longer reloads the video or duplicates participants (v26 iframe persistence).',
-    'Start with video or audio only; closing the mini video window with [✕] keeps you on the screen you were on (v27, v28).',
-    'Venue schedule → staff meeting → 5-part cross-check → remote meeting → archive, with results sent straight to W Sound Plot.'
+    'Venue and show name suggestions — a few letters (“Gumi”) bring venues, one tap loads that calendar.',
+    'Two letters in the show field search the KOPIS database with date and venue; tap one to create the show.',
+    'Paste a calendar address and candidate links work again, and linked venue addresses heal to the verified one.'
   ];
   openModal(
     '<h3>' + T('이 앱에 대해서', 'About this app') + '</h3>' +
@@ -2451,6 +2468,215 @@ function apiPost(path, body) {
 function curYM() {
   return { y: UI.impYear || new Date().getFullYear(), m: UI.impMonth || (new Date().getMonth() + 1) };
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   공연장 · 공연명 자동 추천 (2026-12-09)
+   ---------------------------------------------------------------
+   입력칸에 글자를 치면 그 아래에 후보가 뜨고, 한 번 누르면 바로 이어진다.
+     · 공연장 — 최근·자주 찾는·확인된 공연장은 기기 목록에서 바로, 나머지는 서버
+     · 공연명 — 2자 이상에서 서버가 KOPIS 공연 DB에서 찾는다 (디바운스 280ms)
+   ═══════════════════════════════════════════════════════════════ */
+var WAC = { pop: null, inp: null, kind: '', items: [], local: [], seq: 0, timer: 0, hov: -1 };
+function acIsOpen() { return !!(WAC.pop && WAC.pop.classList.contains('open')); }
+function acClose() {
+  clearTimeout(WAC.timer);
+  WAC.seq++;
+  WAC.hov = -1;
+  if (WAC.pop) { WAC.pop.classList.remove('open'); WAC.pop.style.display = 'none'; }
+}
+function acEnsure() {
+  if (WAC.pop) return WAC.pop;
+  const pop = document.createElement('div');
+  pop.className = 'wac-pop';
+  pop.setAttribute('role', 'listbox');
+  pop.style.display = 'none';
+  document.body.appendChild(pop);
+  pop.addEventListener('pointerdown', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('.wac-opt') : null;
+    if (!b) return;
+    e.preventDefault();
+    acTake(Number(b.dataset.i));
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!acIsOpen()) return;
+    if (pop.contains(e.target)) return;
+    if (WAC.inp && (e.target === WAC.inp || WAC.inp.contains(e.target))) return;
+    acClose();
+  }, true);
+  const place = function () { if (acIsOpen()) acPlace(); };
+  window.addEventListener('scroll', place, true);
+  window.addEventListener('resize', place);
+  WAC.pop = pop;
+  return pop;
+}
+function acPlace() {
+  const pop = WAC.pop, inp = WAC.inp;
+  if (!pop || !inp) return;
+  if (!document.body.contains(inp)) { acClose(); return; }
+  const r = inp.getBoundingClientRect();
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const w = Math.max(210, Math.min(r.width, vw - 16));
+  pop.style.width = Math.round(w) + 'px';
+  pop.style.visibility = 'hidden';
+  pop.style.display = 'block';
+  pop.classList.add('open');
+  const ph = pop.offsetHeight;
+  const below = vh - r.bottom - 10;
+  const above = r.top - 10;
+  const down = (ph <= below) || (below >= above);
+  const maxH = Math.max(132, Math.min(320, down ? below : above));
+  pop.style.maxHeight = Math.round(maxH) + 'px';
+  const h = Math.min(ph, maxH);
+  let top = down ? (r.bottom + 6) : (r.top - 6 - h);
+  top = Math.max(8, Math.min(top, vh - h - 8));
+  pop.style.top = Math.round(top) + 'px';
+  pop.style.left = Math.round(Math.max(8, Math.min(r.left, vw - w - 8))) + 'px';
+  pop.style.visibility = '';
+}
+function acSourceText(it) {
+  if (it.source === 'recent') return T('최근 찾은 공연장', 'recent venue');
+  if (it.source === 'saved') return T('연결된 공연장', 'linked venue');
+  if (it.source === 'preset') return it.city ? it.city + ' · ' + T('확인된 공연장', 'known venue') : T('확인된 공연장', 'known venue');
+  if (it.source === 'popular') return it.city ? it.city + ' · ' + T('자주 찾는 공연장', 'often used') : T('자주 찾는 공연장', 'often used');
+  return it.city ? it.city + ' · ' + T('전국 공연장', 'venue') : T('전국 공연장', 'venue');
+}
+function acBadge(it) {
+  if (it.source === 'recent') return T('최근', 'recent');
+  if (it.source === 'saved') return T('연결', 'linked');
+  if (it.source === 'preset') return T('확인', 'known');
+  if (it.source === 'popular') return T('자주', 'top');
+  return T('전국', 'all');
+}
+function acPaint(note) {
+  const pop = acEnsure();
+  if (!WAC.items.length) {
+    const msg = (note === undefined || note === null)
+      ? (WAC.kind === 'venue' ? T('공연장 이름을 넣어 보세요', 'Start typing a venue name')
+        : T('공연명을 2자 이상 넣어 보세요', 'Type at least 2 characters'))
+      : note;
+    pop.innerHTML = '<div class="wac-note">' + esc(msg) + '</div>';
+    acPlace();
+    return;
+  }
+  pop.innerHTML = WAC.items.map(function (it, i) {
+    const isVenue = WAC.kind === 'venue';
+    const sub = isVenue ? acSourceText(it)
+      : [String(it.date || '').slice(5).replace('-', '.'), it.venue || ''].filter(Boolean).join(' · ');
+    const badge = isVenue ? acBadge(it) : 'KOPIS';
+    const on = isVenue && (it.source === 'preset' || it.source === 'saved');
+    return '<button type="button" class="wac-opt' + (i === WAC.hov ? ' hov' : '') + '" role="option" data-i="' + i + '">' +
+      '<span class="wac-opt-lab">' + esc(isVenue ? it.name : it.title) +
+      '<span class="wac-sub">' + esc(sub) + '</span></span>' +
+      '<span class="wac-badge' + (on ? ' on' : '') + '">' + esc(badge) + '</span></button>';
+  }).join('');
+  acPlace();
+}
+function acTake(i) {
+  const it = WAC.items[Number(i)];
+  if (!it) return;
+  const kind = WAC.kind;
+  acClose();
+  if (kind === 'venue') {
+    UI.impQ = it.name;
+    impSearch(it.name);
+  } else {
+    UI.showQ = it.title;
+    impShowAddItem(it);
+  }
+}
+function acLocalVenues(q) {
+  const out = [], seen = {};
+  const add = function (name, source) {
+    name = String(name || '').trim();
+    if (!name || seen[name]) return;
+    seen[name] = 1;
+    out.push({ name: name, city: '', source: source, url: '' });
+  };
+  const nq = String(q || '').replace(/\s/g, '').toLowerCase();
+  const match = function (n) { return !nq || n.replace(/\s/g, '').toLowerCase().indexOf(nq) >= 0; };
+  if (!nq) {
+    recentSearches('venue').forEach(function (x) { add(x.q, 'recent'); });
+    (UI.popular || []).forEach(function (p) { add(p.name, 'popular'); });
+    S.venues.forEach(function (v) { add(v.name, 'saved'); });
+    PRESET_VENUES.forEach(function (v) { add(v, 'preset'); });
+    return out.slice(0, 6);
+  }
+  recentSearches('venue').forEach(function (x) { if (match(x.q)) add(x.q, 'recent'); });
+  S.venues.forEach(function (v) { if (match(v.name)) add(v.name, 'saved'); });
+  PRESET_VENUES.forEach(function (v) { if (match(v)) add(v, 'preset'); });
+  return out;
+}
+function acAsk(q) {
+  const my = ++WAC.seq;
+  const path = WAC.kind === 'venue' ? '/api/venue-suggest' : '/api/show-suggest';
+  fetch(API + path + '?q=' + encodeURIComponent(q) + '&limit=8', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (my !== WAC.seq) return;
+      if (!j || !j.ok || !Array.isArray(j.items)) return;
+      if (WAC.kind === 'venue') {
+        const merged = j.items.slice();
+        WAC.local.forEach(function (it) {
+          if (!merged.some(function (x) { return x.name === it.name; })) merged.push(it);
+        });
+        WAC.items = merged.slice(0, 10);
+      } else {
+        WAC.items = j.items.slice(0, 8);
+      }
+      if (!WAC.items.length) {
+        acPaint(WAC.kind === 'show'
+          ? T('공연명을 찾지 못했어요. 그대로 [검색]을 눌러 보세요', 'No match — press [Search]')
+          : T('맞는 공연장을 찾지 못했어요. 그대로 [찾기]를 눌러 보세요', 'No venue match — press [Find]'));
+        return;
+      }
+      acPaint();
+    })
+    .catch(function () {});
+}
+function acQueue(input) {
+  if (!input) return;
+  WAC.inp = input;
+  WAC.kind = input.id === 'impQ' ? 'venue' : 'show';
+  const q = String(input.value || '').trim();
+  clearTimeout(WAC.timer);
+  WAC.seq++;
+  if (WAC.kind === 'venue') {
+    WAC.local = acLocalVenues(q);
+    WAC.items = WAC.local.slice();
+    acPaint(q ? T('공연장을 찾는 중…', 'Looking for venues…') : undefined);
+    if (!q) return;
+    WAC.timer = setTimeout(function () { acAsk(q); }, 130);
+  } else {
+    if (q.length < 2) { acClose(); return; }
+    WAC.items = [];
+    acPaint(T('KOPIS 공연 DB에서 찾는 중…', 'Searching the KOPIS database…'));
+    WAC.timer = setTimeout(function () { acAsk(q); }, 280);
+  }
+}
+/* 입력칸 · 키보드 */
+document.addEventListener('input', function (ev) {
+  const t = ev.target;
+  if (t && (t.id === 'impQ' || t.id === 'showQ')) acQueue(t);
+});
+document.addEventListener('focusin', function (ev) {
+  const t = ev.target;
+  if (t && (t.id === 'impQ' || t.id === 'showQ') && !acIsOpen()) acQueue(t);
+});
+document.addEventListener('keydown', function (ev) {
+  if (!acIsOpen()) return;
+  const t = ev.target;
+  if (!t || (t.id !== 'impQ' && t.id !== 'showQ')) return;
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    if (!WAC.items.length) return;
+    ev.preventDefault(); ev.stopPropagation();
+    WAC.hov = Math.max(0, Math.min(WAC.items.length - 1, WAC.hov + (ev.key === 'ArrowDown' ? 1 : -1)));
+    acPaint();
+    return;
+  }
+  if (ev.key === 'Enter' && WAC.hov >= 0) { ev.preventDefault(); ev.stopPropagation(); acTake(WAC.hov); return; }
+  if (ev.key === 'Escape') { ev.preventDefault(); acClose(); }
+}, true);
 function viewImport() {
   const ym = curYM();
   const picked = Object.keys(UI.impPicked).filter(k => UI.impPicked[k]).length;
@@ -2496,7 +2722,7 @@ function viewImport() {
 function impVenuePane(ym, picked) {
   return '' +
     '<div class="search-box">' +
-      '<input class="field" id="impQ" placeholder="' + T('예: 구미문화예술회관', 'e.g. Gumi Arts Center') + '" value="' + esc(UI.impQ || '') + '" autocomplete="off" />' +
+      '<input class="field" id="impQ" placeholder="' + T('예: 구미문화예술회관', 'e.g. Gumi Arts Center') + '" value="' + esc(UI.impQ || '') + '" autocomplete="off" autocapitalize="off" />' +
       '<button class="btn primary" data-act="imp-search">' + T('찾기', 'Find') + '</button>' +
     '</div>' +
     '<div class="venues">' +
@@ -2582,7 +2808,7 @@ function impShowPane() {
   }
   return '' +
     '<div class="search-box">' +
-      '<input class="field" id="showQ" placeholder="' + T('예: 호두까기 인형', 'e.g. The Nutcracker') + '" value="' + esc(UI.showQ || '') + '" autocomplete="off" />' +
+      '<input class="field" id="showQ" placeholder="' + T('예: 호두까기 인형', 'e.g. The Nutcracker') + '" value="' + esc(UI.showQ || '') + '" autocomplete="off" autocapitalize="off" />' +
       '<button class="btn primary" data-act="show-search">' + T('검색', 'Search') + '</button>' +
     '</div>' +
     '<div class="venues">' +
@@ -2674,6 +2900,43 @@ async function loadPopular() {
   } catch (e) { UI.popular = []; }
   if (parseRoute().v === 'import') render();
 }
+/* 기기에 저장된 공연장 주소 교정 — 서버가 확인한 주소와 다르면 그것으로 바꾼다
+   (예전에 잘못 연결된 주소가 남아 있어도 다음부터 바로 그 주소로 열린다) */
+function healVenue(name, url) {
+  const n = String(name || '').trim(), u = String(url || '').trim();
+  if (!n || !u) return;
+  const hit = S.venues.find(v => v.name === n);
+  if (hit && hit.url !== u) { hit.url = u; save(); }
+}
+/* 공연일정 주소를 직접 넣어 불러오기 (후보 주소 · 주소 입력칸) */
+async function impByUrl(url, name) {
+  const u = String(url || '').trim();
+  if (!u) {
+    toast(T('공연일정 주소를 넣어 주세요', 'Paste the calendar address'));
+    return;
+  }
+  UI.impQ = String(name || UI.impQ || '').trim();
+  const ym = curYM();
+  UI.impLoading = true; UI.impEvents = null; UI.impCands = null; UI.impErr = '';
+  UI.impSkip = []; UI.impRemaining = 0;
+  render();
+  const r = await apiPost('/api/venue-events', { url: u, year: ym.y, month: ym.m });
+  UI.impLoading = false;
+  if (r && r.ok && r.events) {
+    UI.impEvents = r.events;
+    UI.impVenue = r.venue || { name: UI.impQ || u, url: u, source: 'manual' };
+    UI.impPicked = {};
+    UI.impRemaining = r.remaining || 0;
+    render();
+    toast(T('공연 ' + UI.impEvents.length + '개를 불러왔어요', UI.impEvents.length + ' shows loaded'));
+  } else {
+    UI.impCands = (r && r.candidates) || [];
+    UI.impRemaining = (r && r.remaining) || 0;
+    UI.impErr = (r && r.message) || T('공연 일정을 불러오지 못했어요', 'Could not load the calendar');
+    render();
+    toast(UI.impErr);
+  }
+}
 async function impSearch(name) {
   const q = String(name || UI.impQ || '').trim();
   if (!q) { toast(T('공연장 이름을 넣어 주세요', 'Type a venue name')); return; }
@@ -2689,6 +2952,8 @@ async function impSearch(name) {
   if (r && r.ok && r.events) {
     UI.impEvents = r.events;
     UI.impVenue = r.venue || { name: q, url: learned ? learned.url : '', source: learned ? 'preset' : '' };
+    /* 서버가 확인해 준 정상 주소로 기기에 저장된 엉동한 주소를 스스로 고친다 */
+    if (r.venue && r.venue.url) healVenue(q, r.venue.url);
     UI.impPicked = {};
     UI.impRemaining = r.remaining || 0;
   } else {
@@ -2815,6 +3080,11 @@ async function impAdd() {
 async function impShowAdd(i) {
   const res = UI.showRes || {};
   const e = (res.shows || [])[Number(i)];
+  if (!e) return;
+  return impShowAddItem(e);
+}
+/* 한 건(검색 결과 또는 자동 추천에서 고른 공연)을 프로젝트로 만든다 */
+async function impShowAddItem(e) {
   if (!e) return;
   const dup = S.shows.find(s => s.date === e.date && (s.title || '') === (e.title || ''));
   if (dup) { toast(T('이미 있는 공연이에요', 'Already added')); return; }
