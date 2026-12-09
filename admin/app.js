@@ -452,7 +452,8 @@ function keysShell() {
   const opts = cat.products.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
   const filterOpts = '<option value="">전체 앱</option>' + opts;
   return '' +
-    '<section class="card">' +
+    '<div class="keys-layout">' +
+    '<section class="card issuecard">' +
       '<div class="card-h"><h3>시리얼 키 발급</h3><span class="sub">1키 = 기기 2대</span></div>' +
       '<form id="issueForm" class="form" autocomplete="off">' +
         '<div class="two">' +
@@ -477,6 +478,7 @@ function keysShell() {
       '</form>' +
     '</section>' +
 
+    '<div class="keys-main">' +
     '<div class="section-h"><h3>발급 목록</h3><span class="sub" id="keyCountSub"></span><span class="sp"></span>' +
       '<button class="btn plain" data-act="reloadKeys">' + icon('refresh') + '새로고침</button></div>' +
     '<div class="filterbar">' +
@@ -490,7 +492,8 @@ function keysShell() {
       '<button data-kstatus="expired" class="' + (S.keys.status === 'expired' ? 'on' : '') + '">만료</button>' +
     '</div>' +
     '<section class="card flush mt12"><div class="rows" id="keyList">' + skeletonRows(3) + '</div></section>' +
-    '<div class="inline mt12" style="justify-content:center"><button class="btn small" id="keyMore" data-act="moreKeys" style="display:none">더 보기</button></div>';
+    '<div class="inline mt12" style="justify-content:center"><button class="btn small" id="keyMore" data-act="moreKeys" style="display:none">더 보기</button></div>' +
+    '</div></div>';
 }
 
 function renderKeysMeta() {
