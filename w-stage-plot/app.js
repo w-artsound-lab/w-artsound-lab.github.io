@@ -1,0 +1,1990 @@
+/* ═══════════════════════════════════════════════════════════════
+   W Stage Plot — 무대 기계·장치·도면 (1차 프로토타입)
+   W ArtSound Lab · wsp-v1
+   ─────────────────────────────────────────────────────────────
+   4단계: ① 공연장·보유 설비 ② 도면·라이더 대조 ③ 시트·하중
+          ④ 평면·단면 배치도 (+ 공연장 기술 자료 탭)
+   데이터: w_artsound_project · 밑도면 w_artsound_base
+   ═══════════════════════════════════════════════════════════════ */
+'use strict';
+
+/* ── 기본 ─────────────────────────────────────────────── */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const T = (ko, en) => (document.documentElement.lang === 'en' ? en : ko);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = (p) => (p || 'x') + '_' + Math.random().toString(36).slice(2, 8);
+const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : (d == null ? 0 : d); };
+const fmt = (n, d) => { const v = num(n); return v.toLocaleString('ko-KR', { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }); };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const LS = { store: 'wsp_store_v1', lang: 'wal_lang_v1', theme: 'wal_theme_v1', recentVenue: 'wsp_recent_venue_v1' };
+const API = 'https://wal-license-api.gumiartsound.workers.dev';
+const VER = { ver: '1.0', build: 'wsp-v1', date: '2026-12-10' };
+
+/* ── 상태 ─────────────────────────────────────────────── */
+let DB = { projects: {}, order: [], cur: '' };
+let V = { view: 'top', tool: 'select', zoom: 1, sel: null, calib: [], calibMode: false, draftPath: [], pan: null };
+
+function blankStage() {
+  return {
+    venuePreset: { name: '', pw: 0, ph: 0, stageW: 0, stageD: 0, grid: 0, floor: 0,
+      wings: { sl: 0, sr: 0 }, pit: { has: false, w: 0, d: 0 },
+      loadIn: { doorW: 0, doorH: 0 }, maxCrew: 0, battenLen: 0, battenSWL: 0, note: '' },
+    items: [], battens: [], scenes: [], nodes: [], paths: [], dims: [],
+    base: { kind: 'none', url: '', w: 0, h: 0, pxPerM: 0, rot: 0, opacity: 0.35, locked: true, ox: 0, oy: 0, name: '', date: '' },
+    checks: []
+  };
+}
+function blankProject(title) {
+  return {
+    id: uid('p'), title: title || '', date: '', designer: '',
+    venue: { name: '', region: '', spec: {}, source: {} },
+    stage: blankStage(),
+    reqs: [],
+    savedAt: null
+  };
+}
+function P() { return DB.projects[DB.cur] || null; }
+function stage() { const p = P(); return p ? p.stage : blankStage(); }
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(LS.store);
+    if (!raw) return;
+    const j = JSON.parse(raw);
+    if (j && j.projects) { DB = { projects: j.projects, order: j.order || Object.keys(j.projects), cur: j.cur || '' }; }
+  } catch (e) {}
+  Object.keys(DB.projects).forEach(id => {
+    const p = DB.projects[id];
+    if (!p.stage.base) p.stage.base = blankStage().base;
+    if (!Array.isArray(p.reqs)) p.reqs = [];
+    if (!p.stage.dims) p.stage.dims = [];
+  });
+  if (!DB.projects[DB.cur]) DB.cur = DB.order[0] || '';
+}
+let saveT = 0;
+function save(silent) {
+  const p = P();
+  if (p) p.savedAt = Date.now();
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { localStorage.setItem(LS.store, JSON.stringify(DB)); }
+    catch (e) { toast(T('브라우저 저장 공간이 부족합니다. 프로젝트 JSON을 내려받아 두세요.', 'Storage is full — export the project JSON.')); }
+  }, 180);
+  if (!silent) flashSaved();
+}
+let flashT = 0;
+function flashSaved() {
+  const el = $('#saveFlag'); if (!el) return;
+  el.textContent = T('저장됨', 'Saved'); el.classList.add('on');
+  clearTimeout(flashT); flashT = setTimeout(() => el.classList.remove('on'), 1200);
+}
+
+/* ── 토스트·모달·시트 ─────────────────────────────────── */
+let toastT = 0;
+function toast(msg) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function openModal(html, onOpen) {
+  $('#msheet').innerHTML = html; $('#modal').hidden = false;
+  if (onOpen) setTimeout(onOpen, 0);
+}
+function closeModal() { $('#modal').hidden = true; $('#msheet').innerHTML = ''; }
+function openSheet(html, onOpen) {
+  $('#sheetHost').innerHTML = '<div class="sheet">' + html + '</div>';
+  $('#scrim').hidden = false;
+  if (onOpen) setTimeout(onOpen, 0);
+}
+function closeSheet() { $('#sheetHost').innerHTML = ''; if ($('#modal').hidden) $('#scrim').hidden = true; }
+function closeTop() { if ($('#sheetHost').innerHTML) { closeSheet(); return; } if (!$('#modal').hidden) closeModal(); }
+
+/* ── 커스텀 드롭다운 (안드로이드 기본 select 금지 · I-01) ── */
+let cddOpen = null;
+function cdd(id, value, opts, opt) {
+  opt = opt || {};
+  const cur = opts.find(o => String(o.v) === String(value));
+  const ph = opt.ph || T('선택', 'Select');
+  return '<div class="cdd" data-cdd="' + id + '">' +
+    '<button class="cdd-btn" type="button" data-cdd-open="' + id + '" aria-haspopup="listbox" aria-expanded="false">' +
+      '<span class="v' + (cur ? '' : ' ph') + '">' + esc(cur ? cur.l : ph) + '</span><span class="cv">›</span></button>' +
+    '<div class="cdd-pop hide" role="listbox" aria-label="' + esc(opt.label || ph) + '"></div></div>';
+}
+function cddBind(root) {
+  root.querySelectorAll('[data-cdd-open]').forEach(btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const box = btn.closest('.cdd');
+      const id = btn.dataset.cddOpen;
+      const pop = box.querySelector('.cdd-pop');
+      const opts = (window.__cddOpts || {})[id] || [];
+      if (cddOpen && cddOpen !== pop) closeCdd();
+      if (!pop.classList.contains('hide')) { closeCdd(); return; }
+      pop.innerHTML = opts.map(o => '<button class="cdd-opt" type="button" role="option" data-v="' + esc(o.v) + '" aria-selected="' +
+        (String(o.v) === btn.dataset.cur ? 'true' : 'false') + '">' +
+        '<span class="grow">' + esc(o.l) + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</span>' +
+        (String(o.v) === btn.dataset.cur ? '<span class="tick">✓</span>' : '') + '</button>').join('');
+      pop.classList.remove('hide');
+      btn.setAttribute('aria-expanded', 'true');
+      const r = btn.getBoundingClientRect();
+      pop.style.minWidth = Math.min(Math.max(r.width, 180), window.innerWidth - 24) + 'px';
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 12)) + 'px';
+      /* 보이는 높이에 맞춰 위/아래를 고른다 — 긴 목록도 화면 밖으로 나가지 않게 */
+      const vh = window.innerHeight;
+      const spaceBelow = vh - r.bottom - 10;
+      const spaceAbove = r.top - 10;
+      pop.style.maxHeight = '70vh';
+      const need = pop.offsetHeight;
+      if (need <= spaceBelow) { pop.style.maxHeight = Math.min(need, vh * 0.7) + 'px'; pop.style.top = (r.bottom + 6) + 'px'; }
+      else if (need <= spaceAbove) { pop.style.maxHeight = Math.min(need, vh * 0.7) + 'px'; pop.style.top = (r.top - need - 6) + 'px'; }
+      else { pop.style.maxHeight = Math.max(160, Math.max(spaceBelow, spaceAbove)) + 'px'; pop.style.top = (spaceBelow >= spaceAbove ? r.bottom + 6 : 8) + 'px'; }
+      cddOpen = pop;
+      setTimeout(() => document.addEventListener('click', closeCddOnce, { once: true }), 0);
+    });
+  });
+  root.querySelectorAll('.cdd-pop').forEach(pop => {
+    pop.addEventListener('click', ev => {
+      const o = ev.target.closest('.cdd-opt'); if (!o) return;
+      const id = pop.closest('.cdd').dataset.cdd;
+      if (window.__cddPick && window.__cddPick[id]) window.__cddPick[id](o.dataset.v);
+      closeCdd();
+    });
+  });
+}
+function closeCdd() {
+  if (!cddOpen) return;
+  cddOpen.classList.add('hide'); cddOpen = null;
+  $$('[data-cdd-open]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+function closeCddOnce(ev) { if (cddOpen && !cddOpen.contains(ev.target)) closeCdd(); }
+
+/* ── 언어·테마 ────────────────────────────────────────── */
+function setLang(l, keep) {
+  document.documentElement.lang = l === 'en' ? 'en' : 'ko';
+  try { localStorage.setItem(LS.lang, l); } catch (e) {}
+  const b = $('#btnLang');
+  if (b) {
+    b.setAttribute('aria-checked', l === 'en' ? 'true' : 'false');
+    b.children[0].classList.toggle('on', l !== 'en');
+    b.children[2].classList.toggle('on', l === 'en');
+  }
+  if (!keep) { render(); }
+}
+function setTheme(t) {
+  const dark = t !== 'light';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  try { localStorage.setItem(LS.theme, dark ? 'dark' : 'light'); } catch (e) {}
+  const b = $('#btnTheme');
+  if (b) {
+    b.setAttribute('aria-checked', dark ? 'true' : 'false');
+    b.children[0].classList.toggle('on', !dark);
+    b.children[2].classList.toggle('on', dark);
+  }
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.setAttribute('content', dark ? '#030C29' : '#F4F7FC');
+  if (V.sel || location.hash.indexOf('#/s4') === 0) render();
+}
+
+/* ── 라우터 ───────────────────────────────────────────── */
+function route() {
+  const h = (location.hash || '#/home').replace(/^#\/?/, '');
+  const [v, qs] = h.split('?');
+  const q = {};
+  (qs || '').split('&').forEach(kv => { if (!kv) return; const i = kv.indexOf('='); q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  return { v: v || 'home', q };
+}
+const VIEWS = ['home', 'venue', 's1', 's2', 's3', 's4'];
+function go(v) { location.hash = '#/' + v; }
+function render() {
+  const r = route();
+  const view = VIEWS.indexOf(r.v) >= 0 ? r.v : 'home';
+  if (VIEWS.indexOf(r.v) < 0) { go('home'); return; }
+  if (!P() && view !== 'home') { go('home'); return; }
+  paintSteps(view);
+  const app = $('#app');
+  if (view === 'home') app.innerHTML = viewHome();
+  else if (view === 'venue') app.innerHTML = viewVenue(r.q);
+  else if (view === 's1') app.innerHTML = viewS1();
+  else if (view === 's2') app.innerHTML = viewS2();
+  else if (view === 's3') app.innerHTML = viewS3();
+  else if (view === 's4') { app.innerHTML = viewS4(); mountCanvas(); }
+  window.scrollTo(0, 0);
+  cddBind(app);
+}
+function paintSteps(view) {
+  const p = P();
+  const warn = p ? countIssues().bad : 0;
+  const items = [
+    { v: 'venue', n: '◎', t: T('공연장 자료', 'Venue data') },
+    { v: 's1', n: '1', t: T('보유 설비', 'Inventory') },
+    { v: 's2', n: '2', t: T('도면·대조', 'Drawing') },
+    { v: 's3', n: '3', t: T('시트·하중', 'Sheets') },
+    { v: 's4', n: '4', t: T('배치도', 'Plot') }
+  ];
+  $('#steps').innerHTML = items.map(it =>
+    '<a class="step-pill' + (view === it.v ? ' on' : '') + '" href="#/' + it.v + '">' +
+      '<span class="n">' + it.n + '</span>' + esc(it.t) +
+      (warn && (it.v === 's3') ? '<span class="warn-dot"></span>' : '') + '</a>').join('');
+}
+
+/* ── 메뉴 · 이 앱에 대해서 ─────────────────────────────── */
+function openMenu() {
+  openSheet('<div class="grip"></div><h3>' + T('메뉴', 'Menu') + '</h3>' +
+    '<div style="display:flex;flex-direction:column;gap:8px">' +
+      '<button class="btn" data-act="new" style="justify-content:flex-start">' + T('새 공연', 'New show') + '</button>' +
+      '<button class="btn" data-act="go" data-v="venue" style="justify-content:flex-start">' + T('공연장 기술 자료', 'Venue data') + '</button>' +
+      '<button class="btn" data-act="open-json" style="justify-content:flex-start">' + T('프로젝트 JSON 불러오기', 'Import project JSON') + '</button>' +
+      '<button class="btn" data-act="export-json" style="justify-content:flex-start">' + T('프로젝트 JSON 내보내기', 'Export project JSON') + '</button>' +
+      '<a class="btn" href="guide.html" style="justify-content:flex-start;text-decoration:none">' + T('사용 설명서 · 앱 소개', 'User guide · app intro') + '</a>' +
+      '<button class="btn" data-act="about" style="justify-content:flex-start">' + T('이 앱에 대해서', 'About this app') + '</button>' +
+      '<button class="btn" data-act="install" style="justify-content:flex-start">' + T('앱 설치', 'Install app') + '</button>' +
+      '<a class="btn" href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener" style="justify-content:flex-start;text-decoration:none">W ArtSound Lab</a>' +
+    '</div>' +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>');
+}
+function openAbout() {
+  const ko = document.documentElement.lang !== 'en';
+  const upd = ko ? [
+    '공연장 기술 자료 — 이름으로 공연장을 찾고, 규격·바튼·도면 출처를 확인해 1단계로 세팅합니다.',
+    '1단계 — 공연장 규격 프리셋과 바튼(번호·중심위치·길이·S.W.L.·구동), 보유 막·라이저·대도구 등록.',
+    '2단계 — 도면(PDF·이미지·DXF)을 얹고 두 점으로 축척을 맞춘 뒤, 라이더 요구와 보유 설비를 자동 대조합니다.',
+    '3단계 — 바튼 행잉 스케줄과 하중 사용률(80% 주의·100% 초과), 장면별 트림 표를 만들고 CSV로 내보냅니다.',
+    '4단계 — 평면도와 단면도를 오가며 막·라이저·대도구·치수선·동선을 배치하고 밑도면 JSON을 발행합니다.'
+  ] : [
+    'Venue data — find a theatre by name, check its spec, batten list and drawing sources, then set it into step 1.',
+    'Step 1 — venue spec preset and battens (no., centre line, length, S.W.L., drive), plus masks, risers and props.',
+    'Step 2 — lay a drawing (PDF, image or DXF) under the stage, calibrate with two points, and compare rider requests with your stock.',
+    'Step 3 — batten hanging schedule with load usage (80% caution, over 100% blocked), scene trim table, CSV export.',
+    'Step 4 — switch between plan and side elevation, place masks, risers, props, dimensions and paths, publish the base drawing JSON.'
+  ];
+  openModal('<h3>' + T('이 앱에 대해서', 'About this app') + '</h3>' +
+    '<div class="row" style="gap:11px;margin-bottom:12px"><img src="icon-192.png" width="54" height="54" alt="" style="border-radius:14px" />' +
+      '<div><div style="font-size:15px;font-weight:900">W Stage Plot</div>' +
+      '<div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:2px">' + T('무대 기계·장치 · 도면 · 하중 · 전환', 'Stage mechanics · drawings · loads · changes') + '</div></div></div>' +
+    '<div class="row wrap-r" style="gap:6px;margin-bottom:12px">' +
+      '<span class="chip"><b>v' + VER.ver + '</b></span><span class="chip">' + VER.date + '</span><span class="chip"><b>' + VER.build + '</b></span></div>' +
+    '<div style="font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--dim);margin-bottom:6px">' + T('마지막 업데이트', 'What changed') + '</div>' +
+    upd.map(x => '<div class="row" style="align-items:flex-start;gap:8px;margin-bottom:6px"><span class="pdot" style="margin-top:5px"></span>' +
+      '<span style="font-size:11.5px;font-weight:600;line-height:1.6;color:var(--muted)">' + esc(x) + '</span></div>').join('') +
+    '<div style="border-top:1px solid var(--line2);margin:12px 0 10px"></div>' +
+    '<div style="font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--dim)">' + T('제작사', 'Made by') + '</div>' +
+    '<div style="font-size:13px;font-weight:900;margin-top:4px">W ArtSound Lab</div>' +
+    '<div style="font-size:10.5px;font-weight:700;color:var(--dim)">You &amp; You = W</div>' +
+    '<div style="font-size:11px;font-weight:600;color:var(--muted);margin-top:6px">' + T('공연을 만드는 사람들을 위한 도구를 만듭니다.', 'Tools for the people who make live shows happen.') + '</div>' +
+    '<a href="https://w-artsound-lab.github.io/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 11px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);text-decoration:none;font-size:11.5px;font-weight:800">' +
+      '<span class="grow">' + T('공식 허브', 'Official hub') + ' · w-artsound-lab.github.io</span><span>→</span></a>' +
+    '<div style="text-align:center;font-size:10.5px;font-weight:700;color:var(--dim);margin-top:12px">© W ArtSound Lab</div>' +
+    '<button class="btn primary wide" data-act="close-modal" style="margin-top:12px">' + T('확인', 'Got it') + '</button>');
+}
+
+/* ── 프로젝트 ─────────────────────────────────────────── */
+function newProject() {
+  openModal('<h3>' + T('새 공연', 'New show') + '</h3>' +
+    '<p class="sub">' + T('공연명과 날짜는 시트·도면 제목과 하중 기준일로 쓰입니다. 나중에 고칠 수 있습니다.', 'The title and date become the sheet and drawing headers and the load check date.') + '</p>' +
+    '<label class="lbl">' + T('공연명', 'Show title') + '</label>' +
+    '<input class="field" id="npTitle" placeholder="" autocomplete="off" />' +
+    '<label class="lbl" style="margin-top:10px">' + T('공연일', 'Show date') + '</label>' +
+    '<input class="field" id="npDate" type="date" />' +
+    '<label class="lbl" style="margin-top:10px">' + T('공연장', 'Venue') + '</label>' +
+    '<input class="field" id="npVenue" placeholder="" autocomplete="off" />' +
+    '<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+    '<button class="btn primary sm" data-act="np-create">' + T('만들기', 'Create') + '</button></div>');
+  setTimeout(() => { const t = $('#npTitle'); if (t) t.focus(); }, 60);
+}
+function createProject() {
+  const t = $('#npTitle').value.trim();
+  const p = blankProject(t);
+  p.date = $('#npDate').value || '';
+  p.venue.name = $('#npVenue').value.trim();
+  p.stage.venuePreset.name = p.venue.name;
+  DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
+  save(true); closeModal(); go('s1');
+  toast(T('공연을 만들었습니다. 1단계에서 공연장 규격을 채우세요.', 'Show created — fill in the venue spec in step 1.'));
+}
+function openProject() {
+  const id = $('#openProjectSel').value;
+  if (!id) return;
+  if (DB.projects[id]) { DB.cur = id; save(true); closeModal(); go('s1'); }
+}
+function deleteProject(id) {
+  const p = DB.projects[id]; if (!p) return;
+  openModal('<h3>' + T('공연 삭제', 'Delete show') + '</h3>' +
+    '<p class="sub">' + esc(p.title || T('이름 없는 공연', 'Untitled show')) + ' — ' + esc(p.date || '') + '</p>' +
+    '<p class="sub">' + T('이 기기에서만 지웁니다. 내보낸 JSON 파일은 그대로 남습니다.', 'Removes it from this device only. Exported JSON files stay.') + '</p>' +
+    '<div class="row"><button class="btn ghost sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+    '<button class="btn danger sm" data-act="del-do" data-id="' + id + '">' + T('삭제', 'Delete') + '</button></div>');
+}
+
+/* ── 홈 ───────────────────────────────────────────────── */
+function viewHome() {
+  const list = DB.order.map(id => DB.projects[id]).filter(Boolean);
+  return '<div class="page">' +
+    '<div class="hero"><div class="eyebrow">W ART SOUND LAB · ' + T('무대 파트', 'STAGE PART') + '</div>' +
+      '<h1>' + T('도면 위에 무대를 세웁니다', 'Build the stage on the drawing') + '</h1>' +
+      '<p>' + T('공연장 규격과 바튼에서 시작해, 막·라이저·대도구를 배치하고, 바튼에 걸린 무게와 장면 전환을 한 장으로 확인합니다.',
+                 'Start from the venue spec and battens, place masks, risers and props, and keep every hanging load and scene change on one sheet.') + '</p></div>' +
+
+    '<div class="home-grid">' +
+      '<div class="card gold"><h3>' + T('이번 공연 준비', 'Prepare this show') + '</h3>' +
+        '<p class="hint">' + T('공연장 이름만 넣으면 규격·바튼·도면 출처가 모입니다. 준비된 공연이 있으면 이어서 열 수 있습니다.', 'A venue name brings its spec, battens and drawing sources; reopen a show you already started.') + '</p>' +
+        '<div class="row wrap-r" style="margin-top:12px;gap:8px">' +
+          '<button class="btn primary sm" data-act="new">' + T('새 공연', 'New show') + '</button>' +
+          '<button class="btn sm" data-act="go" data-v="venue">' + T('공연장 기술 자료', 'Venue data') + '</button></div></div>' +
+      '<div class="card"><h3>' + T('최근 공연', 'Recent shows') + '</h3>' +
+        (list.length ? list.map(p => '<div class="li"><span class="pdot" style="--c:var(--stage)"></span>' +
+            '<span class="nm" data-act="open" data-id="' + p.id + '" style="cursor:pointer"><b>' + esc(p.title || T('이름 없는 공연', 'Untitled')) + '</b>' +
+            '<span>' + esc([p.date, p.venue.name].filter(Boolean).join(' · ') || T('아직 비어 있음', 'Still empty')) + '</span></span>' +
+            '<button class="btn xs" data-act="open" data-id="' + p.id + '">' + T('열기', 'Open') + '</button>' +
+            '<button class="del" data-act="del" data-id="' + p.id + '" aria-label="' + T('삭제', 'Delete') + '" title="' + T('삭제', 'Delete') + '">✕</button></div>').join('')
+          : '<p class="hint">' + T('아직 공연이 없습니다. [새 공연]으로 시작하세요.', 'No shows yet — start with [New show].') + '</p>') +
+      '</div></div>' +
+
+    '<div class="sec-t"><h2>' + T('이 앱이 하는 일', 'WHAT IT DOES') + '</h2><span class="line"></span></div>' +
+    '<div class="home-grid">' +
+      '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--stage)"></span><h3>' + T('하중은 숫자로', 'Loads in numbers') + '</h3></div>' +
+        '<p class="hint">' + T('바튼마다 매단 막·세트의 합계를 허용하중(S.W.L.)과 비교합니다. 80%에서 주의, 100%를 넘으면 빨간 배너로 고정됩니다.', 'Every batten totals what hangs on it against its S.W.L. — caution at 80%, a fixed red banner above 100%.') + '</p></div>' +
+      '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--cyan)"></span><h3>' + T('평면과 단면, 같은 데이터', 'Plan and section, one dataset') + '</h3></div>' +
+        '<p class="hint">' + T('평면에서 옮긴 세트가 단면의 깊이로 따라옵니다. 매단 것과 서 있는 것의 높이를 한 화면에서 비교합니다.', 'Move a set in plan and its depth follows in section, so hanging and standing heights compare in one view.') + '</p></div>' +
+      '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--light)"></span><h3>' + T('도면은 불러와서 맞춘다', 'Bring the drawing, then calibrate') + '</h3></div>' +
+        '<p class="hint">' + T('PDF·이미지·DXF를 깔고 아는 두 점으로 축척을 맞추면, 그 뒤 모든 치수·하중·반입 판정이 미터로 동작합니다.', 'Lay a PDF, image or DXF, calibrate on two known points, and every dimension, load and load-in check works in metres.') + '</p></div>' +
+      '<div class="card"><div class="row" style="gap:8px"><span class="pdot" style="--c:var(--ok)"></span><h3>' + T('현장은 종이 한 장', 'The floor gets one sheet') + '</h3></div>' +
+        '<p class="hint">' + T('바튼 스케줄·전환 시트를 CSV로, 배치도를 PNG로. 밑도면은 JSON으로 발행해 다른 파트 앱이 같은 좌표를 씁니다.', 'Batten schedule and change sheet as CSV, the plot as PNG, and the base drawing as JSON so other part apps share the same coordinates.') + '</p></div>' +
+    '</div>' +
+    '<p class="note-line" style="padding:6px 4px 0">' + T('이 앱은 무대기계의 제어반이 아닙니다. 승강·피트·호이스트를 움직이지 않고, 범위·잠금·허용하중을 기록하고 검증합니다.', 'This app is not a stage-machinery control desk: it records and checks ranges, locks and limits, it does not move lifts, pits or hoists.') + '</p>' +
+    '</div>';
+}
+
+/* ═══════════════════════════════════════════════════════
+   공연장 기술 자료 — 이름으로 찾고, 규격을 확인해 1단계로
+   ═══════════════════════════════════════════════════════ */
+const VENUE_REF = [
+  { v: 'small', ko: '소극장 참고값', en: 'Small house (reference)', s: '프로시니엄 띠 · 바튼 10본',
+    d: { pw: 9, ph: 5.4, stageW: 10, stageD: 7, grid: 8, floor: 0.6, wing: 2, pit: 0, doorW: 1.6, doorH: 2.2, bl: 9.6, bswl: 200 } },
+  { v: 'mid', ko: '중극장 참고값', en: 'Mid house (reference)', s: '바튼 20본 · 피트 없음',
+    d: { pw: 12, ph: 7, stageW: 14, stageD: 10, grid: 10.5, floor: 0.9, wing: 2.5, pit: 0, doorW: 2, doorH: 2.4, bl: 14, bswl: 300 } },
+  { v: 'large', ko: '대극장 참고값', en: 'Large house (reference)', s: '바튼 28본 · 피트 있음',
+    d: { pw: 16, ph: 9, stageW: 20, stageD: 14, grid: 13, floor: 1.1, wing: 3, pit: 3, doorW: 2.4, doorH: 2.6, bl: 18, bswl: 500 } }
+];
+
+function viewVenue(q) {
+  const p = P();
+  const sp = V.venueSpec || (V.venueSpec = {});
+  const picked = V.venuePick;
+  return '<div class="page">' +
+    '<div class="hero" style="padding-top:2px"><div class="eyebrow">' + T('4단계 앞의 입구', 'BEFORE THE FOUR STEPS') + '</div>' +
+      '<h1>' + T('공연장 이름으로 시작합니다', 'Start with the venue name') + '</h1>' +
+      '<p>' + T('이름 일부를 넣으면 후보가 뜹니다. 규격·바튼·도면 출처를 확인해 내 공연에 세팅하세요. 값은 반드시 대관 안내서와 대조해 확정합니다.',
+                 'Type part of a name to see candidates. Check the spec, battens and drawing sources, then set them into your show. Always confirm values against the rental guide.') + '</p></div>' +
+
+    '<div class="card"><label class="lbl">' + T('공연장 이름', 'Venue name') + '</label>' +
+      '<div class="row"><input class="field grow" id="vsQ" autocomplete="off" placeholder="" value="' + esc(q && q.q ? q.q : '') + '" />' +
+        '<button class="btn sm" id="vsGo">' + T('찾기', 'Find') + '</button></div>' +
+      '<div id="vsRes" style="margin-top:8px"></div></div>' +
+
+    '<div id="vsDetail">' + (picked ? venueDetailHTML(picked) : '') + '</div>' +
+
+    '<div class="sec-t"><h2>' + T('자료가 있는 곳', 'WHERE THE DATA IS') + '</h2><span class="line"></span></div>' +
+    '<div class="card"><div class="quick" style="gap:8px">' +
+      '<a href="https://www.kocacadb.or.kr/" target="_blank" rel="noopener"><span class="pdot"></span>' + T('극장기술정보DB — 규격·상부설비·보유막·도면', 'Theatre tech DB — spec, fly system, masks, drawings') + '<span class="ar">→</span></a>' +
+      '<a href="https://staffseoul.com/archive/theater-techinfo" target="_blank" rel="noopener"><span class="pdot" style="--c:var(--cyan)"></span>' + T('스탭서울 극장기술정보 아카이브 — 실측 CAD·PDF', 'Staff Seoul tech archive — measured CAD and PDF') + '<span class="ar">→</span></a>' +
+      '<a href="https://www.kopis.or.kr/" target="_blank" rel="noopener"><span class="pdot" style="--c:var(--light)"></span>' + T('KOPIS 공연시설 — 주소·객석·무대 넓이', 'KOPIS venues — address, seats, stage area') + '<span class="ar">→</span></a>' +
+    '</div>' +
+    '<p class="note-line" style="margin-top:10px">' + T('이 앱은 원본 값을 자동으로 가져오지 않습니다. 원본을 보고 옮겨 적고, 기준일을 남기세요. 도면(DWG)은 앱이 열지 않습니다 — PDF로 받아 4단계에서 깔아 씁니다.',
+      'This app does not pull the original records automatically: read them, enter the values, and keep the reference date. DWG files are not opened — get a PDF and lay it in step 4.') + '</p></div>' +
+    (p ? '<div class="row" style="margin-top:10px"><span class="grow"></span><button class="btn sm" data-act="go" data-v="s1">' + T('1단계로 →', 'To step 1 →') + '</button></div>' : '') +
+    '</div>';
+}
+
+function venueDetailHTML(v) {
+  const sp = V.venueSpec || {};
+  const f = (k, lbl, unit, ph) => '<div><label class="lbl">' + lbl + (unit ? '<span class="unit">' + unit + '</span>' : '') + '</label>' +
+    '<input class="field mono" id="vx_' + k + '" type="number" step="0.1" inputmode="decimal" value="' + (sp[k] == null ? '' : sp[k]) + '" placeholder="' + (ph || '') + '" onchange="vset(\'' + k + '\',this.value)" /></div>';
+  return '<div class="card gold"><div class="row" style="align-items:flex-start;gap:10px">' +
+      '<span class="pdot" style="--c:var(--stage);margin-top:6px"></span>' +
+      '<div class="grow"><h3>' + esc(v.name) + '</h3>' +
+        '<p class="hint" style="margin-top:3px">' + esc([v.city, v.source === 'preset' ? T('확인된 목록', 'known list') : T('검색 결과', 'search result')].filter(Boolean).join(' · ')) + '</p></div>' +
+      (v.url ? '<a class="btn xs" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + T('홈페이지', 'Site') + '</a>' : '') + '</div>' +
+
+    '<div style="border-top:1px solid var(--line2);margin:11px 0"></div>' +
+    '<div class="row" style="justify-content:space-between"><div style="font-size:11px;font-weight:800;color:var(--dim)">' + T('규격 — 원본을 보고 옮겨 적으세요', 'SPEC — COPY FROM THE SOURCE') + '</div>' +
+      '<span class="badge gold">' + T('직접입력', 'manual') + '</span></div>' +
+    '<div class="fgrid g3" style="margin-top:9px">' +
+      f('pw', T('프로시니엄 폭', 'Proscenium W'), 'm') + f('ph', T('개구 높이', 'Opening H'), 'm') +
+      f('stageW', T('무대 폭', 'Stage W'), 'm') + f('stageD', T('무대 깊이', 'Stage D'), 'm') +
+      f('grid', T('그리드 높이', 'Grid H'), 'm') + f('floor', T('무대 바닥', 'Stage floor'), 'm') +
+      f('wing', T('날개 폭', 'Wing W'), 'm') + f('pit', T('피트 깊이', 'Pit D'), 'm', '0') +
+      f('doorW', T('반입구 폭', 'Load-in W'), 'm') + f('doorH', T('반입구 높이', 'Load-in H'), 'm') +
+      f('bNo', T('바튼 수', 'Battens'), T('본', 'pcs'), '') + f('bLen', T('바튼 길이', 'Batten len'), 'm') +
+      f('bSwl', T('1본당 S.W.L.', 'S.W.L. / batten'), 'kg') + f('bGap', T('바튼 간격', 'Spacing'), 'm') +
+    '</div>' +
+    '<label class="lbl" style="margin-top:10px">' + T('자료 기준일', 'Source date') + '</label>' +
+    '<input class="field" id="vx_date" type="date" value="' + esc(sp.date || '') + '" onchange="vset(\'date\',this.value)" />' +
+    '<p class="note-line" style="margin-top:8px">' + T('허용하중·방염 규정처럼 안전에 직결되는 값은 확인 없이 채우지 않습니다. 기준일이 없으면 세팅 버튼이 잠깁니다.',
+      'Safety-critical values such as S.W.L. and flame rules are not filled without your check. With no source date the set button stays locked.') + '</p>' +
+    '<div class="row wrap-r" style="margin-top:10px;gap:8px">' +
+      '<button class="btn primary sm" data-act="vset-apply"' + ((sp.date) ? '' : ' disabled') + '>' + T('내 공연에 세팅', 'Set into my show') + '</button>' +
+      '<button class="btn sm" data-act="vset-ref">' + T('참고값 보기', 'Reference values') + '</button></div></div>' +
+    '<div class="card"><h3>' + T('규격을 옮겨 적을 때', 'When copying the spec') + '</h3>' +
+      '<p class="hint">' + T('중심선 기준 거리로 적힌 자료는 ×2 해서 폭으로 넣습니다. 단위는 m, 영점선은 프로시니엄. 값이 대관 안내서와 다르면 안내서가 이깁니다.',
+        'Some records give distances from the centre line — double them for a width. Units are metres, zero on the proscenium line. If a value differs from the rental guide, the guide wins.') + '</p></div>';
+}
+
+function vset(k, val) {
+  V.venueSpec = V.venueSpec || {};
+  V.venueSpec[k] = (k === 'date') ? val : (val === '' ? null : num(val));
+  if (k === 'date') { const b = document.querySelector('[data-act="vset-apply"]'); if (b) b.disabled = !val; }
+}
+function venueSearch(q) {
+  const box = $('#vsRes'); if (!box) return;
+  const query = String(q || '').trim();
+  if (query.length < 1) { box.innerHTML = '<p class="note-line">' + T('2자 이상 넣으면 전국 목록에서 찾습니다.', 'Type two letters to search the national list.') + '</p>'; return; }
+  box.innerHTML = '<p class="note-line">' + T('찾는 중…', 'Looking…') + '</p>';
+  const my = (V.vseq = (V.vseq || 0) + 1);
+  fetch(API + '/api/venue-suggest?q=' + encodeURIComponent(query) + '&limit=8', { cache: 'no-store' })
+    .then(r => r.json()).then(j => {
+      if (my !== V.vseq) return;
+      const items = (j && j.ok && j.items) || [];
+      if (!items.length) { box.innerHTML = '<p class="note-line">' + T('맞는 공연장이 없습니다. 이름을 줄여 보세요.', 'No match — try a shorter name.') + '</p>'; return; }
+      V.vres = items;
+      box.innerHTML = items.map((it, i) => '<button class="li" style="width:100%;text-align:left" data-act="vpick" data-i="' + i + '">' +
+        '<span class="pdot"></span><span class="nm"><b>' + esc(it.name) + '</b><span>' + esc(it.city || '') + '</span></span>' +
+        '<span class="ar" style="color:var(--dim)">›</span></button>').join('');
+    }).catch(() => { box.innerHTML = '<p class="note-line">' + T('지금은 목록을 불러올 수 없습니다. 이름은 그대로 입력해 두세요.', 'The list is unavailable now — you can still type the name.') + '</p>'; });
+}
+
+/* ── 1단계 · 공연장 프리셋 & 보유 설비 ─────────────────── */
+function viewS1() {
+  const p = P(), st = p.stage, v = st.venuePreset;
+  const masks = st.items.filter(i => i.cat === 'mask').length;
+  return '<div class="page">' +
+    showHead(p) +
+    '<div class="sec-t"><h2>' + T('공연장 규격', 'VENUE SPEC') + '</h2><span class="line"></span></div>' +
+    '<div class="card"><div class="row wrap-r" style="gap:8px;margin-bottom:10px">' +
+      '<button class="btn sm" data-act="go" data-v="venue">' + T('기술 자료에서 가져오기', 'From venue data') + '</button>' +
+      '<button class="btn sm" data-act="ref-preset">' + T('참고값', 'Reference') + '</button>' +
+      '<span class="grow"></span><span class="note-line">' + (v.name ? esc(v.name) : T('아직 세팅 전', 'Not set yet')) + '</span></div>' +
+      '<div class="fgrid g3">' +
+        nf('venuePreset.pw', T('프로시니엄 폭', 'Proscenium W'), v.pw, 'm') +
+        nf('venuePreset.ph', T('개구 높이', 'Opening H'), v.ph, 'm') +
+        nf('venuePreset.stageW', T('무대 폭', 'Stage W'), v.stageW, 'm') +
+        nf('venuePreset.stageD', T('무대 깊이', 'Stage D'), v.stageD, 'm') +
+        nf('venuePreset.grid', T('그리드 높이', 'Grid H'), v.grid, 'm') +
+        nf('venuePreset.floor', T('무대 바닥', 'Stage floor'), v.floor, 'm') +
+        nf('venuePreset.wings.sl', T('날개 SL', 'Wing SL'), v.wings.sl, 'm') +
+        nf('venuePreset.wings.sr', T('날개 SR', 'Wing SR'), v.wings.sr, 'm') +
+        nf('venuePreset.pit.d', T('피트 깊이', 'Pit D'), v.pit.d, 'm') +
+        nf('venuePreset.loadIn.doorW', T('반입구 폭', 'Load-in W'), v.loadIn.doorW, 'm') +
+        nf('venuePreset.loadIn.doorH', T('반입구 높이', 'Load-in H'), v.loadIn.doorH, 'm') +
+        nf('venuePreset.maxCrew', T('작업 인원', 'Crew'), v.maxCrew, T('명', 'ppl')) +
+      '</div>' +
+      '<div class="row wrap-r" style="margin-top:10px;gap:8px">' +
+        '<label class="chk"><input type="checkbox" ' + (v.pit.has ? 'checked' : '') + ' onchange="sset(\'venuePreset.pit.has\',this.checked)" /> ' + T('오케스트라 피트', 'Orchestra pit') + '</label>' +
+      '</div>' +
+      '<p class="note-line" style="margin-top:8px">' + T('값은 공연장이 준 대관 안내서·기술 협약서를 그대로 옮깁니다. 앱은 제안만 하고 확정하지 않습니다.',
+        'Copy the values from the venue’s rental guide or technical agreement — the app suggests, it does not confirm.') + '</p></div>' +
+
+    '<div class="sec-t"><h2>' + T('상부 바튼', 'FLY BATTENS') + '</h2><span class="line"></span><span class="cnt">' + st.battens.length + '</span></div>' +
+    (st.battens.length ? battenTable(st) : '<div class="card"><p class="hint">' + T('아직 바튼이 없습니다. 한 번에 만들거나 하나씩 추가하세요.', 'No battens yet — generate them at once or add one by one.') + '</p></div>') +
+    '<div class="row wrap-r" style="gap:8px;margin:8px 0 4px">' +
+      '<button class="btn sm" data-act="bgen">' + T('바튼 일괄 만들기', 'Generate battens') + '</button>' +
+      '<button class="btn sm" data-act="badd">' + T('한 본 추가', 'Add one') + '</button></div>' +
+
+    '<div class="sec-t"><h2>' + T('보유 막 · 라이저 · 대도구', 'MASKS · RISERS · PROPS') + '</h2><span class="line"></span><span class="cnt">' + st.items.length + ' · ' + T('막', 'mask') + ' ' + masks + '</span></div>' +
+    (st.items.length ? itemList(st) : '<div class="card"><p class="hint">' + T('보유 자재를 등록하면 2단계 대조와 3단계 하중 계산이 여기서 값을 가져갑니다.', 'Registered stock feeds the step 2 comparison and step 3 load sheet.') + '</p></div>') +
+    '<div class="row wrap-r" style="gap:8px;margin:8px 0 4px">' +
+      '<button class="btn sm" data-act="iadd">' + T('보유 자재 추가', 'Add item') + '</button>' +
+      '<button class="btn sm" data-act="items-import">' + T('CSV로 넣기', 'Import CSV') + '</button>' +
+      '<button class="btn sm" data-act="items-csv">' + T('CSV 내려받기', 'Export CSV') + '</button></div>' +
+    '<p class="note-line" style="padding:6px 4px 0">' + T('CSV 첫 줄: 분류,품명,규격W,규격D,규격H,수량,중량kg,방염증서,방염만료', 'CSV header: cat,name,w,d,h,qty,weight,flameNo,flameUntil') + '</p>' +
+
+    '<div class="row" style="margin:16px 0 6px"><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="go" data-v="s2">' + T('2단계 · 도면·대조 →', 'To step 2 · drawing →') + '</button></div>' +
+    '</div>';
+}
+
+function showHead(p) {
+  return '<div class="card" style="margin-bottom:4px"><div class="row" style="gap:10px">' +
+    '<span class="pdot" style="--c:var(--stage)"></span>' +
+    '<div class="grow"><input class="field" style="height:32px;background:none;border:0;padding:0;text-align:left;font-size:15px;font-weight:900" value="' + esc(p.title) + '" placeholder="' + T('공연명', 'Show title') + '" onchange="pset(\'title\',this.value)" />' +
+      '<div class="row wrap-r" style="gap:6px;margin-top:4px">' +
+        '<input class="field mono" style="height:28px;width:auto;padding:0 8px;font-size:11px;background:var(--panel2)" type="date" value="' + esc(p.date) + '" onchange="pset(\'date\',this.value)" />' +
+        '<input class="field" style="height:28px;width:auto;min-width:120px;padding:0 8px;font-size:11px;background:var(--panel2)" value="' + esc(p.venue.name) + '" placeholder="' + T('공연장', 'Venue') + '" onchange="pset(\'venue.name\',this.value)" />' +
+        '<span class="note-line" id="saveFlag" style="opacity:.35;transition:opacity .2s">' + T('자동 저장', 'Auto-save') + '</span></div></div>' +
+    '<button class="btn xs" data-act="export-json">' + T('JSON', 'JSON') + '</button></div></div>';
+}
+function nf(path, label, val, unit) {
+  return '<div><label class="lbl">' + label + '<span class="unit">' + unit + '</span></label>' +
+    '<input class="field mono" data-path="' + path + '" type="number" step="0.1" inputmode="decimal" value="' + (val === 0 ? '' : val) + '" placeholder="0" onchange="sset(\'' + path + '\',this.value)" /></div>';
+}
+function battenTable(st) {
+  const rows = st.battens.map((b, i) => {
+    const load = hangWeight(b);
+    const pct = b.swl > 0 ? (load / b.swl) * 100 : 0;
+    const cls = pct > 100 ? 'bad' : pct >= 80 ? 'warn' : 'ok';
+    return '<tr><td class="first num"><input class="cell-in" style="width:44px" type="number" value="' + b.no + '" onchange="bset(' + i + ',\'no\',this.value)" /></td>' +
+      '<td><input class="cell-in txt" style="width:88px" value="' + esc(b.name) + '" onchange="bset(' + i + ',\'name\',this.value)" placeholder="' + T('바튼', 'Batten') + '" /></td>' +
+      '<td><input class="cell-in" style="width:58px" type="number" step="0.1" value="' + (b.zl || '') + '" onchange="bset(' + i + ',\'zl\',this.value)" /></td>' +
+      '<td><input class="cell-in" style="width:58px" type="number" step="0.1" value="' + (b.len || '') + '" onchange="bset(' + i + ',\'len\',this.value)" /></td>' +
+      '<td><input class="cell-in" style="width:64px" type="number" value="' + (b.swl || '') + '" onchange="bset(' + i + ',\'swl\',this.value)" /></td>' +
+      '<td><input class="cell-in txt" style="width:74px" value="' + esc(b.drive) + '" onchange="bset(' + i + ',\'drive\',this.value)" placeholder="P(WW)" /></td>' +
+      '<td><input class="cell-in" style="width:56px" type="number" step="0.1" value="' + (b.trim || '') + '" onchange="bset(' + i + ',\'trim\',this.value)" /></td>' +
+      '<td class="num"><span class="chip ' + cls + '"><b>' + fmt(pct, 0) + '%</b></span></td>' +
+      '<td><button class="del" data-act="bdel" data-i="' + i + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></td></tr>';
+  }).join('');
+  return '<div class="tbl-scroll"><table class="tbl"><thead><tr>' +
+    '<th class="first">No</th><th>' + T('이름', 'Name') + '</th><th>ZL<span class="unit">m</span></th><th>' + T('길이', 'Len') + '<span class="unit">m</span></th>' +
+    '<th>S.W.L.<span class="unit">kg</span></th><th>' + T('구동', 'Drive') + '</th><th>' + T('트림', 'Trim') + '<span class="unit">m</span></th><th>' + T('하중', 'Load') + '</th><th></th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table></div>' +
+    '<p class="note-line" style="padding:6px 2px 0">' + T('ZL = 프로시니엄(영점선)에서 무대 쪽으로 잰 중심 위치. 구동 예: P(W) 수동, P(CW) 카운터웨이트, P(WW) 전동.', 'ZL = centre-line distance from the proscenium towards upstage. Drive: P(W) manual, P(CW) counterweight, P(WW) motorised.') + '</p>';
+}
+function itemList(st) {
+  const cats = { mask: [T('막', 'Mask'), 'var(--stage)'], riser: [T('라이저', 'Riser'), 'var(--cyan)'], prop: [T('대도구', 'Prop'), 'var(--light)'], rigging: [T('리깅', 'Rigging'), 'var(--house)'], other: [T('기타', 'Other'), 'var(--muted)'] };
+  return '<div class="card" style="padding:6px 14px">' + st.items.map((it, i) => {
+    const c = cats[it.cat] || cats.other;
+    const dims = [it.w, it.d, it.h].filter(x => x).join(' × ');
+    const flame = it.cat === 'mask' && it.flameUntil ? flameFlag(it.flameUntil, P().date) : '';
+    return '<div class="li"><span class="pdot" style="--c:' + c[1] + '"></span>' +
+      '<span class="nm"><b>' + esc(it.name || T('이름 없음', 'Untitled')) + '</b>' +
+      '<span>' + esc(c[0]) + (dims ? ' · ' + dims + 'm' : '') + (it.weight ? ' · ' + fmt(it.weight) + 'kg' : '') + (it.qty ? ' · ×' + it.qty : '') + '</span></span>' +
+      flame + '<button class="del" data-act="idel" data-i="' + i + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></div>';
+  }).join('') + '</div>';
+}
+function flameFlag(until, showDate) {
+  if (!until) return '';
+  const t = new Date(until + 'T23:59:59').getTime();
+  const ref = showDate ? new Date(showDate + 'T00:00:00').getTime() : Date.now();
+  const days = Math.round((t - ref) / 86400000);
+  if (!isFinite(days)) return '';
+  if (days < 0) return '<span class="chip bad" style="margin-right:6px">' + T('만료', 'Expired') + '</span>';
+  if (days <= 30) return '<span class="chip warn" style="margin-right:6px">D-' + days + '</span>';
+  return '';
+}
+function hangWeight(b) {
+  return (b.hang || []).reduce((s, h) => s + num(h.weight) * (num(h.qty, 1) || 1), 0);
+}
+
+/* ── 2단계 · 도면 & 대조 ──────────────────────────────── */
+function viewS2() {
+  const p = P(), st = p.stage, base = st.base;
+  const cmp = compareReqs(p);
+  return '<div class="page">' + showHead(p) +
+    '<div class="sec-t"><h2>' + T('도면 불러오기', 'BASE DRAWING') + '</h2><span class="line"></span></div>' +
+    '<div class="card">' +
+      '<div class="row wrap-r" style="gap:8px">' +
+        '<button class="btn sm primary" data-act="pick-drawing">' + T('도면 파일 선택', 'Choose drawing') + '</button>' +
+        '<button class="btn sm" data-act="go" data-v="s4">' + T('4단계에서 축척 맞추기', 'Calibrate in step 4') + '</button></div>' +
+      '<p class="note-line" style="margin-top:8px">' + T('PDF · PNG/JPG · DXF. DWG는 앱이 열지 않습니다 — PDF로 변환해 받으세요. 불러온 도면은 4단계 캔버스의 밑그림이 됩니다.',
+        'PDF, PNG/JPG, DXF. DWG is not opened — ask for a PDF. The file becomes the base layer of the step 4 canvas.') + '</p>' +
+      (base && base.kind !== 'none' ? '<div class="li" style="margin-top:6px"><span class="pdot"></span><span class="nm"><b>' + esc(base.name || T('밑그림', 'Base drawing')) +
+        '</b><span>' + (base.kind === 'dxf' ? 'DXF' : 'PDF/IMAGE') + ' · ' + (base.pxPerM ? fmt(base.pxPerM, 1) + ' px/m · ' + T('축척 완료', 'calibrated') : T('축척 필요', 'needs calibration')) +
+        (base.date ? ' · ' + esc(base.date) : '') + '</span></span>' +
+        '<button class="btn xs" data-act="base-remove">' + T('빼기', 'Remove') + '</button></div>' : '') +
+    '</div>' +
+
+    '<div class="sec-t"><h2>' + T('라이더 · 요구사항', 'RIDER · REQUIREMENTS') + '</h2><span class="line"></span><span class="cnt">' + p.reqs.length + '</span></div>' +
+    (p.reqs.length ? reqTable(p, cmp) : '<div class="card"><p class="hint">' + T('외부팀 라이더의 요구를 한 줄씩 넣으면 보유 설비와 자동으로 대조합니다. (예: 3단 라이저 ×2, 배경막 14×7m)', 'Add each rider request and it is compared with your stock (e.g. 3-step riser ×2, backdrop 14×7 m).') + '</p></div>') +
+    '<div class="row wrap-r" style="gap:8px;margin:8px 0 4px"><button class="btn sm" data-act="radd">' + T('요구 추가', 'Add request') + '</button></div>' +
+    (cmp.rows.length ? cmpBanners(cmp) : '') +
+    '<p class="note-line" style="padding:6px 4px 0">' + T('대체·부족 판정은 분류·이름·치수로만 합니다. 실제 대체 가능 여부는 담당자가 확인하세요.', 'Substitution and shortage are judged on category, name and size only — a person confirms what really works.') + '</p>' +
+    '<div class="row" style="margin:16px 0 6px"><button class="btn sm" data-act="go" data-v="s1">← ' + T('1단계', 'Step 1') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="go" data-v="s3">' + T('3단계 · 시트·하중 →', 'To step 3 · sheets →') + '</button></div></div>';
+}
+function reqTable(p, cmp) {
+  const cats = [['mask', T('막', 'Mask')], ['riser', T('라이저', 'Riser')], ['prop', T('대도구', 'Prop')], ['rigging', T('리깅', 'Rigging')], ['other', T('기타', 'Other')]];
+  const rows = p.reqs.map((r, i) => {
+    const res = cmp.rows[i] || { st: 'bad', note: '' };
+    const cls = res.st === 'ok' ? 'ok' : res.st === 'sub' ? 'warn' : 'bad';
+    const label = res.st === 'ok' ? T('충족', 'Met') : res.st === 'sub' ? T('대체', 'Sub') : T('부족', 'Short');
+    return '<tr><td class="first"><button class="cat-btn" data-act="req-cat" data-i="' + i + '">' + esc((cats.find(c => c[0] === r.cat) || cats[0])[1]) + '</button></td>' +
+      '<td><input class="cell-in txt" style="width:120px" value="' + esc(r.name) + '" onchange="rset(' + i + ',\'name\',this.value)" placeholder="" /></td>' +
+      '<td><input class="cell-in" style="width:46px" type="number" value="' + (r.qty || 1) + '" onchange="rset(' + i + ',\'qty\',this.value)" /></td>' +
+      '<td><input class="cell-in" style="width:50px" type="number" step="0.1" value="' + (r.w || '') + '" onchange="rset(' + i + ',\'w\',this.value)" /></td>' +
+      '<td><input class="cell-in" style="width:50px" type="number" step="0.1" value="' + (r.d || '') + '" onchange="rset(' + i + ',\'d\',this.value)" /></td>' +
+      '<td><input class="cell-in" style="width:50px" type="number" step="0.1" value="' + (r.h || '') + '" onchange="rset(' + i + ',\'h\',this.value)" /></td>' +
+      '<td><input class="cell-in" style="width:58px" type="number" value="' + (r.weight || '') + '" onchange="rset(' + i + ',\'weight\',this.value)" /></td>' +
+      '<td><span class="chip ' + cls + '">' + label + '</span><div class="match-note" title="' + esc(res.note || '') + '">' + esc(res.note || '') + '</div></td>' +
+      '<td><button class="del" data-act="rdel" data-i="' + i + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></td></tr>';
+  }).join('');
+  return '<div class="tbl-scroll"><table class="tbl"><thead><tr><th class="first">' + T('분류', 'Cat') + '</th><th>' + T('요구', 'Request') + '</th><th>' + T('수량', 'Qty') + '</th>' +
+    '<th>W<span class="unit">m</span></th><th>D<span class="unit">m</span></th><th>H<span class="unit">m</span></th><th>' + T('중량', 'kg') + '</th><th>' + T('대조', 'Match') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function compareReqs(p) {
+  const st = p.stage, v = st.venuePreset;
+  const rows = [], bad = [], warn = [];
+  (p.reqs || []).forEach(r => {
+    const same = st.items.filter(it => it.cat === r.cat);
+    const exact = same.filter(it => normName(it.name) === normName(r.name));
+    let res = { st: 'bad', note: T('같은 분류의 보유 자재가 없습니다', 'Nothing in this category') };
+    if (exact.length) {
+      const have = exact.reduce((s, it) => s + num(it.qty, 1), 0);
+      res = have >= num(r.qty, 1) ? { st: 'ok', note: T('보유 ', 'Have ') + have } : { st: 'bad', note: T('보유 ', 'Have ') + have + ' / ' + num(r.qty, 1) };
+    } else if (same.length) {
+      const cand = same.slice().sort((a, b) => dimScore(a, r) - dimScore(b, r))[0];
+      const short = [];
+      if (num(r.w) > num(cand.w) + 0.01) short.push('W ' + fmt(num(cand.w) - num(r.w), 1));
+      if (num(r.h) > num(cand.h) + 0.01) short.push('H ' + fmt(num(cand.h) - num(r.h), 1));
+      res = { st: short.length ? 'bad' : 'sub', note: cand.name + (short.length ? ' · ' + T('부족 ', 'short ') + short.join(' ') + 'm' : ' · ' + T('대체 가능', 'can substitute')) };
+    }
+    if (v.pw > 0 && num(r.w) > v.pw) { res.st = 'bad'; res.note = T('세트 ', 'Set ') + fmt(num(r.w), 1) + 'm > ' + T('프로시니엄 ', 'proscenium ') + fmt(v.pw, 1) + 'm'; }
+    if (v.loadIn.doorW > 0 && (num(r.w) > v.loadIn.doorW || num(r.h) > v.loadIn.doorH) && num(r.w) > 0) {
+      res.st = 'bad'; res.note = T('반입 불가 — 문 ', 'Cannot load in — door ') + fmt(v.loadIn.doorW, 1) + '×' + fmt(v.loadIn.doorH, 1) + 'm';
+    }
+    rows.push(res);
+    if (res.st === 'bad') bad.push((r.name || T('요구', 'item')) + ' — ' + res.note);
+    else if (res.st === 'sub') warn.push((r.name || T('요구', 'item')) + ' — ' + res.note);
+  });
+  return { rows: rows, bad: bad, warn: warn };
+}
+function dimScore(it, r) { return Math.abs(num(it.w) - num(r.w)) + Math.abs(num(it.h) - num(r.h)) + Math.abs(num(it.d) - num(r.d)); }
+function normName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+function cmpBanners(cmp) {
+  return (cmp.bad.length ? '<div class="banner bad"><span class="bar"></span><span class="t"><b>' + T('확인 필요 ', 'Check ') + cmp.bad.length + '</b><br>' + cmp.bad.slice(0, 4).map(esc).join('<br>') + '</span></div>' : '') +
+    (cmp.warn.length ? '<div class="banner warn"><span class="bar"></span><span class="t"><b>' + T('대체 ', 'Substitute ') + cmp.warn.length + '</b><br>' + cmp.warn.slice(0, 4).map(esc).join('<br>') + '</span></div>' : '') +
+    (!cmp.bad.length && !cmp.warn.length && cmp.rows.length ? '<div class="banner ok"><span class="bar"></span><span class="t">' + T('모든 요구가 보유 설비로 충족됩니다.', 'Every request is met from stock.') + '</span></div>' : '');
+}
+
+/* ── 값 반영 헬퍼 ─────────────────────────────────────── */
+function pset(k, v) { const p = P(); if (!p) return; setPath(p, k, v); if (k === 'venue.name') p.stage.venuePreset.name = v; save(); render(); }
+function sset(path, v) {
+  const st = stage();
+  let val = v;
+  if (v === true || v === 'true') val = true;
+  else if (v === false || v === 'false') val = false;
+  else if (typeof v === 'string' && v !== '' && isFinite(Number(v))) val = Number(v);
+  setPath(st, path, val); save(); render();
+}
+function bset(i, k, v) { const st = stage(); if (!st.battens[i]) return; st.battens[i][k] = (k === 'name' || k === 'drive') ? v : num(v); save(); render(); }
+function rset(i, k, v) { const p = P(); if (!p.reqs[i]) return; p.reqs[i][k] = (k === 'name' || k === 'cat') ? v : num(v); save(); render(); }
+function setPath(o, path, v) {
+  const parts = path.split('.');
+  let t = o;
+  for (let i = 0; i < parts.length - 1; i++) { if (!t[parts[i]]) t[parts[i]] = {}; t = t[parts[i]]; }
+  t[parts[parts.length - 1]] = v;
+}
+
+function reqCatSheet(i) {
+  const p = P(), r = p.reqs[i]; if (!r) return;
+  const cats = [['mask', T('막', 'Mask')], ['riser', T('라이저', 'Riser')], ['prop', T('대도구', 'Prop')], ['rigging', T('리깅', 'Rigging')], ['other', T('기타', 'Other')]];
+  openSheet('<div class="grip"></div><h3>' + T('분류', 'Category') + '</h3>' +
+    cats.map(c => '<button class="li" style="width:100%;text-align:left" data-act="req-cat-do" data-i="' + i + '" data-v="' + c[0] + '">' +
+      '<span class="pdot"></span><span class="nm"><b>' + c[1] + '</b></span>' + (r.cat === c[0] ? '<span class="badge gold">✓</span>' : '') + '</button>').join('') +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>');
+}
+
+/* ── 액션 ─────────────────────────────────────────────── */
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'go') { go(a.dataset.v); return; }
+  if (act === 'new') { newProject(); return; }
+  if (act === 'open') { DB.cur = a.dataset.id; save(true); go('s1'); return; }
+  if (act === 'del') { deleteProject(a.dataset.id); return; }
+  if (act === 'del-do') {
+    const id = a.dataset.id;
+    delete DB.projects[id]; DB.order = DB.order.filter(x => x !== id);
+    if (DB.cur === id) DB.cur = DB.order[0] || '';
+    save(true); closeModal(); render(); toast(T('삭제했습니다.', 'Deleted.')); return;
+  }
+  if (act === 'np-create') { createProject(); return; }
+  if (act === 'close-modal') { closeModal(); return; }
+  if (act === 'close-sheet') { closeSheet(); return; }
+  if (act === 'about') { closeSheet(); openAbout(); return; }
+  if (act === 'install') { installApp(); return; }
+  if (act === 'open-json') { closeSheet(); pickJson(); return; }
+  if (act === 'export-json') { closeSheet(); exportProject(); return; }
+  if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { V.venuePick = it; render(); } return; }
+  if (act === 'vset-ref' || act === 'ref-preset') { refPresetSheet(); return; }
+  if (act === 'vset-apply') { venueApply(); return; }
+  if (act === 'ref-apply') { applyRefPreset(a.dataset.v); return; }
+  if (act === 'vapply-do') { venueApplyDo(); return; }
+  if (act === 'badd') { addBatten(); return; }
+  if (act === 'bgen') { genBattens(); return; }
+  if (act === 'bdel') { const st = stage(); st.battens.splice(+a.dataset.i, 1); save(); render(); return; }
+  if (act === 'iadd') { addItemSheet(); return; }
+  if (act === 'idel') { const st = stage(); st.items.splice(+a.dataset.i, 1); save(); render(); return; }
+  if (act === 'ido') { itemAddDo(); return; }
+  if (act === 'items-csv') { exportItemsCsv(); return; }
+  if (act === 'items-import') { importItemsCsv(); return; }
+  if (act === 'radd') { addReq(); return; }
+  if (act === 'req-cat') { reqCatSheet(+a.dataset.i); return; }
+  if (act === 'req-cat-do') {
+    const p = P(); const r = p.reqs[+a.dataset.i];
+    if (r) { r.cat = a.dataset.v; save(); closeSheet(); render(); }
+    return;
+  }
+  if (act === 'rdel') { P().reqs.splice(+a.dataset.i, 1); save(); render(); return; }
+  if (act === 'rdo') { reqAddDo(); return; }
+  if (act === 'pick-drawing') { pickDrawing(); return; }
+  if (act === 'base-remove') { stage().base = blankStage().base; save(); render(); return; }
+});
+
+document.addEventListener('change', ev => {
+  const sel = ev.target.closest('[data-req-cat]');
+  if (sel) { const i = +sel.dataset.reqCat; const p = P(); if (p && p.reqs[i]) { p.reqs[i].cat = sel.value; save(); render(); } }
+});
+
+$('#btnLang').addEventListener('click', () => setLang(document.documentElement.lang === 'en' ? 'ko' : 'en'));
+$('#btnTheme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+$('#btnMenu').addEventListener('click', openMenu);
+$('#footAbout').addEventListener('click', openAbout);
+$('#scrim').addEventListener('click', () => { closeCdd(); closeSheet(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') { if (cddOpen) { closeCdd(); return; } closeTop(); }
+});
+window.addEventListener('hashchange', render);
+window.addEventListener('resize', () => { if (location.hash.indexOf('#/s4') === 0) mountCanvas(); });
+
+/* ── 설치 ─────────────────────────────────────────────── */
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); deferredPrompt = ev; });
+function installApp() {
+  closeSheet();
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; return; }
+  openModal('<h3>' + T('앱 설치', 'Install') + '</h3>' +
+    '<p class="sub">' + T('브라우저 메뉴에서 [홈 화면에 추가]를 고르면 주소창 없이 앱처럼 열립니다.', 'Choose “Add to Home screen” in the browser menu to open it like an app.') + '</p>' +
+    '<button class="btn primary wide" data-act="close-modal">' + T('확인', 'Got it') + '</button>');
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js?v=1').catch(() => {}); });
+}
+
+/* ── JSON 내보내기·불러오기 ─────────────────────────────── */
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime || 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+}
+function projectJSON(p) {
+  return JSON.stringify({
+    type: 'w_artsound_project', app: 'w-stage-plot',
+    savedAt: new Date().toISOString(),
+    project: {
+      id: p.id, title: p.title, date: p.date, venue: p.venue, designer: p.designer,
+      stage: p.stage, checks: [], notes: []
+    },
+    inventory: (p.stage.items || []).map(i => ({ ...i, house: false }))
+  }, null, 2);
+}
+function exportProject() {
+  const p = P(); if (!p) { toast(T('공연이 없습니다.', 'No show yet.')); return; }
+  const name = (p.title || 'w-stage-plot').replace(/[\\/:*?"<>|]/g, '_');
+  download(name + '.wstage.json', projectJSON(p));
+  toast(T('프로젝트 JSON을 내려받았습니다.', 'Project JSON downloaded.'));
+}
+function pickJson() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => { const f = inp.files[0]; if (f) importJsonFile(f); };
+  inp.click();
+}
+function importJsonFile(f) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const j = JSON.parse(rd.result);
+      const pj = j.project || j;
+      if (!pj || typeof pj !== 'object') throw new Error('bad');
+      const p = blankProject(pj.title || '');
+      p.id = pj.id || p.id;
+      p.title = pj.title || p.title; p.date = pj.date || '';
+      p.designer = pj.designer || '';
+      if (typeof pj.venue === 'string') p.venue = { name: pj.venue, region: '', spec: {}, source: {} };
+      else if (pj.venue) p.venue = pj.venue;
+      if (pj.stage) p.stage = Object.assign(blankStage(), pj.stage);
+      if (pj.reqs) p.reqs = pj.reqs;
+      if (Array.isArray(j.inventory) && j.inventory.length) p.stage.items = Object.assign(p.stage.items || [], j.inventory);
+      DB.projects[p.id] = p; DB.order = [p.id].concat(DB.order.filter(x => x !== p.id)); DB.cur = p.id;
+      save(true); go('s1');
+      toast(T('프로젝트를 불러왔습니다.', 'Project imported.'));
+    } catch (e) { toast(T('이 파일은 열 수 없습니다. w_artsound_project JSON인지 확인하세요.', 'Cannot open this file — check it is w_artsound_project JSON.')); }
+  };
+  rd.readAsText(f);
+}
+
+/* ── 공연장 세팅 · 참고값 ─────────────────────────────── */
+function refPresetSheet() {
+  openSheet('<div class="grip"></div><h3>' + T('참고값 — 실제 공연장 값이 아닙니다', 'Reference values — not a real venue') + '</h3>' +
+    '<p class="sub">' + T('규격을 아직 못 받았을 때 캔버스와 표를 먼저 세워 보는 용도입니다. 대관 안내서를 받으면 반드시 바꾸세요.',
+      'Use these to stand up the canvas and sheets before the real spec arrives. Replace them once you have the rental guide.') + '</p>' +
+    VENUE_REF.map(r => '<button class="btn" data-act="ref-apply" data-v="' + r.v + '" style="width:100%;height:auto;padding:12px;margin-bottom:8px;flex-direction:column;align-items:flex-start">' +
+      '<span style="font-size:13px;font-weight:900">' + esc(T(r.ko, r.en)) + '</span>' +
+      '<span class="note-line" style="margin-top:3px;font-weight:600">' + esc(r.s) + '</span></button>').join('') +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>');
+}
+function applyRefPreset(v) {
+  const r = VENUE_REF.find(x => x.v === v); if (!r) return;
+  const st = stage(), d = r.d;
+  const vp = st.venuePreset;
+  vp.pw = d.pw; vp.ph = d.ph; vp.stageW = d.stageW; vp.stageD = d.stageD;
+  vp.grid = d.grid; vp.floor = d.floor; vp.wings = { sl: d.wing, sr: d.wing };
+  vp.pit.d = d.pit; vp.pit.has = d.pit > 0;
+  vp.loadIn = { doorW: d.doorW, doorH: d.doorH };
+  vp.battenLen = d.bl; vp.battenSWL = d.bswl;
+  closeSheet();
+  if (!st.battens.length) genBattens(false, 16, d.bl, d.bswl);
+  save(); render();
+  toast(T('참고값을 넣었습니다 — 실제 공연장 값으로 바꿔 주세요.', 'Reference values applied — replace them with the real venue values.'));
+}
+function venueApply() {
+  const v = V.venuePick, sp = V.venueSpec || {};
+  if (!v || !sp.date) return;
+  const p = P();
+  if (!p) { toast(T('먼저 공연을 만드세요.', 'Create a show first.')); return; }
+  const vp = p.stage.venuePreset;
+  const fill = [];
+  const add = (label, cur, val, apply) => {
+    if (val == null || val === '' || !isFinite(Number(val))) return;
+    fill.push({ label: label, cur: cur, val: Number(val), skip: Number(cur) > 0, apply: apply });
+  };
+  add(T('프로시니엄 폭', 'Proscenium W'), vp.pw, sp.pw, () => { vp.pw = sp.pw; });
+  add(T('개구 높이', 'Opening H'), vp.ph, sp.ph, () => { vp.ph = sp.ph; });
+  add(T('무대 폭', 'Stage W'), vp.stageW, sp.stageW, () => { vp.stageW = sp.stageW; });
+  add(T('무대 깊이', 'Stage D'), vp.stageD, sp.stageD, () => { vp.stageD = sp.stageD; });
+  add(T('그리드', 'Grid'), vp.grid, sp.grid, () => { vp.grid = sp.grid; });
+  add(T('바닥', 'Floor'), vp.floor, sp.floor, () => { vp.floor = sp.floor; });
+  add(T('날개 SL', 'Wing SL'), vp.wings.sl, sp.wing, () => { vp.wings.sl = sp.wing; });
+  add(T('날개 SR', 'Wing SR'), vp.wings.sr, sp.wing, () => { vp.wings.sr = sp.wing; });
+  add(T('피트 깊이', 'Pit D'), vp.pit.d, sp.pit, () => { vp.pit.d = sp.pit; vp.pit.has = Number(sp.pit) > 0; });
+  add(T('반입구 폭', 'Load-in W'), vp.loadIn.doorW, sp.doorW, () => { vp.loadIn.doorW = sp.doorW; });
+  add(T('반입구 높이', 'Load-in H'), vp.loadIn.doorH, sp.doorH, () => { vp.loadIn.doorH = sp.doorH; });
+  const mayBattens = p.stage.battens.length === 0 && Number(sp.bNo) > 0;
+  const nNew = fill.filter(f => !f.skip).length;
+  openModal('<h3>' + T('내 공연에 세팅', 'Set into my show') + '</h3>' +
+    '<p class="sub">' + esc(v.name) + ' · ' + T('기준일 ', 'source ') + esc(sp.date) + '</p>' +
+    '<div class="row wrap-r" style="gap:6px;margin-bottom:10px"><span class="chip ok">' + T('채울 항목 ', 'fill ') + '<b>' + nNew + '</b></span>' +
+      '<span class="chip">' + T('이미 값이 있어 건너뜀 ', 'skip ') + '<b>' + (fill.length - nNew) + '</b></span>' +
+      (mayBattens ? '<span class="chip">' + T('바튼 ', 'battens ') + '<b>' + sp.bNo + '</b></span>' : '') + '</div>' +
+    fill.map(f => '<div class="li" style="padding:7px 0"><span class="nm"><b>' + esc(f.label) + '</b><span>' +
+      (f.skip ? T('기존 ', 'existing ') + fmt(f.cur, 2) + ' → ' : '') + fmt(f.val, 2) + '</span></span>' +
+      (f.skip ? '<span class="badge">' + T('건너뜀', 'skip') + '</span>' : '<span class="badge gold">' + T('채움', 'fill') + '</span>') + '</div>').join('') +
+    '<p class="note-line" style="margin-top:8px">' + T('기존 값은 [적용]을 누를 때만 바뀝니다. 되돌리기는 적용 직전 한 번 제공됩니다.',
+      'Existing values change only when you press Apply; one undo is kept from just before.') + '</p>' +
+    '<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="close-modal">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="vapply-do">' + T('적용', 'Apply') + '</button></div>');
+  window.__vApply = { v: v, sp: sp, fill: fill, mayBattens: mayBattens };
+}
+function venueApplyDo() {
+  const job = window.__vApply; if (!job) return;
+  const p = P(), st = p.stage, vp = st.venuePreset;
+  job.fill.forEach(f => { if (!f.skip) f.apply(); });
+  vp.name = job.v.name;
+  p.venue = { name: job.v.name, region: job.v.city || '', type: 'proscenium',
+    spec: { pw: vp.pw, ph: vp.ph, depth: vp.stageD, grid: vp.grid, pit: vp.pit.has },
+    source: { db: 'kocacadb', url: 'https://www.kocacadb.or.kr/', capturedAt: job.sp.date, verified: 'manual' } };
+  if (job.mayBattens) {
+    const n = Math.round(Number(job.sp.bNo)), gap = Number(job.sp.bGap) || 0;
+    genBattens(true, n, Number(job.sp.bLen) || vp.stageW, Number(job.sp.bSwl) || 0, gap);
+  }
+  closeModal(); save(); go('s1');
+  toast(T('세팅했습니다. 값은 대관 안내서와 대조해 확정하세요.', 'Set. Confirm each value against the rental guide.'));
+}
+function genBattens(force, n, len, swl, gap) {
+  const st = stage();
+  if (st.battens.length && !force) return;
+  n = Math.round(Number(n) || 12); n = clamp(n, 1, 60);
+  const L = Number(len) || st.venuePreset.stageW || 14;
+  const S = Number(swl) || st.venuePreset.battenSWL || 300;
+  let g = Number(gap);
+  if (!g) { const d = st.venuePreset.stageD || 10; g = Math.max(0.8, +(d / Math.max(n, 1)).toFixed(2)); }
+  st.battens = [];
+  for (let i = 0; i < n; i++) {
+    st.battens.push({ id: uid('b'), no: i + 1, name: T('장치봉 ', 'Batten ') + (i + 1), zl: +(1 + i * g).toFixed(2),
+      len: L, swl: S, drive: 'P(WW)', speed: '', trim: 0, hang: [] });
+  }
+  save(); render();
+}
+function addBatten() {
+  const st = stage(), last = st.battens[st.battens.length - 1];
+  const no = last ? Number(last.no) + 1 : 1;
+  st.battens.push({ id: uid('b'), no: no, name: T('장치봉 ', 'Batten ') + no,
+    zl: last ? +(Number(last.zl) + 1.2).toFixed(2) : 1,
+    len: last ? last.len : (st.venuePreset.stageW || 14), swl: last ? last.swl : (st.venuePreset.battenSWL || 300),
+    drive: 'P(WW)', speed: '', trim: 0, hang: [] });
+  save(); render();
+}
+function addItemSheet() {
+  openSheet('<div class="grip"></div><h3>' + T('보유 자재 추가', 'Add item') + '</h3>' +
+    '<label class="lbl">' + T('분류', 'Category') + '</label>' +
+    cdd('icat', 'mask', [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }]) +
+    '<label class="lbl" style="margin-top:10px">' + T('품명', 'Name') + '</label><input class="field" id="iname" placeholder="" />' +
+    '<div class="fgrid g3" style="margin-top:10px"><div><label class="lbl">W<span class="unit">m</span></label><input class="field mono" id="iw" type="number" step="0.1" /></div>' +
+      '<div><label class="lbl">D<span class="unit">m</span></label><input class="field mono" id="idn" type="number" step="0.1" /></div>' +
+      '<div><label class="lbl">H<span class="unit">m</span></label><input class="field mono" id="ih" type="number" step="0.1" /></div></div>' +
+    '<div class="fgrid" style="margin-top:10px"><div><label class="lbl">' + T('중량', 'Weight') + '<span class="unit">kg</span></label><input class="field mono" id="iwt" type="number" /></div>' +
+      '<div><label class="lbl">' + T('수량', 'Qty') + '</label><input class="field mono" id="iqty" type="number" value="1" /></div></div>' +
+    '<div class="fgrid" style="margin-top:10px"><div><label class="lbl">' + T('방염증서', 'Flame cert') + '</label><input class="field" id="ifl" placeholder="" /></div>' +
+      '<div><label class="lbl">' + T('유효기간', 'Valid until') + '</label><input class="field" id="iflu" type="date" /></div></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="ido">' + T('추가', 'Add') + '</button></div>', function () {
+      V.newItemCat = 'mask';
+      window.__cddOpts = window.__cddOpts || {};
+      window.__cddOpts.icat = [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }];
+      window.__cddPick = window.__cddPick || {};
+      window.__cddPick.icat = function (v) {
+        V.newItemCat = v;
+        const el = document.querySelector('[data-cdd="icat"] .cdd-btn .v');
+        const lbl = { mask: T('막', 'Mask'), riser: T('라이저', 'Riser'), prop: T('대도구', 'Prop'), rigging: T('리깅', 'Rigging'), other: T('기타', 'Other') }[v];
+        if (el) { el.textContent = lbl; el.classList.remove('ph'); }
+      };
+      cddBind($('#sheetHost'));
+    });
+}
+function itemAddDo() {
+  const st = stage();
+  const it = { id: uid('it'), cat: V.newItemCat || 'mask', name: $('#iname').value.trim(),
+    w: num($('#iw').value), d: num($('#idn').value), h: num($('#ih').value),
+    weight: num($('#iwt').value), qty: num($('#iqty').value, 1) || 1,
+    flameNo: $('#ifl').value.trim(), flameUntil: $('#iflu').value || '' };
+  if (!it.name) { toast(T('품명을 넣어 주세요.', 'Give it a name.')); return; }
+  st.items.push(it); save(); closeSheet(); render();
+}
+function addReq() {
+  openSheet('<div class="grip"></div><h3>' + T('라이더 요구 추가', 'Add rider request') + '</h3>' +
+    '<label class="lbl">' + T('분류', 'Category') + '</label>' +
+    cdd('rcat', 'riser', [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }]) +
+    '<label class="lbl" style="margin-top:10px">' + T('품명', 'Name') + '</label><input class="field" id="rname" placeholder="" />' +
+    '<div class="fgrid g3" style="margin-top:10px"><div><label class="lbl">W<span class="unit">m</span></label><input class="field mono" id="rw" type="number" step="0.1" /></div>' +
+      '<div><label class="lbl">D<span class="unit">m</span></label><input class="field mono" id="rd" type="number" step="0.1" /></div>' +
+      '<div><label class="lbl">H<span class="unit">m</span></label><input class="field mono" id="rh" type="number" step="0.1" /></div></div>' +
+    '<div class="fgrid" style="margin-top:10px"><div><label class="lbl">' + T('수량', 'Qty') + '</label><input class="field mono" id="rqty" type="number" value="1" /></div>' +
+      '<div><label class="lbl">' + T('중량', 'Weight') + '<span class="unit">kg</span></label><input class="field mono" id="rwt" type="number" /></div></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="rdo">' + T('추가', 'Add') + '</button></div>', function () {
+      V.newReqCat = 'riser';
+      window.__cddOpts = window.__cddOpts || {};
+      window.__cddOpts.rcat = [{ v: 'mask', l: T('막', 'Mask') }, { v: 'riser', l: T('라이저', 'Riser') }, { v: 'prop', l: T('대도구', 'Prop') }, { v: 'rigging', l: T('리깅', 'Rigging') }, { v: 'other', l: T('기타', 'Other') }];
+      window.__cddPick = window.__cddPick || {};
+      window.__cddPick.rcat = function (v) {
+        V.newReqCat = v;
+        const el = document.querySelector('[data-cdd="rcat"] .cdd-btn .v');
+        const lbl = { mask: T('막', 'Mask'), riser: T('라이저', 'Riser'), prop: T('대도구', 'Prop'), rigging: T('리깅', 'Rigging'), other: T('기타', 'Other') }[v];
+        if (el) { el.textContent = lbl; el.classList.remove('ph'); }
+      };
+      cddBind($('#sheetHost'));
+    });
+}
+function reqAddDo() {
+  const p = P();
+  const r = { cat: V.newReqCat || 'riser', name: $('#rname').value.trim(), w: num($('#rw').value), d: num($('#rd').value),
+    h: num($('#rh').value), qty: num($('#rqty').value, 1) || 1, weight: num($('#rwt').value) };
+  if (!r.name) { toast(T('품명을 넣어 주세요.', 'Give it a name.')); return; }
+  p.reqs.push(r); save(); closeSheet(); render();
+}
+
+/* ── 자재 CSV ─────────────────────────────────────────── */
+function exportItemsCsv() {
+  const st = stage();
+  const head = '분류,품명,규격W,규격D,규격H,수량,중량kg,방염증서,방염만료';
+  const rows = st.items.map(i => [i.cat, i.name, i.w, i.d, i.h, i.qty, i.weight, i.flameNo || '', i.flameUntil || '']
+    .map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(','));
+  download('w-stage-plot-items.csv', '\ufeff' + head + '\n' + rows.join('\n'), 'text/csv');
+}
+function importItemsCsv() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.csv,text/csv';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const st = stage();
+      const lines = String(rd.result).replace(/^\ufeff/, '').split(/\r?\n/).filter(Boolean);
+      let n = 0;
+      lines.slice(1).forEach(line => {
+        const c = line.split(',').map(s => s.replace(/^"|"$/g, '').trim());
+        if (!c[1]) return;
+        st.items.push({ id: uid('it'), cat: c[0] || 'other', name: c[1], w: num(c[2]), d: num(c[3]), h: num(c[4]),
+          qty: num(c[5], 1) || 1, weight: num(c[6]), flameNo: c[7] || '', flameUntil: c[8] || '' });
+        n++;
+      });
+      save(); render(); toast(T(n + '개 자재를 넣었습니다.', n + ' items imported.'));
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ── 도면 파일 (PDF · 이미지 · DXF) ───────────────────── */
+function pickDrawing() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.pdf,.png,.jpg,.jpeg,.dxf';
+  inp.onchange = () => { const f = inp.files[0]; if (f) loadDrawingFile(f); };
+  inp.click();
+}
+function loadDrawingFile(f) {
+  const name = f.name || 'drawing';
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  toast(T('도면을 읽는 중…', 'Reading the drawing…'));
+  if (ext === 'dxf') {
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const res = dxfToImage(String(rd.result));
+        if (!res) throw new Error('empty');
+        setBase('dxf', res.url, res.w, res.h, name);
+      } catch (e) { toast(T('DXF를 읽지 못했습니다. 다른 파일로 시도해 주세요.', 'Could not read this DXF — try another file.')); }
+    };
+    rd.readAsText(f); return;
+  }
+  if (ext === 'pdf') {
+    pdfToImage(f).then(res => setBase('pdf', res.url, res.w, res.h, name))
+      .catch(() => toast(T('PDF를 그리지 못했습니다. 온라인 상태에서 다시 시도하거나 PNG로 내보내 주세요.', 'Could not render the PDF — retry online or export it as PNG.')));
+    return;
+  }
+  const rd = new FileReader();
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      shrinkImage(rd.result, img.naturalWidth, img.naturalHeight).then(r => setBase('image', r.url, r.w, r.h, name));
+    };
+    img.onerror = () => toast(T('이미지를 열지 못했습니다.', 'Could not open this image.'));
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+/* 큰 도면은 기기에 저장할 수 있게 긴 변 2400px로 줄인다 */
+function shrinkImage(dataUrl, w, h) {
+  const MAX = 2400;
+  const scale = Math.min(1, MAX / Math.max(w, h));
+  if (scale >= 1) return Promise.resolve({ url: dataUrl, w: w, h: h });
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+  const g = c.getContext('2d');
+  try { g.imageSmoothingQuality = 'high'; } catch (e) {}
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => { g.drawImage(img, 0, 0, c.width, c.height); res({ url: c.toDataURL('image/png'), w: c.width, h: c.height }); };
+    img.onerror = () => res({ url: dataUrl, w: w, h: h });
+    img.src = dataUrl;
+  });
+}
+function setBase(kind, url, w, h, name) {
+  const st = stage(), v = st.venuePreset;
+  const base = blankStage().base;
+  base.kind = kind; base.url = url; base.w = w; base.h = h; base.name = name;
+  /* 화면 안에 들어오게 먼저 놓는다 — 정확한 축척은 두 점으로 확정한다 */
+  const spanX = (v.stageW || 14) + 2 * Math.max(v.wings.sl || 0, v.wings.sr || 0, 1.5) + 1;
+  const spanY = (v.stageD || 10) + (v.pit.has ? (v.pit.d || 0) : 0) + 3;
+  const ppm = (w > 0 && h > 0) ? Math.min(w / spanX, h / spanY) : 0;
+  base.pxPerM = ppm;
+  base.ox = -(w / Math.max(ppm, 0.001)) / 2;
+  base.oy = (v.stageD || 10) + 1;
+  st.base = base;
+  save();
+  go('s4');
+  setTimeout(() => {
+    V.calibMode = true; V.calib = []; V.tool = 'select'; render();
+    toast(T('도면에서 아는 두 점을 차례로 누르세요.', 'Tap two points you know the distance between.'));
+  }, 260);
+}
+function pdfToImage(f) {
+  const load = () => new Promise((res, rej) => {
+    if (window.pdfjsLib) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {} res(); };
+    s.onerror = rej; document.head.appendChild(s);
+  });
+  return load().then(() => f.arrayBuffer()).then(buf => window.pdfjsLib.getDocument({ data: buf }).promise)
+    .then(pdf => pdf.getPage(1)).then(page => {
+      const vp = page.getViewport({ scale: 2 });
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(() => ({ url: c.toDataURL('image/png'), w: c.width, h: c.height }));
+    });
+}
+/* 최소 DXF 리더 — LINE · LWPOLYLINE · POLYLINE/VERTEX · CIRCLE · ARC */
+function dxfToImage(text) {
+  const L = text.split(/\r?\n/);
+  const segs = [];
+  let i = 0, inEnt = false, cur = null;
+  while (i < L.length - 1) {
+    const code = (L[i++] || '').trim();
+    const val = (L[i++] || '').trim();
+    if (code === '0' && val === 'SECTION') continue;
+    if (code === '0' && val === 'ENDSEC') { inEnt = false; continue; }
+    if (code === '2' && val === 'ENTITIES' && !inEnt) { inEnt = true; continue; }
+    if (!inEnt) continue;
+    if (code === '0') {
+      if (cur && cur.pts && cur.pts.length > 1) segs.push(cur);
+      if (val === 'LINE') cur = { t: 'line', p: {} };
+      else if (val === 'LWPOLYLINE') cur = { t: 'lw', pts: [] };
+      else if (val === 'POLYLINE') cur = { t: 'poly', pts: [] };
+      else if (val === 'CIRCLE') cur = { t: 'circle', p: {} };
+      else if (val === 'ARC') cur = { t: 'arc', p: {} };
+      else cur = { t: val };
+      continue;
+    }
+    if (!cur) continue;
+    if (cur.t === 'line') {
+      if (code === '10') cur.p.x1 = num(val); if (code === '20') cur.p.y1 = num(val);
+      if (code === '11') cur.p.x2 = num(val); if (code === '21') cur.p.y2 = num(val);
+    } else if (cur.t === 'lw') {
+      if (code === '10') cur.pts.push([num(val), null]);
+      if (code === '20' && cur.pts.length) cur.pts[cur.pts.length - 1][1] = num(val);
+    } else if (cur.t === 'poly') {
+      if (code === '10') cur._x = num(val);
+      if (code === '20' && cur._x != null) { cur.pts.push([cur._x, num(val)]); cur._x = null; }
+    } else if (cur.t === 'circle' || cur.t === 'arc') {
+      if (code === '10') cur.p.cx = num(val); if (code === '20') cur.p.cy = num(val);
+      if (code === '40') cur.p.r = num(val);
+      if (code === '50') cur.p.a1 = num(val); if (code === '51') cur.p.a2 = num(val);
+    }
+  }
+  if (cur && cur.pts && cur.pts.length > 1) segs.push(cur);
+  const out = [];
+  segs.forEach(s => {
+    if (s.t === 'line' && s.p.x1 != null) out.push([[s.p.x1, s.p.y1], [s.p.x2, s.p.y2]]);
+    else if ((s.t === 'lw' || s.t === 'poly') && s.pts.length > 1) out.push(s.pts.filter(p => p[1] != null));
+    else if (s.t === 'circle' && s.p.r) out.push(circlePts(s.p.cx, s.p.cy, s.p.r, 0, 360));
+    else if (s.t === 'arc' && s.p.r) out.push(circlePts(s.p.cx, s.p.cy, s.p.r, s.p.a1 || 0, s.p.a2 || 360));
+  });
+  if (!out.length) return null;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  out.forEach(pts => pts.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }));
+  const span = Math.max(x1 - x0, y1 - y0) || 1;
+  const S = 1800 / span;
+  const W = Math.round((x1 - x0) * S) + 2, H = Math.round((y1 - y0) * S) + 2;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#1d2b48'; g.lineWidth = Math.max(0.7, S * 0.01);
+  out.forEach(pts => {
+    g.beginPath();
+    pts.forEach((p, k) => { const X = (p[0] - x0) * S + 1, Y = H - ((p[1] - y0) * S) - 1; k ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+    g.stroke();
+  });
+  return { url: c.toDataURL('image/png'), w: W, h: H };
+}
+function circlePts(cx, cy, r, a1, a2) {
+  const pts = []; let a = a1, end = a2;
+  if (end < a) end += 360;
+  const n = clamp(Math.round((end - a) / 6), 12, 96);
+  for (let i = 0; i <= n; i++) { const t = (a + (end - a) * i / n) * Math.PI / 180; pts.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]); }
+  return pts;
+}
+
+/* ═══════════════════════════════════════════════════════
+   3단계 · 바튼 행잉 스케줄 · 하중 · 장면
+   ═══════════════════════════════════════════════════════ */
+function battenStats(st) {
+  return (st.battens || []).map(b => {
+    const load = hangWeight(b);
+    const swl = num(b.swl);
+    const pct = swl > 0 ? (load / swl) * 100 : 0;
+    return { b: b, load: load, swl: swl, pct: pct, level: pct > 100 ? 'bad' : pct >= 80 ? 'warn' : 'ok' };
+  });
+}
+function countIssues() {
+  const p = P();
+  if (!p) return { bad: 0, warn: 0, list: [] };
+  const st = p.stage, v = st.venuePreset, list = [];
+  battenStats(st).forEach(s => {
+    if (!s.load) return;
+    if (s.pct > 100) list.push({ lv: 'bad', t: T('바튼 ', 'Batten ') + s.b.no + T('번 허용 초과 ', ' over ') + fmt(s.load) + '/' + fmt(s.swl) + 'kg' });
+    else if (s.pct >= 80) list.push({ lv: 'warn', t: T('바튼 ', 'Batten ') + s.b.no + ' ' + fmt(s.pct, 0) + '% — ' + T('안전 여유 ', 'margin ') + fmt(100 - s.pct, 0) + '%' });
+  });
+  // ST-06 방염
+  st.items.filter(i => i.cat === 'mask' && i.flameUntil).forEach(i => {
+    const d = new Date(i.flameUntil + 'T23:59:59').getTime() - (p.date ? new Date(p.date + 'T00:00:00').getTime() : Date.now());
+    if (d < 0) list.push({ lv: 'bad', t: (i.name || T('막', 'mask')) + T(' 방염 증서 만료 ', ' flame certificate expired ') + i.flameUntil });
+  });
+  // ST-03 매단 것 vs 서 있는 것
+  (st.nodes || []).forEach(n => {
+    if (!n.h) return;
+    const top = num(n.z) + num(n.h);
+    (st.battens || []).forEach(b => {
+      const trim = num(b.trim);
+      if (trim > 0 && Math.abs(num(n.y) - num(b.zl)) < 0.6 && top > trim + 0.001) {
+        list.push({ lv: 'bad', t: T('세트 ', 'Set ') + fmt(top, 2) + 'm > ' + T('바튼 ', 'batten ') + b.no + T(' 트림 ', ' trim ') + fmt(trim, 2) + 'm' });
+      }
+    });
+  });
+  // ST-04 규격
+  (st.nodes || []).forEach(n => {
+    if (v.pw > 0 && num(n.w) > v.pw) list.push({ lv: 'bad', t: T('세트 폭 ', 'Set width ') + fmt(num(n.w), 1) + 'm > ' + T('프로시니엄 ', 'proscenium ') + fmt(v.pw, 1) + 'm' });
+    if (v.loadIn.doorW > 0 && (num(n.w) > v.loadIn.doorW || num(n.h) > v.loadIn.doorH)) {
+      list.push({ lv: 'bad', t: (n.name || T('자재', 'item')) + ' — ' + T('반입구 ', 'load-in ') + fmt(v.loadIn.doorW, 1) + '×' + fmt(v.loadIn.doorH, 1) + 'm' });
+    }
+  });
+  // ST-10 인력
+  const need = (st.scenes || []).reduce((m, s) => Math.max(m, num(s.crew)), 0);
+  if (v.maxCrew > 0 && need > v.maxCrew) list.push({ lv: 'warn', t: T('전환 인력 ', 'Change crew ') + need + T('명 필요 / 확보 ', ' / have ') + v.maxCrew });
+  const bad = list.filter(x => x.lv === 'bad').length;
+  return { bad: bad, warn: list.length - bad, list: list };
+}
+
+function viewS3() {
+  const p = P(), st = p.stage;
+  const stats = battenStats(st).filter(s => s.load > 0);
+  const iss = countIssues();
+  const maxPct = stats.reduce((m, s) => Math.max(m, s.pct), 0);
+  return '<div class="page">' + showHead(p) +
+    '<div class="row wrap-r" style="gap:6px;margin:2px 0 4px">' +
+      '<span class="chip">' + T('바튼 ', 'battens ') + '<b>' + st.battens.length + '</b></span>' +
+      '<span class="chip">' + T('매단 바튼 ', 'loaded ') + '<b>' + stats.length + '</b></span>' +
+      '<span class="chip ' + (maxPct > 100 ? 'bad' : maxPct >= 80 ? 'warn' : 'ok') + '">' + T('최대 ', 'max ') + '<b>' + fmt(maxPct, 0) + '%</b></span>' +
+      (iss.bad ? '<span class="chip bad">' + T('경고 ', 'alerts ') + '<b>' + iss.bad + '</b></span>' : '') + '</div>' +
+    (iss.list.length ? iss.list.slice(0, 6).map(i => '<div class="banner ' + i.lv + '"><span class="bar"></span><span class="t">' + esc(i.t) + '</span></div>').join('') : '') +
+
+    '<div class="sec-t"><h2>' + T('바튼 행잉 스케줄 · 하중', 'HANGING SCHEDULE & LOAD') + '</h2><span class="line"></span></div>' +
+    (stats.length ? schedTable(stats) : '<div class=\"card\"><p class=\"hint\">' + T('아직 바튼에 매단 것이 없습니다. 막이나 세트를 바튼에 걸면 여기에 무게와 사용률이 나옵니다.', 'Nothing hangs on a batten yet — hang a mask or set and its weight and usage appear here.') + '</p></div>') +
+    '<div class="row wrap-r" style="gap:8px;margin:8px 0 4px">' +
+      '<button class="btn sm primary" data-act="hang-add">' + T('바튼에 걸기', 'Hang on a batten') + '</button>' +
+      '<button class="btn sm" data-act="sched-csv">' + T('CSV', 'CSV') + '</button>' +
+      '<button class="btn sm" data-act="print">' + T('인쇄', 'Print') + '</button></div>' +
+
+    '<div class="sec-t"><h2>' + T('장면 · 전환', 'SCENES & CHANGES') + '</h2><span class="line"></span><span class="cnt">' + (st.scenes || []).length + '</span></div>' +
+    ((st.scenes || []).length ? sceneTable(st) : '<div class="card"><p class="hint">' + T('장면을 넣으면 바튼별 트림과 전환 인원·시간을 한 표에서 봅니다.', 'Add scenes to keep per-batten trims and change crew and time in one table.') + '</p></div>') +
+    '<div class="row wrap-r" style="gap:8px;margin:8px 0 4px">' +
+      '<button class="btn sm" data-act="scene-add">' + T('장면 추가', 'Add scene') + '</button>' +
+      '<button class="btn sm" data-act="scene-csv">' + T('전환 시트 CSV', 'Change sheet CSV') + '</button></div>' +
+
+    '<div class="sec-t"><h2>' + T('내보내기', 'EXPORT') + '</h2><span class="line"></span></div>' +
+    '<div class="card"><div class="row wrap-r" style="gap:8px">' +
+      '<button class="btn sm" data-act="export-json">' + T('프로젝트 JSON', 'Project JSON') + '</button>' +
+      '<button class="btn sm" data-act="base-json">' + T('밑도면 JSON', 'Base drawing JSON') + '</button>' +
+      '<button class="btn sm" data-act="go" data-v="s4">' + T('4단계 · 배치도 →', 'To step 4 · plot →') + '</button></div>' +
+      '<p class="note-line" style="margin-top:8px">' + T('시트의 숫자는 1단계·4단계 값을 그대로 씁니다. 한 곳을 고치면 표와 캔버스가 같이 바뀝니다.', 'Sheet numbers come straight from steps 1 and 4 — change one place and the table and canvas follow.') + '</p></div>' +
+    '</div>';
+}
+function schedTable(stats) {
+  return '<div class="card" style="padding:2px 14px">' + stats.map(s => {
+    const b = s.b;
+    const rows = (b.hang || []).map((h, hi) =>
+      '<div class="row" style="gap:8px;padding:3px 0">' +
+        '<span class="pdot"></span>' +
+        '<span class="grow" style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(h.name || T('이름 없음', 'Untitled')) + '</span>' +
+        (num(h.qty, 1) > 1 ? '<span class="note-line">×' + h.qty + '</span>' : '') +
+        '<span style="font-family:var(--mono);font-size:12px;font-weight:800">' + fmt(num(h.weight) * (num(h.qty, 1) || 1)) + 'kg</span>' +
+        '<button class="del" data-act="hang-del" data-b="' + b.id + '" data-h="' + hi + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></div>').join('');
+    return '<div style="padding:11px 0;border-bottom:1px solid var(--line2)">' +
+      '<div class="row" style="gap:7px">' +
+        '<span class="chip" style="font-family:var(--mono)"><b>' + T('바튼 ', 'Bt ') + b.no + '</b></span>' +
+        '<span class="note-line">' + (num(b.zl) ? 'ZL ' + fmt(b.zl, 2) + 'm' : '') + (num(b.trim) ? ' · ' + T('트림 ', 'trim ') + fmt(b.trim, 2) + 'm' : '') + '</span>' +
+        '<span class="grow"></span>' +
+        '<span class="chip ' + s.level + '"><b>' + fmt(s.pct, 0) + '%</b></span></div>' +
+      '<div style="margin-top:5px">' + rows + '</div>' +
+      '<div class="row" style="gap:8px;margin-top:6px">' +
+        '<span class="note-line">' + T('합계 ', 'total ') + '<b style="color:var(--text);font-family:var(--mono)">' + fmt(s.load) + '</b> / ' + fmt(s.swl) + 'kg</span>' +
+        '<span class="grow"></span>' +
+        '<button class="btn xs" data-act="hang-add" data-b="' + b.id + '">' + T('추가', 'Add') + '</button></div>' +
+      '<div class="gauge" style="margin-top:7px"><span class="fill ' + (s.level === 'ok' ? '' : s.level) + '" style="width:' + clamp(s.pct, 0, 100) + '%"></span><span class="mark" style="left:80%"></span></div>' +
+      '</div>';
+  }).join('') + '</div>' +
+    '<p class="note-line" style="padding:6px 2px 0">' + T('80%에서 주의, 100%를 넘으면 저장은 되지만 빨간 배너가 고정됩니다. 허용하중은 공연장 값입니다 — 앱이 추정하지 않습니다.', 'Caution at 80%; above 100% saving still works but a red banner stays. S.W.L. is the venue’s value — the app never estimates it.') + '</p>';
+}
+function sceneTable(st) {
+  const totalSec = (st.scenes || []).reduce((s, x) => s + num(x.sec), 0);
+  const rows = (st.scenes || []).map((s, i) => {
+    return '<div style="padding:10px 0;border-bottom:1px solid var(--line2)">' +
+      '<div class="row" style="gap:8px">' +
+        '<span class="chip" style="font-family:var(--mono)"><b>' + (s.no || i + 1) + '</b></span>' +
+        '<input class="cell-in txt" style="flex:1;height:32px" value="' + esc(s.name) + '" onchange="scset(' + i + ',\'name\',this.value)" placeholder="' + T('장면 이름', 'Scene') + '" />' +
+        '<button class="del" data-act="scene-del" data-i="' + i + '" aria-label="' + T('삭제', 'Delete') + '">✕</button></div>' +
+      '<div style="margin-top:6px"><input class="cell-in txt" style="width:100%;height:32px" value="' + esc(s.text) + '" onchange="scset(' + i + ',\'text\',this.value)" placeholder="' + T('전환 내용', 'Change') + '" /></div>' +
+      '<div class="scene-3">' +
+        '<label>' + T('인원', 'Crew') + '<input class="cell-in" type="number" value="' + (s.crew || '') + '" onchange="scset(' + i + ',\'crew\',this.value)" /></label>' +
+        '<label>' + T('초', 'sec') + '<input class="cell-in" type="number" value="' + (s.sec || '') + '" onchange="scset(' + i + ',\'sec\',this.value)" /></label>' +
+        '<label>LX<input class="cell-in txt" value="' + esc(s.lx || '') + '" onchange="scset(' + i + ',\'lx\',this.value)" /></label>' +
+        '<button class="btn xs" data-act="scene-trim" data-i="' + i + '">' + T('트림', 'Trim') + '</button>' +
+      '</div>';
+  }).join('');
+  return '<div class="card" style="padding:2px 14px">' + rows +
+    '<div class="row" style="padding:10px 0;gap:8px"><span class="note-line">' + T('전환 합계', 'Total change') + ' <b style="color:var(--text);font-family:var(--mono)">' + totalSec + '</b>' + T('초', 's') + '</span></div></div>';
+}
+function scset(i, k, v) {
+  const st = stage(); if (!st.scenes[i]) return;
+  st.scenes[i][k] = (k === 'name' || k === 'text' || k === 'lx') ? v : num(v);
+  save(); render();
+}
+
+/* ── 4단계 · 평면/단면 배치도 ─────────────────────────── */
+const NODE_META = {
+  mask: { ko: '막', en: 'Mask', c: 'var(--stage)' },
+  riser: { ko: '라이저', en: 'Riser', c: 'var(--cyan)' },
+  prop: { ko: '대도구', en: 'Prop', c: 'var(--light)' },
+  door: { ko: '출입구', en: 'Door', c: 'var(--house)' }
+};
+function geom() {
+  const st = stage(), v = st.venuePreset;
+  const pw = v.pw || 12, ph = v.ph || 7, SW = v.stageW || (pw + 4), SD = v.stageD || 10, grid = v.grid || 10;
+  const wing = Math.max(v.wings.sl || 0, v.wings.sr || 0, 1.5);
+  const pit = v.pit.has ? (v.pit.d || 2) : 0;
+  return {
+    pw: pw, ph: ph, SW: SW, SD: SD, grid: grid, wing: wing, pit: pit,
+    xMin: -(SW / 2) - wing - 0.8, xMax: (SW / 2) + wing + 0.8,
+    yMin: -pit - 1.8, yMax: SD + 1.4,
+    zMin: -pit - 0.6, zMax: Math.max(grid, ph, 8) + 1.4
+  };
+}
+function viewBox2(V0, W, H, zoom) {
+  const k0 = Math.min((W - 26) / (V0.xMax - V0.xMin), (H - 26) / (V0.viewNeed));
+  const k = k0 * (zoom || 1);
+  const mx = (W - (V0.xMax - V0.xMin) * k) / 2;
+  const my = (H - (V0.viewNeed) * k) / 2;
+  return { k: k, mx: mx, my: my };
+}
+function viewS4() {
+  const p = P(), st = p.stage, base = st.base;
+  const iss = countIssues();
+  return '<div class="page" style="padding-bottom:0">' + showHead(p) +
+    '<div class="row wrap-r" style="gap:8px;margin:2px 0 8px">' +
+      '<div class="seg"><button data-act="view" data-v="top" class="' + (V.view === 'top' ? 'on' : '') + '">' + T('평면', 'Plan') + '</button>' +
+        '<button data-act="view" data-v="side" class="' + (V.view === 'side' ? 'on' : '') + '">' + T('단면', 'Section') + '</button></div>' +
+      '<span class="grow"></span>' +
+      '<button class="btn xs" data-act="zoom" data-v="-">−</button>' +
+      '<button class="btn xs" data-act="zoom" data-v="0">' + T('맞춤', 'Fit') + '</button>' +
+      '<button class="btn xs" data-act="zoom" data-v="+">+</button></div>' +
+    '<div class="tools">' +
+      toolBtn('select', T('선택', 'Select')) + toolBtn('mask', T('막', 'Mask')) + toolBtn('riser', T('라이저', 'Riser')) +
+      toolBtn('prop', T('대도구', 'Prop')) + toolBtn('door', T('출입구', 'Door')) +
+      toolBtn('dim', T('치수', 'Dim')) + toolBtn('path', T('동선', 'Path')) +
+      toolBtn('calib', T('축척', 'Scale')) +
+      '<button class="tool" data-act="undo">' + T('되돌리기', 'Undo') + '</button>' +
+      (V.tool === 'path' && V.draftPath.length > 1 ? '<button class="tool on" data-act="path-done">' + T('동선 완료', 'Finish path') + '</button>' : '') +
+    '</div>' +
+    '<div id="cvWrap" class="cv-wrap">' + canvasSVG() + '</div>' +
+    '<p class="note-line" style="padding:7px 4px 0" id="cvHint">' + canvasHint() + '</p>' +
+    '<div id="inspector">' + inspectorHTML() + '</div>' +
+    (base && base.kind !== 'none' ? baseControls(base) : '') +
+    (iss.list.length ? '<div class="sec-t"><h2>' + T('간섭 · 경고', 'CONFLICTS') + '</h2><span class="line"></span><span class="cnt">' + iss.list.length + '</span></div>' +
+      iss.list.slice(0, 8).map(i => '<div class="banner ' + i.lv + '"><span class="bar"></span><span class="t">' + esc(i.t) + '</span></div>').join('') : '') +
+    '<div class="sec-t"><h2>' + T('내보내기', 'EXPORT') + '</h2><span class="line"></span></div>' +
+    '<div class="row wrap-r" style="gap:8px;margin-bottom:14px">' +
+      '<button class="btn sm" data-act="snapshot">' + T('배치도 PNG', 'Plot PNG') + '</button>' +
+      '<button class="btn sm" data-act="base-json">' + T('밑도면 JSON', 'Base JSON') + '</button>' +
+      '<button class="btn sm" data-act="export-json">' + T('프로젝트 JSON', 'Project JSON') + '</button></div>' +
+    '</div>';
+}
+function toolBtn(t, label) {
+  return '<button class="tool' + (V.tool === t ? ' on' : '') + '" data-act="tool" data-v="' + t + '">' + esc(label) + '</button>';
+}
+function canvasHint() {
+  if (V.calibMode) return V.calib.length ? T('두 번째 점을 누르세요. (첫 점 찍힘)', 'Tap the second point. (first point set)') : T('도면에서 아는 두 점을 차례로 누르세요 — 축척을 맞춥니다.', 'Tap two points you know the distance between to set the scale.');
+  if (V.placeItem) return T('캔버스를 눌러 배치하세요 — ' + V.placeItem.name, 'Tap the canvas to place — ' + V.placeItem.name);
+  if (V.tool === 'dim') return T('치수선의 두 점을 차례로 누르세요.', 'Tap the two ends of the dimension.');
+  if (V.tool === 'path') return T('동선을 따라 점을 찍고 [동선 완료]를 누르세요.', 'Tap points along the path, then [Finish path].');
+  if (V.tool === 'door') return T('벽 위치를 눌러 출입구를 놓으세요.', 'Tap a wall position to place a door.');
+  return T('끌어서 옮기고, 빈 곳을 눌러 선택을 풉니다. 단면에서는 바튼과 세트의 높이를 끌어 조절합니다.', 'Drag to move; tap empty space to deselect. In section, drag battens and sets to change height.');
+}
+function canvasSVG() {
+  const st = stage(), v = st.venuePreset, g = geom();
+  const wrapW = ($('#cvWrap') && $('#cvWrap').clientWidth) || 358;
+  const W = Math.max(300, Math.round(wrapW));
+  const side = V.view === 'side';
+  const need = side ? (g.zMax - g.zMin) : (g.yMax - g.yMin);
+  const H = side ? Math.round(clamp(W * 0.68, 300, 560)) : Math.round(clamp(W * 0.78, 320, 580));
+  const { k, mx, my } = viewBox2({ xMin: g.xMin, xMax: g.xMax, viewNeed: need }, W, H, V.zoom);
+  V._k = k; V._mx = mx; V._my = my; V._W = W; V._H = H; V._g = g; V._side = side;
+  const S = side ? (y, z) => [mx + (y - g.xMin) * k, my + (g.zMax - z) * k] : (x, y) => [mx + (x - g.xMin) * k, my + (g.yMax - y) * k];
+  V._S = S;
+  const out = [];
+  out.push('<svg id="cv" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg" style="touch-action:none">');
+  out.push('<defs><marker id="arw" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--stage)"/></marker>' +
+    '<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,111,97,.45)" stroke-width="1.4"/></pattern></defs>');
+  // 배경 격자 (1m)
+  const gx0 = Math.floor(g.xMin), gx1 = Math.ceil(g.xMax);
+  for (let x = gx0; x <= gx1; x++) {
+    const a = S(x, g.yMin), b = S(x, g.yMax);
+    out.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="rgba(150,170,210,' + (x === 0 ? '.26' : '.08') + ')" stroke-width="' + (x === 0 ? 1.2 : .7) + '"/>');
+  }
+  const gy0 = Math.floor(g.yMin), gy1 = Math.ceil(g.yMax);
+  for (let y = gy0; y <= gy1; y++) {
+    const a = S(g.xMin, y), b = S(g.xMax, y);
+    out.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="rgba(150,170,210,.08)" stroke-width=".7"/>');
+  }
+  if (!side) {
+    // 밑그림
+    const b = st.base;
+    if (b && b.kind !== 'none' && b.url && b.pxPerM > 0) {
+      const K = k / b.pxPerM, rot = (b.rot || 0) * Math.PI / 180;
+      const cos = Math.cos(rot), sin = Math.sin(rot);
+      const a = K * cos, bb = -K * sin, c = K * sin, d = K * cos;
+      const e = mx + (b.ox - g.xMin) * k, f2 = my + (g.yMax - b.oy) * k;
+      out.push('<image href="' + b.url + '" x="0" y="0" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none" opacity="' + (b.opacity || .35) + '" transform="matrix(' + a + ' ' + bb + ' ' + c + ' ' + d + ' ' + e + ' ' + f2 + ')" style="pointer-events:none"/>');
+    }
+    // 무대 바닥
+    const p1 = S(-g.SW / 2, 0), p2 = S(g.SW / 2, g.SD);
+    out.push('<rect x="' + p1[0] + '" y="' + p2[1] + '" width="' + (p2[0] - p1[0]) + '" height="' + (p1[1] - p2[1]) + '" fill="rgba(241,184,70,.05)" stroke="rgba(241,184,70,.5)" stroke-width="1.4"/>');
+    // 피트
+    if (g.pit > 0) {
+      const q1 = S(-g.SW / 2, -g.pit), q2 = S(g.SW / 2, 0);
+      out.push('<rect x="' + q1[0] + '" y="' + q2[1] + '" width="' + (q2[0] - q1[0]) + '" height="' + (q1[1] - q2[1]) + '" fill="rgba(19,198,214,.06)" stroke="rgba(19,198,214,.4)" stroke-dasharray="4 3"/>');
+    }
+    // 프로시니엄 개구
+    const a1 = S(-g.pw / 2, 0), a2 = S(g.pw / 2, 0);
+    out.push('<line x1="' + a1[0] + '" y1="' + a1[1] + '" x2="' + a2[0] + '" y2="' + a2[1] + '" stroke="var(--gold)" stroke-width="3"/>');
+    out.push('<text x="' + ((a1[0] + a2[0]) / 2) + '" y="' + (a1[1] + 14) + '" fill="var(--gold)" font-size="9.5" font-weight="800" text-anchor="middle">PROSCENIUM ' + fmt(g.pw, 1) + 'm</text>');
+    // 바튼 라인
+    (st.battens || []).forEach(bt => {
+      const y = num(bt.zl), len = num(bt.len) || g.SW;
+      const c1 = S(-len / 2, y), c2 = S(len / 2, y);
+      out.push('<line data-batten="' + bt.id + '" x1="' + c1[0] + '" y1="' + c1[1] + '" x2="' + c2[0] + '" y2="' + c2[1] + '" stroke="' + (V.sel && V.sel.id === bt.id ? 'var(--gold)' : 'rgba(241,184,70,.5)') + '" stroke-width="' + (V.sel && V.sel.id === bt.id ? 2.6 : 1.3) + '" stroke-dasharray="7 4" style="cursor:pointer"/>');
+      out.push('<text x="' + (c1[0] + 2) + '" y="' + (c1[1] - 3) + '" fill="var(--gold)" font-size="9" font-weight="800">' + bt.no + '</text>');
+    });
+    // 노드
+    (st.nodes || []).forEach(n => {
+      const [cx, cy] = S(num(n.x), num(n.y));
+      const w = Math.max(0.2, num(n.w, 1)) * k, d = Math.max(0.2, num(n.d, 1)) * k;
+      const col = (NODE_META[n.kind] || NODE_META.prop).c;
+      const sel = V.sel && V.sel.id === n.id;
+      out.push('<g data-node="' + n.id + '" style="cursor:move">' +
+        '<rect x="' + (cx - w / 2) + '" y="' + (cy - d / 2) + '" width="' + w + '" height="' + d + '" rx="2" fill="' + (n.kind === 'mask' ? 'rgba(241,184,70,.16)' : n.kind === 'riser' ? 'rgba(19,198,214,.18)' : n.kind === 'door' ? 'rgba(255,138,91,.2)' : 'rgba(176,107,255,.18)') + '" stroke="' + col + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"/>' +
+        '<text x="' + cx + '" y="' + (cy + 3.5) + '" fill="' + col + '" font-size="8.5" font-weight="800" text-anchor="middle">' + esc(String(n.name || '').slice(0, 12)) + '</text></g>');
+    });
+    // 동선
+    (st.paths || []).forEach(pt => {
+      if (!pt.pts || pt.pts.length < 2) return;
+      const d = pt.pts.map((q, i) => (i ? 'L' : 'M') + S(q[0], q[1]).join(' ')).join(' ');
+      out.push('<path d="' + d + '" fill="none" stroke="var(--stage)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arw)" opacity=".85"/>');
+    });
+    if (V.draftPath.length) {
+      const d = V.draftPath.map((q, i) => (i ? 'L' : 'M') + S(q[0], q[1]).join(' ')).join(' ');
+      out.push('<path d="' + d + '" fill="none" stroke="var(--cyan)" stroke-width="1.8" stroke-dasharray="4 3"/>');
+      V.draftPath.forEach(q => { const p = S(q[0], q[1]); out.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="var(--cyan)"/>'); });
+    }
+    // 치수
+    (st.dims || []).forEach(dm => {
+      const a = S(dm.x1, dm.y1), b = S(dm.x2, dm.y2);
+      const len = Math.hypot(num(dm.x2) - num(dm.x1), num(dm.y2) - num(dm.y1));
+      out.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="var(--text)" stroke-width="1" marker-start="url(#arw)" marker-end="url(#arw)" opacity=".75"/>');
+      out.push('<text x="' + ((a[0] + b[0]) / 2) + '" y="' + ((a[1] + b[1]) / 2 - 5) + '" fill="var(--text)" font-size="9" font-weight="800" text-anchor="middle" paint-order="stroke" stroke="rgba(3,10,32,.85)" stroke-width="2.6">' + fmt(len, 2) + 'm</text>');
+    });
+    // 축척 점
+    V.calib.forEach((q, i) => {
+      const p = S(q[0], q[1]);
+      out.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="none" stroke="var(--cyan)" stroke-width="2"/><text x="' + (p[0] + 8) + '" y="' + (p[1] - 6) + '" fill="var(--cyan)" font-size="9" font-weight="800">' + (i + 1) + '</text>');
+    });
+    if (V.calib.length === 2) {
+      const a = S(V.calib[0][0], V.calib[0][1]), b = S(V.calib[1][0], V.calib[1][1]);
+      out.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="var(--cyan)" stroke-width="1.6" stroke-dasharray="5 3"/>');
+    }
+    // 축 라벨
+    out.push('<text x="8" y="' + (H - 7) + '" fill="var(--dim)" font-size="9" font-weight="700">← SL / SR →</text>');
+    out.push('<text x="8" y="14" fill="var(--dim)" font-size="9" font-weight="700">' + T('무대 ', 'stage ') + fmt(g.SW, 1) + ' × ' + fmt(g.SD, 1) + 'm</text>');
+    out.push('<text x="' + (W - 8) + '" y="14" fill="var(--dim)" font-size="9" font-weight="700" text-anchor="end">↑ ' + T('무대 안쪽', 'UPSTAGE') + '</text>');
+  } else {
+    // ── 단면도 (무대 오른쪽에서 봄) ──
+    const y0 = S(g.yMin, 0), y1 = S(g.yMax, 0);
+    out.push('<rect x="0" y="' + y0[1] + '" width="' + W + '" height="' + (y1[1] - y0[1]) + '" fill="rgba(241,184,70,.04)"/>');
+    // 바닥
+    out.push('<line x1="0" y1="' + y0[1] + '" x2="' + W + '" y2="' + y0[1] + '" stroke="var(--gold)" stroke-width="2"/>');
+    out.push('<text x="6" y="' + (y0[1] - 5) + '" fill="var(--gold)" font-size="9" font-weight="800">STAGE 0m</text>');
+    // 무대 깊이 눈금
+    for (let y = 0; y <= Math.ceil(g.SD); y += 1) {
+      const a = S(y, 0), b = S(y, 0.22);
+      out.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="rgba(241,184,70,.35)" stroke-width="1"/>');
+      if (y % 2 === 0) out.push('<text x="' + a[0] + '" y="' + (a[1] - 6) + '" fill="var(--dim)" font-size="7" text-anchor="middle">' + y + 'm</text>');
+    }
+    // 그리드
+    const gr = S(0, g.grid);
+    out.push('<line x1="0" y1="' + gr[1] + '" x2="' + W + '" y2="' + gr[1] + '" stroke="rgba(147,164,196,.5)" stroke-width="1" stroke-dasharray="10 6"/>');
+    out.push('<text x="6" y="' + (gr[1] - 5) + '" fill="var(--dim)" font-size="9" font-weight="800">GRID ' + fmt(g.grid, 1) + 'm</text>');
+    // 피트
+    if (g.pit > 0) {
+      const pz = S(0, -g.pit);
+      const pitDepthX = S(0, 0)[0];
+      out.push('<rect x="0" y="' + y0[1] + '" width="' + pitDepthX + '" height="' + (pz[1] - y0[1]) + '" fill="rgba(19,198,214,.06)" stroke="rgba(19,198,214,.35)"/>');
+      out.push('<text x="8" y="' + (pz[1] - 5) + '" fill="var(--cyan)" font-size="9" font-weight="800">PIT −' + fmt(g.pit, 1) + 'm</text>');
+    }
+    // 프로시니엄 개구 상단
+    const ph = S(0, g.ph);
+    out.push('<line x1="' + ph[0] + '" y1="' + ph[1] + '" x2="' + ph[0] + '" y2="' + y0[1] + '" stroke="var(--gold)" stroke-width="1.4" stroke-dasharray="3 3"/>');
+    out.push('<text x="' + (ph[0] + 5) + '" y="' + (ph[1] - 5) + '" fill="var(--gold)" font-size="9" font-weight="800">PH ' + fmt(g.ph, 1) + 'm</text>');
+    // 바튼
+    (st.battens || []).forEach(bt => {
+      const y = num(bt.zl), trim = num(bt.trim);
+      const sel = V.sel && V.sel.id === bt.id;
+      const gx = S(y, 0)[0];
+      out.push('<line x1="' + gx + '" y1="' + gr[1] + '" x2="' + gx + '" y2="' + y0[1] + '" stroke="rgba(241,184,70,' + (sel ? '.4' : '.14') + ')" stroke-width="1" stroke-dasharray="3 4"/>');
+      if (trim > 0) {
+        const p = S(y, trim);
+        const hangH = Math.max.apply(null, [0].concat((bt.hang || []).map(h => {
+          const it = st.items.find(x => normName(x.name) === normName(h.name));
+          return num(it && it.h, 0) || (num(h.weight) > 0 ? 1.6 : 0);
+        })));
+        const q = S(y, Math.max(trim - (hangH || 1), 0));
+        if (hangH > 0) out.push('<rect x="' + (p[0] - 4) + '" y="' + p[1] + '" width="8" height="' + Math.abs(q[1] - p[1]) + '" fill="rgba(241,184,70,.2)" stroke="rgba(241,184,70,.55)"/>');
+        out.push('<line x1="' + (p[0] - 11) + '" y1="' + p[1] + '" x2="' + (p[0] + 11) + '" y2="' + p[1] + '" stroke="var(--gold)" stroke-width="' + (sel ? 3.4 : 2.4) + '"/>');
+        out.push('<g data-batten="' + bt.id + '" style="cursor:ns-resize"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (sel ? 7 : 5.4) + '" fill="transparent"/>' +
+          '<text x="' + (p[0] + 14) + '" y="' + (p[1] + 3.5) + '" fill="var(--gold)" font-size="9" font-weight="800" paint-order="stroke" stroke="rgba(3,10,32,.85)" stroke-width="2.4">' + bt.no + ' · ' + fmt(trim, 1) + 'm</text></g>');
+      } else {
+        const p = S(y, g.grid);
+        out.push('<g data-batten="' + bt.id + '" style="cursor:ns-resize"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (sel ? 6 : 3.6) + '" fill="none" stroke="rgba(241,184,70,' + (sel ? '.95' : '.5') + ')" stroke-width="1.4"/>' +
+          '<text x="' + p[0] + '" y="' + (p[1] - 6) + '" fill="rgba(241,184,70,.65)" font-size="7.5" font-weight="800" text-anchor="middle">' + bt.no + '</text></g>');
+      }
+    });
+    // 노드 (높이) — 서 있는 것
+    (st.nodes || []).forEach(n => {
+      const w = Math.max(0.15, num(n.d, 1));
+      const a = S(num(n.y) - w / 2, num(n.z)), b = S(num(n.y) + w / 2, num(n.z) + num(n.h, 0.4));
+      const col = (NODE_META[n.kind] || NODE_META.prop).c;
+      const sel = V.sel && V.sel.id === n.id;
+      out.push('<g data-node="' + n.id + '" style="cursor:move"><rect x="' + a[0] + '" y="' + b[1] + '" width="' + Math.max(1, Math.abs(b[0] - a[0])) + '" height="' + Math.max(1, Math.abs(a[1] - b[1])) + '" fill="' + (n.kind === 'riser' ? 'rgba(19,198,214,.2)' : 'rgba(241,184,70,.16)') + '" stroke="' + col + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"/>' +
+        '<text x="' + ((a[0] + b[0]) / 2) + '" y="' + (b[1] - 4) + '" fill="' + col + '" font-size="8.5" font-weight="800" text-anchor="middle" paint-order="stroke" stroke="rgba(3,10,32,.85)" stroke-width="2.4">' + esc(String(n.name || '').slice(0, 10)) + '</text></g>');
+    });
+    out.push('<text x="8" y="' + (H - 7) + '" fill="var(--dim)" font-size="9" font-weight="700">← ' + T('프로시니엄', 'proscenium') + ' / ' + T('무대 안쪽', 'upstage') + ' →</text>');
+    out.push('<text x="' + (W - 8) + '" y="' + (H - 7) + '" fill="var(--dim)" font-size="9" font-weight="700" text-anchor="end">' + T('━ 트림 · ○ 그리드 대기', '━ trimmed · ○ parked') + '</text>');
+  }
+  if (!(st.base && st.base.pxPerM)) {
+    out.push('<text x="' + (W / 2) + '" y="' + (H - 20) + '" fill="var(--warn)" font-size="9" font-weight="800" text-anchor="middle">' + T('축척 미보정 — 도면 없이 규격값으로 그린 참고 배치', 'Not calibrated — reference layout from spec values') + '</text>');
+  }
+  out.push('</svg>');
+  return out.join('');
+}
+function inspectorHTML() {
+  if (!V.sel) return '';
+  if (V.sel.type === 'batten') {
+    const b = (stage().battens || []).find(x => x.id === V.sel.id); if (!b) return '';
+    const s = battenStats(stage()).find(x => x.b.id === b.id);
+    return '<div class="card" style="margin-top:8px"><div class="row"><span class="pdot"></span><h3>' + T('바튼 ', 'Batten ') + b.no + '</h3><span class="grow"></span>' +
+      '<button class="btn xs" data-act="sel-close">' + T('닫기', 'Close') + '</button></div>' +
+      '<div class="fgrid g3" style="margin-top:9px">' +
+        '<div><label class="lbl">ZL<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + (b.zl || '') + '" onchange="bset(' + stage().battens.indexOf(b) + ',\'zl\',this.value)" /></div>' +
+        '<div><label class="lbl">' + T('트림', 'Trim') + '<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + (b.trim || '') + '" onchange="bset(' + stage().battens.indexOf(b) + ',\'trim\',this.value)" /></div>' +
+        '<div><label class="lbl">S.W.L.<span class="unit">kg</span></label><input class="field mono" type="number" value="' + (b.swl || '') + '" onchange="bset(' + stage().battens.indexOf(b) + ',\'swl\',this.value)" /></div></div>' +
+      '<div class="row" style="margin-top:8px;gap:6px"><span class="chip ' + (s ? s.level : '') + '">' + fmt(s ? s.load : 0) + ' / ' + fmt(b.swl) + 'kg</span>' +
+        '<span class="chip">' + fmt(s ? s.pct : 0, 0) + '%</span><span class="grow"></span>' +
+        '<button class="btn xs" data-act="hang-add" data-b="' + b.id + '">' + T('여기에 걸기', 'Hang here') + '</button></div></div>';
+  }
+  const n = (stage().nodes || []).find(x => x.id === V.sel.id); if (!n) return '';
+  const i = stage().nodes.indexOf(n);
+  const m = NODE_META[n.kind] || NODE_META.prop;
+  return '<div class="card" style="margin-top:8px"><div class="row"><span class="pdot" style="--c:' + m.c + '"></span><h3>' + esc(n.name || T('자재', 'Item')) + '</h3>' +
+    '<span class="badge">' + T(m.ko, m.en) + '</span><span class="grow"></span>' +
+    '<button class="btn xs danger" data-act="node-del" data-i="' + i + '">' + T('삭제', 'Delete') + '</button></div>' +
+    '<div class="fgrid g3" style="margin-top:9px">' +
+      '<div><label class="lbl">X<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + fmt(num(n.x), 2) + '" onchange="nset(' + i + ',\'x\',this.value)" /></div>' +
+      '<div><label class="lbl">Y<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + fmt(num(n.y), 2) + '" onchange="nset(' + i + ',\'y\',this.value)" /></div>' +
+      '<div><label class="lbl">Z<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + fmt(num(n.z), 2) + '" onchange="nset(' + i + ',\'z\',this.value)" /></div>' +
+      '<div><label class="lbl">W<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + (n.w || '') + '" onchange="nset(' + i + ',\'w\',this.value)" /></div>' +
+      '<div><label class="lbl">D<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + (n.d || '') + '" onchange="nset(' + i + ',\'d\',this.value)" /></div>' +
+      '<div><label class="lbl">H<span class="unit">m</span></label><input class="field mono" type="number" step="0.1" value="' + (n.h || '') + '" onchange="nset(' + i + ',\'h\',this.value)" /></div></div>' +
+    '<div class="row" style="margin-top:8px;gap:6px"><span class="chip"><b>' + T('상단 ', 'top ') + fmt(num(n.z) + num(n.h), 2) + 'm</b></span>' +
+      '<span class="grow"></span><button class="btn xs" data-act="node-to-batten" data-i="' + i + '">' + T('바튼에 걸기', 'Hang on batten') + '</button></div></div>';
+}
+function baseControls(b) {
+  return '<div class="card" style="margin-top:10px"><div class="row"><span class="pdot" style="--c:var(--cyan)"></span><h3>' + T('밑그림', 'Base drawing') + '</h3>' +
+    '<span class="grow"></span><span class="badge ' + (b.pxPerM ? 'gold' : '') + '">' + (b.pxPerM ? fmt(b.pxPerM, 1) + ' px/m' : T('축척 필요', 'needs scale')) + '</span></div>' +
+    '<div class="row wrap-r" style="gap:8px;margin-top:9px">' +
+      '<button class="btn xs" data-act="tool" data-v="calib">' + T('두 점으로 축척', 'Calibrate') + '</button>' +
+      '<label class="chk" style="font-size:11.5px"><input type="checkbox" ' + (b.locked ? 'checked' : '') + ' onchange="baseSet(\'locked\',this.checked)" /> ' + T('잠금', 'Lock') + '</label>' +
+      '<button class="btn xs" data-act="base-remove">' + T('빼기', 'Remove') + '</button></div>' +
+    '<label class="lbl" style="margin-top:10px">' + T('투명도 ', 'Opacity ') + Math.round((b.opacity || .35) * 100) + '%</label>' +
+    '<input type="range" min="0" max="100" value="' + Math.round((b.opacity || .35) * 100) + '" style="width:100%" oninput="baseSet(\'opacity\',this.value/100)" />' +
+    '<p class="note-line" style="margin-top:6px">' + T('축척을 맞추기 전에는 치수·반입 판정을 신뢰하지 마세요. 값은 도면 원본과 대조해 확정합니다.', 'Until the scale is set, do not trust dimensions or load-in checks. Confirm against the original drawing.') + '</p></div>';
+}
+function baseSet(k, v) { const b = stage().base; b[k] = v; save(); if (location.hash.indexOf('#/s4') === 0) paintCanvas(); }
+
+/* ── 캔버스 상호작용 ─────────────────────────────────── */
+function mountCanvas() {
+  const wrap = $('#cvWrap'); if (!wrap) return;
+  if (wrap._bound) { paintCanvas(); return; }
+  wrap._bound = true;
+  wrap.addEventListener('pointerdown', onCanvasDown);
+  wrap.addEventListener('pointermove', onCanvasMove);
+  wrap.addEventListener('pointerup', onCanvasUp);
+  wrap.addEventListener('pointercancel', onCanvasUp);
+  wrap.addEventListener('dblclick', () => { if (V.tool === 'path' && V.draftPath.length > 1) finishPath(); });
+}
+function paintCanvas() {
+  const wrap = $('#cvWrap'); if (!wrap) return;
+  wrap.innerHTML = canvasSVG();
+  const insp = $('#inspector'); if (insp) insp.innerHTML = inspectorHTML();
+  const hint = $('#cvHint'); if (hint) hint.textContent = canvasHint();
+}
+function evWorld(ev) {
+  const svgEl = $('#cv'); if (!svgEl) return null;
+  const pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const m = svgEl.getScreenCTM(); if (!m) return null;
+  const p = pt.matrixTransform(m.inverse());
+  const g = V._g, k = V._k, mx = V._mx, my = V._my;
+  if (!V._side) return { x: g.xMin + (p.x - mx) / k, y: g.yMax - (p.y - my) / k, sx: p.x, sy: p.y };
+  return { x: g.xMin + (p.x - mx) / k, y: g.zMax - (p.y - my) / k, sx: p.x, sy: p.y, isSide: true };
+}
+function snap(v) { return Math.round(v * 10) / 10; }
+function onCanvasDown(ev) {
+  if (ev.button === 2) return;
+  const w = evWorld(ev); if (!w) return;
+  const nodeEl = ev.target.closest('[data-node]');
+  const batEl = ev.target.closest('[data-batten]');
+  if (batEl && V.tool === 'select') { V.sel = { type: 'batten', id: batEl.dataset.batten }; paintCanvas(); return; }
+  if (nodeEl && V.tool === 'select') {
+    const id = nodeEl.dataset.node;
+    const n = (stage().nodes || []).find(x => x.id === id); if (!n) return;
+    V.sel = { type: 'node', id: id };
+    V.drag = { id: id, started: false, sx: w.sx, sy: w.sy, ox: num(n.x), oy: num(n.y), oz: num(n.z) };
+    paintCanvas(); ev.preventDefault(); return;
+  }
+  if (batEl && V.view === 'side' && V.tool === 'select') return;
+  // 빈 곳 — 도구 동작
+  if (V.calibMode || V.tool === 'calib') {
+    if (V.view === 'side') { toast(T('축척은 평면도에서 맞춥니다.', 'Calibrate on the plan view.')); return; }
+    V.calib.push([w.x, w.y]);   /* 축척은 스냅 없이 — 0.1m 스냅이 축척 오차를 만든다 */
+    if (V.calib.length === 2) { paintCanvas(); calibDialog(); } else paintCanvas();
+    return;
+  }
+  if (V.tool === 'dim') {
+    if (V.view === 'side') return;
+    V.dimDraft = V.dimDraft || [];
+    V.dimDraft.push([snap(w.x), snap(w.y)]);
+    if (V.dimDraft.length === 2) {
+      const st = stage(); st.dims = st.dims || [];
+      st.dims.push({ id: uid('d'), x1: V.dimDraft[0][0], y1: V.dimDraft[0][1], x2: V.dimDraft[1][0], y2: V.dimDraft[1][1] });
+      V.dimDraft = []; save(); paintCanvas();
+    }
+    return;
+  }
+  if (V.tool === 'path') {
+    if (V.view === 'side') return;
+    V.draftPath.push([snap(w.x), snap(w.y)]); paintCanvas(); return;
+  }
+  if (V.tool === 'door' || V.placeItem) {
+    if (V.view === 'side') return;
+    const kind = V.placeItem ? V.placeItem.cat : 'door';
+    const st = stage();
+    const it = V.placeItem;
+    st.nodes.push({ id: uid('n'), kind: kind === 'door' ? 'door' : kind, name: it ? it.name : T('출입구', 'Door'),
+      x: snap(w.x), y: snap(w.y), z: 0, rot: 0,
+      w: it ? num(it.w, 1.2) : 1.2, d: it ? num(it.d, 0.3) : 0.3, h: it ? num(it.h, 2.1) : 2.1,
+      srcItem: it ? it.id : '' });
+    save(); paintCanvas();
+    if (V.tool === 'door') V.placeItem = null;
+    return;
+  }
+  V.sel = null; paintCanvas();
+}
+function onCanvasMove(ev) {
+  if (!V.drag) return;
+  const w = evWorld(ev); if (!w) return;
+  const st = stage(), n = (st.nodes || []).find(x => x.id === V.drag.id); if (!n) return;
+  const dx = (w.sx - V.drag.sx) / V._k, dy = (w.sy - V.drag.sy) / V._k;
+  if (!V._side) {
+    n.x = snap(V.drag.ox + dx);
+    n.y = snap(V.drag.oy - dy);
+  } else {
+    n.y = snap(V.drag.oy + dx);
+    n.z = Math.max(-5, snap(V.drag.oz - dy));
+  }
+  V.drag.started = true;
+  paintCanvas();
+}
+function onCanvasUp() {
+  if (V.drag && V.drag.started) { save(); }
+  V.drag = null;
+}
+function calibDialog() {
+  const st = stage(), v = st.venuePreset;
+  const a = V.calib[0], b = V.calib[1];
+  const distW = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  openModal('<h3>' + T('축척 맞추기', 'Set the scale') + '</h3>' +
+    '<p class="sub">' + T('두 점 사이의 실제 거리를 넣으세요. 두 점은 평면에서 수평인 선(프로시니엄·벽·바튼)이 좋습니다.', 'Enter the real distance between the two points. A horizontal line in plan (proscenium, wall, batten) works best.') + '</p>' +
+    '<div class="row" style="gap:8px;margin-bottom:10px"><span class="chip">' + T('지금 ', 'now ') + fmt(distW, 2) + 'm</span><span class="chip">' + fmt((st.base.pxPerM || 0), 1) + ' px/m</span></div>' +
+    '<label class="lbl">' + T('실제 거리', 'Real distance') + '<span class="unit">m</span></label>' +
+    '<input class="field mono" id="calD" type="number" step="0.01" value="' + (v.pw ? v.pw : '') + '" />' +
+    '<label class="lbl" style="margin-top:10px">' + T('기준선 이름 (선택)', 'Reference line (optional)') + '</label>' +
+    '<input class="field" id="calN" placeholder="' + T('예: 프로시니엄 폭', 'e.g. proscenium width') + '" />' +
+    '<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="cal-cancel">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="cal-do">' + T('적용', 'Apply') + '</button></div>');
+}
+function applyCalib() {
+  const st = stage(), b = st.base;
+  const L = num($('#calD').value);
+  if (!(L > 0)) { toast(T('실제 거리를 넣어 주세요.', 'Enter the real distance.')); return; }
+  const a = V.calib[0], c = V.calib[1];
+  const ppm = b.pxPerM || 1, rot = (b.rot || 0) * Math.PI / 180;
+  const toPx = (w) => {
+    const A = w[0] - b.ox, B = w[1] - b.oy;
+    return [ppm * (A * Math.cos(rot) + B * Math.sin(rot)), ppm * (A * Math.sin(rot) - B * Math.cos(rot))];
+  };
+  const q1 = toPx(a), q2 = toPx(c);
+  const dPx = Math.hypot(q2[0] - q1[0], q2[1] - q1[1]);
+  if (!(dPx > 0)) { toast(T('두 점이 너무 가깝습니다. 다시 찍어 주세요.', 'The two points are too close — pick them again.')); return; }
+  const newPpm = dPx / L;
+  const ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
+  const newRot = rot - ang;
+  b.pxPerM = newPpm;
+  b.rot = newRot * 180 / Math.PI;
+  b.ox = a[0] - (q1[0] * Math.cos(newRot) + q1[1] * Math.sin(newRot)) / newPpm;
+  b.oy = a[1] - (q1[0] * Math.sin(newRot) - q1[1] * Math.cos(newRot)) / newPpm;
+  b.date = new Date().toISOString().slice(0, 10);
+  // 검증 — 두 번째 점이 예상 위치에 오는지
+  const A = c[0] - b.ox, B = c[1] - b.oy;
+  const w2 = [b.ox + (q2[0] * Math.cos(newRot) + q2[1] * Math.sin(newRot)) / newPpm,
+              b.oy + (q2[0] * Math.sin(newRot) - q2[1] * Math.cos(newRot)) / newPpm];
+  V.calib = []; V.calibMode = false; V.tool = 'select';
+  closeModal(); save(); render();
+  toast(T('축척 적용 — 1m = ', 'Scale set — 1 m = ') + fmt(newPpm, 1) + 'px' + (Math.abs(b.rot) > 0.05 ? ' · ' + T('회전 ', 'rotated ') + fmt(b.rot, 2) + '°' : '') + T(' · 치수선으로 한 번 더 확인하세요', ' · check once with a dimension'));
+}
+function finishPath() {
+  if (V.draftPath.length < 2) { V.draftPath = []; paintCanvas(); return; }
+  const st = stage(); st.paths = st.paths || [];
+  const pts = V.draftPath.slice();
+  let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  st.paths.push({ id: uid('p'), name: T('동선 ', 'Path ') + (st.paths.length + 1), pts: pts, m: +L.toFixed(2), sec: Math.round(L / 1.2) });
+  V.draftPath = []; save(); paintCanvas();
+  toast(T('동선 ', 'Path ') + fmt(L, 1) + 'm · ' + T('약 ', 'about ') + Math.round(L / 1.2) + T('초 (1.2m/s)', 's at 1.2 m/s'));
+}
+function nset(i, k, v) { const st = stage(); if (!st.nodes[i]) return; st.nodes[i][k] = num(v); save(); paintCanvas(); }
+function undo() {
+  if (!V.undoStack || !V.undoStack.length) { toast(T('되돌릴 작업이 없습니다.', 'Nothing to undo.')); return; }
+  const prev = V.undoStack.pop();
+  const p = P(); p.stage = Object.assign(blankStage(), JSON.parse(prev));
+  save(); render();
+}
+function pushUndo() {
+  const st = stage();
+  V.undoStack = V.undoStack || [];
+  V.undoStack.push(JSON.stringify(st));
+  if (V.undoStack.length > 20) V.undoStack.shift();
+}
+
+/* ── 스냅샷 · 밑도면 JSON ─────────────────────────────── */
+function snapshotPNG() {
+  const svg = $('#cv'); if (!svg) return;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const cs = getComputedStyle(document.documentElement);
+  // CSS 변수를 실제 색으로 바꿔 넣는다 (외부 CSS 없이 그리기)
+  const vars = { 'var(--stage)': cs.getPropertyValue('--stage') || '#F1B846', 'var(--gold)': cs.getPropertyValue('--gold') || '#F1B846',
+    'var(--cyan)': cs.getPropertyValue('--cyan') || '#13C6D6', 'var(--light)': cs.getPropertyValue('--light') || '#B06BFF',
+    'var(--house)': cs.getPropertyValue('--house') || '#FF8A5B', 'var(--text)': cs.getPropertyValue('--text') || '#EEF4FF',
+    'var(--dim)': cs.getPropertyValue('--dim') || '#6C7C9C', 'var(--warn)': cs.getPropertyValue('--warn') || '#FFB020' };
+  let str = new XMLSerializer().serializeToString(clone);
+  Object.keys(vars).forEach(k => { str = str.split(k).join(vars[k].trim()); });
+  const bg = document.documentElement.dataset.theme === 'light' ? '#F4F7FC' : '#050A17';
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(V._W * 2); c.height = Math.round(V._H * 2);
+    const g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(blob => {
+      const p = P();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = ((p.title || 'w-stage-plot') + '-' + (V.view === 'side' ? 'section' : 'plan') + '.png').replace(/[\\/:*?"<>|]/g, '_');
+      a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    });
+  };
+  img.onerror = () => toast(T('이미지를 만들지 못했습니다.', 'Could not build the image.'));
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+}
+function baseJSON() {
+  const p = P(), st = p.stage, b = st.base, g = geom();
+  const doc = {
+    type: 'w_artsound_base', app: 'w-stage-plot', version: '2026-12-10', unit: 'm',
+    projectId: p.id, venueId: (p.venue && p.venue.name) || '', venueName: (p.venue && p.venue.name) || st.venuePreset.name || '',
+    venueSpec: { pw: g.pw, ph: g.ph, stageW: g.SW, stageD: g.SD, grid: g.grid, pit: g.pit, wings: st.venuePreset.wings },
+    origin: [0, 0], zeroLine: 0, centerLine: true,
+    calibration: { pxPerM: b.pxPerM || 0, rot: b.rot || 0, ox: b.ox || 0, oy: b.oy || 0, capturedAt: b.date || '' },
+    drawing: b.kind !== 'none' ? { kind: b.kind, name: b.name, w: b.w, h: b.h, url: (b.url && b.url.length < 1600000) ? b.url : '' } : null,
+    battens: (st.battens || []).map(x => ({ no: x.no, name: x.name, zl: x.zl, len: x.len, swl: x.swl, drive: x.drive })),
+    nodes: st.nodes || [], paths: st.paths || [], dims: st.dims || [],
+    lockedDuringShow: false
+  };
+  download(((p.title || 'base') + '.wbase.json').replace(/[\\/:*?"<>|]/g, '_'), JSON.stringify(doc, null, 2));
+  toast(T('밑도면 JSON을 내려받았습니다 — 다른 파트 앱이 같은 좌표를 씁니다.', 'Base drawing JSON downloaded — other part apps share its coordinates.'));
+}
+
+/* ── 3·4단계 액션 ─────────────────────────────────────── */
+function hangSheet(battenId) {
+  const st = stage();
+  const bsel = st.battens.map((b, i) => ({ v: b.id, l: T('바튼 ', 'Batten ') + b.no + (num(b.zl) ? ' · ZL ' + fmt(b.zl, 2) + 'm' : ''), s: T('S.W.L. ', 'S.W.L. ') + fmt(b.swl) + 'kg' }));
+  const items = st.items.slice();
+  openSheet('<div class="grip"></div><h3>' + T('바튼에 걸기', 'Hang on a batten') + '</h3>' +
+    '<label class="lbl">' + T('바튼', 'Batten') + '</label>' + cdd('hb', battenId || (st.battens[0] && st.battens[0].id) || '', bsel) +
+    '<label class="lbl" style="margin-top:10px">' + T('매다는 것', 'Hanging item') + '</label>' +
+    cdd('hi', items[0] ? items[0].id : 'free', items.map(it => ({ v: it.id, l: it.name, s: T('중량 ', 'weight ') + fmt(it.weight) + 'kg' + (it.h ? ' · H ' + it.h + 'm' : '') })).concat([{ v: 'free', l: T('직접 입력', 'Enter manually'), s: '' }])) +
+    '<div class="fgrid g3" style="margin-top:10px"><div><label class="lbl">' + T('단위 중량', 'Unit kg') + '</label><input class="field mono" id="hwt" type="number" /></div>' +
+      '<div><label class="lbl">' + T('수량', 'Qty') + '</label><input class="field mono" id="hqty" type="number" value="1" /></div>' +
+      '<div><label class="lbl">' + T('트림', 'Trim') + '<span class="unit">m</span></label><input class="field mono" id="htrim" type="number" step="0.1" /></div></div>' +
+    '<label class="lbl" style="margin-top:10px">' + T('이름 (직접 입력일 때)', 'Name (manual)') + '</label><input class="field" id="hname" placeholder="" />' +
+    '<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="hang-do">' + T('걸기', 'Hang') + '</button></div>', function () {
+      V.hangBatten = battenId || (st.battens[0] && st.battens[0].id) || '';
+      V.hangItem = items[0] ? items[0].id : 'free';
+      window.__cddOpts = window.__cddOpts || {};
+      window.__cddOpts.hb = bsel;
+      window.__cddOpts.hi = items.map(it => ({ v: it.id, l: it.name, s: T('중량 ', 'weight ') + fmt(it.weight) + 'kg' })).concat([{ v: 'free', l: T('직접 입력', 'Enter manually'), s: '' }]);
+      window.__cddPick = window.__cddPick || {};
+      window.__cddPick.hb = function (v) {
+        V.hangBatten = v;
+        const b = st.battens.find(x => x.id === v);
+        const el = document.querySelector('[data-cdd="hb"] .cdd-btn .v');
+        if (el && b) { el.textContent = T('바튼 ', 'Batten ') + b.no; el.classList.remove('ph'); }
+        const tr = $('#htrim'); if (tr && b && !tr.value) tr.value = '';
+      };
+      window.__cddPick.hi = function (v) {
+        V.hangItem = v;
+        const it = st.items.find(x => x.id === v);
+        const el = document.querySelector('[data-cdd="hi"] .cdd-btn .v');
+        if (el) { el.textContent = it ? it.name : T('직접 입력', 'Enter manually'); el.classList.remove('ph'); }
+        const w = $('#hwt'); if (w) w.value = it ? it.weight : '';
+        const nm = $('#hname'); if (nm) nm.value = it ? it.name : '';
+      };
+      cddBind($('#sheetHost'));
+    });
+}
+function hangDo() {
+  const st = stage();
+  const b = st.battens.find(x => x.id === V.hangBatten);
+  if (!b) { toast(T('바튼을 골라 주세요.', 'Pick a batten.')); return; }
+  const it = st.items.find(x => x.id === V.hangItem);
+  const name = ($('#hname').value || '').trim() || (it ? it.name : '');
+  const wt = num($('#hwt').value, it ? it.weight : 0);
+  const qty = num($('#hqty').value, 1) || 1;
+  const trim = num($('#htrim').value);
+  if (!name) { toast(T('이름을 넣어 주세요.', 'Give it a name.')); return; }
+  b.hang = b.hang || [];
+  b.hang.push({ id: uid('h'), name: name, weight: wt, qty: qty, itemId: it ? it.id : '' });
+  if (trim > 0) b.trim = trim;
+  save(); closeSheet(); render();
+  const load = hangWeight(b);
+  toast(T('바튼 ', 'Batten ') + b.no + ' — ' + fmt(load) + ' / ' + fmt(b.swl) + 'kg' + (num(b.swl) > 0 ? ' (' + fmt(load / b.swl * 100, 0) + '%)' : ''));
+}
+function sceneAdd() {
+  const st = stage();
+  openSheet('<div class="grip"></div><h3>' + T('장면 추가', 'Add scene') + '</h3>' +
+    '<label class="lbl">' + T('장면 이름', 'Scene name') + '</label><input class="field" id="scN" placeholder="' + T('예: 오프닝', 'e.g. Opening') + '" />' +
+    '<label class="lbl" style="margin-top:10px">' + T('전환 내용', 'Change') + '</label><input class="field" id="scT" placeholder="' + T('예: 라이저 2동 후진 2m', 'e.g. move risers back 2 m') + '" />' +
+    '<div class="fgrid" style="margin-top:10px"><div><label class="lbl">' + T('인원', 'Crew') + '</label><input class="field mono" id="scC" type="number" /></div>' +
+      '<div><label class="lbl">' + T('시간', 'Seconds') + '</label><input class="field mono" id="scS" type="number" /></div></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn sm ghost" data-act="close-sheet">' + T('취소', 'Cancel') + '</button><span class="grow"></span>' +
+      '<button class="btn primary sm" data-act="scene-do">' + T('추가', 'Add') + '</button></div>');
+}
+function sceneDo() {
+  const st = stage();
+  st.scenes = st.scenes || [];
+  st.scenes.push({ id: uid('s'), no: st.scenes.length + 1, name: $('#scN').value.trim() || T('장면 ', 'Scene ') + (st.scenes.length + 1),
+    text: $('#scT').value.trim(), crew: num($('#scC').value), sec: num($('#scS').value), trims: {} });
+  save(); closeSheet(); render();
+}
+function sceneTrimSheet(i) {
+  const st = stage(), s = st.scenes[i]; if (!s) return;
+  openSheet('<div class="grip"></div><h3>' + esc(s.name || T('장면', 'Scene')) + ' — ' + T('바튼 트림', 'batten trims') + '</h3>' +
+    '<p class="sub">' + T('비워 두면 1단계의 기본 트림을 씁니다.', 'Leave blank to use the step 1 default.') + '</p>' +
+    (st.battens.length ? st.battens.map((b, k) => '<div class="row" style="gap:8px;margin-bottom:7px"><span style="width:60px;font-size:11.5px;font-weight:800">' + T('바튼 ', 'Bt ') + b.no + '</span>' +
+      '<input class="field mono" style="height:38px" type="number" step="0.1" placeholder="' + (b.trim || '') + '" value="' + ((s.trims && s.trims[b.no]) || '') + '" onchange="trimSet(' + i + ',' + b.no + ',this.value)" /></div>').join('')
+      : '<p class="note-line">' + T('바튼이 없습니다.', 'No battens.') + '</p>') +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>');
+}
+function trimSet(i, no, v) { const s = stage().scenes[i]; if (!s) return; s.trims = s.trims || {}; if (v === '') delete s.trims[no]; else s.trims[no] = num(v); save(); }
+function exportSchedCsv() {
+  const st = stage();
+  const head = '바툰,이름,ZL m,트림 m,길이 m,S.W.L. kg,매단 것,단위kg,수량,합계kg,사용률%';
+  const rows = [];
+  battenStats(st).forEach(s => {
+    if (!s.load) return;
+    (s.b.hang || []).forEach(h => {
+      rows.push([s.b.no, s.b.name, s.b.zl, s.b.trim, s.b.len, s.b.swl, h.name, h.weight, num(h.qty, 1), num(h.weight) * (num(h.qty, 1) || 1), fmt(s.pct, 1)].join(','));
+    });
+    rows.push([s.b.no, s.b.name, s.b.zl, s.b.trim, s.b.len, s.b.swl, 'TOTAL', '', '', s.load, fmt(s.pct, 1)].join(','));
+  });
+  download('w-stage-plot-batten-schedule.csv', '\ufeff' + head + '\n' + rows.join('\n'), 'text/csv');
+}
+function exportSceneCsv() {
+  const st = stage();
+  const head = '장면,이름,전환 내용,인원,초,LX,바튼별 트림';
+  const rows = (st.scenes || []).map(s => {
+    const trims = Object.keys(s.trims || {}).map(k => k + ':' + s.trims[k]).join(' / ');
+    return [s.no, s.name, s.text, s.crew, s.sec, s.lx || '', trims].join(',');
+  });
+  download('w-stage-plot-change-sheet.csv', '\ufeff' + head + '\n' + rows.join('\n'), 'text/csv');
+}
+
+/* ── 3·4단계 클릭 액션 ───────────────────────────────── */
+document.addEventListener('click', function (ev) {
+  const a = ev.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'hang-add') { if (!stage().battens.length) { toast(T('먼저 1단계에서 바튼을 만드세요.', 'Create battens in step 1 first.')); return; } hangSheet(a.dataset.b); return; }
+  if (act === 'hang-do') { hangDo(); return; }
+  if (act === 'hang-del') {
+    const b = stage().battens.find(x => x.id === a.dataset.b);
+    if (b) { b.hang.splice(+a.dataset.h, 1); save(); render(); } return;
+  }
+  if (act === 'scene-add') { sceneAdd(); return; }
+  if (act === 'scene-do') { sceneDo(); return; }
+  if (act === 'scene-del') { stage().scenes.splice(+a.dataset.i, 1); save(); render(); return; }
+  if (act === 'scene-trim') { sceneTrimSheet(+a.dataset.i); return; }
+  if (act === 'sched-csv') { exportSchedCsv(); return; }
+  if (act === 'scene-csv') { exportSceneCsv(); return; }
+  if (act === 'print') { window.print(); return; }
+  if (act === 'view') { V.view = a.dataset.v; V.sel = null; render(); return; }
+  if (act === 'zoom') {
+    const z = a.dataset.v;
+    V.zoom = z === '0' ? 1 : clamp(V.zoom * (z === '+' ? 1.25 : 0.8), 0.5, 4);
+    paintCanvas(); return;
+  }
+  if (act === 'tool') {
+    const t = a.dataset.v;
+    if (t === 'calib') { V.calibMode = true; V.calib = []; V.tool = 'select'; paintCanvas(); toast(T('도면에서 아는 두 점을 차례로 누르세요.', 'Tap two points you know the distance between.')); return; }
+    if (t === 'mask' || t === 'riser' || t === 'prop') { pickPlaceItem(t); return; }
+    if (V.tool === 'path' && V.draftPath.length > 1) finishPath();
+    V.tool = (V.tool === t) ? 'select' : t;
+    V.placeItem = null;
+    if (t !== 'calib') { V.calibMode = false; V.calib = []; }
+    render(); return;
+  }
+  if (act === 'path-done') { finishPath(); return; }
+  if (act === 'undo') { undo(); return; }
+  if (act === 'cal-do') { applyCalib(); return; }
+  if (act === 'cal-cancel') { V.calib = []; V.calibMode = false; closeModal(); paintCanvas(); return; }
+  if (act === 'sel-close') { V.sel = null; paintCanvas(); return; }
+  if (act === 'node-del') { pushUndo(); stage().nodes.splice(+a.dataset.i, 1); V.sel = null; save(); paintCanvas(); return; }
+  if (act === 'node-to-batten') { const n = stage().nodes[+a.dataset.i]; if (n) hangSheet(null); return; }
+  if (act === 'snapshot') { snapshotPNG(); return; }
+  if (act === 'base-json') { baseJSON(); return; }
+});
+function pickPlaceItem(cat) {
+  const st = stage();
+  const list = st.items.filter(i => i.cat === cat);
+  if (!list.length) {
+    V.placeItem = { cat: cat, name: T('빈 ', 'Blank ') + T((NODE_META[cat] || {}).ko || '', (NODE_META[cat] || {}).en || ''), w: 1.2, d: 1.2, h: cat === 'riser' ? 0.4 : 2 };
+    V.tool = 'select'; paintCanvas(); toast(T('보유 자재가 없어 빈 자재로 놓습니다. 1단계에서 등록하면 규격이 자동으로 잡힙니다.', 'No stock in this category — placing a blank. Register it in step 1 for real sizes.')); return;
+  }
+  openSheet('<div class="grip"></div><h3>' + T('놓을 자재', 'Place an item') + '</h3>' +
+    list.map((it, i) => '<button class="li" style="width:100%;text-align:left" data-act="place-pick" data-i="' + i + '">' +
+      '<span class="pdot" style="--c:' + (NODE_META[cat] || {}).c + '"></span><span class="nm"><b>' + esc(it.name) + '</b><span>' +
+      [it.w, it.d, it.h].filter(x => x).join(' × ') + 'm' + (it.weight ? ' · ' + fmt(it.weight) + 'kg' : '') + '</span></span><span class="ar" style="color:var(--dim)">›</span></button>').join('') +
+    '<button class="close" data-act="close-sheet">' + T('닫기', 'Close') + '</button>', function () { V._placeList = list; });
+}
+document.addEventListener('click', function (ev) {
+  const a = ev.target.closest('[data-act="place-pick"]');
+  if (!a) return;
+  const list = V._placeList || [];
+  const it = list[+a.dataset.i]; if (!it) return;
+  V.placeItem = it; V.tool = 'select';
+  closeSheet(); paintCanvas();
+  toast(T('캔버스를 눌러 배치하세요.', 'Tap the canvas to place it.'));
+});
+
+/* ── 시작 ─────────────────────────────────────────────── */
+function boot() {
+  let lang = 'ko', theme = 'dark';
+  try { lang = localStorage.getItem(LS.lang) || 'ko'; theme = localStorage.getItem(LS.theme) || 'dark'; } catch (e) {}
+  document.documentElement.lang = lang === 'en' ? 'en' : 'ko';
+  document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+  loadDB();
+  setLang(lang, true); setTheme(theme);
+  if (!location.hash) location.hash = '#/home';
+  render();
+  // 공연장 검색 입력 바인딩 (뷰가 그려질 때마다)
+  document.addEventListener('input', ev => {
+    const q = ev.target.closest('#vsQ');
+    if (q) { clearTimeout(V._vt); V._vt = setTimeout(() => venueSearch(q.value), 220); }
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.target && ev.target.id === 'vsQ' && ev.key === 'Enter') { ev.preventDefault(); venueSearch(ev.target.value); }
+  });
+  document.addEventListener('click', ev => {
+    if (ev.target.closest('#vsGo')) venueSearch(($('#vsQ') || {}).value || '');
+  });
+}
+document.addEventListener('DOMContentLoaded', boot);
+if (document.readyState !== 'loading') boot();
