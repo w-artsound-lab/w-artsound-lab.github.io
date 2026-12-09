@@ -547,7 +547,9 @@
     list.sort(function (a, b) {
       var d = statusOf(b).level - statusOf(a).level;
       if (d !== 0) return d;
-      return a.freq - b.freq;
+      /* 주파수를 아직 지정하지 않은 공연 채널은 뒤로 모은다 */
+      var fa = a.freq > 0 ? a.freq : 9e9, fb = b.freq > 0 ? b.freq : 9e9;
+      return fa - fb;
     });
     return list;
   }
