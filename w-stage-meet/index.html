@@ -5244,8 +5244,9 @@ function briefNormalize(text, src, show) {
   }
   ln = tryMeta(/공연\s*일시|일시|공연일|날짜|Date/i);
   b.meta.date = brfDateIn(ln || head, year);
-  const tm = BRF_TIME_RE.exec(ln || '') || BRF_TIME_RE.exec(head);
-  if (tm) b.meta.time = brfTimeNorm(tm[0]);
+  const headLine = tryMeta(/공연\s*일시|공연\s*시작\s*시간|공연\s*시간|일시|Start/i);
+  const tm = headLine ? BRF_TIME_RE.exec(headLine) : null;
+  if (tm && /[:시]/.test(tm[0])) b.meta.time = brfTimeNorm(tm[0]);
   ln = tryMeta(/공연\s*장소|장소|공연장|대관\s*장소|홀|Venue|Place/i);
   if (ln) {
     let vv = ln.split(/[:：]/).slice(1).join(':').replace(/^[\s\-–]+/, '').trim() || ln;
@@ -5287,7 +5288,8 @@ function briefNormalize(text, src, show) {
           const all = line.match(new RegExp(BRF_TIME_RE.source, 'g')) || [];
           if (all.length > 1) { const e2 = brfTimeNorm(all[1]); if (e2) end = e2; }
         }
-        const label = brfStripTime(line).replace(/\t+/g, ' · ').slice(0, 90);
+        const label = brfStripTime(line).replace(/\t+/g, ' · ')
+          .replace(/(^|\s)\d{1,2}(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
         if (/공연\s*일시|공연일시|공연\s*날짜/.test(label)) return;
         const hasWord = /[가-힣A-Za-z]/.test(label);
         if (hasWord || BRF_TIMELINE_WORDS.test(line)) {
