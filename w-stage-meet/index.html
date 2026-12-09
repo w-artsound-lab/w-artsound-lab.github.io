@@ -4061,7 +4061,12 @@ async function recStart(showId) {
   try {
     REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const mime = (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) ? 'audio/webm;codecs=opus' : '';
-    REC.mr = mime ? new MediaRecorder(REC.stream, { mimeType: mime }) : new MediaRecorder(REC.stream);
+    /* 24kbps 음성 — 30분 회의가 약 5MB. 참석자 30일 공유(최대 20MB)에 들어가는 크기로 남긴다 */
+    try {
+      REC.mr = new MediaRecorder(REC.stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
+    } catch (e) {
+      REC.mr = mime ? new MediaRecorder(REC.stream, { mimeType: mime }) : new MediaRecorder(REC.stream);
+    }
     REC.chunks = []; REC.lines = []; REC.interim = ''; REC.t0 = Date.now(); REC.showId = s.id; REC.running = true; REC.finishing = false;
     REC.paused = false; REC.acc = 0; REC.segAt = Date.now(); REC.err = '';
     REC.mr.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
