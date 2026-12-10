@@ -5766,18 +5766,12 @@ function queueStageBox() {
 function meetSync() {
   const el = stageEl();
   if (!el) return;
-  /* 오프라인(대면) 회의는 영상 창이 없다 */
-  if (UI.offline) { el.hidden = true; el.classList.remove('live', 'pip', 'dragging'); return; }
-  const r = parseRoute();
-  const live = !!UI.room && (meetingLive() || r.v === 'meet');
-  if (!live) { el.hidden = true; el.classList.remove('live', 'pip', 'dragging'); return; }
-  el.hidden = false;
-  el.classList.add('live');
-  /* 다른 화면으로 이동하면 자동으로 작은 창이 되어 따라온다 (연결은 그대로) */
-  if (r.v !== 'meet' && !UI.meetPip) { UI.meetPip = true; UI.pipAuto = true; }
-  else if (r.v === 'meet' && UI.pipAuto) { UI.meetPip = false; UI.pipAuto = false; }
+  /* 화상(카메라)을 걷어 냈다 — Jitsi 창은 소리만 나르고 화면에는 절대 띄우지 않는다.
+     (숨긴 iframe 에서도 오디오는 그대로 흐른다) */
+  el.hidden = true;
+  el.classList.remove('live', 'pip', 'dragging');
+  UI.meetPip = false; UI.pipAuto = false;
   paintStageChrome();
-  applyStageBox();
 }
 /* 미니 창 끌어 옮기기 — 마우스·터치 모두 (Pointer Events) */
 (function bindPipDrag() {
