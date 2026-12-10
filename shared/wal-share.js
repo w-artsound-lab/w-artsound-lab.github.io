@@ -223,11 +223,22 @@
   function shareUrlFor(code) {
     return shareBase() + '?show=' + encodeURIComponent(String(code || '').toUpperCase());
   }
+  /* 날짜에 이미 시간이 들어 있으면(예: '2026.12.11 19:00') 시간을 한 번만 보여 준다 */
+  function showMetaLine(show) {
+    show = show || {};
+    var date = String(show.date || '').trim();
+    var time = String(show.time || '').trim();
+    var parts = [];
+    if (date) parts.push(date);
+    if (time && date.indexOf(time) < 0) parts.push(time);
+    [show.venue, show.hall].forEach(function (v) { if (v) parts.push(v); });
+    return parts.join(' · ');
+  }
   function shareTextFor(show, code) {
     show = show || {};
     var lines = [];
     if (show.title) lines.push(show.title);
-    var meta = [show.date, show.time, show.venue, show.hall].filter(Boolean).join(' · ');
+    var meta = showMetaLine(show);
     if (meta) lines.push(meta);
     lines.push(t('code') + ' ' + String(code || '').toUpperCase());
     lines.push(shareUrlFor(code));
@@ -878,7 +889,7 @@
     /* 지금 이 앱의 공연 */
     html += '<div class="wal-sec"><h4>' + esc(t('now')) + '</h4>';
     if (d) {
-      var meta = [d.date, d.time, d.venue, d.hall].filter(Boolean).join(' · ');
+      var meta = showMetaLine(d);
       html += '<div class="wal-cur"><div class="t">' + esc(d.title || '—') + '</div>'
         + (meta ? '<div class="m">' + esc(meta) + '</div>' : '');
       if (st.show && st.show.showKey) {
