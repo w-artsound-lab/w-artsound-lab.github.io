@@ -285,7 +285,11 @@
       acct.setAttribute('data-wal-acct', '1');
       acct.innerHTML = U_ICO + '<span class="wal-tx"></span>';
       acct.addEventListener('click', function () {
-        try { if (window.WALAuth && WALAuth.isLoggedIn()) WALAuth.openAccount(); else if (window.WALAuth) WALAuth.openLogin(); } catch (e) {}
+        try {
+          if (window.WALAuth) { if (WALAuth.isLoggedIn()) WALAuth.openAccount(); else WALAuth.openLogin(); return; }
+          /* 아직 SDK 를 불러오는 중이면 다 불러온 뒤에 연다 (느린 회선에서 첫 탭이 먹히지 않게) */
+          loadSDK().then(function (W) { if (!W) return; if (W.isLoggedIn()) W.openAccount(); else W.openLogin(); });
+        } catch (e) {}
       });
       var show = document.createElement('button');
       show.type = 'button'; show.className = 'wal-pill wal-show'; show.setAttribute('data-wal-show', '1');
