@@ -1896,6 +1896,15 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     for (i = 0; i < S.channels.length; i++) {
       if (S.channels[i].bridgeId && S.channels[i].bridgeId === p.id) { c = S.channels[i]; break; }
     }
+    /* 1-b) 기기에 저장된 짝표(wrf_channel_map)에 이 수신기 채널이 적혀 있으면 그 카드 —
+            스냅샷에서 잠깐 빠져 짝이 풀려도 미매핑 카드가 새로 생기지 않는다 */
+    if (!c) {
+      var map = mapLoad();
+      for (i = 0; i < S.channels.length; i++) {
+        var mc = S.channels[i];
+        if (mc.sp && map[mc.id] === p.id) { c = mc; c.bridgeId = p.id; break; }
+      }
+    }
     /* 2) 같은 id (시트가 없는 경우) */
     if (!c) for (i = 0; i < S.channels.length; i++) if (S.channels[i].id === p.id) { c = S.channels[i]; break; }
     /* 3) 짝은 아직 안 잡혔지만 수신기 이름이 같은 카드 */
