@@ -258,13 +258,17 @@ function setNav(name) {
   $('#miniSub').textContent = p.title;
 }
 
+let ROUTE_SEQ = 0;
 async function route(force) {
   if (!S.token) return;
+  /* 화면을 옮긴 뒤 늦게 끝난 예전 요청이 새 화면을 덮어쓰지 않게 한다. */
+  const seq = ++ROUTE_SEQ;
   const name = currentRoute();
   setNav(name);
   const view = $('#view');
   if (name === 'overview') {
     if (!S.stats || force) { view.innerHTML = skeletonPage(); await loadOverview(); }
+    if (seq !== ROUTE_SEQ) return;
     renderOverview();
   } else if (name === 'keys') {
     view.innerHTML = keysShell();
@@ -273,6 +277,7 @@ async function route(force) {
       $('#keyList').innerHTML = skeletonRows(3);
       try { await loadKeyList(true); } catch (e) { $('#keyList').innerHTML = errorBox(e.message); }
     }
+    if (seq !== ROUTE_SEQ) return;
     renderKeyList();
   } else if (name === 'licenses') {
     view.innerHTML = licShell();
@@ -288,10 +293,12 @@ async function route(force) {
       $('#licList').innerHTML = skeletonRows(3);
       try { await loadLicList(true); } catch (e) { $('#licList').innerHTML = errorBox(e.message); }
     }
+    if (seq !== ROUTE_SEQ) return;
     renderLicList();
   } else if (name === 'system') {
     view.innerHTML = skeletonPage();
     await loadSystem();
+    if (seq !== ROUTE_SEQ) return;
     renderSystem();
   } else if (name === 'copy') {
     setNav('copy');
