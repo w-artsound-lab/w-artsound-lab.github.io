@@ -670,9 +670,10 @@
     try {
       var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
       while ((n = w.nextNode())) {
+        if (out.length >= 400) break;
         if (skipNode(n)) continue;
         var t = (n.nodeValue || '').trim();
-        if (!t || t.length > 300) continue;
+        if (!t || t.length > 160) continue;
         if (seen[t]) continue;
         seen[t] = 1;
         out.push(t);
