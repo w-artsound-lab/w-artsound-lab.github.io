@@ -2846,7 +2846,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.8', build: 'wsm-v53', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.8', build: 'wsm-v54', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
@@ -2862,7 +2862,8 @@ function openAboutSheet() {
     '공연 날짜로 평일과 주말·공휴일(2026~2027 주요 법정공휴일 표)을 자동 판별해 할증률을 적용하고, 필요하면 평일/휴일과 할증률을 직접 고릅니다.',
     '공연 시간과 회의 자료의 반입~철수 시간표로 공연장 사용 구간을 잡아 오전·오후·야간 회차를 자동 선택하고, 회차마다 공연(100%)과 준비·철수(50%) 요율을 구분합니다. 심야·초과는 시간당으로 계산합니다.',
     '시설 대관료 + 부대설비 사용료를 합친 총 예상 사용료를 한 카드에 보여 주고, 참고 산출 금액임을 함께 적었습니다.',
-    '공연장별 요금표를 저장합니다 — 단가를 한 번 맞춰 [이 공연장 요금표로 저장]을 누르면 같은 공연장 공연에서 그 단가가 자동으로 따라오고, 서버 요금표(GET /api/venue-rental)가 준비되면 그것을 먼저 씁니다. 출처(공연장 요금표·내 저장 단가·참고 평균)를 카드에 표시합니다.',
+    '극장을 고르면 그 극장 공식 홈페이지의 대관 사용료·부대설비 요금표를 서버(GET /api/venue-rental)가 읽어 와 그대로 적용합니다. 홀이 여러 개인 극장(예: 대공연장·소공연장)은 홀 칩으로 골라 바꾸고, 출처(공식 페이지 주소·확인일)를 카드에 작게 표시합니다. 앱은 7일 캐시를 쓰고, 표에 없는 항목은 비워 두어 사용자가 채웁니다.',
+    '공연장별 요금표를 저장합니다 — 단가를 한 번 맞춰 [이 공연장 요금표로 저장]을 누르면 같은 공연장 공연에서 그 단가가 자동으로 따라오고, [공식 홈페이지 요금표 불러오기]로 언제든 공식 요금표를 다시 읽어 옵니다. 출처(공연장 요금표·내 저장 단가·참고 평균)를 카드에 표시합니다.',
     '[내 기본 포맷으로 저장]에 항목·수량·단가와 함께 그 공연장의 대관 단가·할증률도 저장되어, 다음 공연을 만들 때 그대로 시작합니다.'
   ] : [
     'Every rental item gets its [owner] filled from the staff who attend the meeting — sound from the sound director, light from the lighting director, venue staff first, then the visiting team, then the venue role itself.',
