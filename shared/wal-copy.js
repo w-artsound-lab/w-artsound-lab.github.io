@@ -139,6 +139,8 @@
       buildMaps(S.items);
       S.loaded = true;
       writeCache(d);
+      /* 서버에서 지운 문구(복원)는 화면에 남은 수정본을 먼저 원래대로 되돌린 뒤 다시 입힌다. */
+      restoreAllDom();
       runAll();
       startObserving();
     }).catch(function () { S.loading = false; });
@@ -407,7 +409,7 @@
         if (l === S.lang) return;
         S.lang = l;
         var c = readCache();
-        if (c) { S.items = c.items || []; S.config = c.config || {}; buildMaps(S.items); runAll(); applyConfig(); }
+        if (c) { S.items = c.items || []; S.config = c.config || {}; buildMaps(S.items); restoreAllDom(); runAll(); applyConfig(); }
         load();
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     } catch (e) {}
