@@ -31,10 +31,10 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v32';   /* v31: ew G4 표시 — EM 500 G4(RF A/B %·AF·배터리) · SR IEM G4(IEM·AC 전원·RF ON/MUTE·AF L/R·모노/스테레오) */   /* v30: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
+const CACHE_VERSION = 'wrf-v33';   /* v31: ew G4 표시 — EM 500 G4(RF A/B %·AF·배터리) · SR IEM G4(IEM·AC 전원·RF ON/MUTE·AF L/R·모노/스테레오) */   /* v30: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './app.js?v=21', './guide.html',
+  './', './index.html', './app.js?v=22', './guide.html',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
   './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'
