@@ -417,7 +417,10 @@
      앱 안 직접 수정 (관리자)
      ══════════════════════════════════════════════════ */
   function editToken() {
-    try { return localStorage.getItem('wal.copy.token') || sessionStorage.getItem('wal.copy.session') || ''; } catch (e) { return ''; }
+    /* 방금 비밀번호로 인증한 세션(sessionStorage)을 먼저 쓴다 — 대시보드가 준 토큰이 만료돼도 바로 이어서 고칠 수 있다. */
+    try {
+      return sessionStorage.getItem('wal.copy.session') || localStorage.getItem('wal.copy.token') || '';
+    } catch (e) { return ''; }
   }
   function setSession(tok) {
     try { sessionStorage.setItem('wal.copy.session', tok); } catch (e) {}
@@ -454,12 +457,12 @@
       '<div id="wc-pill" style="pointer-events:auto;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));' +
       'display:none;align-items:center;gap:8px;padding:10px 15px;border-radius:999px;border:1px solid rgba(241,184,70,.45);' +
       'background:rgba(6,16,38,.94);color:#F1B846;font-size:13px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer;' +
-      'backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">✎ 문구 수정</div>' +
+      'backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">문구 수정</div>' +
       '<div id="wc-bar" style="pointer-events:auto;display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));' +
       'background:rgba(4,10,24,.97);border-top:1px solid rgba(241,184,70,.35);color:#E8EEF9;box-shadow:0 -12px 40px rgba(0,0,0,.5);' +
       'backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);">' +
       '<div style="display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto;">' +
-      '<b style="color:#F1B846;font-size:13px;white-space:nowrap;">✎ 문구 수정</b>' +
+      '<b style="color:#F1B846;font-size:13px;white-space:nowrap;">문구 수정</b>' +
       '<span id="wc-where" style="font-size:11.5px;opacity:.72;white-space:nowrap;"></span>' +
       '<span id="wc-msg" style="flex:1;min-width:0;font-size:11.5px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>' +
       '<button id="wc-mode" type="button" style="border:1px solid rgba(19,198,214,.5);background:rgba(19,198,214,.14);color:#8FE9F2;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;">수정 모드</button>' +
