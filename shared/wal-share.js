@@ -161,7 +161,7 @@
   var st = {
     logged: false, show: null, members: [], link: null, key: '', busy: false,
     applying: false, err: '', lastSent: 0, lastPull: 0, sheet: null, data: null, myShows: null, ticking: false,
-    viewer: false, pending: '', forceKey: '', viewerBar: null, gateOpen: false
+    viewer: false, pending: '', forceKey: '', viewerBar: null, gateOpen: false, claiming: ''
   };
 
   function L() {
@@ -362,6 +362,7 @@
     if (!window.WALAuth || !window.WALAuth.showViewer) return;
     st.viewer = true;
     window.WALAuth.showViewer(code).then(function (d) {
+      st.claiming = '';
       if (!d || !d.ok) { st.viewer = false; toast(t('errCode')); return; }
       st.show = d.show || null;
       st.members = d.members || [];
@@ -381,7 +382,7 @@
   function openSharedAsMember(code) {
     if (!window.WALAuth) return;
     window.WALAuth.shows.join({ showKey: code, role: roleOf() }).then(function (r) {
-      if (!r || !r.ok) { openSharedAsViewer(code); return; }
+      if (!r || !r.ok) { st.claiming = ''; openSharedAsViewer(code); return; }
       st.forceKey = code;
       st.show = r.show || st.show;
       st.members = r.members || [];
@@ -394,6 +395,7 @@
         }
       } catch (e) {}
       setTimeout(function () {
+        st.claiming = '';
         var d = desc();
         if (!d) { st.forceKey = code; attach(); paint(); return; }
         /* 앱이 아직 그 공연을 열지 않았으면 엉뚱한 공연을 이 코드에 붙이지 않는다 */
@@ -422,6 +424,7 @@
     code = String(code || '').toUpperCase();
     if (!code) return;
     st.pending = code;
+    st.claiming = code;
     Promise.resolve(window.WALAuth ? window.WALAuth.ready : null).then(function () {
       if (loggedIn()) openSharedAsMember(code);
       else openSharedAsViewer(code);
@@ -783,6 +786,8 @@
         if (st.viewer && !st.viewerBar) showViewerBar();
         return;
       }
+      /* 공유 링크(?show=)로 들어와 그 공연을 여는 중이면, 앱에 열려 있던 다른 공연을 붙이지 않는다 */
+      if (st.claiming) return;
       var d = desc();
       if (!d) { if (st.show) { st.show = null; st.link = null; st.members = []; paint(); } return; }
       var key = descKey(d);
@@ -1117,6 +1122,8 @@
       cfg = options || {};
       ready(function () {
         ensureCSS();
+        /* ?show= 로 들어왔으면 SDK 가 뜨기 전부터 '공유 공연을 여는 중'으로 둔다 */
+        try { var __c = shareCodeFromUrl(); if (__c) { st.claiming = __c; st.pending = __c; } } catch (e) {}
         loadSDK().then(function (W) {
           if (!W) return;
           mountSlots();
