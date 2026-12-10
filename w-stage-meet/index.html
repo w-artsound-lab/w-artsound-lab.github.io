@@ -1318,7 +1318,11 @@ function venueKeyOf(s) {
   let v = String(s.venue || '').trim();
   const h = String(s.hall || '').trim();
   /* 공연장 칸에 이미 홀 이름이 들어 있으면(공연장 일정에서 가져온 '구미시문화예술회관 대공연장') 두 번 붙이지 않는다 */
-  if (h && v.replace(/\s+/g, ' ').endsWith(h)) v = v.slice(0, v.length - h.length).trim();
+  if (h) {
+    const flat = v.replace(/\s+/g, ' ');
+    if (flat.endsWith(h)) v = flat.slice(0, flat.length - h.length).trim();
+    else v = flat.replace(/\s+(?:대|소|중)?공연장$|\s+[가-힣A-Za-z0-9]+홀$|\s+[가-힣]+극장$/, '').trim();
+  }
   return v + (h ? ' · ' + h : '');
 }
 function venuePresets() {
@@ -2842,7 +2846,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.8', build: 'wsm-v52', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.8', build: 'wsm-v53', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
