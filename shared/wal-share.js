@@ -1022,12 +1022,17 @@
   function norm(s) {
     return String(s || '').toLowerCase().replace(/[\s()\[\]{}<>「」『』（）]/g, '').replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g, '');
   }
+  /* '2026.12.11 19:00' 과 '2026-12-11' 을 같은 날짜로 본다 */
+  function dateKey(v) {
+    var m = String(v == null ? '' : v).match(/(\d{4})\D{0,3}(\d{1,2})\D{0,3}(\d{1,2})/);
+    return m ? (m[1] + ('0' + m[2]).slice(-2) + ('0' + m[3]).slice(-2)) : '';
+  }
   function localFor(s) {
     try {
       var list = (cfg.show.list && cfg.show.list()) || [];
       for (var i = 0; i < list.length; i++) {
         if (norm(list[i].title) && norm(list[i].title) === norm(s.title) &&
-            (!s.date || !list[i].date || String(list[i].date).slice(0, 10) === String(s.date).slice(0, 10))) return list[i];
+            (!s.date || !list[i].date || (dateKey(list[i].date) && dateKey(list[i].date) === dateKey(s.date)))) return list[i];
       }
     } catch (e) {}
     return null;
