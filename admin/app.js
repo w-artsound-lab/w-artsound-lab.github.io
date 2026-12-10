@@ -923,6 +923,8 @@ function membersCard(s) {
       '<div class="statline"><span class="k">동기화 사용자</span><span class="v num">' + nf.format(s.syncUsers || 0) + '명</span></div>' +
       '<div class="statline"><span class="k">동기화 데이터</span><span class="v num">' + nf.format(s.syncRows || 0) + '종 · ' + fmtBytes(s.syncBytes) + '</span></div>' +
       '<div class="statline"><span class="k">계정에 연결된 시리얼</span><span class="v num">' + nf.format(s.linkedLicenses || 0) + '개</span></div>' +
+      '<div class="statline"><span class="k">공연 공유</span><span class="v num">' + nf.format(s.shows || 0) + '개</span></div>' +
+      '<div class="statline"><span class="k">참가 · 공유 자료</span><span class="v num">' + nf.format(s.showMembers || 0) + '명 · ' + nf.format(s.showPayloads || 0) + '종</span></div>' +
       '<div class="statline"><span class="k">최근 가입</span><span class="v">' + esc(list[0] ? ago(list[0].createdAt) : '—') + '</span></div>' +
     '</div></div>' +
     '<div class="rows" style="margin-top:8px;padding:0 16px 4px">' + rows + '</div>' +

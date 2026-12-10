@@ -8,8 +8,8 @@ const CACHE = 'wal-admin-' + VERSION;
 const ASSETS = [
   './',
   './index.html',
-  './app.css?v=8',
-  './app.js?v=8',
+  './app.css?v=9',
+  './app.js?v=9',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1',
   './icon-192.png?v=1',
