@@ -84,6 +84,7 @@ function save(silent) {
   saveT = setTimeout(() => {
     try { localStorage.setItem(LS.store, JSON.stringify(DB)); }
     catch (e) { toast(T('브라우저 저장 공간이 부족합니다. 프로젝트 JSON을 내려받아 두세요.', 'Storage is full — export the project JSON.')); }
+    try { if (window.WALShare) WALShare.touch(); } catch (e) {}
   }, 180);
   if (!silent) flashSaved();
 }
@@ -4113,6 +4114,146 @@ document.addEventListener('click', function (ev) {
   toast(T('캔버스를 눌러 배치하세요.', 'Tap the canvas to place it.'));
 });
 
+/* ── 로그인 · 공연 단위 참가자 공유 (shared/wal-share.js) ──
+   · 개인 동기화(wstage_plot): 내 공연 도면·시트를 내 계정의 다른 기기와
+   · 공연 공유(wstage_plot): 같은 공연을 여는 참가자·다른 앱(W Sound Plot·W Stage Meet·W RF Plot)과
+   앱의 공연 = 프로젝트 하나. 열고 있는 프로젝트의 공연명·날짜·공연장으로 자동 연결된다. */
+function spSavedAt() {
+  const p = P();
+  return p ? (Number(p.savedAt) || 0) : 0;
+}
+function spShowDesc() {
+  const p = P();
+  if (!p) return null;
+  const title = String(p.title || '').trim();
+  if (!title) return null;
+  return { id: p.id, title: p.title, date: p.date || '', time: '', venue: (p.venue && p.venue.name) || '', hall: (p.venue && p.venue.hall) || '' };
+}
+function spPayload() {
+  const p = P();
+  if (!p) return null;
+  return {
+    v: 1, app: 'w-stage-plot', savedAt: new Date().toISOString(),
+    show: { title: p.title || '', date: p.date || '', venue: (p.venue && p.venue.name) || '', hall: (p.venue && p.venue.hall) || '' },
+    data: { stage: p.stage, reqs: p.reqs || [], designer: p.designer || '', kopis: p.kopis || {}, venue: p.venue || {} }
+  };
+}
+function spFindLocal(show) {
+  const list = DB.order.map(id => DB.projects[id]).filter(Boolean);
+  const nm = s => String(s || '').toLowerCase().replace(/\s+/g, '').replace(/[()\[\]{}]/g, '');
+  for (const p of list) {
+    if (nm(p.title) && nm(p.title) === nm(show.title) &&
+        (!show.date || !p.date || String(p.date).slice(0, 10) === String(show.date).slice(0, 10))) return p;
+  }
+  return null;
+}
+function spApplyData(p, d) {
+  if (!p || !d) return;
+  const data = d.data || {};
+  if (data.stage && typeof data.stage === 'object') p.stage = data.stage;
+  if (Array.isArray(data.reqs)) p.reqs = data.reqs;
+  if (data.designer != null) p.designer = data.designer;
+  if (data.kopis && typeof data.kopis === 'object') p.kopis = data.kopis;
+  if (data.venue && typeof data.venue === 'object') p.venue = data.venue;
+  if (d.show) {
+    if (d.show.title) p.title = d.show.title;
+    if (d.show.date) p.date = d.show.date;
+  }
+  /* 저장 시각은 서버 자료의 시각으로 — 바로 다시 올리지 않게 */
+  const at = Date.parse(d.savedAt || '') || Date.now();
+  p.savedAt = at;
+}
+function spMerge(local, server) {
+  const ls = Date.parse((local && local.savedAt) || '') || 0;
+  const ss = Date.parse((server && server.savedAt) || '') || 0;
+  const newer = ls >= ss ? (local || {}) : (server || {});
+  const older = ls >= ss ? (server || {}) : (local || {});
+  const nd = JSON.parse(JSON.stringify(newer || {}));
+  const ns = ((older && older.data && older.data.stage) || {});
+  const nt = ((nd.data && nd.data.stage) || {});
+  const un = (a, b, key) => {
+    const out = Array.isArray(a) ? a.slice() : [];
+    const have = {};
+    out.forEach(x => { if (x && x.id != null) have[x.id] = 1; });
+    (Array.isArray(b) ? b : []).forEach(x => { if (x && x.id != null && !have[x.id]) out.push(x); });
+    return out;
+  };
+  ['items', 'battens', 'scenes', 'nodes', 'paths', 'dims', 'checks'].forEach(k => {
+    nt[k] = un(nt[k], ns[k], 'id');
+  });
+  nd.data = nd.data || {};
+  nd.data.stage = nt;
+  nd.savedAt = new Date().toISOString();
+  return nd;
+}
+function setupShare() {
+  if (!window.WALShare) return;
+  WALShare.setup({
+    app: 'w-stage-plot',
+    langs: ['ko', 'en'],
+    lang: function () { return document.documentElement.lang === 'en' ? 'en' : 'ko'; },
+    role: function () { return T('무대감독', 'Stage manager'); },
+    personal: [{
+      ns: 'wstage_plot',
+      apply: function (d) {
+        if (!d || !d.projects) return;
+        Object.keys(d.projects).forEach(id => { DB.projects[id] = d.projects[id]; });
+        DB.order = Array.isArray(d.order) && d.order.length ? d.order : Object.keys(DB.projects);
+        if (!DB.projects[DB.cur]) DB.cur = DB.order[0] || '';
+        try { localStorage.setItem(LS.store, JSON.stringify(DB)); } catch (e) {}
+        render();
+      },
+      collect: function () { return { v: 1, savedAt: new Date().toISOString(), projects: DB.projects, order: DB.order, cur: DB.cur }; },
+      merge: function (local, server) {
+        const out = { v: 1, savedAt: new Date().toISOString(), projects: {}, order: [], cur: (local && local.cur) || (server && server.cur) || '' };
+        const a = (server && server.projects) || {}, b = (local && local.projects) || {};
+        Object.keys(a).forEach(id => { out.projects[id] = a[id]; });
+        Object.keys(b).forEach(id => {
+          const x = a[id], y = b[id];
+          if (!x) { out.projects[id] = y; return; }
+          out.projects[id] = ((y.savedAt || 0) >= (x.savedAt || 0)) ? y : x;
+        });
+        out.order = ((local && local.order) || []).concat(((server && server.order) || []).filter(id => !(local && local.order || []).includes(id)));
+        out.order = out.order.filter((id, i) => out.projects[id] && out.order.indexOf(id) === i);
+        return out;
+      }
+    }],
+    show: {
+      ns: 'wstage_plot',
+      current: spShowDesc,
+      savedAt: spSavedAt,
+      payload: spPayload,
+      apply: function (d) {
+        if (!d || !d.show) return;
+        const p = spFindLocal(d.show) || P();
+        if (!p) return;
+        spApplyData(p, d);
+        try { localStorage.setItem(LS.store, JSON.stringify(DB)); } catch (e) {}
+        render();
+        toast(T('참가자가 올린 무대 자료를 불러왔습니다.', 'Loaded the stage data a participant saved.'));
+      },
+      merge: spMerge,
+      create: function (s) {
+        const p = blankProject(s.title || '');
+        p.date = s.date || '';
+        p.venue.name = s.venue || '';
+        p.stage.venuePreset.name = s.venue || '';
+        DB.projects[p.id] = p; DB.order.unshift(p.id); DB.cur = p.id;
+        save(true);
+        return p.id;
+      },
+      open: function (id) {
+        if (!DB.projects[id]) return;
+        DB.cur = id; save(true); closeModal(); go('s1'); render();
+      },
+      list: function () {
+        return DB.order.map(id => DB.projects[id]).filter(Boolean)
+          .map(p => ({ id: p.id, title: p.title || '', date: p.date || '', venue: (p.venue && p.venue.name) || '' }));
+      }
+    }
+  });
+}
+
 /* ── 시작 ─────────────────────────────────────────────── */
 function boot() {
   let lang = 'ko', theme = 'dark';
@@ -4124,6 +4265,7 @@ function boot() {
   apiCaps();
   if (!location.hash) location.hash = '#/home';
   render();
+  try { setupShare(); } catch (e) {}
   /* 공연장·공연명 자동 추천 — 입력칸은 data-wac 로 스스로 표시된다 */
   wacBind();
   /* 2단계 — 화면으로 도면 파일을 끌어다 놓아도 연다 */

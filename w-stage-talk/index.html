@@ -134,6 +134,11 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5;font-weight:600;
 }
 /* 폰 — 설명서 알약은 ☰ 메뉴·푸터에 있으니 헤더에서는 앱명 자리를 비켜 준다 */
 @media (max-width:430px){ .home-top .brand-guide-btn{display:none} }
+/* 폰 — 로그인 알약까지 넣으면 한 줄에 다 들어가지 않는다. 도구 줄을 다음 줄로 내린다 */
+@media (max-width:430px){
+  .home-top{flex-wrap:wrap;row-gap:8px}
+  .toggles{margin-left:auto}
+}
 [data-theme="light"] .wal-switch-track{background:rgba(10,20,50,.08);border-color:rgba(10,20,50,.16)}
 [data-theme="light"] .wal-switch-thumb{background:#FFF}
 [data-theme="light"] .wal-switch-ico{color:rgba(10,20,50,.45)}
@@ -576,6 +581,7 @@ a.wal-link:focus-visible{outline:2px solid rgba(19,198,214,.55);outline-offset:2
         <span class="lg-tx"><b>W Stage Talk</b><span class="lg-sub">무대 소통 · by W ArtSound Lab</span></span>
       </a>
       <div class="toggles">
+        <span data-wal-auth-slot></span>
         <a class="brand-guide-btn" id="btnGuide" href="guide.html" aria-label="사용 설명서" title="사용 설명서">설명서</a>
         <button class="wal-switch" id="btnLang" type="button" role="switch" aria-checked="false" aria-label="KOR / EN" title="한국어 / English">
           <span class="wal-switch-ico on">KOR</span>
@@ -3181,5 +3187,106 @@ $('#btnTheme').addEventListener('click', () => { THEME = THEME === 'dark' ? 'lig
 })();
 </script>
 <script src="https://w-artsound-lab.github.io/shared/wal-copy.js?v=5" defer></script>
+<script src="https://w-artsound-lab.github.io/shared/wal-share.js?v=1"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   로그인 · 공연 단위 참가자 공유 (shared/wal-share.js)
+   · 개인 동기화(wst_state): 자주 쓰는 문구·역할을 내 계정의 다른 기기와
+   · 공연 공유(wst_talk): 같은 공연을 여는 참가자·다른 앱과
+   대화방 자체는 6자리 방 코드로 따로 돌고, 공연 연결은 '참가 중인 공연'에서 고른다.
+   ══════════════════════════════════════════════════════════════════ */
+const WST_SHOW_KEY = 'wst-show-v1';
+function wstShowLink() {
+  try { return JSON.parse(localStorage.getItem(WST_SHOW_KEY) || 'null'); } catch (e) { return null; }
+}
+function wstShowSave(obj) {
+  try { localStorage.setItem(WST_SHOW_KEY, JSON.stringify(obj || null)); } catch (e) {}
+}
+function wstShowDesc() {
+  const s = wstShowLink();
+  if (!s || !(s.title || s.showKey)) return null;
+  return { showKey: s.showKey || '', title: s.title || '', date: s.date || '', time: s.time || '', venue: s.venue || '', hall: s.hall || '' };
+}
+function wstPayload() {
+  const d = wstShowDesc();
+  return {
+    v: 1, app: 'w-stage-talk', savedAt: new Date().toISOString(),
+    show: d ? { title: d.title, date: d.date, venue: d.venue } : {},
+    data: {
+      roles: LS.get('roles', []),
+      phrases: LS.get('phrases', []),
+      quick: LS.get('quick', []),
+      presetOff: LS.get('presetOff', [])
+    }
+  };
+}
+function wstApplyData(d) {
+  if (!d || !d.data) return;
+  const data = d.data;
+  if (Array.isArray(data.roles)) LS.set('roles', data.roles);
+  if (Array.isArray(data.phrases)) { LS.set('phrases', data.phrases); try { state.phrases = data.phrases.slice(); } catch (e) {} }
+  if (Array.isArray(data.quick)) { LS.set('quick', data.quick); try { state.quick = data.quick.slice(); } catch (e) {} }
+  if (Array.isArray(data.presetOff)) LS.set('presetOff', data.presetOff);
+  try { renderQuickbar(); } catch (e) {}
+  try { renderPhrasePanel(); } catch (e) {}
+  try { toast(T('참가자가 올린 문구를 불러왔습니다.', 'Loaded the phrases a participant saved.')); } catch (e) {}
+}
+function wstMerge(local, server) {
+  const ls = Date.parse((local && local.savedAt) || '') || 0;
+  const ss = Date.parse((server && server.savedAt) || '') || 0;
+  const newer = ls >= ss ? (local || {}) : (server || {});
+  const older = ls >= ss ? (server || {}) : (local || {});
+  const out = JSON.parse(JSON.stringify(newer || {}));
+  out.savedAt = new Date().toISOString();
+  out.data = out.data || {};
+  const nd = out.data, od = (older && older.data) || {};
+  const uniq = (a, b, f) => {
+    const list = Array.isArray(a) ? a.slice() : [];
+    (Array.isArray(b) ? b : []).forEach(x => {
+      if (!list.some(y => f(y) === f(x))) list.push(x);
+    });
+    return list;
+  };
+  nd.roles = uniq(nd.roles, od.roles, x => String((x && (x.name || x.text)) || x));
+  nd.phrases = uniq(nd.phrases, od.phrases, x => String((x && (x.text || x.name)) || x));
+  nd.quick = uniq(nd.quick, od.quick, x => String((x && (x.text || x.name)) || x));
+  nd.presetOff = uniq(nd.presetOff, od.presetOff, x => String(x));
+  return out;
+}
+function setupShare() {
+  if (!window.WALShare) return;
+  WALShare.setup({
+    app: 'w-stage-talk',
+    langs: ['ko', 'en'],
+    lang: function () { return LANG; },
+    role: function () {
+      const me = LS.get('me', {});
+      return me.role || T('스태프', 'Crew');
+    },
+    personal: [{
+      ns: 'wst_state',
+      apply: function (d) { if (d) wstApplyData(d); },
+      collect: wstPayload,
+      merge: wstMerge
+    }],
+    show: {
+      ns: 'wst_talk',
+      current: wstShowDesc,
+      savedAt: function () { return Number((wstShowLink() || {}).savedAt) || 0; },
+      payload: wstPayload,
+      apply: wstApplyData,
+      merge: wstMerge,
+      create: function (show) {
+        wstShowSave({ showKey: show.showKey || '', title: show.title || '', date: show.date || '', venue: show.venue || '', savedAt: Date.now() });
+        return show.showKey || 'talk';
+      },
+      open: function () { /* 대화방은 방 코드로 열린다 — 공연 연결만 기억한다 */ },
+      list: function () { const d = wstShowDesc(); return d ? [{ id: d.showKey, title: d.title, date: d.date, venue: d.venue }] : []; },
+      forceKey: function (key) { const c = wstShowLink() || {}; c.showKey = key; c.savedAt = Date.now(); wstShowSave(c); }
+    }
+  });
+}
+try { setupShare(); } catch (e) {}
+</script>
 </body>
 </html>

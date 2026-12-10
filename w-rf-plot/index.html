@@ -239,6 +239,8 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .c-warn .d{color:var(--danger)}
 .c-warn .o{color:var(--label2)}
 /* 공연에서 당겨온 채널 — TX/IEM 구분 · 장비(브랜드 모델) 한 줄 */
+.c-recv{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:var(--accent);
+  background:var(--accent-soft);border-radius:999px;padding:2px 7px;flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c-kind{font-size:9px;font-weight:800;letter-spacing:.04em;color:var(--label2);border:1px solid var(--sep);
   border-radius:4px;padding:1px 4px;flex:none;margin-left:auto;line-height:1.35}
 .c-gear{display:block;margin:-1px 0 6px;font-size:11px;font-weight:600;color:var(--label2);letter-spacing:-.005em;
@@ -442,6 +444,7 @@ a.wal-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;bord
   </div>
   <a class="pill-guide" href="guide.html" data-i18n="guide">설명서</a>
   <div class="hbtns">
+    <span data-wal-auth-slot></span>
     <div class="lang-pick" id="langPick">
       <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택 · 한국어" title="한국어">
         <svg class="lg-globe" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.7 8h12.6M8 1.7c1.9 1.7 2.9 3.9 2.9 6.3S9.9 12.6 8 14.3C6.1 12.6 5.1 10.4 5.1 8S6.1 3.4 8 1.7z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
@@ -509,7 +512,9 @@ a.wal-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;bord
         <div class="seg" id="filterSeg">
           <button type="button" data-filter="all" class="on" data-i18n="fAll">전체</button>
           <button type="button" data-filter="warn"><span data-i18n="fWarn">경고만</span><span class="cnt" id="warnCnt">0</span></button>
+          <button type="button" data-filter="show" data-i18n="fShow">공연만</button>
         </div>
+        <button class="chip" id="hiddenChip" type="button" hidden><span data-i18n="showAll">숨긴 채널 보기</span> <b id="hiddenCnt">0</b></button>
         <div class="seg" id="viewSeg">
           <button type="button" data-view="cards" class="on" data-i18n="viewCards">카드</button>
           <button type="button" data-view="strip" data-i18n="viewStrip">스트립</button>
@@ -602,7 +607,8 @@ a.wal-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;bord
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script src="app.js?v=16"></script>
+<script src="https://w-artsound-lab.github.io/shared/wal-share.js?v=1"></script>
+<script src="app.js?v=17"></script>
 <script src="https://w-artsound-lab.github.io/shared/wal-copy.js?v=5" defer></script>
 </body>
 </html>

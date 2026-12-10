@@ -87,6 +87,8 @@ h1,h2,h3,h4,p{margin:0}
   .top{gap:7px;padding-left:10px;padding-right:10px}
   .top .ttl b{font-size:14px}
   .top .bar-btn{min-width:32px;padding:0 8px}
+  /* 폰 — 설명서 알약은 ☰ 메뉴에 있으니 앱명·로그인 알약 자리를 비켜 준다 */
+  .top .brand-guide-btn.bg-sub{display:none}
 }
 /* PC(≥768px) — W Sound Plot 처럼 상단 메뉴·액션 바를 펼친다 */
 .desk-bar{display:none}
@@ -1735,6 +1737,7 @@ function loadState() {
 function save() {
   S.shows.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
   try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+  try { if (window.WALShare) WALShare.touch(); } catch (e) {}
 }
 function touch(show, opts) {
   if (!show) return;
@@ -2036,6 +2039,8 @@ function render() {
   else if (r.v === 'settings') app.innerHTML = viewSettings();
   window.scrollTo(0, 0);
   afterRender(r);
+  /* 헤더를 다시 그렸으니 로그인·공연 알약 자리를 채운다 */
+  try { if (window.WALShare) WALShare.refresh(); } catch (e) {}
 }
 function afterRender(r) {
   /* 공연장이 바뀌었고 그 공연장의 저장 요금표가 있으면 단가를 따라오게 한다 (한 번만) */
@@ -2121,7 +2126,7 @@ function topBar(o) {
   o = o || {};
   const lang = document.documentElement.lang || 'ko';
   const theme = document.documentElement.dataset.theme || 'dark';
-  /* 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — [아이콘][앱명/부제] [KOR|EN] [|] [☰] */
+  /* 공통 1줄 헤더 (BRAND-UI-GUIDE 4장) — [아이콘][앱명/부제] [로그인] [KOR|EN] [|] [☰] */
   const left = o.back
     ? '<button class="back" data-act="back" aria-label="' + T('뒤로', 'Back') + '">‹</button>'
     : '<a class="logo app-ico" href="https://w-artsound-lab.github.io/" aria-label="W ArtSound Lab" title="W ArtSound Lab"><img src="icon.svg?v=3" width="36" height="36" alt="" /></a>';
@@ -2133,6 +2138,7 @@ function topBar(o) {
         '<a class="brand-guide-btn bg-title" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a></span>' +
       '<span class="sl"><span class="sub">' + subHTML + '</span>' +
         '<a class="brand-guide-btn bg-sub" href="guide.html" aria-label="' + T('사용 설명서', 'User guide') + '">' + T('설명서', 'Guide') + '</a></span></div>' +
+    '<span data-wal-auth-slot></span>' +
     walSwitch('lang', lang) + walSwitch('theme', theme) +
     '<button class="bar-btn" data-act="menu" aria-label="' + T('메뉴', 'Menu') + '" aria-haspopup="true">☰</button>' +
     '<div class="desk-bar">' +
@@ -9996,8 +10002,161 @@ function paintThemeSwitch() {
   S.seen = S.seen || {};
   S.seen.opened = Date.now();
   try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+  try { setupShare(); } catch (e) {}
 })();
+
+/* ══════════════════════════════════════════════════════════════════
+   로그인 · 공연 단위 참가자 공유 (shared/wal-share.js)
+   · 개인 동기화(wsm_state): 내 공연·회의록을 내 계정의 다른 기기와
+   · 공연 공유(wsm_meeting): 같은 공연을 여는 참가자·다른 앱(W Sound Plot·W Stage Plot·W RF Plot)과
+   지금 열고 있는 공연의 제목·날짜·공연장으로 자동 연결된다.
+   ══════════════════════════════════════════════════════════════════ */
+function wsmShowDesc() {
+  const r = parseRoute();
+  if (r.v !== 'show' || !r.id) return null;
+  const s = getShow(r.id);
+  if (!s) return null;
+  return { id: s.id, title: s.title || '', date: s.date || '', time: s.time || '', venue: s.venue || '', hall: s.hall || '' };
+}
+function wsmPayload() {
+  const s = wsmShowDesc() && getShow(wsmShowDesc().id);
+  if (!s) return null;
+  return {
+    v: 1, app: 'w-stage-meet', savedAt: new Date().toISOString(),
+    show: { title: s.title || '', date: s.date || '', time: s.time || '', venue: s.venue || '', hall: s.hall || '' },
+    data: {
+      parts: s.parts, meeting: s.meeting, roster: s.roster || [],
+      structuredSound: s.structuredSound || null, structuredStage: s.structuredStage || null,
+      structuredLight: s.structuredLight || null,
+      sessions: s.sessions || [], runtime: s.runtime || '', intermission: s.intermission || '',
+      doorsOpen: s.doorsOpen || '', ageLimit: s.ageLimit || '', organizer: s.organizer || '',
+      memo: s.memo || '', venueUrl: s.venueUrl || '', source: s.source || '', sourceUrl: s.sourceUrl || ''
+    }
+  };
+}
+function wsmNorm(s) { return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/[()\[\]{}]/g, ''); }
+function wsmFindLocal(show) {
+  return (S.shows || []).find(s => wsmNorm(s.title) === wsmNorm(show.title) &&
+    (!show.date || !s.date || String(s.date).slice(0, 10) === String(show.date).slice(0, 10))) || null;
+}
+function wsmApplyPayload(d) {
+  if (!d) return;
+  const show = d.show || {};
+  const s = wsmFindLocal(show) || (wsmShowDesc() ? getShow(wsmShowDesc().id) : null);
+  if (!s) return;
+  const data = d.data || {};
+  PARTS.forEach(p => { if (data.parts && data.parts[p.id]) s.parts[p.id] = data.parts[p.id]; });
+  if (data.meeting) s.meeting = data.meeting;
+  if (Array.isArray(data.roster)) s.roster = data.roster;
+  ['structuredSound', 'structuredStage', 'structuredLight'].forEach(k => { if (data[k]) s[k] = data[k]; });
+  ['sessions'].forEach(k => { if (Array.isArray(data[k])) s[k] = data[k]; });
+  ['runtime', 'intermission', 'doorsOpen', 'ageLimit', 'organizer', 'memo', 'venueUrl', 'source', 'sourceUrl'].forEach(k => {
+    if (data[k] != null && data[k] !== '') s[k] = data[k];
+  });
+  s.updatedAt = Date.parse(d.savedAt || '') || Date.now();
+  try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+  try { render(); } catch (e) {}
+  try { toast(T('참가자가 올린 회의록을 불러왔습니다.', 'Loaded the meeting notes a participant saved.')); } catch (e) {}
+}
+function wsmMerge(local, server) {
+  const ls = Date.parse((local && local.savedAt) || '') || 0;
+  const ss = Date.parse((server && server.savedAt) || '') || 0;
+  const newer = ls >= ss ? (local || {}) : (server || {});
+  const older = ls >= ss ? (server || {}) : (local || {});
+  const out = JSON.parse(JSON.stringify(newer || {}));
+  out.savedAt = new Date().toISOString();
+  out.data = out.data || {};
+  const nd = out.data, od = (older && older.data) || {};
+  const parts = {};
+  const keys = [];
+  Object.keys(od.parts || {}).forEach(k => keys.push(k));
+  Object.keys(nd.parts || {}).forEach(k => { if (keys.indexOf(k) < 0) keys.push(k); });
+  keys.forEach(k => {
+    const a = (nd.parts || {})[k] || {};
+    const b = (od.parts || {})[k] || {};
+    const o = {};
+    FIELDS.forEach(f => {
+      const la = Array.isArray(a[f.k]) ? a[f.k].slice() : [];
+      const lb = Array.isArray(b[f.k]) ? b[f.k] : [];
+      const have = {};
+      la.forEach(x => { if (x && x.id) have[x.id] = 1; });
+      lb.forEach(x => { if (x && x.id && !have[x.id]) la.push(x); });
+      o[f.k] = la;
+    });
+    o.checks = (Array.isArray(a.checks) ? a.checks.slice() : []).concat(
+      (Array.isArray(b.checks) ? b.checks : []).filter(x => x && x.id && !(a.checks || []).some(y => y && y.id === x.id)));
+    parts[k] = o;
+  });
+  nd.parts = parts;
+  return out;
+}
+function setupShare() {
+  if (!window.WALShare) return;
+  WALShare.setup({
+    app: 'w-stage-meet',
+    langs: ['ko', 'en'],
+    lang: function () { return document.documentElement.lang === 'en' ? 'en' : 'ko'; },
+    role: function () {
+      const p = (S && S.profile) || {};
+      const id = (p.roles || [])[0];
+      const hit = ROLES.find(r => r.id === id);
+      return hit ? (EN() ? hit.en : hit.ko) : T('무대 스태프', 'Stage crew');
+    },
+    personal: [{
+      ns: 'wsm_state',
+      apply: function (d) {
+        if (!d || !Array.isArray(d.shows)) return;
+        S = d;
+        if (!S.profile) S.profile = { name: '', roles: [], host: false };
+        S.shows.forEach(s => { s.parts = s.parts || emptyParts(); PARTS.forEach(p => { if (!s.parts[p.id]) s.parts[p.id] = newPart(); }); });
+        try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {}
+        try { render(); } catch (e) {}
+      },
+      collect: function () { return S; },
+      merge: function (local, server) {
+        if (!local || !Array.isArray(local.shows)) return server || local;
+        if (!server || !Array.isArray(server.shows)) return local;
+        const out = JSON.parse(JSON.stringify(server));
+        out.v = local.v || out.v;
+        local.shows.forEach(ls => {
+          const hit = out.shows.find(x => x.id === ls.id) ||
+            out.shows.find(x => wsmNorm(x.title) === wsmNorm(ls.title) && String(x.date || '') === String(ls.date || ''));
+          if (!hit) { out.shows.push(ls); return; }
+          if ((ls.updatedAt || 0) > (hit.updatedAt || 0)) {
+            const i = out.shows.indexOf(hit);
+            out.shows[i] = ls;
+          }
+        });
+        return out;
+      }
+    }],
+    show: {
+      ns: 'wsm_meeting',
+      current: wsmShowDesc,
+      savedAt: function () {
+        const d = wsmShowDesc();
+        const s = d && getShow(d.id);
+        return s ? (Number(s.updatedAt) || 0) : 0;
+      },
+      payload: wsmPayload,
+      apply: wsmApplyPayload,
+      merge: wsmMerge,
+      create: function (show) {
+        const s = newShow({ title: show.title || '', date: show.date || '', time: show.time || '', venue: show.venue || '', hall: show.hall || '' });
+        S.shows.push(s);
+        save();
+        return s.id;
+      },
+      open: function (id) { if (getShow(id)) go('#/show/' + id); },
+      list: function () {
+        return (S.shows || []).map(s => ({ id: s.id, title: s.title || '', date: s.date || '', venue: s.venue || '' }));
+      }
+    }
+  });
+}
 </script>
 <script src="https://w-artsound-lab.github.io/shared/wal-copy.js?v=5" defer></script>
+<script src="https://w-artsound-lab.github.io/shared/wal-share.js?v=1"></script>
+<script>try { setupShare(); } catch (e) {}</script>
 </body>
 </html>

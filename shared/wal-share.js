@@ -201,7 +201,10 @@
     + '.wal-pill.wal-show:hover{background:rgba(255,255,255,.22)}'
     + '.wal-pill.wal-show b{font-variant-numeric:tabular-nums;letter-spacing:.06em}'
     + 'html[data-theme="light"] .wal-pill.wal-show{background:rgba(10,20,50,.06);color:#0A1432;box-shadow:inset 0 0 0 1px rgba(10,20,50,.14)}'
-    + '@media (max-width:359px){.wal-pill{padding:0 7px;font-size:9.5px}.wal-pill .wal-tx{display:none}}'
+    + '@media (max-width:430px){.wal-pill{height:24px;padding:0 8px;font-size:10px;gap:0}'
+    + '.wal-pill svg{display:none}'
+    + '.wal-pill.wal-show{display:none !important}'
+    + '.wal-acct-row .wala-section{display:none}}'
     /* 공연 시트 */
     + '.wal-share-ov{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;'
     + 'background:rgba(4,10,28,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
@@ -312,7 +315,7 @@
         label2 = t('show') + ' <b>' + esc(st.show.showKey || '') + '</b>';
         b.setAttribute('title', (st.show.title || '') + ' · ' + t('code') + ' ' + (st.show.showKey || ''));
         b.style.display = '';
-      } else if (logged) {
+      } else if (logged || desc()) {
         label2 = t('link');
         b.setAttribute('title', t('link'));
         b.style.display = '';
@@ -420,6 +423,14 @@
       .then(function (d) {
         if (d && d.ok && d.show) { st.show = d.show; }
         if (d && d.ok && d.byNamespace) st.data = d.byNamespace;
+        /* 이 공연에 우리 앱 자료가 아직 없으면 이 기기 것을 올린다 (로그인 후 첫 연결) */
+        try {
+          var mine = st.data && st.data[cfg.show.ns];
+          if (d && d.ok && !mine && st.logged) {
+            var p0 = payloadNow();
+            if (p0) pushLocal(true);
+          }
+        } catch (e) {}
         paint();
         if (st.sheet) renderSheet();
       })
@@ -467,6 +478,14 @@
 
   /* ── 개인 기기 동기화 ─────────────────────────────── */
   var personalOn = false;
+  /* 이 기기에서 처음 로그인한 namespace 는 서버 값으로 기기 값을 덮지 않고 합친다
+     (앱을 쓰던 사람이 로그인하는 순간 기기에 있던 공연이 사라지지 않게) */
+  function isFirstSync(ns) {
+    try {
+      var meta = JSON.parse(localStorage.getItem('wal_sync_meta_v1') || '{}') || {};
+      return !meta[ns];
+    } catch (e) { return false; }
+  }
   function registerPersonal() {
     if (personalOn || !cfg || !cfg.personal || !window.WALAuth) return;
     personalOn = true;
@@ -475,8 +494,18 @@
         window.WALAuth.sync.register(p.ns, {
           apply: function (data) {
             if (!data || !p.apply) return;
+            var out = data;
+            if (isFirstSync(p.ns) && p.collect && p.merge) {
+              try {
+                var local = p.collect();
+                if (local) {
+                  out = p.merge(local, data) || data;
+                  try { window.WALAuth.sync.push(p.ns, out); } catch (e) {}
+                }
+              } catch (e) { out = data; }
+            }
             st.applying = true;
-            try { p.apply(data); } catch (e) {}
+            try { p.apply(out); } catch (e) {}
             st.applying = false;
           },
           collect: function () { try { return p.collect ? p.collect() : null; } catch (e) { return null; } },
@@ -501,6 +530,8 @@
     document.body.appendChild(ov);
     st.sheet = { ov: ov, node: sh };
     renderSheet();
+    /* 참가자·자료는 열 때마다 새로 받는다 */
+    if (st.link) { st.lastPull = Date.now(); st.link.pull().then(function (d) { if (d && d.ok && d.byNamespace) { st.data = d.byNamespace; if (st.sheet) renderSheet(); } }).catch(function () {}); }
   }
   function closeSheet() {
     if (!st.sheet) return;
@@ -703,7 +734,46 @@
     }).catch(function () { toast(t('errNet')); });
   }
 
-  /* ── 공개 ─────────────────────────────────────────── */
+  /* ── 계정 시트 안에 [공연] 줄을 붙인다 ─────────────────
+     좁은 화면(≤430px)에서는 헤더의 공연 알약을 숨기므로,
+     내 계정 시트에서 공연 코드·참가자·자료 화면으로 바로 갈 수 있게 한다. */
+  function hookAccount() {
+    if (!window.WALAuth || window.__walShareHooked) return;
+    window.__walShareHooked = true;
+    var orig = window.WALAuth.openAccount;
+    window.WALAuth.openAccount = function () {
+      var r = orig.apply(this, arguments);
+      setTimeout(injectAccountRow, 280);
+      return r;
+    };
+  }
+  function injectAccountRow() {
+    try {
+      var body = document.querySelector('.wala-sheet .wala-body');
+      if (!body || body.querySelector('[data-wal-showrow]')) return;
+      var d = desc();
+      var logged = !!(window.WALAuth && window.WALAuth.isLoggedIn());
+      if (!d && !st.show) return;
+      var sec = document.createElement('div');
+      sec.className = 'wala-sec wal-acct-row';
+      sec.setAttribute('data-wal-showrow', '1');
+      var nm = d ? (d.title || '') : ((st.show && st.show.title) || '');
+      var sub = st.show ? (t('code') + ' ' + st.show.showKey + (st.members.length ? ' · ' + t('members') + ' ' + st.members.length : ''))
+        : (logged ? t('link') : t('loginHint'));
+      sec.innerHTML = '<h4>' + esc(t('show')) + '</h4>'
+        + '<div class="wala-row" style="cursor:pointer" data-wal-open-show="1">'
+        + '<div class="m"><div class="t">' + esc(nm || t('show')) + '</div><div class="s">' + esc(sub) + '</div></div>'
+        + '<span class="wala-tag">' + esc(t('show')) + '</span></div>';
+      var row = sec.querySelector('[data-wal-open-show]');
+      if (row) row.onclick = function () {
+        try { window.WALAuth.close(); } catch (e) {}
+        setTimeout(openSheet, 260);
+      };
+      body.insertBefore(sec, body.firstChild);
+    } catch (e) {}
+  }
+
+  /* ── 공개 ────────────────────────────────────────── */
   window.WALShare = {
     version: '1.0.0',
     setup: function (options) {
@@ -714,6 +784,7 @@
         loadSDK().then(function (W) {
           if (!W) return;
           mountSlots();
+          try { hookAccount(); } catch (e) {}
           try { W.onChange(function () { setTimeout(tick, 30); }); } catch (e) {}
           try { W.ready.then(function () { tick(); }); } catch (e) {}
           setInterval(tick, TICK_MS);
@@ -723,6 +794,10 @@
       return window.WALShare;
     },
     touch: function () { try { pushLocal(false); } catch (e) {} },
+    /* 앱이 직접 부르는 계정 동기화 저장 (로그아웃 상태면 SDK 가 그냥 넘어간다) */
+    saveSync: function (ns, data) {
+      try { if (window.WALAuth) window.WALAuth.sync.save(ns, data); } catch (e) {}
+    },
     flush: function () { try { pushLocal(true); } catch (e) {} },
     applying: function () { return !!st.applying; },
     show: function () { return st.show; },

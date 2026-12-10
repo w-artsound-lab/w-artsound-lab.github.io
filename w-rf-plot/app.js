@@ -15,7 +15,9 @@
     /* W Sound Plot → W RF Plot : 공연 채널시트 (읽기) */
     spProj: 'sdt_projects_v1', spActive: 'sdt_active_proj_v1', spTouch: 'wal_proj_touch_v1',
     /* W RF Plot → W Sound Plot : 실측 RF·배터리 스냅샷 (쓰기) */
-    live: 'wrf_live_v1'
+    live: 'wrf_live_v1',
+    /* 시트 채널 ↔ 브리지 수신기 채널 짝 (예: {"sp-p1-i-37":"gumi:ch4"}) · 숨긴 채널 */
+    map: 'wrf_channel_map', hidden: 'wrf_hidden'
   };
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -27,7 +29,10 @@
       subtitle: 'RF 통합 모니터링',
       guide: '설명서', h1: 'RF 통합 모니터링',
       tabMonitor: '모니터', tabCoord: '코디네이션 · 시트',
-      fAll: '전체', fWarn: '경고만', brand: '브랜드', allBrand: '전체',
+      fAll: '전체', fWarn: '경고만', fShow: '공연만', brand: '브랜드', allBrand: '전체',
+      linkRecv: '수신기 연결', linkPick: '브리지 수신 채널', linkNone: '브리지를 연결하면 수신 채널을 고를 수 있습니다.',
+      linkUnpair: '연결 해제', linkPaired: '연결됨', linkSet: '수신기와 연결했습니다.', linkUnset: '연결을 해제했습니다.',
+      hideCh: '이 채널 숨기기', showAll: '숨긴 채널 보기', autoPaired: '자동 연결',
       viewCards: '카드', viewStrip: '스트립',
       bridgeOff: '브리지 미연결', bridgeOn: '브리지 연결',
       connDemo: '데모 신호', connLive: '브리지 연결', connOff: '연결 끊김',
@@ -92,7 +97,10 @@
       subtitle: 'Unified RF Monitor',
       guide: 'Guide', h1: 'Unified RF Monitor',
       tabMonitor: 'Monitor', tabCoord: 'Coordination · Sheet',
-      fAll: 'All', fWarn: 'Warnings', brand: 'Brand', allBrand: 'All',
+      fAll: 'All', fWarn: 'Warnings', fShow: 'Show only', brand: 'Brand', allBrand: 'All',
+      linkRecv: 'Link receiver', linkPick: 'Bridge channels', linkNone: 'Connect the bridge to pick a receiver channel.',
+      linkUnpair: 'Unlink', linkPaired: 'Linked', linkSet: 'Linked to the receiver.', linkUnset: 'Unlinked.',
+      hideCh: 'Hide this channel', showAll: 'Show hidden', autoPaired: 'Auto',
       viewCards: 'Cards', viewStrip: 'Strip',
       bridgeOff: 'Bridge offline', bridgeOn: 'Bridge online',
       connDemo: 'Demo signal', connLive: 'Bridge online', connOff: 'Disconnected',
@@ -157,7 +165,10 @@
       subtitle: '无线 RF 统一监控',
       guide: '说明书', h1: '无线 RF 统一监控',
       tabMonitor: '监控', tabCoord: '协调 · 分配表',
-      fAll: '全部', fWarn: '仅警告', brand: '品牌', allBrand: '全部',
+      fAll: '全部', fWarn: '仅警告', fShow: '仅演出', brand: '品牌', allBrand: '全部',
+      linkRecv: '连接接收机', linkPick: '桥接接收通道', linkNone: '连接桥接后可选择接收通道。',
+      linkUnpair: '解除连接', linkPaired: '已连接', linkSet: '已连接接收机。', linkUnset: '已解除连接。',
+      hideCh: '隐藏此通道', showAll: '显示隐藏', autoPaired: '自动',
       viewCards: '卡片', viewStrip: '条形',
       bridgeOff: '桥接未连接', bridgeOn: '桥接已连接',
       connDemo: '演示信号', connLive: '桥接已连接', connOff: '连接断开',
@@ -222,7 +233,10 @@
       subtitle: 'ワイヤレス RF 統合モニタリング',
       guide: '説明書', h1: 'ワイヤレス RF 統合モニタリング',
       tabMonitor: 'モニター', tabCoord: 'コーディネーション · シート',
-      fAll: 'すべて', fWarn: '警告のみ', brand: 'ブランド', allBrand: 'すべて',
+      fAll: 'すべて', fWarn: '警告のみ', fShow: '公演のみ', brand: 'ブランド', allBrand: 'すべて',
+      linkRecv: '受信機を接続', linkPick: 'ブリッジ受信チャンネル', linkNone: 'ブリッジを接続すると受信チャンネルを選べます。',
+      linkUnpair: '接続解除', linkPaired: '接続済み', linkSet: '受信機と接続しました。', linkUnset: '接続を解除しました。',
+      hideCh: 'このチャンネルを隠す', showAll: '隠したチャンネルを表示', autoPaired: '自動',
       viewCards: 'カード', viewStrip: 'ストリップ',
       bridgeOff: 'ブリッジ未接続', bridgeOn: 'ブリッジ接続',
       connDemo: 'デモ信号', connLive: 'ブリッジ接続', connOff: '接続なし',
@@ -727,23 +741,58 @@
   }
 
   /* 브리지 채널을 공연 채널 위에 이름으로 얹는다 (없는 채널은 뒤에 붙임) */
+  /* ── 시트 채널 ↔ 브리지 채널 짝 ─────────────────────────
+     시트(W Sound Plot)의 채널과 브리지가 올려 주는 수신기 채널을 한 카드로 합친다.
+     짝은 기기에 저장(wrf_channel_map)하고, 이름·브랜드·번호가 맞으면 자동으로 잡아 준다. */
+  function mapLoad() {
+    var m = lsJSON(K.map, null);
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  }
+  function mapSave(m) {
+    lsSet(K.map, JSON.stringify(m || {}));
+  }
+  function hiddenLoad() {
+    var a = lsJSON(K.hidden, null);
+    return Array.isArray(a) ? a : [];
+  }
+  function hiddenSave(a) {
+    lsSet(K.hidden, JSON.stringify((a || []).slice(0, 200)));
+  }
+  function isHidden(c) { return hiddenLoad().indexOf(c.id) >= 0; }
+  /* 이름 끝 번호 — 'UR4D+ WL 4' → 4, 'GUMI CH04' → 4 */
+  function tailNumber(s) {
+    var m = String(s || '').match(/(\d{1,3})\s*$/);
+    return m ? parseInt(m[1], 10) : null;
+  }
+  function bridgeChannelNo(b) {
+    var n = tailNumber(b.name) || tailNumber(b.ch);
+    if (n != null) return n;
+    var sl = String(b.slot || '').match(/(\d{1,3})/);
+    return sl ? parseInt(sl[1], 10) : null;
+  }
+  function lastBridgeSnap() { return S.bridgeSnap || null; }
+  function autoPairScore(c, b) {
+    var score = 0;
+    if (normName(c.name) && normName(c.name) === normName(b.name)) score += 6;
+    /* 시트 이름 끝 번호 == 브리지 채널 번호 (UR4D+ WL 4 ↔ GUMI CH04) */
+    var cn = tailNumber(c.name);
+    var bn = bridgeChannelNo(b);
+    if (cn != null && bn != null && cn === bn) score += 4;
+    /* 시트 채널 번호(IN 37) == 브리지 채널 번호 */
+    if (c.no != null && c.no !== '' && bn != null && String(c.no) === String(bn)) score += 2;
+    /* 브랜드가 같으면 한 표 더 */
+    var cb = brandKey(c.brand), bb = brandKey(b.brand);
+    if (cb && bb && cb === bb) score += 2;
+    return score;
+  }
   function mergeBridge(list) {
     if (!S.spBase) return list;
     var base = JSON.parse(JSON.stringify(S.spBase));
     var used = {};
-    base.forEach(function (c) {
-      var m = null, i;
-      for (i = 0; i < list.length; i++) {
-        if (used[i]) continue;
-        if (normName(list[i].name) === normName(c.name)) { m = list[i]; used[i] = 1; break; }
-      }
-      if (!m) {
-        for (i = 0; i < list.length; i++) {
-          if (used[i]) continue;
-          if (c.freq && list[i].freq && Math.abs(list[i].freq - c.freq) < 1000) { m = list[i]; used[i] = 1; break; }
-        }
-      }
-      if (!m) return;
+    var map = mapLoad();
+    var changed = false;
+
+    function bind(c, m) {
       c.freq = m.freq || c.freq;
       c.batt = m.batt;
       c.rf = m.rf;
@@ -754,8 +803,46 @@
       c.brand = c.brand || m.brand;
       c.last = m.last;
       c.hist = m.hist || [];
+      c.bridgeId = m.id;
+      c.bridgeName = m.name;
+    }
+
+    /* 1) 사용자가 직접 정한 짝 */
+    base.forEach(function (c) {
+      var bid = map[c.id];
+      if (!bid) return;
+      var m = list.filter(function (x) { return x.id === bid && !used[x.id]; })[0];
+      if (m) { used[m.id] = 1; bind(c, m); c.pairedByMap = true; }
     });
-    list.forEach(function (b, i) { if (!used[i]) base.push(b); });
+    /* 2) 이름이 정확히 같음 */
+    base.forEach(function (c) {
+      if (c.bridgeId) return;
+      var m = list.filter(function (x) { return !used[x.id] && normName(x.name) === normName(c.name); })[0];
+      if (m) { used[m.id] = 1; bind(c, m); }
+    });
+    /* 3) 이름 끝 번호·브랜드가 맞으면 자동 짝 (UR4D+ WL 4 ↔ GUMI CH04) */
+    base.forEach(function (c) {
+      if (c.bridgeId) return;
+      var best = null, bestScore = 0;
+      list.forEach(function (b) {
+        if (used[b.id]) return;
+        var sc = autoPairScore(c, b);
+        if (sc > bestScore) { bestScore = sc; best = b; }
+      });
+      if (best && bestScore >= 4) {
+        used[best.id] = 1; bind(c, best); c.autoPaired = true;
+        map[c.id] = best.id; changed = true;
+      }
+    });
+    /* 4) 주파수가 같으면 마지막으로 잇는다 */
+    base.forEach(function (c) {
+      if (c.bridgeId || !c.freq) return;
+      var m = list.filter(function (x) { return !used[x.id] && x.freq && Math.abs(x.freq - c.freq) < 1000; })[0];
+      if (m) { used[m.id] = 1; bind(c, m); }
+    });
+    if (changed) mapSave(map);
+    /* 짝이 안 된 브리지 채널(안 쓰는 채널)은 뒤에 붙인다 */
+    list.forEach(function (b) { if (!used[b.id]) base.push(b); });
     return base;
   }
 
@@ -812,6 +899,9 @@
   function filtered() {
     var list = S.channels.slice();
     if (S.filter === 'warn') list = list.filter(function (c) { return statusOf(c).level > 0; });
+    /* 공연만 — 이번 공연 시트에 있거나 수신기와 짝지어진 채널만 남긴다 */
+    if (S.filter === 'show') list = list.filter(function (c) { return !!(c.sp || c.bridgeId); });
+    if (!S.showHidden) list = list.filter(function (c) { return !isHidden(c); });
     if (S.brand !== 'all') list = list.filter(function (c) { return brandKey(c.brand) === S.brand; });
     list.sort(function (a, b) {
       var d = statusOf(b).level - statusOf(a).level;
@@ -863,6 +953,7 @@
       '<span class="c-role">' + esc(c.role || '') + '</span>' +
       (c.manual ? '<span class="c-man">' + t('manualTag') + '</span>' : '') +
       (c.sp ? '<span class="c-kind">' + esc(c.kind) + '</span>' : '<span class="c-slot">' + esc(c.slot) + '</span>') +
+      (c.bridgeId && c.bridgeName ? '<span class="c-recv">' + esc(c.bridgeName) + '</span>' : '') +
       '</span>' +
       '<span class="c-freq"><b data-f="freq">' + esc(fc.big) + '</b>' +
       (fc.unit ? '<span class="u">' + fc.unit + '</span>' : '') +
@@ -960,6 +1051,14 @@
     var warnN = S.channels.filter(function (c) { return statusOf(c).level > 0; }).length;
     document.getElementById('warnCnt').textContent = warnN;
     document.getElementById('emptyMsg').hidden = list.length > 0;
+    var hc = document.getElementById('hiddenChip');
+    if (hc) {
+      var hn = hiddenLoad().length;
+      hc.hidden = !hn;
+      var hb = document.getElementById('hiddenCnt');
+      if (hb) hb.textContent = hn;
+      hc.classList.toggle('on', !!S.showHidden);
+    }
     var bl = document.getElementById('brandLabel');
     if (S.brand === 'all') bl.textContent = t('allBrand');
     else {
@@ -1199,8 +1298,10 @@
     saveSheet(); renderSheet(); toast(t('toastAdded'));
   }
 
-  function saveSheet() { lsSet(K.sheet, JSON.stringify(S.sheet)); }
-  function saveProject() { lsSet(K.project, JSON.stringify(S.project)); }
+  function saveSheet() { S.sheetSavedAt = Date.now(); lsSet(K.sheet, JSON.stringify(S.sheet)); shareTouch(); }
+  function saveProject() { S.project.savedAt = Date.now(); lsSet(K.project, JSON.stringify(S.project)); shareTouch(); }
+  /* 로그인해 두었다면 이 공연의 RF 배정표를 계정·참가자에게도 올린다 (shared/wal-share.js) */
+  function shareTouch() { try { if (window.WALShare) WALShare.touch(); } catch (e) {} }
 
   /* ── CSV · JSON ────────────────────────────────────────── */
   function download(name, text, type) {
@@ -1462,6 +1563,25 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   }
 
   /* 채널 상세 */
+  /* 수신기(브리지) 채널 고르기 — 시트 채널 카드에서 짝을 정한다 */
+  function recvPickerHTML(c) {
+    if (!c.sp) return '';
+    var live = S.channels.filter(function (x) { return !x.sp; });
+    var rows = '';
+    if (!live.length) {
+      rows = '<p class="note" style="margin:2px 0 8px">' + esc(t('linkNone')) + '</p>';
+    } else {
+      rows = live.map(function (b) {
+        var on = c.bridgeId === b.id;
+        return '<button class="row act" type="button" data-pair="' + esc(c.id) + '" data-to="' + esc(b.id) + '">' +
+          '<span class="lab">' + esc(b.name) + (on ? '' : '') +
+          '<span class="sub">' + (b.freq ? mhz(b.freq) + ' MHz' : '—') + (b.ch ? ' · ' + esc(b.group || '') + ' ' + esc(b.ch) : '') + '</span></span>' +
+          '<span class="val">' + (on ? '<b style="color:var(--accent)">' + esc(t('linkPaired')) + '</b>' : '›') + '</span></button>';
+      }).join('');
+    }
+    return '<div class="sec-t" style="margin:10px 0 4px"><h2>' + esc(t('linkRecv')) + '</h2><span class="line"></span></div>' +
+      '<div class="block" style="margin:0 0 8px;border:0">' + rows + '</div>';
+  }
   function openDetail(id) {
     var c = S.channels.filter(function (x) { return x.id === id; })[0];
     if (!c) return;
@@ -1510,7 +1630,10 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       '<div class="kv"><span class="k">' + t('dAntenna') + '</span><span class="v">A ' + dbm(c.rf.a) + ' · B ' + dbm(c.rf.b) + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dQuality') + '</span><span class="v">' + q + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dLast') + '</span><span class="v num">' + (c.last ? clock(c.last) : '—') + '</span></div>' +
+      recvPickerHTML(c) +
       '<div class="btn-row" style="border-top:0;padding:10px 0 4px">' +
+      (c.bridgeId ? '<button class="btn small" type="button" data-unpair="' + esc(c.id) + '">' + t('linkUnpair') + '</button>' : '') +
+      '<button class="btn small" type="button" data-hide="' + esc(c.id) + '">' + t('hideCh') + '</button>' +
       '<button class="btn small" type="button" data-tosheet="' + esc(c.id) + '">' + t('toSheet') + '</button>' +
       '<button class="btn small" type="button" data-close="1">' + t('close') + '</button>' +
       '</div></div>'
@@ -1658,7 +1781,8 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     try { d = JSON.parse(raw); } catch (e) { return; }
     if (!d || !Array.isArray(d.channels)) return;
     if (d.type === 'snapshot') {
-      S.channels = mergeBridge(d.channels.map(fromBridge));
+      S.bridgeSnap = d.channels.map(fromBridge);
+      S.channels = mergeBridge(S.bridgeSnap);
     } else {
       d.channels.forEach(function (p) {
         var c = S.channels.filter(function (x) { return x.id === p.id; })[0];
@@ -1744,7 +1868,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     if (sub === 'map') renderMap(); else renderSheet();
   }
   function setFilter(f) {
-    S.filter = f;
+    S.filter = (f === 'show' || f === 'warn') ? f : 'all';
     Array.prototype.forEach.call(document.querySelectorAll('#filterSeg button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-filter') === f);
     });
@@ -1870,6 +1994,8 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       applyTheme();
     });
     document.getElementById('btnMenu').addEventListener('click', openMenu);
+    var hcBtn = document.getElementById('hiddenChip');
+    if (hcBtn) hcBtn.addEventListener('click', function () { S.showHidden = !S.showHidden; renderMonitor(); });
     document.getElementById('brandChip').addEventListener('click', openBrand);
     document.getElementById('bridgeChip').addEventListener('click', openBridge);
     var nbx = document.getElementById('spNoticeClose');
@@ -2035,6 +2161,54 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
         saveSheet(); closeModal(); renderSheet(); toast(t('toastDeleted'));
         return;
       }
+      var pr = e.target.closest('[data-pair]');
+      if (pr) {
+        var pc = S.channels.filter(function (x) { return x.id === pr.getAttribute('data-pair'); })[0];
+        var pb = S.channels.filter(function (x) { return x.id === pr.getAttribute('data-to'); })[0];
+        if (pc && pb && pc.sp && !pb.sp) {
+          var mm = mapLoad();
+          mm[pc.id] = pb.id;
+          mapSave(mm);
+          /* 같은 수신기를 쓰던 다른 채널의 짝은 푼다 */
+          Object.keys(mm).forEach(function (k) { if (k !== pc.id && mm[k] === pb.id) delete mm[k]; });
+          mapSave(mm);
+          var snap = lastBridgeSnap();
+          if (snap) S.channels = mergeBridge(snap);
+          else { pc.bridgeId = pb.id; pc.bridgeName = pb.name; }
+          renderMonitor(); renderMap();
+          if (S.tab === 'coord') renderSheet();
+          S.selected = pc.id;
+          paintDetail();
+          toast(t('linkSet'));
+        }
+        return;
+      }
+      var up = e.target.closest('[data-unpair]');
+      if (up) {
+        var uc = S.channels.filter(function (x) { return x.id === up.getAttribute('data-unpair'); })[0];
+        if (uc) {
+          var m2 = mapLoad();
+          delete m2[uc.id];
+          mapSave(m2);
+          delete uc.bridgeId; delete uc.bridgeName; delete uc.pairedByMap; delete uc.autoPaired;
+          var snap2 = lastBridgeSnap();
+          if (snap2) S.channels = mergeBridge(snap2);
+          renderMonitor(); renderMap(); if (S.tab === 'coord') renderSheet();
+          S.selected = uc.id; paintDetail();
+          toast(t('linkUnset'));
+        }
+        return;
+      }
+      var hd = e.target.closest('[data-hide]');
+      if (hd) {
+        var hid = hd.getAttribute('data-hide');
+        var ha = hiddenLoad();
+        if (ha.indexOf(hid) < 0) ha.push(hid);
+        hiddenSave(ha);
+        closeModal();
+        renderMonitor();
+        return;
+      }
       var ts = e.target.closest('[data-tosheet]');
       if (ts) {
         var c = S.channels.filter(function (x) { return x.id === ts.getAttribute('data-tosheet'); })[0];
@@ -2069,6 +2243,116 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     });
   }
 
+  /* ── 로그인 · 공연 단위 참가자 공유 (shared/wal-share.js) ──
+     · 개인 동기화(wrf_state): 내 주파수 플랜·배정표·DTV 목록을 내 계정의 다른 기기와
+     · 공연 공유(wrf_live): 지금 열어 둔 공연의 배정표를 그 공연 참가자와
+     다른 앱(W Sound Plot·W Stage Meet·W Stage Plot)에서 같은 공연을 열면 자동으로 이어진다. */
+  function shareUnionSheet(a, b) {
+    a = Array.isArray(a) ? a : []; b = Array.isArray(b) ? b : [];
+    var seen = {}, out = [];
+    a.concat(b).forEach(function (r) {
+      if (!r) return;
+      var k = String(r.name || '') + '|' + String(r.ch || '') + '|' + String(r.freq || '');
+      if (seen[k]) return;
+      seen[k] = 1; out.push(r);
+    });
+    return out;
+  }
+  function shareSetProject(p) {
+    if (!p) return;
+    S.project = { title: p.title || '', date: p.date || '', venue: p.venue || '', savedAt: Number(p.savedAt) || Date.now() };
+    lsSet(K.project, JSON.stringify(S.project));
+    var t1 = document.getElementById('prjTitle'), d1 = document.getElementById('prjDate'), v1 = document.getElementById('prjVenue');
+    if (t1) t1.value = S.project.title;
+    if (d1) d1.value = S.project.date;
+    if (v1) v1.value = S.project.venue;
+  }
+  function shareSetSheet(rows) {
+    if (!Array.isArray(rows)) return;
+    S.sheet = rows.map(function (r) {
+      return { name: r.name || '', role: r.role || '', freq: Number(r.freq) || 0, group: r.group || '',
+        ch: r.ch || '', model: r.model || '', notes: r.notes || '' };
+    });
+    lsSet(K.sheet, JSON.stringify(S.sheet));
+    if (S.tab === 'coord') renderSheet();
+  }
+  function setupShare() {
+    if (!window.WALShare) return;
+    WALShare.setup({
+      app: 'w-rf-plot',
+      langs: ['ko', 'en', 'zh', 'ja'],
+      lang: function () { return S.lang; },
+      role: function () { return S.lang === 'ko' ? 'RF 엔지니어' : 'RF engineer'; },
+      personal: [{
+        ns: 'wrf_state',
+        apply: function (d) {
+          if (!d) return;
+          if (d.project) shareSetProject(d.project);
+          if (d.sheet) shareSetSheet(d.sheet);
+          if (Array.isArray(d.dtv)) S.dtv = d.dtv.slice();
+        },
+        collect: function () {
+          return { v: 1, savedAt: new Date().toISOString(), project: S.project, sheet: S.sheet, dtv: S.dtv };
+        },
+        merge: function (local, server) {
+          var ls = Date.parse((local && local.savedAt) || '') || 0;
+          var ss = Date.parse((server && server.savedAt) || '') || 0;
+          return {
+            v: 1, savedAt: new Date().toISOString(),
+            project: (ls >= ss ? local.project : server.project) || local.project || server.project,
+            sheet: shareUnionSheet(local.sheet, server.sheet),
+            dtv: ((local.dtv || []).length >= (server.dtv || []).length ? local.dtv : server.dtv) || []
+          };
+        }
+      }],
+      show: {
+        ns: 'wrf_live',
+        current: function () {
+          var p = S.project || {};
+          if (!String(p.title || '').trim()) return null;
+          return { id: 'rf', title: p.title, date: p.date || '', time: '', venue: p.venue || '', hall: '' };
+        },
+        savedAt: function () { return Number((S.project || {}).savedAt) || Number(S.sheetSavedAt) || 0; },
+        payload: function () {
+          var p = S.project || {};
+          return {
+            v: 1, app: 'w-rf-plot', savedAt: new Date().toISOString(),
+            show: { title: p.title || '', date: p.date || '', venue: p.venue || '' },
+            sheet: S.sheet || [], dtv: S.dtv || []
+          };
+        },
+        apply: function (d) {
+          if (!d) return;
+          if (d.show && (d.show.title || d.show.date)) {
+            shareSetProject({ title: d.show.title, date: d.show.date, venue: d.show.venue, savedAt: Date.now() });
+          }
+          if (Array.isArray(d.sheet)) shareSetSheet(d.sheet);
+          if (Array.isArray(d.dtv)) S.dtv = d.dtv.slice();
+        },
+        merge: function (local, server) {
+          var ls = Date.parse((local && local.savedAt) || '') || 0;
+          var ss = Date.parse((server && server.savedAt) || '') || 0;
+          return {
+            v: 1, app: 'w-rf-plot', savedAt: new Date().toISOString(),
+            show: (ls >= ss ? (local && local.show) : (server && server.show)) || (local && local.show) || (server && server.show) || {},
+            sheet: shareUnionSheet((local || {}).sheet, (server || {}).sheet),
+            dtv: (((local || {}).dtv || []).length >= ((server || {}).dtv || []).length ? (local || {}).dtv : (server || {}).dtv) || []
+          };
+        },
+        create: function (s) {
+          shareSetProject({ title: s.title || '', date: s.date || '', venue: s.venue || '', savedAt: Date.now() });
+          toast(t('toastSaved'));
+          return 'rf';
+        },
+        open: function () { /* 공연 하나만 쓰는 앱 — 이미 그 공연이 열려 있다 */ },
+        list: function () {
+          var p = S.project || {};
+          return String(p.title || '').trim() ? [{ id: 'rf', title: p.title, date: p.date || '', venue: p.venue || '' }] : [];
+        }
+      }
+    });
+  }
+
   function init() {
     S.channels = cloneDemo();
     var savedSheet = lsJSON(K.sheet, null);
@@ -2088,6 +2372,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     setTab(qtab === 'coord' ? 'coord' : 'mon');
     setSub('map');
     paintConn();
+    try { setupShare(); } catch (e) {}
     S.timer = setInterval(tick, 1000);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { clearInterval(S.timer); S.timer = null; }
