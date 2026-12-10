@@ -55,6 +55,9 @@
       emptySheet: '배정된 채널이 없습니다.',
       stOffline: '응답 없음', stStale: '지연', stNoBatt: '배터리 정보 없음', stManual: '수동 입력', manualTag: '수동',
       stTxOff: '송신기 대기', stTxStandby: '수신기 연결 · 송신기 꺼짐',
+      acPower: 'AC 전원', rfOn: 'RF ON', rfMute: 'RF MUTE', acShort: '전원',
+      stereoMode: '스테레오', monoMode: '모노', warnAfPeak: 'AF 피크', warnMute: '뮤트',
+      dAf: 'AF 레벨', dPower: '전원', dMode: '모드', dSens: '감도',
       warnBattDanger: '배터리 교체', warnBattWarn: '배터리 주의', warnRfDanger: 'RF 경고',
       warnRfWarn: 'RF 약함', warnImb: '안테나 편차', warnQual: '품질 낮음', warnInterf: '간섭 감지', warnDrop: '드롭아웃 의심',
       menuTitle: '메뉴', menuBridge: '브리지 연결', menuDemo: '데모 신호', menuDemoSub: '브리지 없이 화면 시험',
@@ -124,6 +127,9 @@
       emptySheet: 'No channel assigned.',
       stOffline: 'No response', stStale: 'Stale', stNoBatt: 'Battery unknown', stManual: 'Manual entry', manualTag: 'Manual',
       stTxOff: 'TX standby', stTxStandby: 'Receiver linked · transmitter off',
+      acPower: 'AC power', rfOn: 'RF ON', rfMute: 'RF MUTE', acShort: 'PWR',
+      stereoMode: 'Stereo', monoMode: 'Mono', warnAfPeak: 'AF peak', warnMute: 'Muted',
+      dAf: 'AF level', dPower: 'Power', dMode: 'Mode', dSens: 'Sensitivity',
       warnBattDanger: 'Replace battery', warnBattWarn: 'Battery low', warnRfDanger: 'RF low',
       warnRfWarn: 'RF weak', warnImb: 'Antenna imbalance', warnQual: 'Low quality', warnInterf: 'Interference', warnDrop: 'Dropout suspected',
       menuTitle: 'Menu', menuBridge: 'Bridge connection', menuDemo: 'Demo signal', menuDemoSub: 'Test the screen without a bridge',
@@ -193,6 +199,9 @@
       emptySheet: '没有已分配的通道。',
       stOffline: '无响应', stStale: '延迟', stNoBatt: '无电池信息', stManual: '手动输入', manualTag: '手动',
       stTxOff: '发射器待机', stTxStandby: '接收机已连接 · 发射器关闭',
+      acPower: 'AC 电源', rfOn: 'RF ON', rfMute: 'RF MUTE', acShort: '电源',
+      stereoMode: '立体声', monoMode: '单声道', warnAfPeak: 'AF 峰值', warnMute: '静音',
+      dAf: 'AF 电平', dPower: '电源', dMode: '模式', dSens: '灵敏度',
       warnBattDanger: '更换电池', warnBattWarn: '电池注意', warnRfDanger: 'RF 警告',
       warnRfWarn: 'RF 弱', warnImb: '天线偏差', warnQual: '质量低', warnInterf: '检测到干扰', warnDrop: '疑似掉频',
       menuTitle: '菜单', menuBridge: '桥接连接', menuDemo: '演示信号', menuDemoSub: '无需桥接即可测试画面',
@@ -262,6 +271,9 @@
       emptySheet: '割り当てられたチャンネルはありません。',
       stOffline: '応答なし', stStale: '遅延', stNoBatt: '電池情報なし', stManual: '手動入力', manualTag: '手動',
       stTxOff: '送信機待機', stTxStandby: '受信機接続 · 送信機オフ',
+      acPower: 'AC 電源', rfOn: 'RF ON', rfMute: 'RF MUTE', acShort: '電源',
+      stereoMode: 'ステレオ', monoMode: 'モノ', warnAfPeak: 'AF ピーク', warnMute: 'ミュート',
+      dAf: 'AF レベル', dPower: '電源', dMode: 'モード', dSens: '感度',
       warnBattDanger: '電池交換', warnBattWarn: '電池注意', warnRfDanger: 'RF 警告',
       warnRfWarn: 'RF 弱い', warnImb: 'アンテナ偏差', warnQual: '品質低下', warnInterf: '干渉を検出', warnDrop: 'ドロップアウト疑い',
       menuTitle: 'メニュー', menuBridge: 'ブリッジ接続', menuDemo: 'デモ信号', menuDemoSub: 'ブリッジなしで画面を試す',
@@ -407,6 +419,35 @@
     if (c.rf.b != null) return c.rf.b;
     return null;
   }
+  /* ew G4 는 RF를 %로만 준다(dBm 없음). dBm 카드와 섞이지 않게 따로 읽는다. */
+  function bestPct(c) {
+    if (!c || c.nl) return null;
+    if (c.rfPct != null) return c.rfPct;
+    if (c.aPct != null && c.bPct != null) return Math.max(c.aPct, c.bPct);
+    if (c.aPct != null) return c.aPct;
+    if (c.bPct != null) return c.bPct;
+    return null;
+  }
+  function rfOneText(c, k) {
+    var v = k === 'a' ? c.rf.a : c.rf.b;
+    if (v != null) return dbm(v);
+    var p = k === 'a' ? c.aPct : c.bPct;
+    return p == null ? '—' : p + '%';
+  }
+  function afText(c) {
+    if (c.afL != null || c.afR != null) {
+      return t('dAf') + ' L ' + (c.afL == null ? '—' : c.afL + '%') +
+        ' · R ' + (c.afR == null ? '—' : c.afR + '%');
+    }
+    if (c.afPct != null) return t('dAf') + ' ' + c.afPct + '%' + (c.afPeak != null ? ' · PK ' + c.afPeak + '%' : '');
+    return '';
+  }
+  function roleBadge(c) {
+    if (c.kind !== 'IEM') return '';
+    if (c.stereo === true) return t('stereoMode');
+    if (c.stereo === false) return t('monoMode');
+    return '';
+  }
 
   /* ── 숫자 서식 ─────────────────────────────────────────── */
   function mhz(hz) { return (hz / 1e6).toFixed(3); }
@@ -448,8 +489,8 @@
      적혀 있으면 함께 가져옵니다.
      반대로 브리지에서 받은 실측값은 wrf_live_v1 에 남겨, W Sound Plot이
      채널 이름으로 이어 볼 수 있게 합니다. */
-  var SP_IN = /(무선|wireless|\brf\b|skm|sk\s?6212|ulxd|qlxd|slxd|ad4|adx|axient|ur4d|ur2\b|ur1m|ew[\s\-]?dx|ew[\s\-]?d\b|ew\s?\d|em\s?6000|sr\s?2050|psm|wisycom|mipro|act-?\d|atw-?|dms|handheld|bodypack|beltpack)/i;
-  var SP_OUT = /(인이어|iem|in[\s\-]?ear|psm|ew[\s\-]?g4|sr\s?2050|p10t|p10r)/i;
+  var SP_IN = /(무선|wireless|\brf\b|skm|sk\s?6212|ulxd|qlxd|slxd|ad4|adx|axient|ur4d|ur2\b|ur1m|ew[\s\-]?dx|ew[\s\-]?d\b|ew\s?\d|ew[\s\-]?iem|sr\s?iem|em\s?6000|em\s?[35]00|sr\s?2050|psm|wisycom|mipro|act-?\d|atw-?|dms|handheld|bodypack|beltpack)/i;
+  var SP_OUT = /(인이어|iem|in[\s\-]?ear|psm|ew[\s\-]?g4|ew[\s\-]?iem|sr\s?iem|sr\s?g4|sr\s?2050|p10t|p10r)/i;
 
   function normName(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, '').replace(/[\(\)\[\]\{\}\-_·.,/]/g, '');
@@ -473,7 +514,7 @@
     }
     var g = String(gear || '').toLowerCase();
     if (/(ulxd|qlxd|slxd|axient|ad4|adx|psm|ur4d|ur2|ur1m|sm58|beta58)/.test(g)) return 'Shure';
-    if (/(skm|sk\s?6212|ew[\s\-]?d|em\s?6000|sr\s?2050)/.test(g)) return 'Sennheiser';
+    if (/(skm|sk\s?6212|ew[\s\-]?d|ew\s?[0-9]{3}|ew[\s\-]?iem|sr\s?iem|em\s?6000|em\s?[35]00|sr\s?2050)/.test(g)) return 'Sennheiser';
     if (/wisycom|mtk/.test(g)) return 'Wisycom';
     if (/mipro|act-?5/.test(g)) return 'MIPRO';
     if (/atw|audio-technica/.test(g)) return 'Audio-Technica';
@@ -749,6 +790,10 @@
       if (!live && !c.sp && rssi == null && pct == null) return;
       out.channels.push({
         name: c.name, freq: c.freq || 0, rssi: rssi, battery: pct,
+        /* ew G4 — dBm 이 없는 채널은 RF %로 남긴다 (W Sound Plot이 이어 읽을 수 있게) */
+        rfPct: bestPct(c), ac: !!c.ac, kind: c.kind || '',
+        afL: c.afL == null ? null : c.afL, afR: c.afR == null ? null : c.afR,
+        stereo: c.stereo == null ? null : c.stereo, rfMute: c.rfMute == null ? null : c.rfMute,
         min: (c.batt && c.batt.known) ? c.batt.minutes : null,
         /* W Sound Plot이 이름이 달라도 짝을 찾을 수 있게 매핑 정보까지 함께 남긴다 */
         sheetName: c.sp ? c.name : (c.bridgeName || ''),
@@ -791,7 +836,11 @@
     return m ? parseInt(m[1], 10) : null;
   }
   function bridgeChannelNo(b) {
-    var n = tailNumber(b.name) || tailNumber(b.ch);
+    /* 이름이 곧 모델명이면(EM 500 G4 · SR IEM G4) 그 안의 숫자를 채널 번호로 쓰지 않는다 */
+    var nm = String(b.name || '');
+    var nameIsModel = !!(b.model && normName(nm) === normName(b.model));
+    var n = (nameIsModel ? null : tailNumber(nm));
+    if (n == null) n = tailNumber(String(b.ch || ''));
     if (n != null) return n;
     var sl = String(b.slot || '').match(/(\d{1,3})/);
     return sl ? parseInt(sl[1], 10) : null;
@@ -872,6 +921,11 @@
       c.nl = !!m.nl;
       c.warns = m.warns || [];
       c.interf = !!m.interf;
+      /* ew G4 — 스냅샷만으로도 카드가 완성되게 함께 복사한다 */
+      c.ac = !!m.ac; c.kind = m.kind || c.kind;
+      c.rfPct = m.rfPct; c.aPct = m.aPct; c.bPct = m.bPct;
+      c.afPct = m.afPct; c.afPeak = m.afPeak; c.afL = m.afL; c.afR = m.afR;
+      c.rfMute = m.rfMute; c.stereo = m.stereo; c.sensDb = m.sensDb;
     }
 
     /* 1) 사용자가 직접 정한 짝 */
@@ -931,7 +985,7 @@
     if (c.link === 'stale') {
       w.push({ l: 'w', t: t('stStale') }); level = Math.max(level, 1);
     }
-    if (c.batt && !c.batt.known && !c.sp) {
+    if (c.batt && !c.batt.known && !c.sp && !c.ac) {
       w.push({ l: 'o', t: t('stNoBatt') });
     }
     if (c.batt && c.batt.known) {
@@ -945,8 +999,17 @@
     if (b != null) {
       if (b <= -85) { w.push({ l: 'd', t: t('warnRfDanger') + ' ' + dbm(b) }); level = 2; }
       else if (b <= -75) { w.push({ l: 'w', t: t('warnRfWarn') + ' ' + dbm(b) }); level = Math.max(level, 1); }
+    } else {
+      /* ew G4 — RF % 기준 (0%=0 dBµV · 100%=40 dBµV). dBm 처럼 보이지 않게 %로만 적는다 */
+      var pp = bestPct(c);
+      if (pp != null) {
+        if (pp <= 20) { w.push({ l: 'd', t: t('warnRfDanger') + ' ' + pp + '%' }); level = 2; }
+        else if (pp <= 35) { w.push({ l: 'w', t: t('warnRfWarn') + ' ' + pp + '%' }); level = Math.max(level, 1); }
+      }
     }
     if (c.rf.a != null && c.rf.b != null && Math.abs(c.rf.a - c.rf.b) >= 12) {
+      w.push({ l: 'w', t: t('warnImb') }); level = Math.max(level, 1);
+    } else if (c.aPct != null && c.bPct != null && Math.abs(c.aPct - c.bPct) >= 20) {
       w.push({ l: 'w', t: t('warnImb') }); level = Math.max(level, 1);
     }
     if (c.rf.q != null && c.rf.q <= 2) {
@@ -955,6 +1018,18 @@
     if (c.interf) {
       w.push({ l: 'd', t: t('warnInterf') }); level = 2;
     }
+    /* SR IEM G4 — RF Mute 는 '전파를 끊은' 실제 상태다 */
+    if (c.rfMute === true) {
+      w.push({ l: 'w', t: t('rfMute') }); level = Math.max(level, 1);
+    }
+    /* 기기가 보낸 경고 문자열(Msg) 중 화면에 보여 줄 것만 — 배터리는 % 기준으로 이미 판단한다 */
+    (c.warns || []).forEach(function (x) {
+      var sx = String(x);
+      if (/AF[_ ]?Peak/i.test(sx)) { w.push({ l: 'w', t: t('warnAfPeak') }); level = Math.max(level, 1); }
+      else if (/Low[_ ]?RF/i.test(sx)) { w.push({ l: 'w', t: t('warnRfWarn') }); level = Math.max(level, 1); }
+      else if (/RF[_ ]?Mute/i.test(sx) && c.rfMute !== true) { w.push({ l: 'w', t: t('rfMute') }); level = Math.max(level, 1); }
+      else if (/TX[_ ]?Mute|RX[_ ]?Mute/i.test(sx)) { w.push({ l: 'w', t: t('warnMute') }); level = Math.max(level, 1); }
+    });
     if (c.hist && c.hist.length > 5) {
       var dips = 0;
       for (var hi = 1; hi < c.hist.length; hi++) {
@@ -965,7 +1040,8 @@
     /* 정상(녹색): 경고가 하나도 없고, RF를 실제로 수신하며, 배터리도 확인된 채널.
        RF를 받지 않는 수동 채널과 배터리를 알 수 없는 채널은 판단할 근거가 없으므로
        색 띠 없이 둡니다. */
-    var healthy = level === 0 && c.link === 'ok' && b != null && c.batt && c.batt.known;
+    var healthy = level === 0 && c.link === 'ok' && (b != null || bestPct(c) != null) &&
+      (c.ac ? c.rfMute !== true : !!(c.batt && c.batt.known));
     return {
       cls: level === 2 ? 's-danger' : (level === 1 ? 's-warn' : (healthy ? 's-ok' : '')),
       level: level, items: w, rank: level
@@ -1021,27 +1097,35 @@
     var st = statusOf(c), b = bestRf(c);
     var q = c.rf.q == null ? '—' : 'Q' + c.rf.q;
     var warn = st.items.map(function (i) { return '<span class="' + i.l + '">' + esc(i.t) + '</span>'; }).join('');
-    var aTxt = c.rf.a == null ? '—' : dbm(c.rf.a);
-    var bTxt = c.rf.b == null ? '—' : dbm(c.rf.b);
+    var aTxt = rfOneText(c, 'a');
+    var bTxt = rfOneText(c, 'b');
     var fc = freqCell(c), gl = gearLine(c);
+    var af = afText(c);
     return '<button class="card ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
       '<span class="c-head"><span class="c-name">' + esc(c.name) + '</span>' +
-      '<span class="c-role">' + esc(c.role || '') + '</span>' +
+      '<span class="c-role">' + esc(c.role || roleBadge(c)) + '</span>' +
       (c.manual ? '<span class="c-man">' + t('manualTag') + '</span>' : '') +
-      (c.sp ? '<span class="c-kind">' + esc(c.kind) + '</span>' : '<span class="c-slot">' + esc(c.slot) + '</span>') +
-      (c.bridgeId && c.bridgeName ? '<span class="c-recv">' + esc(c.bridgeName) + '</span>' : '') +
+      (c.sp || c.kind ? '<span class="c-kind">' + esc(c.kind) + '</span>' : '<span class="c-slot">' + esc(c.slot) + '</span>') +
+      (c.bridgeId && c.bridgeName && c.bridgeName !== c.name ? '<span class="c-recv">' + esc(c.bridgeName) + '</span>' : '') +
       '</span>' +
       '<span class="c-freq"><b data-f="freq">' + esc(fc.big) + '</b>' +
       (fc.unit ? '<span class="u">' + fc.unit + '</span>' : '') +
       (fc.side ? '<span class="g" data-f="grp">' + esc(fc.side) + '</span>' : '') + '</span>' +
       (c.sp && gl ? '<span class="c-gear">' + esc(gl) + '</span>' : '') +
-      '<span class="c-batt">' + battBars(c, st) +
-      '<span class="p" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</span>' +
-      '<span class="t" data-f="time">' + (c.batt && c.batt.known ? mins(c.batt.min) : '—') + '</span></span>' +
-      '<span class="c-rf">' +
-      '<span' + (c.rf.active === 'A' ? ' class="act"' : '') + '>A <b>' + aTxt + '</b></span>' +
-      '<span' + (c.rf.active === 'B' ? ' class="act"' : '') + '>B <b>' + bTxt + '</b></span>' +
-      '<span class="q" data-f="q">' + q + '</span></span>' +
+      '<span class="c-batt">' + (c.ac
+        ? '<span class="acp">' + t('acPower') + '</span><span class="p" data-f="pct">' +
+          (c.rfMute === true ? t('rfMute') : t('rfOn')) + '</span>'
+        : battBars(c, st) +
+          '<span class="p" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</span>' +
+          '<span class="t" data-f="time">' + (c.batt && c.batt.known ? mins(c.batt.min) : '—') + '</span>') +
+      '</span>' +
+      ((c.rf.a != null || c.rf.b != null || c.rfPct != null || c.aPct != null)
+        ? '<span class="c-rf">' +
+          '<span' + (c.rf.active === 'A' ? ' class="act"' : '') + '>A <b data-f="rfa">' + aTxt + '</b></span>' +
+          '<span' + (c.rf.active === 'B' ? ' class="act"' : '') + '>B <b data-f="rfb">' + bTxt + '</b></span>' +
+          '<span class="q" data-f="q">' + (c.rfPct != null ? c.rfPct + '% · ' : '') + q + '</span></span>'
+        : '') +
+      (af ? '<span class="c-af" data-f="af">' + esc(af) + '</span>' : '') +
       '<span class="c-warn" data-f="warn">' + warn + '</span></button>';
   }
 
@@ -1051,8 +1135,27 @@
      아래에서 위로 차오르고, 정상 녹색 / 주의 주황 / 경고 빨강으로 읽힙니다. */
   function rfPct(c) {
     var b = bestRf(c);
-    if (b == null) return null;
-    return Math.max(0, Math.min(100, Math.round((100 + b) * 2)));
+    if (b != null) return Math.max(0, Math.min(100, Math.round((100 + b) * 2)));
+    /* ew G4 — 기기가 주는 %를 그대로 쓴다 (dBm 을 만들지 않는다) */
+    var p = bestPct(c);
+    if (p == null) return null;
+    return Math.max(0, Math.min(100, Math.round(p)));
+  }
+  /* 세로 스트립의 RF 값 — dBm 채널은 dBm, % 채널은 % */
+  function rfMeterText(c) {
+    var b = bestRf(c);
+    if (b != null) return dbm(b);
+    var p = bestPct(c);
+    return p == null ? '—' : p + '%';
+  }
+  function rfMeterTone(c) {
+    var b = bestRf(c);
+    if (b != null) return rfTone(b);
+    var p = bestPct(c);
+    if (p == null) return 't-off';
+    if (p <= 20) return 't-danger';
+    if (p <= 35) return 't-warn';
+    return 't-ok';
   }
   function rfTone(b) {
     if (b == null) return 't-off';
@@ -1073,49 +1176,74 @@
   function battTime(c) { return (c.batt && c.batt.known) ? mins(c.batt.min) : '—'; }
 
   function stripHTML(c) {
-    var st = statusOf(c), b = bestRf(c), p = rfPct(c), off = c.link === 'offline';
-    var rt = off ? 't-off' : rfTone(b);
+    var st = statusOf(c), p = rfPct(c), off = c.link === 'offline';
+    var rt = off ? 't-off' : rfMeterTone(c);
     var bt = off ? 't-off' : battTone(c);
     var n = off ? 0 : battSteps(c);
     var cells = '';
     for (var i = 0; i < 5; i++) cells += '<i' + (i < n ? ' class="f ' + bt + '"' : '') + '></i>';
     var gl = gearLine(c);
-    return '<button class="strip ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
-      '<span class="s-name">' + esc(c.name) + '</span>' +
-      (c.sp ? '<span class="s-kind">' + esc(c.kind) + (c.no != null && c.no !== '' ? ' ' + esc(c.no) : '') + '</span>' : '') +
-      (c.sp && gl ? '<span class="s-gear" title="' + esc(gl) + '">' + esc(spBrandShort(c.brand) + (c.brand && c.model ? ' ' : '') + c.model) + '</span>' : '') +
-      '<span class="s-meters">' +
-        '<span class="mcol"><span class="mk">' + t('rfShort') + '</span>' +
+    var ac = !!c.ac;
+    var btTxt = ac ? (c.rfMute === true ? t('rfMute') : t('rfOn')) : (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
+    var btTone = ac ? (c.rfMute === true ? 't-warn' : 't-ok') : bt;
+    /* SR IEM G4 는 수신 RF가 없으므로 빈 RF 미터 대신 AF L/R 미터를 세운다 */
+    var meters = ac
+      ? ('<span class="mcol"><span class="mk">L</span>' +
+          '<span class="vtrk"><i class="t-ok" data-f="aflfill" style="height:' + (c.afL == null ? 0 : Math.max(0, Math.min(100, c.afL))) + '%"></i></span>' +
+          '<b class="mval t-ok" data-f="afl">' + (c.afL == null ? '—' : c.afL + '%') + '</b></span>' +
+        '<span class="mcol"><span class="mk">R</span>' +
+          '<span class="vtrk"><i class="t-ok" data-f="afrfill" style="height:' + (c.afR == null ? 0 : Math.max(0, Math.min(100, c.afR))) + '%"></i></span>' +
+          '<b class="mval t-ok" data-f="afr">' + (c.afR == null ? '—' : c.afR + '%') + '</b></span>')
+      : ('<span class="mcol"><span class="mk">' + t('rfShort') + '</span>' +
           '<span class="vtrk"><i class="' + rt + '" data-f="rffill" style="height:' + (p == null ? 0 : p) + '%"></i></span>' +
-          '<b class="mval ' + rt + '" data-f="rf">' + dbm(b) + '</b></span>' +
+          '<b class="mval ' + rt + '" data-f="rf">' + rfMeterText(c) + '</b></span>' +
         '<span class="mcol"><span class="mk">' + t('battShort') + '</span>' +
           '<span class="vbt" data-f="vbt">' + cells + '</span>' +
-          '<b class="mval ' + bt + '" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</b></span>' +
-      '</span>' +
-      '<span class="s-foot ' + bt + '"><span class="s-k">' + t('battLeft') + '</span>' +
-      '<b data-f="time">' + battTime(c) + '</b></span></button>';
+          '<b class="mval ' + bt + '" data-f="pct">' + (c.batt && c.batt.known ? c.batt.pct + '%' : '—') + '</b></span>');
+    return '<button class="strip ' + st.cls + '" data-id="' + esc(c.id) + '" type="button">' +
+      '<span class="s-name">' + esc(c.name) + '</span>' +
+      (c.sp || c.kind ? '<span class="s-kind">' + esc(c.kind) + (c.sp && c.no != null && c.no !== '' ? ' ' + esc(c.no) : '') + '</span>' : '') +
+      (c.sp && gl ? '<span class="s-gear" title="' + esc(gl) + '">' + esc(spBrandShort(c.brand) + (c.brand && c.model ? ' ' : '') + c.model) + '</span>' : '') +
+      '<span class="s-meters">' + meters + '</span>' +
+      '<span class="s-foot ' + btTone + '"><span class="s-k">' + (ac ? t('acShort') : t('battLeft')) + '</span>' +
+      '<b data-f="time">' + (ac ? btTxt : battTime(c)) + '</b></span></button>';
   }
 
   function updateStrip(el, c) {
-    var st = statusOf(c), b = bestRf(c), p = rfPct(c), off = c.link === 'offline';
-    var rt = off ? 't-off' : rfTone(b);
+    var st = statusOf(c), p = rfPct(c), off = c.link === 'offline';
+    var rt = off ? 't-off' : rfMeterTone(c);
     var bt = off ? 't-off' : battTone(c);
     el.className = 'strip ' + st.cls;
     var fill = el.querySelector('[data-f="rffill"]');
     if (fill) { fill.style.height = (p == null ? 0 : p) + '%'; fill.className = rt; }
     var rf = el.querySelector('[data-f="rf"]');
-    if (rf) { rf.textContent = dbm(b); rf.className = 'mval ' + rt; }
+    if (rf) { rf.textContent = rfMeterText(c); rf.className = 'mval ' + rt; }
     var pc = el.querySelector('[data-f="pct"]');
-    if (pc) { pc.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—'); pc.className = 'mval ' + bt; }
+    if (pc) {
+      pc.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
+      pc.className = 'mval ' + bt;
+    }
+    if (c.ac) {
+      var al = el.querySelector('[data-f="afl"]');
+      if (al) { al.textContent = c.afL == null ? '—' : c.afL + '%'; }
+      var ar = el.querySelector('[data-f="afr"]');
+      if (ar) { ar.textContent = c.afR == null ? '—' : c.afR + '%'; }
+      var alf = el.querySelector('[data-f="aflfill"]');
+      if (alf) alf.style.height = (c.afL == null ? 0 : Math.max(0, Math.min(100, c.afL))) + '%';
+      var arf = el.querySelector('[data-f="afrfill"]');
+      if (arf) arf.style.height = (c.afR == null ? 0 : Math.max(0, Math.min(100, c.afR))) + '%';
+    }
     var tm = el.querySelector('[data-f="time"]');
-    if (tm) tm.textContent = battTime(c);
+    if (tm && !c.ac) tm.textContent = battTime(c);
     var vb = el.querySelector('[data-f="vbt"]');
     if (vb) {
       var n = off ? 0 : battSteps(c), cs = vb.children, ci;
       for (ci = 0; ci < cs.length; ci++) cs[ci].className = ci < n ? 'f ' + bt : '';
     }
     var ft = el.querySelector('.s-foot');
-    if (ft) ft.className = 's-foot ' + bt;
+    if (ft) ft.className = 's-foot ' + (c.ac ? (c.rfMute === true ? 't-warn' : 't-ok') : bt);
+    var pw = el.querySelector('[data-f="time"]');
+    if (pw && c.ac) pw.textContent = c.rfMute === true ? t('rfMute') : t('rfOn');
   }
 
   function renderMonitor() {
@@ -1155,10 +1283,18 @@
       var fc = freqCell(c);
       var f = el.querySelector('[data-f="freq"]'); if (f) f.textContent = fc.big;
       var g = el.querySelector('[data-f="grp"]'); if (g) g.textContent = fc.side;
-      var p = el.querySelector('[data-f="pct"]'); if (p) p.textContent = (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
+      var p = el.querySelector('[data-f="pct"]');
+      if (p) p.textContent = c.ac ? (c.rfMute === true ? t('rfMute') : t('rfOn'))
+        : (c.batt && c.batt.known ? c.batt.pct + '%' : '—');
+      var ra = el.querySelector('[data-f="rfa"]'); if (ra) ra.textContent = rfOneText(c, 'a');
+      var rb = el.querySelector('[data-f="rfb"]'); if (rb) rb.textContent = rfOneText(c, 'b');
+      var qq = el.querySelector('[data-f="q"]');
+      if (qq) qq.textContent = (c.rfPct != null ? c.rfPct + '% · ' : '') + (c.rf.q == null ? '—' : 'Q' + c.rf.q);
+      var af = el.querySelector('[data-f="af"]'); if (af) af.textContent = afText(c);
+      var wb = el.querySelector('[data-f="warn"]');
+      if (wb) wb.innerHTML = st.items.map(function (i) { return '<span class="' + i.l + '">' + esc(i.t) + '</span>'; }).join('');
       var tm = el.querySelector('[data-f="time"]');
-      if (tm) tm.textContent = (c.batt && c.batt.known ? mins(c.batt.min) : '—');
-      var q = el.querySelector('[data-f="q"]'); if (q) q.textContent = c.rf.q == null ? '—' : 'Q' + c.rf.q;
+      if (tm && !c.ac) tm.textContent = (c.batt && c.batt.known ? mins(c.batt.min) : '—');
       var w = el.querySelector('[data-f="warn"]');
       if (w) w.innerHTML = st.items.map(function (i) { return '<span class="' + i.l + '">' + esc(i.t) + '</span>'; }).join('');
       var bar = el.querySelector('.c-batt');
@@ -1669,10 +1805,13 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     var prev = document.querySelector('#modalRoot .sheet');
     var keepScroll = prev ? prev.scrollTop : 0;
     var st = statusOf(c);
-    var hist = c.hist.filter(function (v) { return typeof v === 'number'; }).slice(-60);
+    /* ew G4 처럼 dBm 이 없는 채널은 % 추이를 그린다 */
+    var pctMode = bestRf(c) == null && bestPct(c) != null;
+    var hist = (pctMode ? (c.histPct || []) : c.hist).filter(function (v) { return typeof v === 'number'; }).slice(-60);
     var pts = hist.map(function (v, i) {
       var x = 4 + i * (312 / 59);
-      var y = 8 + (Math.max(-100, Math.min(-50, v)) + 50) / -50 * 48;
+      var y = pctMode ? (8 + (100 - Math.max(0, Math.min(100, v))) / 100 * 48)
+        : (8 + (Math.max(-100, Math.min(-50, v)) + 50) / -50 * 48);
       return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
     }).join(' ');
     var wl = st.items.map(function (i) { return '<div class="wi ' + i.l + '">' + esc(i.t) + '</div>'; }).join('') ||
@@ -1685,25 +1824,39 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       '<div><div class="k">' + t('dFreq') + '</div><div class="v num">' +
       (c.freq > 0 ? mhz(c.freq) + ' <small>MHz</small>' : (c.no != null && c.no !== '' ? esc(c.kind) + ' ' + esc(c.no) : '—')) + '</div></div>' +
       '<div><div class="k">' + t('dBatt') + '</div><div class="v num">' +
-      (c.batt.known ? c.batt.pct + '<small>%</small> ' + mins(c.batt.min) : '—') + '</div></div>' +
-      '<div><div class="k">' + t('dRf') + '</div><div class="v num">' + dbm(bestRf(c)) + ' <small>dBm</small></div></div>' +
+      (c.ac ? esc(t('acPower')) + ' · ' + esc(c.rfMute === true ? t('rfMute') : t('rfOn'))
+        : (c.batt.known ? c.batt.pct + '<small>%</small> ' + mins(c.batt.min) : '—')) + '</div></div>' +
+      '<div><div class="k">' + t('dRf') + '</div><div class="v num">' +
+      (bestRf(c) != null ? dbm(bestRf(c)) + ' <small>dBm</small>'
+        : (bestPct(c) != null ? bestPct(c) + '<small>%</small>' : '—')) + '</div></div>' +
       '</div>' +
-      '<div class="k" style="font-size:11px;font-weight:700;color:var(--label2);margin-top:4px">' + t('dTrend') + '</div>' +
-      (hist.length ? '<svg class="spark" viewBox="0 0 320 56" preserveAspectRatio="none" role="img" aria-label="RF">' +
-        '<line x1="0" y1="8" x2="320" y2="8" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/>' +
-        '<line x1="0" y1="56" x2="320" y2="56" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/>' +
-        '<text x="2" y="14" font-size="8" fill="currentColor" fill-opacity=".4">−50</text>' +
-        '<text x="2" y="53" font-size="8" fill="currentColor" fill-opacity=".4">−100</text>' +
-        '<path d="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'
-        : '<div class="spark" style="display:flex;align-items:center;justify-content:center;color:var(--label3);font-size:12px">' + t('none') + '</div>') +
+      ((hist.length || pctMode)
+        ? '<div class="k" style="font-size:11px;font-weight:700;color:var(--label2);margin-top:4px">' + t('dTrend') + '</div>' +
+          (hist.length ? '<svg class="spark" viewBox="0 0 320 56" preserveAspectRatio="none" role="img" aria-label="RF">' +
+            '<line x1="0" y1="8" x2="320" y2="8" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/>' +
+            '<line x1="0" y1="56" x2="320" y2="56" stroke="currentColor" stroke-opacity=".18" stroke-width=".8"/>' +
+            '<text x="2" y="14" font-size="8" fill="currentColor" fill-opacity=".4">' + (pctMode ? '100' : '−50') + '</text>' +
+            '<text x="2" y="53" font-size="8" fill="currentColor" fill-opacity=".4">' + (pctMode ? '0' : '−100') + '</text>' +
+            '<path d="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+            : '')
+        : '') +
       '<div class="wlist">' + wl + '</div>' +
       (c.manual ? '<p class="note">' + t('dManual') + '</p>' : '') +
       '<div class="kv"><span class="k">' + t('dRole') + '</span><span class="v">' + esc(c.role || '—') + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dGroup') + '</span><span class="v">' + esc((c.group || '—') + ' · ' + (c.ch || '—')) + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dDevice') + '</span><span class="v">' + esc(c.brand + ' ' + c.model) + '</span></div>' +
       '<div class="kv"><span class="k">' + t('dProto') + '</span><span class="v">' + esc(c.proto) + (c.ip ? ' · ' + esc(c.ip) : '') + '</span></div>' +
-      '<div class="kv"><span class="k">' + t('dAntenna') + '</span><span class="v">A ' + dbm(c.rf.a) + ' · B ' + dbm(c.rf.b) + '</span></div>' +
-      '<div class="kv"><span class="k">' + t('dQuality') + '</span><span class="v">' + q + '</span></div>' +
+      ((c.rf.a != null || c.rf.b != null || c.aPct != null || c.bPct != null)
+        ? '<div class="kv"><span class="k">' + t('dAntenna') + '</span><span class="v">A ' + rfOneText(c, 'a') + ' · B ' + rfOneText(c, 'b') + '</span></div>' : '') +
+      (q !== '—' ? '<div class="kv"><span class="k">' + t('dQuality') + '</span><span class="v">' + q + '</span></div>' : '') +
+      (c.afL != null || c.afR != null || c.afPct != null
+        ? '<div class="kv"><span class="k">' + t('dAf') + '</span><span class="v">' +
+          (c.afL != null || c.afR != null
+            ? 'L ' + (c.afL == null ? '—' : c.afL + '%') + ' · R ' + (c.afR == null ? '—' : c.afR + '%')
+            : c.afPct + '%' + (c.afPeak != null ? ' · PK ' + c.afPeak + '%' : '')) + '</span></div>' : '') +
+      (c.stereo != null ? '<div class="kv"><span class="k">' + t('dMode') + '</span><span class="v">' +
+        (c.stereo ? t('stereoMode') : t('monoMode')) + '</span></div>' : '') +
+      (c.sensDb != null ? '<div class="kv"><span class="k">' + t('dSens') + '</span><span class="v">' + c.sensDb + ' dB</span></div>' : '') +
       '<div class="kv"><span class="k">' + t('dLast') + '</span><span class="v num">' + (c.last ? clock(c.last) : '—') + '</span></div>' +
       recvPickerHTML(c) +
       '<div class="btn-row" style="border-top:0;padding:10px 0 4px">' +
@@ -1952,11 +2105,32 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       }
       c.interf = !!(p.rf && p.rf.interference);
     }
+    /* ew G4 — RF A/B·현재 % · AF · IEM(AC 전원 · RF Mute · 모노/스테레오) · 감도 */
+    c.ac = p.power === 'ac';
+    if (p.kind) c.kind = p.kind;
+    if (p.rf) {
+      c.rfPct = p.rf.percent != null ? p.rf.percent : c.rfPct;
+      c.aPct = p.rf.aPercent != null ? p.rf.aPercent : c.aPct;
+      c.bPct = p.rf.bPercent != null ? p.rf.bPercent : c.bPct;
+    }
+    if (p.audio) {
+      if (p.audio.percent != null) c.afPct = p.audio.percent;
+      if (p.audio.peakPercent != null) c.afPeak = p.audio.peakPercent;
+      if (p.audio.lPercent != null) c.afL = p.audio.lPercent;
+      if (p.audio.rPercent != null) c.afR = p.audio.rPercent;
+    }
+    if (p.extra) {
+      if (typeof p.extra.rfMute === 'boolean') c.rfMute = p.extra.rfMute;
+      if (typeof p.extra.stereo === 'boolean') c.stereo = p.extra.stereo;
+      if (p.extra.sensitivityDb != null) c.sensDb = p.extra.sensitivityDb;
+    }
     c.link = p.link || 'ok';
     c.last = Date.now();
     var bv = bestRf(c);
     if (bv != null) c.hist.push(bv);
     if (c.hist.length > 60) c.hist.shift();
+    var pv = bestPct(c);
+    if (pv != null) { c.histPct = c.histPct || []; c.histPct.push(pv); if (c.histPct.length > 60) c.histPct.shift(); }
     return c;
   }
 
@@ -1977,7 +2151,19 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
           active: p.rf ? p.rf.active : null, q: p.rf ? p.rf.quality : null },
       nl: nl, warns: Array.isArray(p.warnings) ? p.warnings : [],
       interf: !nl && !!(p.rf && p.rf.interference), link: p.link || 'ok', last: Date.now(),
-      hist: [], a0: null, b0: null, drift: 0, ord: bridgeOrd(p.id)
+      /* ew G4 — RF %(dBm 없음) · AF · IEM(AC · RF Mute · 모노/스테레오) */
+      ac: p.power === 'ac', kind: p.kind || '',
+      rfPct: p.rf && p.rf.percent != null ? p.rf.percent : null,
+      aPct: p.rf && p.rf.aPercent != null ? p.rf.aPercent : null,
+      bPct: p.rf && p.rf.bPercent != null ? p.rf.bPercent : null,
+      afPct: p.audio && p.audio.percent != null ? p.audio.percent : null,
+      afPeak: p.audio && p.audio.peakPercent != null ? p.audio.peakPercent : null,
+      afL: p.audio && p.audio.lPercent != null ? p.audio.lPercent : null,
+      afR: p.audio && p.audio.rPercent != null ? p.audio.rPercent : null,
+      rfMute: p.extra && typeof p.extra.rfMute === 'boolean' ? p.extra.rfMute : null,
+      stereo: p.extra && typeof p.extra.stereo === 'boolean' ? p.extra.stereo : null,
+      sensDb: p.extra && p.extra.sensitivityDb != null ? p.extra.sensitivityDb : null,
+      hist: [], histPct: [], a0: null, b0: null, drift: 0, ord: bridgeOrd(p.id)
     };
   }
 

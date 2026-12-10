@@ -3,6 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v31: Sennheiser ew G4 — EM 500 G4(RF A/B %·AF·배터리) · SR IEM G4(IEM 배지·AC 전원·RF ON/MUTE·AF L/R·스테레오/모노) 표시
    v29: 다중 수신기 안정화 — 브리지 전체 채널을 한 스냅샷으로 유지(패치 upsert) · 카드 순서를 시트 IN·수신기·슬롯으로 고정 · 송신기 꺼짐(NoLink)은 회색 '송신기 대기' · W Sound Plot 실시간 값 0.7초 갱신
    v25: 바텀시트 핸들을 위로 끌면 92vh까지 커지고(60px 이상이면 고정), 아래로 끌면 닫습니다 — 아래로만 되던 끌기를 위아래로
    v24: 언어 드롭다운(KOR ▾) — 한국어·English·中文·日本語 4개 언어 (앱·설명서)
@@ -29,10 +30,10 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v30';   /* v30: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
+const CACHE_VERSION = 'wrf-v31';   /* v31: ew G4 표시 — EM 500 G4(RF A/B %·AF·배터리) · SR IEM G4(IEM·AC 전원·RF ON/MUTE·AF L/R·모노/스테레오) */   /* v30: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
-  './', './index.html', './app.js?v=16', './guide.html',
+  './', './index.html', './app.js?v=20', './guide.html',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1', './icon-192.png?v=1', './icon-512.png?v=1',
   './icon-maskable-512.png?v=1', './apple-touch-icon.png?v=1'
