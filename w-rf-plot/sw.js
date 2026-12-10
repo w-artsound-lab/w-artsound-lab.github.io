@@ -3,6 +3,7 @@
    · 아이콘·매니페스트는 '캐시 우선'
    · 브리지 API(/api/*, ws)는 캐시하지 않습니다 (실시간 값)
    고칠 때마다 아래 CACHE_VERSION 을 올립니다.
+   v29: 다중 수신기 안정화 — 브리지 전체 채널을 한 스냅샷으로 유지(패치 upsert) · 카드 순서를 시트 IN·수신기·슬롯으로 고정 · 송신기 꺼짐(NoLink)은 회색 '송신기 대기' · W Sound Plot 실시간 값 0.7초 갱신
    v25: 바텀시트 핸들을 위로 끌면 92vh까지 커지고(60px 이상이면 고정), 아래로 끌면 닫습니다 — 아래로만 되던 끌기를 위아래로
    v24: 언어 드롭다운(KOR ▾) — 한국어·English·中文·日本語 4개 언어 (앱·설명서)
    v21: 설명서 — Pro 버전 괄호 표기를 PRO/BASIC 풍선 배지로 교체 (기능 카드·이용 조건·절 제목·안내 문장)
@@ -28,7 +29,7 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v28';   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
+const CACHE_VERSION = 'wrf-v29';   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
   './', './index.html', './app.js?v=16', './guide.html',

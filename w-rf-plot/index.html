@@ -211,6 +211,9 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .card.s-danger::before{background:var(--danger)}
 .card.s-offline{opacity:.45}
 .card.s-offline::before{background:var(--label3)}
+/* 송신기 대기(NoLink) — 수신기는 살아 있지만 송신기가 꺼진 상태. 경고가 아니라 회색 */
+.card.s-standby{opacity:.78}
+.card.s-standby::before{background:var(--label3)}
 .c-head{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
 .c-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .c-role{font-size:11px;font-weight:600;color:var(--label2);white-space:nowrap}
@@ -238,6 +241,7 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .c-warn .w{color:var(--warn)}
 .c-warn .d{color:var(--danger)}
 .c-warn .o{color:var(--label2)}
+.c-warn .n{color:var(--label2);font-weight:600}
 /* 공연에서 당겨온 채널 — TX/IEM 구분 · 장비(브랜드 모델) 한 줄 */
 .c-recv{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:var(--accent);
   background:var(--accent-soft);border-radius:999px;padding:2px 7px;flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -269,6 +273,8 @@ html[data-theme="light"] .seg button.on{box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .strip.s-danger::before{background:var(--danger)}
 .strip.s-offline{opacity:.42}
 .strip.s-offline::before{background:var(--label3)}
+.strip.s-standby{opacity:.75}
+.strip.s-standby::before{background:var(--label3)}
 .s-name{font-size:9.5px;font-weight:700;line-height:1.18;letter-spacing:-.01em;text-align:center;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   min-height:2.36em;word-break:break-word;overflow-wrap:anywhere;padding:0 1px}

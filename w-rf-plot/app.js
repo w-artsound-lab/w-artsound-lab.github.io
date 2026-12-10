@@ -54,6 +54,7 @@
       importBtn: '가져오기', sheetNote: 'JSON은 W Sound Plot 인풋 시트와 같은 공연 데이터 형식(w_artsound_project)을 따릅니다.',
       emptySheet: '배정된 채널이 없습니다.',
       stOffline: '응답 없음', stStale: '지연', stNoBatt: '배터리 정보 없음', stManual: '수동 입력', manualTag: '수동',
+      stTxOff: '송신기 대기', stTxStandby: '수신기 연결 · 송신기 꺼짐',
       warnBattDanger: '배터리 교체', warnBattWarn: '배터리 주의', warnRfDanger: 'RF 경고',
       warnRfWarn: 'RF 약함', warnImb: '안테나 편차', warnQual: '품질 낮음', warnInterf: '간섭 감지', warnDrop: '드롭아웃 의심',
       menuTitle: '메뉴', menuBridge: '브리지 연결', menuDemo: '데모 신호', menuDemoSub: '브리지 없이 화면 시험',
@@ -122,6 +123,7 @@
       importBtn: 'Import', sheetNote: 'JSON follows the w_artsound_project format used by W Sound Plot input sheets.',
       emptySheet: 'No channel assigned.',
       stOffline: 'No response', stStale: 'Stale', stNoBatt: 'Battery unknown', stManual: 'Manual entry', manualTag: 'Manual',
+      stTxOff: 'TX standby', stTxStandby: 'Receiver linked · transmitter off',
       warnBattDanger: 'Replace battery', warnBattWarn: 'Battery low', warnRfDanger: 'RF low',
       warnRfWarn: 'RF weak', warnImb: 'Antenna imbalance', warnQual: 'Low quality', warnInterf: 'Interference', warnDrop: 'Dropout suspected',
       menuTitle: 'Menu', menuBridge: 'Bridge connection', menuDemo: 'Demo signal', menuDemoSub: 'Test the screen without a bridge',
@@ -190,6 +192,7 @@
       importBtn: '导入', sheetNote: 'JSON 遵循与 W Sound Plot 输入表相同的演出数据格式(w_artsound_project)。',
       emptySheet: '没有已分配的通道。',
       stOffline: '无响应', stStale: '延迟', stNoBatt: '无电池信息', stManual: '手动输入', manualTag: '手动',
+      stTxOff: '发射器待机', stTxStandby: '接收机已连接 · 发射器关闭',
       warnBattDanger: '更换电池', warnBattWarn: '电池注意', warnRfDanger: 'RF 警告',
       warnRfWarn: 'RF 弱', warnImb: '天线偏差', warnQual: '质量低', warnInterf: '检测到干扰', warnDrop: '疑似掉频',
       menuTitle: '菜单', menuBridge: '桥接连接', menuDemo: '演示信号', menuDemoSub: '无需桥接即可测试画面',
@@ -258,6 +261,7 @@
       importBtn: '読み込み', sheetNote: 'JSON は W Sound Plot のインプットシートと同じ公演データ形式(w_artsound_project)に従います。',
       emptySheet: '割り当てられたチャンネルはありません。',
       stOffline: '応答なし', stStale: '遅延', stNoBatt: '電池情報なし', stManual: '手動入力', manualTag: '手動',
+      stTxOff: '送信機待機', stTxStandby: '受信機接続 · 送信機オフ',
       warnBattDanger: '電池交換', warnBattWarn: '電池注意', warnRfDanger: 'RF 警告',
       warnRfWarn: 'RF 弱い', warnImb: 'アンテナ偏差', warnQual: '品質低下', warnInterf: '干渉を検出', warnDrop: 'ドロップアウト疑い',
       menuTitle: 'メニュー', menuBridge: 'ブリッジ接続', menuDemo: 'デモ信号', menuDemoSub: 'ブリッジなしで画面を試す',
@@ -323,7 +327,9 @@
     channels: [], sheet: [], dtv: [], project: { title: '', date: '', venue: '' },
     selected: null, ws: null, timer: null, detailTick: 0, installPrompt: null,
     /* W Sound Plot 연동 상태 */
-    sp: null, spBase: null, spSig: '', liveSaved: 0
+    sp: null, spBase: null, spSig: '', liveSaved: 0,
+    /* 브리지 수신 상태 — seq · 마지막 스냅샷 시각 · 수신기 순번 · 실시간 저장 타이머 */
+    bridgeSeq: 0, bridgeAt: 0, devOrder: {}, liveTimer: null
   };
 
   /* ── 데모 채널 (제조사 통합) ─────────────────────────────
@@ -380,8 +386,9 @@
   var DTV_PRESET = [15, 17, 20, 23, 27, 30, 34, 38, 41, 46, 50];
 
   function cloneDemo() {
-    return DEMO.map(function (c) {
+    return DEMO.map(function (c, idx) {
       var o = JSON.parse(JSON.stringify(c));
+      o.ord = idx;
       o.batt.known = o.batt.pct != null;
       o.a0 = o.rf.a; o.b0 = o.rf.b; o.drift = 0;
       o.link = o.offline ? 'offline' : 'ok';
@@ -393,6 +400,8 @@
   }
 
   function bestRf(c) {
+    /* 송신기 꺼짐(NoLink) — 수신기에 잡히는 −105 dBm은 잡음이라 보여 주지 않는다 */
+    if (c && c.nl) return null;
     if (c.rf.a != null && c.rf.b != null) return Math.max(c.rf.a, c.rf.b);
     if (c.rf.a != null) return c.rf.a;
     if (c.rf.b != null) return c.rf.b;
@@ -702,6 +711,8 @@
       return true;
     }
     spMergeSaved(list);
+    /* 시트 IN 순서를 카드 고정 순서로 (RF·경고와 무관) */
+    list.forEach(function (c, i) { c.ord = i; });
     S.spBase = list;
     if (S.bridgeState !== 'live') S.channels = JSON.parse(JSON.stringify(list));
     S.sheet = spSheetRows();
@@ -718,9 +729,16 @@
      (wrf_live_v1 = { at, source, channels:[{name, freq, rssi, battery}] })
      브리지 연결 중에는 실측값, 데모 신호일 때는 표시 예시가 들어가고,
      공연에서 당겨온 채널은 이름만 남겨 두어 W Sound Plot이 이어 볼 수 있게 한다. */
-  function saveLive() {
+  function saveLive(force) {
     var now = Date.now();
-    if (now - (S.liveSaved || 0) < 3000) return;
+    /* 실시간 값은 최대 0.7초에 한 번 저장한다 — 화면(W Sound Plot)이 늦게 따라오지 않게.
+       마지막 값을 빠트리지 않도록 예약 저장을 함께 둔다. */
+    if (!force && now - (S.liveSaved || 0) < 700) {
+      if (!S.liveTimer) {
+        S.liveTimer = setTimeout(function () { S.liveTimer = null; try { saveLive(true); } catch (e) {} }, 700);
+      }
+      return;
+    }
     S.liveSaved = now;
     var live = S.bridgeState === 'live';
     var out = { at: now, source: live ? 'bridge' : (S.demo ? 'demo' : 'none'), channels: [] };
@@ -731,6 +749,14 @@
       if (!live && !c.sp && rssi == null && pct == null) return;
       out.channels.push({
         name: c.name, freq: c.freq || 0, rssi: rssi, battery: pct,
+        min: (c.batt && c.batt.known) ? c.batt.minutes : null,
+        /* W Sound Plot이 이름이 달라도 짝을 찾을 수 있게 매핑 정보까지 함께 남긴다 */
+        sheetName: c.sp ? c.name : (c.bridgeName || ''),
+        recvName: c.recvName || c.bridgeName || '',
+        ch: (c.no != null && c.no !== '') ? String(c.no) : (c.ch || ''),
+        slot: c.slotNo || null,
+        bridgeId: c.bridgeId || c.id || '',
+        txOff: !!c.nl, link: c.link || 'ok',
         model: c.model || '', brand: c.brand || '', kind: c.kind || '',
         demo: !live && !!S.demo
       });
@@ -771,6 +797,34 @@
     return sl ? parseInt(sl[1], 10) : null;
   }
   function lastBridgeSnap() { return S.bridgeSnap || null; }
+
+  /* ── 채널 정렬 기준 (v1.0.4) ────────────────────────────────
+     카드 순서는 **시트(IN) 순서 → 수신기 등록 순서 → 슬롯 번호**로 고정한다.
+     RF 세기·경고(초록↔빨강)가 바뀌어도 순서가 절대 뒤바뀌지 않게 한다. */
+  function ordOf(c) {
+    if (c && c.ord != null) return c.ord;
+    return c && c.sp ? 500000 : 900000;
+  }
+  /* 수신기 하나의 순번 — 브리지 스냅샷에 처음 나타난 순서대로 한 번만 정해진다 */
+  function devRank(devKey) {
+    if (!devKey) return 99;
+    if (S.devOrder[devKey] == null) {
+      var n = 0, k;
+      for (k in S.devOrder) if (Object.prototype.hasOwnProperty.call(S.devOrder, k)) n++;
+      S.devOrder[devKey] = n;
+    }
+    return S.devOrder[devKey];
+  }
+  /* 수신기 채널 카드의 고정 순번 — 시트 카드(0번대) 뒤에 붙는다 */
+  function bridgeOrd(id) {
+    var devKey = String(id || '').replace(/:\d+$/, '');
+    var slot = 0;
+    var m = String(id || '').match(/:(\d+)$/);
+    if (m) slot = Number(m[1]) || 0;
+    return 100000 + devRank(devKey) * 1000 + slot;
+  }
+  /* 송신기 꺼짐 표시 — 배터리·RF를 비워 둔다(꺼진 송신기의 100%가 남지 않게) */
+  function blankBatt(type) { return { pct: null, min: null, type: type || '', known: false }; }
   function autoPairScore(c, b) {
     var score = 0;
     if (normName(c.name) && normName(c.name) === normName(b.name)) score += 6;
@@ -786,16 +840,25 @@
     return score;
   }
   function mergeBridge(list) {
-    if (!S.spBase) return list;
+    if (!S.spBase) {
+      /* 시트가 없으면 수신기 채널만 — 순서는 수신기·슬롯 기준으로 고정 */
+      (list || []).forEach(function (b) {
+        if (b.ord == null) b.ord = bridgeOrd(b.bridgeId || b.id);
+      });
+      return list;
+    }
     var base = JSON.parse(JSON.stringify(S.spBase));
     var used = {};
     var map = mapLoad();
     var changed = false;
 
+    /* 시트 채널은 IN 순서 그대로 — 이 순서가 카드 정렬의 기준이다 */
+    base.forEach(function (c, i) { c.ord = i; });
+
     function bind(c, m) {
       c.freq = m.freq || c.freq;
-      c.batt = m.batt;
-      c.rf = m.rf;
+      c.batt = m.nl ? blankBatt(m.batt && m.batt.type) : m.batt;
+      c.rf = m.nl ? { a: null, b: null, active: null, q: null } : m.rf;
       c.link = m.link;
       c.proto = m.proto;
       c.ip = m.ip;
@@ -805,6 +868,10 @@
       c.hist = m.hist || [];
       c.bridgeId = m.id;
       c.bridgeName = m.name;
+      c.recvName = m.name;
+      c.nl = !!m.nl;
+      c.warns = m.warns || [];
+      c.interf = !!m.interf;
     }
 
     /* 1) 사용자가 직접 정한 짝 */
@@ -841,8 +908,12 @@
       if (m) { used[m.id] = 1; bind(c, m); }
     });
     if (changed) mapSave(map);
-    /* 짝이 안 된 브리지 채널(안 쓰는 채널)은 뒤에 붙인다 */
-    list.forEach(function (b) { if (!used[b.id]) base.push(b); });
+    /* 짝이 안 된 브리지 채널(안 쓰는 채널)은 뒤에 붙인다 — 수신기·슬롯 순서로 고정 */
+    list.forEach(function (b) {
+      if (used[b.id]) return;
+      if (b.ord == null) b.ord = bridgeOrd(b.bridgeId || b.id);
+      base.push(b);
+    });
     return base;
   }
 
@@ -851,6 +922,11 @@
     var w = [], level = 0;
     if (c.link === 'offline') {
       return { cls: 's-offline', level: 3, items: [{ l: 'o', t: t('stOffline') }], rank: 0 };
+    }
+    /* 송신기 꺼짐(NoLink) — RF 장애가 아니라 대기다.
+       빨간 경고·경고 필터에 잡지 않고 차분한 회색 '송신기 대기'로 보여 준다. */
+    if (c.nl) {
+      return { cls: 's-standby', level: 0, items: [{ l: 'n', t: t('stTxOff') }], rank: 0, standby: true };
     }
     if (c.link === 'stale') {
       w.push({ l: 'w', t: t('stStale') }); level = Math.max(level, 1);
@@ -904,11 +980,11 @@
     if (!S.showHidden) list = list.filter(function (c) { return !isHidden(c); });
     if (S.brand !== 'all') list = list.filter(function (c) { return brandKey(c.brand) === S.brand; });
     list.sort(function (a, b) {
-      var d = statusOf(b).level - statusOf(a).level;
+      /* 고정 순서 — 시트 IN 순서 → 수신기 등록 순서 → 슬롯.
+         RF·배터리 경고로 카드가 위아래로 튀지 않는다. */
+      var d = ordOf(a) - ordOf(b);
       if (d !== 0) return d;
-      /* 주파수를 아직 지정하지 않은 공연 채널은 뒤로 모은다 */
-      var fa = a.freq > 0 ? a.freq : 9e9, fb = b.freq > 0 ? b.freq : 9e9;
-      return fa - fb;
+      return String(a.name || '').localeCompare(String(b.name || ''));
     });
     return list;
   }
@@ -1071,7 +1147,6 @@
   function updateCards() {
     var grid = document.getElementById('grid');
     filtered().forEach(function (c) {
-      if (c.sp) return; /* 공연에서 당겨온 채널은 브리지 값을 받을 때 전체를 다시 그린다 */
       var el = grid.querySelector('[data-id="' + c.id + '"]');
       if (!el) return;
       var st = statusOf(c);
@@ -1780,42 +1855,120 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     var d;
     try { d = JSON.parse(raw); } catch (e) { return; }
     if (!d || !Array.isArray(d.channels)) return;
+    /* 늦게 도착한 옛 프레임은 버린다 (순서가 거꾸로 들어와도 화면이 되돌아가지 않게) */
+    if (d.seq) {
+      if (S.bridgeSeq && d.seq < S.bridgeSeq) return;
+      S.bridgeSeq = d.seq;
+    }
     if (d.type === 'snapshot') {
+      /* 이번 스냅샷에 없는 수신기 채널도 15초까지는 카드를 유지한다 (브리지 재시작·기기 지연 대비) */
+      var known = {}, keep = [], now = Date.now();
+      d.channels.forEach(function (p) { known[p.id] = 1; });
+      (S.channels || []).forEach(function (c) {
+        if (c.sp || !c.bridgeId || known[c.bridgeId]) return;
+        if (!c.missAt) c.missAt = now;
+        if (now - c.missAt < 15000) { c.link = 'stale'; keep.push(c); }
+      });
+      S.bridgeAt = now;
       S.bridgeSnap = d.channels.map(fromBridge);
       S.channels = mergeBridge(S.bridgeSnap);
+      keep.forEach(function (c) {
+        var has = S.channels.some(function (x) { return x.bridgeId && x.bridgeId === c.bridgeId; });
+        if (!has) S.channels.push(c);
+      });
     } else {
-      d.channels.forEach(function (p) {
-        var c = S.channels.filter(function (x) { return x.id === p.id; })[0];
-        if (!c && p.name) c = S.channels.filter(function (x) { return normName(x.name) === normName(p.name); })[0];
-        if (!c) { S.channels.push(fromBridge(p)); return; }
-        if (c.sp) { c.sp = true; if (p.id) c.bridgeId = p.id; }
-        if (p.freqHz) c.freq = p.freqHz;
-        if (p.battery) { c.batt.pct = p.battery.percent; c.batt.min = p.battery.minutes; c.batt.known = p.battery.known !== false && p.battery.percent != null; }
-        if (p.rf) { c.rf.a = p.rf.aDbm; c.rf.b = p.rf.bDbm; c.rf.active = p.rf.active; c.rf.q = p.rf.quality; }
-        c.link = p.link || 'ok';
-        c.last = Date.now();
-      var bv = bestRf(c);
-      if (bv != null) c.hist.push(bv);
-      if (c.hist.length > 60) c.hist.shift();
-    });
+      /* 패치 — 수신기 채널 하나가 갱신될 때마다 **같은 카드**를 찾아 값만 바꾼다.
+         짝지어진 시트 카드(bridgeId)를 먼저 찾기 때문에 MIC n 카드가 따로 생기지 않는다. */
+      d.channels.forEach(function (p) { upsertBridge(p); });
+      renderMonitor(); renderMap();
+      saveLive();
+      return;
     }
     renderMonitor(); renderMap();
     saveLive();
   }
 
+  /* 패치 한 건을 기존 카드에 합친다 — ID 기준. 없으면 그때만 새 카드 */
+  function upsertBridge(p) {
+    if (!p || !p.id) return null;
+    var i, c = null;
+    /* 1) 이 수신기 채널과 짝지어진 카드 (시트 카드 포함) — id가 달라도 같은 채널이다 */
+    for (i = 0; i < S.channels.length; i++) {
+      if (S.channels[i].bridgeId && S.channels[i].bridgeId === p.id) { c = S.channels[i]; break; }
+    }
+    /* 2) 같은 id (시트가 없는 경우) */
+    if (!c) for (i = 0; i < S.channels.length; i++) if (S.channels[i].id === p.id) { c = S.channels[i]; break; }
+    /* 3) 짝은 아직 안 잡혔지만 수신기 이름이 같은 카드 */
+    if (!c && p.name) {
+      for (i = 0; i < S.channels.length; i++) {
+        var x = S.channels[i];
+        if (!x.bridgeId && normName(x.name) === normName(p.name)) { c = x; break; }
+      }
+    }
+    if (!c) {
+      c = fromBridge(p);
+      c.ord = bridgeOrd(p.id);
+      S.channels.push(c);
+      return c;
+    }
+    applyBridge(c, p);
+    return c;
+  }
+
+  /* 브리지 채널 값으로 카드 갱신 (시트 카드의 이름·순서는 그대로) */
+  function applyBridge(c, p) {
+    var nl = !!(p.noLink || p.tx === 'off');
+    if (p.id) c.bridgeId = p.id;
+    if (p.name) { c.recvName = p.name; c.bridgeName = p.name; }
+    c.missAt = 0;
+    if (p.freqHz) c.freq = p.freqHz;
+    c.nl = nl;
+    c.warns = Array.isArray(p.warnings) ? p.warnings : (c.warns || []);
+    if (nl) {
+      c.batt = blankBatt(c.batt && c.batt.type);
+      c.rf = { a: null, b: null, active: null, q: null };
+      c.interf = false;
+    } else if (p.battery || p.rf) {
+      if (p.battery) {
+        c.batt.pct = p.battery.percent;
+        c.batt.min = p.battery.minutes;
+        c.batt.type = p.battery.type || c.batt.type;
+        c.batt.known = p.battery.known !== false && p.battery.percent != null;
+      }
+      if (p.rf) {
+        c.rf.a = p.rf.aDbm;
+        c.rf.b = p.rf.bDbm;
+        c.rf.active = p.rf.active;
+        c.rf.q = p.rf.quality;
+      }
+      c.interf = !!(p.rf && p.rf.interference);
+    }
+    c.link = p.link || 'ok';
+    c.last = Date.now();
+    var bv = bestRf(c);
+    if (bv != null) c.hist.push(bv);
+    if (c.hist.length > 60) c.hist.shift();
+    return c;
+  }
+
   function fromBridge(p) {
+    var nl = !!(p.noLink || p.tx === 'off');
     return {
-      id: p.id, brand: p.vendor === 'sennheiser' ? 'Sennheiser' : (p.vendor === 'shure' ? 'Shure' : (p.vendor || 'Unknown')),
+      id: p.id, bridgeId: p.id, brand: p.vendor === 'sennheiser' ? 'Sennheiser' : (p.vendor === 'shure' ? 'Shure' : (p.vendor || 'Unknown')),
       model: p.model || '', proto: p.source || 'bridge', ip: p.ip || '',
-      slot: 'SLOT ' + (p.slot || 1), name: p.name || '—', role: p.role || '',
+      slot: 'SLOT ' + (p.slot || 1), slotNo: Number(p.slot) || null,
+      name: p.name || '—', recvName: p.name || '', role: p.role || '',
       freq: p.freqHz || 0, group: p.group || '', ch: p.channel || '',
-      batt: { pct: p.battery && p.battery.percent != null ? p.battery.percent : null,
-        min: p.battery ? p.battery.minutes : null, type: p.battery ? p.battery.type : '',
-        known: !!(p.battery && p.battery.known !== false && p.battery.percent != null) },
-      rf: { a: p.rf ? p.rf.aDbm : null, b: p.rf ? p.rf.bDbm : null,
-        active: p.rf ? p.rf.active : null, q: p.rf ? p.rf.quality : null },
-      interf: !!(p.rf && p.rf.interference), link: p.link || 'ok', last: Date.now(),
-      hist: [], a0: null, b0: null, drift: 0
+      batt: nl ? blankBatt(p.battery && p.battery.type)
+        : { pct: p.battery && p.battery.percent != null ? p.battery.percent : null,
+          min: p.battery ? p.battery.minutes : null, type: p.battery ? p.battery.type : '',
+          known: !!(p.battery && p.battery.known !== false && p.battery.percent != null) },
+      rf: nl ? { a: null, b: null, active: null, q: null }
+        : { a: p.rf ? p.rf.aDbm : null, b: p.rf ? p.rf.bDbm : null,
+          active: p.rf ? p.rf.active : null, q: p.rf ? p.rf.quality : null },
+      nl: nl, warns: Array.isArray(p.warnings) ? p.warnings : [],
+      interf: !nl && !!(p.rf && p.rf.interference), link: p.link || 'ok', last: Date.now(),
+      hist: [], a0: null, b0: null, drift: 0, ord: bridgeOrd(p.id)
     };
   }
 
