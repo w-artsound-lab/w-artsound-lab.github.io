@@ -305,7 +305,7 @@ function cpRenderBanner() {
     '<input id="cpBnText" class="in" maxlength="200" placeholder="예: 12월 31일까지 베타 — 모든 기능 무료" value="' + esc(cpLangVal(b.text)) + '"></div>' +
     '<div class="field" style="margin-top:10px"><label for="cpBnHref">링크 (선택)</label>' +
     '<input id="cpBnHref" class="in" placeholder="https://w-artsound-lab.github.io/w-sound-plot/" value="' + esc(b.href || '') + '"></div>' +
-    '<div class="field" style="margin-top:10px"><label for="cpBnApps">보이는 곳</label>' +
+    '<div class="field" style="margin-top:10px"><label for="cpBnApps" style="white-space:nowrap">보이는 곳</label>' +
     '<select id="cpBnApps" class="in">' +
     '<option value="*"' + (allApps ? ' selected' : '') + '>대문 · 모든 앱</option>' +
     CP_APPS.map(function (a) { return '<option value="' + a.id + '"' + (!allApps && apps.indexOf(a.id) >= 0 ? ' selected' : '') + '>' + esc(a.name) + '만</option>'; }).join('') +
@@ -328,7 +328,7 @@ function cpRenderCards() {
       '<div class="inline" style="gap:10px;align-items:center;flex-wrap:wrap">' +
       '<b style="font-size:13px;min-width:120px">' + esc(cpAppName(id)) + '</b>' +
       '<label class="inline" style="gap:6px;font-size:12px;cursor:pointer"><input type="checkbox" data-ccard="' + id + '" data-cfield="hidden"' + (c.hidden ? ' checked' : '') + '> 숨김</label>' +
-      '<label class="inline" style="gap:6px;font-size:12px">순서 <input class="in" type="number" style="width:66px" data-ccard="' + id + '" data-cfield="order" value="' + esc(c.order == null ? '' : c.order) + '"></label>' +
+      '<label class="inline" style="gap:6px;font-size:12px;flex:none;white-space:nowrap">순서 <input class="in" type="number" style="width:72px;min-width:72px;flex:none;text-align:center" data-ccard="' + id + '" data-cfield="order" value="' + esc(c.order == null ? '' : c.order) + '"></label>' +
       '<label class="inline" style="gap:6px;font-size:12px">배지 <select class="in" style="max-width:170px" data-ccard="' + id + '" data-cfield="badgeKind">' +
       CP_BADGES.map(function (b) { return '<option value="' + b.id + '"' + ((c.badgeKind || '') === b.id ? ' selected' : '') + '>' + b.name + '</option>'; }).join('') +
       '</select></label>' +

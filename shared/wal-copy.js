@@ -85,7 +85,7 @@
     app: detectApp(), lang: curLang(),
     items: [], byText: null, byKey: null,
     config: {}, loaded: false, loading: false,
-    timer: 0, full: 0, lastSet: new WeakMap(), origOf: new WeakMap(), edit: false
+    timer: 0, full: 0, lastSet: new WeakMap(), origOf: new WeakMap(), edit: false, applying: false
   };
 
   function buildMaps(items) {
@@ -176,6 +176,7 @@
      언어를 바꿔도 수정본이 유지된다. */
   function mirrorDataAttrs(el, original, custom) {
     if (!el || el.nodeType !== 1) return;
+    if (original === custom) return;
     var langs = ['ko', 'en', 'zh', 'ja'];
     for (var i = 0; i < langs.length; i++) {
       var a = 'data-' + langs[i];
@@ -300,8 +301,11 @@
       badge = document.createElement('span');
       row.insertBefore(badge, row.firstChild);
     }
-    if (kind && BADGE_KINDS[kind]) badge.className = 'badge ' + kind;
-    if (text) badge.textContent = text;
+    /* 같은 값을 다시 쓰면 textContent 대입이 또 다른 DOM 변경을 만들어
+       MutationObserver 와 핑퐁한다. 값이 다를 때만 쓴다. */
+    var cls = kind && BADGE_KINDS[kind] ? 'badge ' + kind : badge.className;
+    if (kind && BADGE_KINDS[kind] && badge.className !== cls) badge.className = cls;
+    if (text && badge.textContent !== text) badge.textContent = text;
   }
   function setLink(el, c) {
     var state = String(c.link || '');
@@ -334,25 +338,31 @@
   }
   function applyCards() {
     var cfg = S.config && S.config.cards;
-    if (!cfg) return;
+    if (!cfg || S.applying) return;
     var box = document.getElementById('links');
     if (!box) return;
-    var kids = Array.prototype.slice.call(box.children);
-    for (var i = 0; i < kids.length; i++) {
-      var el = kids[i];
-      var id = cardId(el);
-      if (!id || !cfg[id]) continue;
-      var c = cfg[id] || {};
-      if (c.hidden === true) { el.style.display = 'none'; continue; }
-      el.style.display = '';
-      if (c.order !== undefined && c.order !== null && c.order !== '') el.style.order = String(Number(c.order) || 0);
-      setBadge(el, c);
-      var title = pickLang(c.title, S.lang);
-      if (title) { var tEl = el.querySelector('.t'); if (tEl) tEl.textContent = title; }
-      var sub = pickLang(c.sub, S.lang);
-      if (sub) { var sEl = el.querySelector('.s'); if (sEl) sEl.textContent = sub; }
-      setLink(el, c);
-    }
+    S.applying = true;
+    try {
+      var kids = Array.prototype.slice.call(box.children);
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        var id = cardId(el);
+        if (!id || !cfg[id]) continue;
+        var c = cfg[id] || {};
+        var disp = c.hidden === true ? 'none' : '';
+        if (el.style.display !== disp) el.style.display = disp;
+        if (disp === 'none') continue;
+        if (c.order !== undefined && c.order !== null && c.order !== '' && el.style.order !== String(Number(c.order) || 0)) {
+          el.style.order = String(Number(c.order) || 0);
+        }
+        setBadge(el, c);
+        var title = pickLang(c.title, S.lang);
+        if (title) { var tEl = el.querySelector('.t'); if (tEl && tEl.textContent !== title) tEl.textContent = title; }
+        var sub = pickLang(c.sub, S.lang);
+        if (sub) { var sEl = el.querySelector('.s'); if (sEl && sEl.textContent !== sub) sEl.textContent = sub; }
+        setLink(el, c);
+      }
+    } finally { S.applying = false; }
   }
   function applyConfig() {
     try { applyBanner(); } catch (e) {}
@@ -373,14 +383,17 @@
       if (!hasCfg) return;
     }
     mo = new MutationObserver(function (muts) {
-      if (!S.loaded) return;
+      if (!S.loaded || S.applying) return;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
         if (m.type === 'characterData') { applyTextNode(m.target); }
         else if (m.type === 'childList') {
           for (var j = 0; j < m.addedNodes.length; j++) {
             var n = m.addedNodes[j];
-            if (n.nodeType === 1 && !(n.getAttribute && n.getAttribute('data-wc-ui'))) walk(n);
+            if (n.nodeType !== 1) continue;
+            if (n.getAttribute && n.getAttribute('data-wc-ui')) continue;
+            if (n.closest && n.closest('[data-wc-ui]')) continue;
+            walk(n);
           }
           if (S.config && S.config.cards) applyCards();
         }
