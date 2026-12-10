@@ -700,6 +700,9 @@
   }
   function attach() {
     if (!st.show || !window.WALAuth) return;
+    /* 첫 pull 이 끝나기 전에는 이 기기 자료를 올리지 않는다 — 방금 만든 빈 공연이
+       서버의 공연 자료를 덮어쓰는 사고를 막는다 */
+    st.pulled = false;
     st.link = window.WALAuth.shows.attach(st.show.showKey, cfg.show.ns, {
       apply: function (payload, meta) { applyRemote(payload, meta); },
       merge: function (local, server) { return mergeData(local, server); },
@@ -724,11 +727,13 @@
         } catch (e) {}
         paint();
         if (st.sheet) renderSheet();
+        st.pulled = true;
       })
-      .catch(function () {});
+      .catch(function () { st.pulled = true; });
   }
   function pushLocal(force) {
     if (!st.link || !st.logged || st.applying) return;
+    if (!st.pulled) return;   /* 아직 서버 자료를 받기 전 — 올리지 않는다 */
     var at = localSavedAt();
     if (!force && at && at === st.lastSent) return;
     var p = payloadNow();
