@@ -1,0 +1,736 @@
+/* ══════════════════════════════════════════════════════════════════════
+   W ArtSound Lab — 앱 공통 2단계: 로그인 알약 · 공연 단위 참가자 공유
+   ─────────────────────────────────────────────────────────────────────
+   shared/wal-auth.js(로그인·기기 동기화·공연 공유 API) 위에 얹는 얇은 층입니다.
+     · 헤더에 [로그인 / 내 계정] 알약 + [공연 코드] 알약을 붙인다 (대문과 같은 Apple 스타일)
+     · 로그인하면 앱의 개인 데이터를 계정에 동기화한다 (WALAuth.sync)
+     · 지금 앱에서 열려 있는 공연을 자동으로 shared_shows 에 참가 등록하고,
+       그 공연의 이 앱 자료를 서버와 주고받는다 (WALAuth.shows.attach)
+       → 다른 기기·다른 사람·다른 앱에서 같은 공연을 열면 최신 자료가 따라온다
+
+   앱에서 쓰는 법 (앱 스크립트 맨 뒤):
+     WALShare.setup({
+       app: 'w-rf-plot',
+       langs: ['ko','en','ja','zh'],          // 앱이 지원하는 언어
+       lang: function () { return currentLang(); },
+       role: function () { return 'RF 엔지니어'; },
+       personal: [ { ns:'wrf_state', apply, collect, merge } ],
+       show: {
+         ns: 'wrf_live',
+         current: function () { return { title, date, time, venue, hall } | null; },
+         savedAt: function () { return ms; },              // 이 기기에서 마지막으로 고친 때
+         payload: function () { return { ...this app data }; },
+         apply: function (payload, meta) { ... },          // 다른 참가자 자료 → 앱
+         merge: function (local, server) { return merged; },
+         create: function (show) { return localId; },      // 다른 앱이 만든 공연을 이 앱에 만들기
+         open: function (localId) { },                     // 그 공연 열기
+         list: function () { return [{id,title,date,venue}]; }
+       }
+     });
+     앱이 저장할 때마다:  WALShare.touch();
+   ══════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.WALShare) return;
+
+  var SDK_URL = 'https://w-artsound-lab.github.io/shared/wal-auth.js?v=4';
+  var TICK_MS = 1500;
+  var PULL_MS = 30000;
+
+  /* ── 공연 자료 이름표 ─────────────────────────────── */
+  var NS_META = {
+    wsm_meeting: { app: 'W Stage Meet', ko: '회의록', en: 'Meeting notes', ja: '会議メモ', zh: '会议记录' },
+    wsp_sound:   { app: 'W Sound Plot', ko: '음향',   en: 'Sound',          ja: '音響',     zh: '音响' },
+    wstage_plot: { app: 'W Stage Plot', ko: '무대',   en: 'Stage',          ja: '舞台',     zh: '舞台' },
+    wrf_live:    { app: 'W RF Plot',    ko: 'RF',     en: 'RF',             ja: 'RF',       zh: 'RF' },
+    wst_talk:    { app: 'W Stage Talk', ko: '소통',   en: 'Talk',           ja: '連絡',     zh: '沟通' },
+    wlp_light:   { app: 'W Light Plot', ko: '조명',   en: 'Light',          ja: '照明',     zh: '灯光' },
+    wcl_log:     { app: 'W Com Log',    ko: '전사',   en: 'Com log',        ja: '記録',     zh: '记录' },
+    show_info:   { app: '',             ko: '공연 정보', en: 'Show info',   ja: '公演情報', zh: '演出信息' }
+  };
+
+  /* ── 문구 ─────────────────────────────────────────── */
+  var TXT = {
+    ko: {
+      login: '로그인', account: '내 계정', show: '공연', link: '공연 연결',
+      code: '공연 코드', copy: '복사', copied: '공연 코드를 복사했어요.',
+      members: '참가자', noMembers: '아직 참가자가 없습니다.',
+      data: '이 공연의 자료', noData: '아직 올라온 자료가 없습니다.',
+      syncNow: '지금 동기화', synced: '동기화됨', syncing: '동기화 중…',
+      myShows: '참가 중인 공연', noShows: '참가 중인 공연이 없습니다.',
+      joinTitle: '공연 코드로 참가', joinPh: '8자리 공연 코드', joinBtn: '참가',
+      open: '이 앱에서 열기', create: '이 앱에 만들기',
+      now: '지금 이 앱의 공연', none: '공연을 열면 참가자와 자동으로 이어집니다.',
+      loginHint: '로그인하면 이 공연이 참가자·다른 앱과 자동으로 이어집니다.',
+      close: '닫기', updated: '최근 갱신', justNow: '방금', minAgo: '분 전', hourAgo: '시간 전', dayAgo: '일 전',
+      errNet: '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+      errCode: '공연 코드를 찾지 못했습니다.', notMember: '이 공연의 참가자가 아닙니다.',
+      joined: '공연에 참가했습니다.', left: '공연 연결을 해제했습니다.', leave: '이 공연에서 나가기',
+      offline: '로그인하면 이 공연의 자료가 다른 기기와 이어집니다.'
+    },
+    en: {
+      login: 'Sign in', account: 'My Account', show: 'Show', link: 'Link show',
+      code: 'Show code', copy: 'Copy', copied: 'Show code copied.',
+      members: 'Participants', noMembers: 'No participants yet.',
+      data: 'Data for this show', noData: 'Nothing shared yet.',
+      syncNow: 'Sync now', synced: 'Synced', syncing: 'Syncing…',
+      myShows: 'My shows', noShows: 'No shows joined yet.',
+      joinTitle: 'Join with a show code', joinPh: '8-character show code', joinBtn: 'Join',
+      open: 'Open in this app', create: 'Create in this app',
+      now: 'This app’s show', none: 'Open or create a show to link it with participants.',
+      loginHint: 'Sign in to link this show with participants and other apps.',
+      close: 'Close', updated: 'Updated', justNow: 'just now', minAgo: 'm ago', hourAgo: 'h ago', dayAgo: 'd ago',
+      errNet: 'Could not reach the server. Please try again.', errCode: 'Show code not found.',
+      notMember: 'You are not a participant of this show.',
+      joined: 'Joined the show.', left: 'Show link removed.', leave: 'Leave this show',
+      offline: 'Sign in to carry this show’s data across devices.'
+    },
+    ja: {
+      login: 'ログイン', account: 'マイアカウント', show: '公演', link: '公演を連携',
+      code: '公演コード', copy: 'コピー', copied: '公演コードをコピーしました。',
+      members: '参加者', noMembers: '参加者はまだいません。',
+      data: 'この公演の資料', noData: 'まだ共有された資料はありません。',
+      syncNow: '今すぐ同期', synced: '同期済み', syncing: '同期中…',
+      myShows: '参加中の公演', noShows: '参加中の公演はありません。',
+      joinTitle: '公演コードで参加', joinPh: '8桁の公演コード', joinBtn: '参加',
+      open: 'このアプリで開く', create: 'このアプリに作成',
+      now: 'このアプリの公演', none: '公演を開くと参加者と自動でつながります。',
+      loginHint: 'ログインすると、この公演が参加者や他のアプリと自動でつながります。',
+      close: '閉じる', updated: '更新', justNow: 'たった今', minAgo: '分前', hourAgo: '時間前', dayAgo: '日前',
+      errNet: 'サーバーに接続できませんでした。', errCode: '公演コードが見つかりません。',
+      notMember: 'この公演の参加者ではありません。',
+      joined: '公演に参加しました。', left: '公演の連携を解除しました。', leave: 'この公演から退出',
+      offline: 'ログインすると、この公演の資料が端末間でつながります。'
+    },
+    zh: {
+      login: '登录', account: '我的账户', show: '演出', link: '关联演出',
+      code: '演出代码', copy: '复制', copied: '已复制演出代码。',
+      members: '参与者', noMembers: '还没有参与者。',
+      data: '该演出的资料', noData: '还没有共享资料。',
+      syncNow: '立即同步', synced: '已同步', syncing: '同步中…',
+      myShows: '我的演出', noShows: '还没有加入演出。',
+      joinTitle: '用演出代码加入', joinPh: '8 位演出代码', joinBtn: '加入',
+      open: '在此应用中打开', create: '在此应用中创建',
+      now: '本应用的演出', none: '打开或创建演出后会自动与参与者关联。',
+      loginHint: '登录后，该演出会自动与参与者和其他应用关联。',
+      close: '关闭', updated: '更新', justNow: '刚刚', minAgo: '分钟前', hourAgo: '小时前', dayAgo: '天前',
+      errNet: '无法连接服务器，请稍后再试。', errCode: '找不到该演出代码。',
+      notMember: '您不是该演出的参与者。',
+      joined: '已加入演出。', left: '已解除演出关联。', leave: '退出该演出',
+      offline: '登录后，该演出的资料会在设备之间同步。'
+    }
+  };
+
+  var cfg = null;
+  var st = {
+    logged: false, show: null, members: [], link: null, key: '', busy: false,
+    applying: false, err: '', lastSent: 0, lastPull: 0, sheet: null, data: null, myShows: null, ticking: false
+  };
+
+  function L() {
+    var langs = (cfg && cfg.langs) || ['ko', 'en'];
+    var v = 'ko';
+    try { v = cfg && typeof cfg.lang === 'function' ? String(cfg.lang() || 'ko') : 'ko'; } catch (e) { v = 'ko'; }
+    if (langs.indexOf(v) < 0) v = langs.indexOf('en') >= 0 ? 'en' : langs[0];
+    return v;
+  }
+  function t(k) {
+    var d = TXT[L()] || TXT.ko;
+    return d[k] !== undefined ? d[k] : (TXT.ko[k] !== undefined ? TXT.ko[k] : k);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rel(iso) {
+    var at = Date.parse(iso || '') || 0;
+    if (!at) return '';
+    var d = Math.max(0, Date.now() - at);
+    if (d < 60000) return t('justNow');
+    if (d < 3600000) return Math.floor(d / 60000) + t('minAgo');
+    if (d < 86400000) return Math.floor(d / 3600000) + t('hourAgo');
+    return Math.floor(d / 86400000) + t('dayAgo');
+  }
+  function bytes(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function toast(msg) {
+    try { if (window.WALAuth && WALAuth.toast) { WALAuth.toast(msg); return; } } catch (e) {}
+    try {
+      var n = document.getElementById('wal-share-toast');
+      if (!n) { n = document.createElement('div'); n.id = 'wal-share-toast'; document.body.appendChild(n); }
+      n.textContent = msg; n.className = 'on';
+      setTimeout(function () { n.className = ''; }, 2400);
+    } catch (e) {}
+  }
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+    else fn();
+  }
+
+  /* ── SDK 불러오기 ─────────────────────────────────── */
+  function loadSDK() {
+    if (window.WALAuth) return Promise.resolve(window.WALAuth);
+    return new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = SDK_URL; s.async = true;
+      s.onload = function () { resolve(window.WALAuth || null); };
+      s.onerror = function () { resolve(null); };
+      document.head.appendChild(s);
+    });
+  }
+
+  /* ── 스타일 ───────────────────────────────────────── */
+  var CSS = ''
+    + '.wal-auth-slot{display:inline-flex;align-items:center;gap:5px;flex:none;vertical-align:middle}'
+    + '.wal-pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px 0 8px;border:0;border-radius:999px;'
+    + 'background:#fff;color:#08132F;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Segoe UI",Roboto,sans-serif;'
+    + 'font-size:10.5px;font-weight:800;letter-spacing:.01em;line-height:1;cursor:pointer;white-space:nowrap;flex:none;'
+    + 'box-shadow:0 1px 2px rgba(0,0,0,.18);transition:background .18s,color .18s,box-shadow .18s}'
+    + '.wal-pill:hover{background:#F2F5FA}'
+    + '.wal-pill svg{width:12px;height:12px;flex:none}'
+    + '.wal-pill.wal-acct[data-state="in"]{background:rgba(19,198,214,.18);color:#EAFBFD;box-shadow:inset 0 0 0 1px rgba(19,198,214,.55)}'
+    + 'html[data-theme="light"] .wal-pill{background:#0A1432;color:#fff;box-shadow:0 1px 2px rgba(16,24,40,.22)}'
+    + 'html[data-theme="light"] .wal-pill:hover{background:#16224A}'
+    + 'html[data-theme="light"] .wal-pill.wal-acct[data-state="in"]{background:rgba(11,124,150,.12);color:#0B7C96;box-shadow:inset 0 0 0 1px rgba(11,124,150,.4)}'
+    + '.wal-pill.wal-show{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);backdrop-filter:blur(8px)}'
+    + '.wal-pill.wal-show:hover{background:rgba(255,255,255,.22)}'
+    + '.wal-pill.wal-show b{font-variant-numeric:tabular-nums;letter-spacing:.06em}'
+    + 'html[data-theme="light"] .wal-pill.wal-show{background:rgba(10,20,50,.06);color:#0A1432;box-shadow:inset 0 0 0 1px rgba(10,20,50,.14)}'
+    + '@media (max-width:359px){.wal-pill{padding:0 7px;font-size:9.5px}.wal-pill .wal-tx{display:none}}'
+    /* 공연 시트 */
+    + '.wal-share-ov{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;'
+    + 'background:rgba(4,10,28,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}'
+    + '.wal-share-sheet{width:min(440px,calc(100vw - 24px));max-height:min(88vh,780px);overflow:auto;-webkit-overflow-scrolling:touch;'
+    + 'background:#fff;color:#0A1432;border-radius:24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);padding:0 0 18px;'
+    + 'font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Segoe UI",Roboto,sans-serif}'
+    + '@media (max-width:520px){.wal-share-ov{align-items:flex-end}.wal-share-sheet{width:100%;max-height:92vh;border-radius:24px 24px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}'
+    + 'html[data-theme="dark"] .wal-share-sheet{background:#0D1836;color:#EEF3FF}'
+    + '.wal-sh{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}'
+    + '.wal-sh h3{flex:1;margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.01em;line-height:1.35}'
+    + '.wal-sh .x{width:30px;height:30px;flex:none;border:0;border-radius:50%;background:#F1F3F8;color:#5A6B8C;font-size:14px;cursor:pointer}'
+    + 'html[data-theme="dark"] .wal-sh .x{background:rgba(255,255,255,.1);color:#C8D2E8}'
+    + '.wal-sb{padding:2px 18px 0}'
+    + '.wal-cur{border:1px solid #E6E9F0;border-radius:16px;padding:12px 13px;margin:8px 0 14px;background:#FBFCFE}'
+    + 'html[data-theme="dark"] .wal-cur{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}'
+    + '.wal-cur .t{font-size:14px;font-weight:900;line-height:1.35;word-break:keep-all}'
+    + '.wal-cur .m{font-size:11.5px;color:#5A6B8C;margin-top:3px;line-height:1.5}'
+    + 'html[data-theme="dark"] .wal-cur .m{color:#9DAAC8}'
+    + '.wal-code{display:flex;align-items:center;gap:8px;margin-top:10px}'
+    + '.wal-code b{font-size:16px;font-weight:900;letter-spacing:.14em;font-variant-numeric:tabular-nums}'
+    + '.wal-code button{height:28px;padding:0 10px;border-radius:9px;border:0;background:#0A1432;color:#fff;font-size:11px;font-weight:800;cursor:pointer}'
+    + 'html[data-theme="dark"] .wal-code button{background:#13C6D6;color:#06132F}'
+    + '.wal-sec{margin:0 0 14px}'
+    + '.wal-sec h4{font-size:10.5px;font-weight:900;letter-spacing:.06em;color:#8A97B0;text-transform:uppercase;margin:0 0 7px}'
+    + '.wal-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #EEF0F5;border-radius:12px;background:#FBFCFE;margin-bottom:6px}'
+    + 'html[data-theme="dark"] .wal-row{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}'
+    + '.wal-row .mm{flex:1;min-width:0}'
+    + '.wal-row .t{font-size:12.5px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.wal-row .s{font-size:10.5px;color:#7A87A2;line-height:1.45;margin-top:1px}'
+    + 'html[data-theme="dark"] .wal-row .s{color:#9DAAC8}'
+    + '.wal-row .k{font-size:9.5px;font-weight:900;color:#0B7C96;background:#E4F7FA;border-radius:999px;padding:2px 7px;flex:none}'
+    + 'html[data-theme="dark"] .wal-row .k{background:rgba(19,198,214,.18);color:#7FE7F4}'
+    + '.wal-row .btn{height:28px;padding:0 10px;border-radius:9px;border:1px solid #D9DCE3;background:#fff;color:#0A1432;'
+    + 'font-size:11px;font-weight:800;cursor:pointer;flex:none;white-space:nowrap}'
+    + 'html[data-theme="dark"] .wal-row .btn{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#EEF3FF}'
+    + '.wal-empty{font-size:11.5px;color:#8A97B0;padding:4px 2px 8px;line-height:1.5}'
+    + '.wal-chips{display:flex;flex-wrap:wrap;gap:6px}'
+    + '.wal-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#F1F3F8;color:#31405F;'
+    + 'font-size:11px;font-weight:700;padding:5px 9px;line-height:1.2}'
+    + 'html[data-theme="dark"] .wal-chip{background:rgba(255,255,255,.09);color:#DCE5F7}'
+    + '.wal-chip i{width:6px;height:6px;border-radius:50%;background:#13C6D6;flex:none}'
+    + '.wal-join{display:flex;gap:6px;margin-top:6px}'
+    + '.wal-join input{flex:1;height:38px;border-radius:11px;border:1px solid #DCE0E8;background:#FBFCFE;color:inherit;'
+    + 'font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:0 12px;font-family:inherit;outline:none}'
+    + 'html[data-theme="dark"] .wal-join input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}'
+    + '.wal-join button{height:38px;padding:0 14px;border-radius:11px;border:0;background:#0F8FA8;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;flex:none}'
+    + '.wal-btn2{display:block;width:100%;height:42px;border-radius:12px;border:1px solid #D9DCE3;background:#fff;color:#0A1432;'
+    + 'font-size:12.5px;font-weight:800;cursor:pointer;margin-top:6px}'
+    + 'html[data-theme="dark"] .wal-btn2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#EEF3FF}'
+    + '.wal-note{font-size:11.5px;line-height:1.55;color:#5A6B8C;margin:2px 0 10px}'
+    + 'html[data-theme="dark"] .wal-note{color:#9DAAC8}'
+    + '#wal-share-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);z-index:2147483001;'
+    + 'background:#0A1432;color:#fff;font-size:12.5px;font-weight:700;padding:11px 16px;border-radius:12px;opacity:0;'
+    + 'pointer-events:none;transition:opacity .2s,transform .2s;max-width:86vw;text-align:center}'
+    + '#wal-share-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}';
+
+  function ensureCSS() {
+    if (document.getElementById('wal-share-css')) return;
+    var s = document.createElement('style');
+    s.id = 'wal-share-css';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* ── 헤더 알약 ─────────────────────────────────────── */
+  var U_ICO = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10" cy="6.6" r="3.3"/><path d="M3.6 16.8c.6-3.3 3.2-5.2 6.4-5.2s5.8 1.9 6.4 5.2"/></svg>';
+  var S_ICO = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.4" width="14" height="11.2" rx="2.4"/><path d="M3 8.4h14"/><path d="M6.6 11.6h4"/></svg>';
+
+  function mountSlots() {
+    var slots = document.querySelectorAll('[data-wal-auth-slot]');
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      if (slot.getAttribute('data-wal-ready') === '1') continue;
+      slot.setAttribute('data-wal-ready', '1');
+      slot.classList.add('wal-auth-slot');
+      var acct = document.createElement('button');
+      acct.type = 'button'; acct.className = 'wal-pill wal-acct'; acct.id = 'walAcctBtn' + (i ? '_' + i : '');
+      acct.setAttribute('data-wal-acct', '1');
+      acct.innerHTML = U_ICO + '<span class="wal-tx"></span>';
+      acct.addEventListener('click', function () {
+        try { if (window.WALAuth && WALAuth.isLoggedIn()) WALAuth.openAccount(); else if (window.WALAuth) WALAuth.openLogin(); } catch (e) {}
+      });
+      var show = document.createElement('button');
+      show.type = 'button'; show.className = 'wal-pill wal-show'; show.setAttribute('data-wal-show', '1');
+      show.innerHTML = S_ICO + '<span class="wal-tx wal-show-tx"></span>';
+      show.addEventListener('click', function () { openSheet(); });
+      slot.appendChild(acct);
+      slot.appendChild(show);
+    }
+    paint();
+  }
+
+  function paint() {
+    var logged = !!(window.WALAuth && window.WALAuth.isLoggedIn());
+    var accts = document.querySelectorAll('[data-wal-acct]');
+    for (var i = 0; i < accts.length; i++) {
+      var a = accts[i];
+      var label = logged ? t('account') : t('login');
+      a.setAttribute('data-state', logged ? 'in' : 'out');
+      a.setAttribute('aria-label', label); a.setAttribute('title', label);
+      var tx = a.querySelector('.wal-tx'); if (tx) tx.textContent = label;
+    }
+    var shows = document.querySelectorAll('[data-wal-show]');
+    for (var j = 0; j < shows.length; j++) {
+      var b = shows[j];
+      var label2 = '';
+      if (st.show) {
+        label2 = t('show') + ' <b>' + esc(st.show.showKey || '') + '</b>';
+        b.setAttribute('title', (st.show.title || '') + ' · ' + t('code') + ' ' + (st.show.showKey || ''));
+        b.style.display = '';
+      } else if (logged) {
+        label2 = t('link');
+        b.setAttribute('title', t('link'));
+        b.style.display = '';
+      } else {
+        b.style.display = 'none';
+      }
+      var tx2 = b.querySelector('.wal-show-tx');
+      if (tx2) tx2.innerHTML = label2;
+    }
+  }
+
+  /* ── 공연 연결 ─────────────────────────────────────── */
+  function desc() {
+    try {
+      var d = cfg.show.current();
+      if (!d) return null;
+      if (!d.showKey && !String(d.title || '').trim()) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function descKey(d) {
+    if (!d) return '';
+    return [d.showKey || '', String(d.title || '').trim(), String(d.date || '').trim(),
+      String(d.venue || '').trim(), String(d.hall || '').trim()].join('|');
+  }
+  function localSavedAt() {
+    try { var v = cfg.show.savedAt ? cfg.show.savedAt() : 0; return Number(v) || 0; } catch (e) { return 0; }
+  }
+  function payloadNow() {
+    try { return cfg.show.payload ? cfg.show.payload() : null; } catch (e) { return null; }
+  }
+  function applyRemote(payload, meta) {
+    if (!payload || !cfg.show || !cfg.show.apply) return;
+    var srvAt = Date.parse(payload.savedAt || (meta && meta.updatedAt) || '') || 0;
+    var locAt = localSavedAt();
+    if (locAt && srvAt && locAt > srvAt + 3000) {
+      /* 이 기기가 더 최근 — 서버 것으로 덮지 않고 이 기기 것을 올린다 */
+      pushLocal();
+      return;
+    }
+    st.applying = true;
+    try { cfg.show.apply(payload, meta || {}); } catch (e) {}
+    st.applying = false;
+    st.lastSent = locSavedAfterApply();
+    paint();
+  }
+  function locSavedAfterApply() {
+    try { return Number((st.show && cfg.show.savedAt && cfg.show.savedAt()) || 0) || 0; } catch (e) { return 0; }
+  }
+  function mergeData(local, server) {
+    try {
+      if (cfg.show.merge) return cfg.show.merge(local, server);
+    } catch (e) {}
+    var ls = Date.parse((local && local.savedAt) || '') || 0;
+    var ss = Date.parse((server && server.savedAt) || '') || 0;
+    return (ls >= ss ? local : server) || local || server;
+  }
+  function detach() {
+    st.link = null; st.show = null; st.members = []; st.key = ''; st.data = null;
+    paint();
+  }
+  function linkNow(d, key) {
+    if (st.busy) return;
+    if (!window.WALAuth) return;
+    st.busy = true;
+    var opts = d.showKey
+      ? { showKey: d.showKey, role: roleOf() }
+      : { title: d.title, date: d.date, time: d.time || '', venue: d.venue || '', hall: d.hall || '', role: roleOf() };
+    Promise.resolve(window.WALAuth.ready)
+      .then(function () { return window.WALAuth.shows.join(opts); })
+      .then(function (r) {
+        st.busy = false;
+        if (!r || !r.ok) {
+          st.err = (r && (r.code || r.message)) || 'err';
+          if (r && (r.code === 'login_required' || r.code === 'session_expired')) detach();
+          paint();
+          return;
+        }
+        st.err = '';
+        st.show = r.show || st.show;
+        st.key = key;
+        st.members = r.members || [];
+        attach();
+        paint();
+        if (st.sheet) renderSheet();
+      })
+      .catch(function () { st.busy = false; });
+  }
+  function roleOf() {
+    try { return cfg.role ? String(cfg.role() || '') : ''; } catch (e) { return ''; }
+  }
+  function attach() {
+    if (!st.show || !window.WALAuth) return;
+    st.link = window.WALAuth.shows.attach(st.show.showKey, cfg.show.ns, {
+      apply: function (payload, meta) { applyRemote(payload, meta); },
+      merge: function (local, server) { return mergeData(local, server); },
+      onMembers: function (list) {
+        st.members = list || [];
+        paint();
+        if (st.sheet) renderSheet();
+      }
+    });
+    st.lastPull = Date.now();
+    st.link.pull()
+      .then(function (d) {
+        if (d && d.ok && d.show) { st.show = d.show; }
+        if (d && d.ok && d.byNamespace) st.data = d.byNamespace;
+        paint();
+        if (st.sheet) renderSheet();
+      })
+      .catch(function () {});
+  }
+  function pushLocal(force) {
+    if (!st.link || !st.logged || st.applying) return;
+    var at = localSavedAt();
+    if (!force && at && at === st.lastSent) return;
+    var p = payloadNow();
+    if (!p) return;
+    st.lastSent = at;
+    st.link.save(p);
+  }
+  function tick() {
+    if (st.ticking) return;
+    st.ticking = true;
+    try {
+      ensureCSS();
+      mountSlots();
+      var logged = !!(window.WALAuth && window.WALAuth.isLoggedIn());
+      if (logged !== st.logged) {
+        st.logged = logged;
+        if (logged) { registerPersonal(); }
+        else { detach(); }
+        paint();
+      }
+      if (!logged) return;
+      var d = desc();
+      if (!d) { if (st.show) { st.show = null; st.link = null; st.members = []; paint(); } return; }
+      var key = descKey(d);
+      if (key !== st.key || !st.link) linkNow(d, key);
+      else if (Date.now() - st.lastPull > PULL_MS && document.visibilityState === 'visible' && st.link) {
+        st.lastPull = Date.now();
+        st.link.pull().then(function (r) {
+          if (r && r.ok && r.byNamespace) { st.data = r.byNamespace; if (st.sheet) renderSheet(); }
+        }).catch(function () {});
+      }
+    } catch (e) {
+      /* 조용히 넘어간다 — 앱 화면은 그대로 동작해야 한다 */
+    } finally {
+      st.ticking = false;
+    }
+  }
+
+  /* ── 개인 기기 동기화 ─────────────────────────────── */
+  var personalOn = false;
+  function registerPersonal() {
+    if (personalOn || !cfg || !cfg.personal || !window.WALAuth) return;
+    personalOn = true;
+    (cfg.personal || []).forEach(function (p) {
+      try {
+        window.WALAuth.sync.register(p.ns, {
+          apply: function (data) {
+            if (!data || !p.apply) return;
+            st.applying = true;
+            try { p.apply(data); } catch (e) {}
+            st.applying = false;
+          },
+          collect: function () { try { return p.collect ? p.collect() : null; } catch (e) { return null; } },
+          merge: function (local, server) {
+            try { return p.merge ? p.merge(local, server) : (server || local); } catch (e) { return server || local; }
+          }
+        });
+      } catch (e) {}
+    });
+  }
+
+  /* ── 공연 시트 ─────────────────────────────────────── */
+  function openSheet() {
+    ensureCSS();
+    if (st.sheet) return;
+    var ov = document.createElement('div');
+    ov.className = 'wal-share-ov';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeSheet(); });
+    var sh = document.createElement('div');
+    sh.className = 'wal-share-sheet';
+    ov.appendChild(sh);
+    document.body.appendChild(ov);
+    st.sheet = { ov: ov, node: sh };
+    renderSheet();
+  }
+  function closeSheet() {
+    if (!st.sheet) return;
+    var s = st.sheet; st.sheet = null;
+    try { s.ov.parentNode.removeChild(s.ov); } catch (e) {}
+  }
+  function renderSheet() {
+    if (!st.sheet) return;
+    var box = st.sheet.node;
+    var d = desc();
+    var logged = !!(window.WALAuth && window.WALAuth.isLoggedIn());
+    var html = '<div class="wal-sh"><h3>' + esc(t('show')) + ' · ' + esc(t('code')) + '</h3>'
+      + '<button class="x" type="button" data-x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="wal-sb">';
+
+    /* 지금 이 앱의 공연 */
+    html += '<div class="wal-sec"><h4>' + esc(t('now')) + '</h4>';
+    if (d) {
+      var meta = [d.date, d.time, d.venue, d.hall].filter(Boolean).join(' · ');
+      html += '<div class="wal-cur"><div class="t">' + esc(d.title || '—') + '</div>'
+        + (meta ? '<div class="m">' + esc(meta) + '</div>' : '');
+      if (st.show && st.show.showKey) {
+        html += '<div class="wal-code"><b>' + esc(st.show.showKey) + '</b>'
+          + '<button type="button" data-copy="' + esc(st.show.showKey) + '">' + esc(t('copy')) + '</button></div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="wal-empty">' + esc(t('none')) + '</div>';
+    }
+    if (!logged) html += '<div class="wal-note">' + esc(t('loginHint')) + '</div>';
+    html += '</div>';
+
+    if (logged && st.show) {
+      /* 참가자 */
+      html += '<div class="wal-sec"><h4>' + esc(t('members')) + (st.members.length ? ' · ' + st.members.length : '') + '</h4>';
+      if (st.members.length) {
+        html += '<div class="wal-chips">';
+        st.members.forEach(function (m) {
+          var nm = m.name || (m.email || '').split('@')[0] || '—';
+          var rl = m.role ? ' · ' + m.role : '';
+          html += '<span class="wal-chip"><i></i>' + esc(nm + rl) + '</span>';
+        });
+        html += '</div>';
+      } else html += '<div class="wal-empty">' + esc(t('noMembers')) + '</div>';
+      html += '</div>';
+
+      /* 이 공연의 앱별 자료 */
+      html += '<div class="wal-sec"><h4>' + esc(t('data')) + '</h4>';
+      var by = (st.data && st.data) || {};
+      var keys = Object.keys(by);
+      if (keys.length) {
+        keys.sort().forEach(function (ns) {
+          var it = by[ns] || {};
+          var meta2 = NS_META[ns] || { app: ns, ko: ns, en: ns };
+          var label = meta2.app ? (meta2.app + ' · ' + (meta2[L()] || meta2.ko)) : (meta2[L()] || meta2.ko);
+          var mine = ns === cfg.show.ns;
+          html += '<div class="row wal-row"><div class="mm"><div class="t">' + esc(label) + '</div>'
+            + '<div class="s">' + bytes(it.bytes) + ' · ' + rel(it.updatedAt) + (it.updatedByName ? ' · ' + esc(it.updatedByName) : '') + '</div></div>'
+            + (mine ? '<span class="k">' + esc(t('synced')) + '</span>' : '') + '</div>';
+        });
+      } else html += '<div class="wal-empty">' + esc(t('noData')) + '</div>';
+      html += '<button class="wal-btn2" type="button" data-act="sync">' + esc(t('syncNow')) + '</button></div>';
+    }
+
+    /* 참가 중인 공연 */
+    if (logged) {
+      html += '<div class="wal-sec"><h4>' + esc(t('myShows')) + '</h4>';
+      if (st.myShows === null) html += '<div class="wal-empty">…</div>';
+      else if (!st.myShows.length) html += '<div class="wal-empty">' + esc(t('noShows')) + '</div>';
+      else {
+        st.myShows.forEach(function (s) {
+          var line = [s.date, s.venue].filter(Boolean).join(' · ');
+          var cnt = (s.memberCount || s.members || 0);
+          html += '<div class="row wal-row"><div class="mm"><div class="t">' + esc(s.title || s.showKey) + '</div>'
+            + '<div class="s">' + esc(s.showKey) + (line ? ' · ' + esc(line) : '') + (cnt ? ' · ' + cnt + '👤' : '') + '</div></div>'
+            + '<button class="btn" type="button" data-open="' + esc(s.showKey) + '">' + esc(localFor(s) ? t('open') : t('create')) + '</button></div>';
+        });
+      }
+      /* 공연 코드로 참가 */
+      html += '<h4 style="margin-top:14px">' + esc(t('joinTitle')) + '</h4>'
+        + '<div class="wal-join"><input type="text" data-join-input maxlength="12" placeholder="' + esc(t('joinPh')) + '" autocapitalize="characters">'
+        + '<button type="button" data-act="join">' + esc(t('joinBtn')) + '</button></div>';
+      if (st.show) html += '<button class="wal-btn2" type="button" data-act="leave">' + esc(t('leave')) + '</button>';
+      html += '</div>';
+    }
+
+    html += '</div>';
+    box.innerHTML = html;
+
+    var x = box.querySelector('[data-x]'); if (x) x.onclick = closeSheet;
+    var cp = box.querySelector('[data-copy]');
+    if (cp) cp.onclick = function () {
+      var v = cp.getAttribute('data-copy') || '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v);
+        else {
+          var ta = document.createElement('textarea'); ta.value = v; document.body.appendChild(ta);
+          ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        toast(t('copied'));
+      } catch (e) {}
+    };
+    var sy = box.querySelector('[data-act="sync"]');
+    if (sy) sy.onclick = function () {
+      sy.textContent = t('syncing');
+      syncShow().then(function () { sy.textContent = t('syncNow'); renderSheet(); });
+    };
+    box.querySelectorAll('[data-open]').forEach(function (b) {
+      b.onclick = function () { openMyShow(b.getAttribute('data-open')); };
+    });
+    var jb = box.querySelector('[data-act="join"]');
+    if (jb) jb.onclick = function () {
+      var inp = box.querySelector('[data-join-input]');
+      var code = (inp && inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 4) return;
+      joinByCode(code);
+    };
+    var lv = box.querySelector('[data-act="leave"]');
+    if (lv) lv.onclick = function () {
+      if (!st.show || !window.WALAuth) return;
+      window.WALAuth.shows.leave(st.show.showKey).catch(function () {});
+      detach(); toast(t('left')); renderSheet();
+    };
+    if (logged && st.myShows === null) loadMyShows();
+  }
+  function syncShow() {
+    if (!st.show || !window.WALAuth) return Promise.resolve();
+    var d = desc();
+    if (d && st.link) pushLocal(true);
+    return Promise.resolve(window.WALAuth.shows.pull(st.show.showKey))
+      .then(function (d2) {
+        if (d2 && d2.ok) {
+          st.show = d2.show || st.show;
+          st.members = d2.members || st.members;
+          st.data = d2.byNamespace || st.data;
+          var mine = st.data && st.data[cfg.show.ns];
+          if (mine && mine.payload) applyRemote(mine.payload, mine);
+        }
+      }).catch(function () {});
+  }
+  function loadMyShows() {
+    if (!window.WALAuth) return;
+    Promise.resolve(window.WALAuth.getMyShows()).then(function (list) {
+      st.myShows = list || [];
+      if (st.sheet) renderSheet();
+    }).catch(function () { st.myShows = []; if (st.sheet) renderSheet(); });
+  }
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/[\s()\[\]{}<>「」『』（）]/g, '').replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g, '');
+  }
+  function localFor(s) {
+    try {
+      var list = (cfg.show.list && cfg.show.list()) || [];
+      for (var i = 0; i < list.length; i++) {
+        if (norm(list[i].title) && norm(list[i].title) === norm(s.title) &&
+            (!s.date || !list[i].date || String(list[i].date).slice(0, 10) === String(s.date).slice(0, 10))) return list[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+  function openMyShow(key) {
+    var s = (st.myShows || []).filter(function (x) { return x.showKey === key; })[0];
+    if (!s) return;
+    var loc = localFor(s);
+    try {
+      if (loc) { cfg.show.open && cfg.show.open(loc.id); }
+      else {
+        var id = cfg.show.create ? cfg.show.create(s) : null;
+        if (id && cfg.show.open) cfg.show.open(id);
+      }
+      if (cfg.show.forceKey) cfg.show.forceKey(s.showKey);
+    } catch (e) {}
+    closeSheet();
+    setTimeout(function () {
+      var d = desc();
+      if (d) linkNow(d, descKey(d));
+    }, 400);
+  }
+  function joinByCode(code) {
+    if (!window.WALAuth) return;
+    window.WALAuth.shows.join({ showKey: code, role: roleOf() }).then(function (r) {
+      if (!r || !r.ok) { toast(t('errCode')); return; }
+      toast(t('joined'));
+      st.show = r.show; st.members = r.members || [];
+      /* 이 공연을 앱에 만들거나 열고 연결한다 */
+      var loc = localFor(r.show);
+      try {
+        if (loc) { cfg.show.open && cfg.show.open(loc.id); }
+        else {
+          var id = cfg.show.create ? cfg.show.create(r.show) : null;
+          if (id && cfg.show.open) cfg.show.open(id);
+        }
+        if (cfg.show.forceKey) cfg.show.forceKey(r.show.showKey);
+      } catch (e) {}
+      setTimeout(function () {
+        var d = desc();
+        if (d) linkNow(d, descKey(d));
+        else { attach(); }
+        renderSheet();
+      }, 400);
+    }).catch(function () { toast(t('errNet')); });
+  }
+
+  /* ── 공개 ─────────────────────────────────────────── */
+  window.WALShare = {
+    version: '1.0.0',
+    setup: function (options) {
+      if (cfg) return window.WALShare;
+      cfg = options || {};
+      ready(function () {
+        ensureCSS();
+        loadSDK().then(function (W) {
+          if (!W) return;
+          mountSlots();
+          try { W.onChange(function () { setTimeout(tick, 30); }); } catch (e) {}
+          try { W.ready.then(function () { tick(); }); } catch (e) {}
+          setInterval(tick, TICK_MS);
+          document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
+        });
+      });
+      return window.WALShare;
+    },
+    touch: function () { try { pushLocal(false); } catch (e) {} },
+    flush: function () { try { pushLocal(true); } catch (e) {} },
+    applying: function () { return !!st.applying; },
+    show: function () { return st.show; },
+    members: function () { return st.members; },
+    state: function () { return { logged: st.logged, show: st.show, members: st.members, err: st.err }; },
+    open: function () { openSheet(); },
+    close: function () { closeSheet(); },
+    refresh: function () { tick(); },
+    myShows: function () { loadMyShows(); return st.myShows; }
+  };
+})();

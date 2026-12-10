@@ -661,7 +661,9 @@
 
   var NS_LABEL = {
     wsp_projects: 'W Sound Plot · 공연', wsp_gear: 'W Sound Plot · 보유 장비', wsp_state: 'W Sound Plot · 설정',
+    wsp_plot_presets: 'W Sound Plot · 배치도 프리셋',
     wsm_state: 'W Stage Meet', wst_state: 'W Stage Talk', wstp_state: 'W Stage Plot',
+    wstage_plot: 'W Stage Plot · 공연',
     wrf_state: 'W RF Plot', wlp_state: 'W Light Plot', wstage_state: 'W Stage Master',
     wcl_state: 'W Com Log', user_profile: '프로필', user_settings: '공통 설정'
   };
