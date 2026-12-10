@@ -301,11 +301,11 @@ function cpRenderBanner() {
     }).join('') + '</select>' +
     '<label class="inline" style="gap:8px;cursor:pointer"><input type="checkbox" id="cpBnDismiss"' + (b.dismissible !== false ? ' checked' : '') + '> 닫기 허용</label>' +
     '</div>' +
-    '<div class="field" style="margin-top:10px"><label for="cpBnText">배너 문구 · ' + cpLangName(CP.lang) + '</label>' +
+    '<div class="field" style="margin-top:10px"><label for="cpBnText" style="flex:none;white-space:nowrap">배너 문구 · ' + cpLangName(CP.lang) + '</label>' +
     '<input id="cpBnText" class="in" maxlength="200" placeholder="예: 12월 31일까지 베타 — 모든 기능 무료" value="' + esc(cpLangVal(b.text)) + '"></div>' +
-    '<div class="field" style="margin-top:10px"><label for="cpBnHref">링크 (선택)</label>' +
+    '<div class="field" style="margin-top:10px"><label for="cpBnHref" style="flex:none;white-space:nowrap">링크</label>' +
     '<input id="cpBnHref" class="in" placeholder="https://w-artsound-lab.github.io/w-sound-plot/" value="' + esc(b.href || '') + '"></div>' +
-    '<div class="field" style="margin-top:10px"><label for="cpBnApps" style="white-space:nowrap">보이는 곳</label>' +
+    '<div class="field" style="margin-top:10px"><label for="cpBnApps" style="white-space:nowrap;flex:none">보이는 곳</label>' +
     '<select id="cpBnApps" class="in">' +
     '<option value="*"' + (allApps ? ' selected' : '') + '>대문 · 모든 앱</option>' +
     CP_APPS.map(function (a) { return '<option value="' + a.id + '"' + (!allApps && apps.indexOf(a.id) >= 0 ? ' selected' : '') + '>' + esc(a.name) + '만</option>'; }).join('') +

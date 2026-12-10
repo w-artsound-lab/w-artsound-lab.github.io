@@ -3,14 +3,14 @@
    - CSS·JS·아이콘은 캐시 우선 후 조용히 갱신(stale-while-revalidate).
    - API(wal-license-api)는 다른 출처라 여기서 건드리지 않는다. 관리자 데이터는 절대 캐시하지 않는다.
    고칠 때마다 VERSION 을 올린다. */
-const VERSION = 'wal-admin-v10';
+const VERSION = 'wal-admin-v11';
 const CACHE = 'wal-admin-' + VERSION;
 const ASSETS = [
   './',
   './index.html',
   './app.css?v=11',
   './app.js?v=11',
-  './copy.js?v=1',
+  './copy.js?v=2',
   './manifest.webmanifest?v=1',
   './icon.svg?v=1',
   './icon-192.png?v=1',
