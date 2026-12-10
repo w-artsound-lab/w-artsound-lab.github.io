@@ -1370,30 +1370,147 @@ function applyVenueRates(s, preset, src) {
   r.venueKey = venueKeyOf(s);
   return r.src;
 }
-/* 서버 요금표 (워커 엔드포인트는 따로 붙는다 — 없으면 조용히 기존 단가를 쓴다) */
-function fetchVenueRates(s) {
+/* ── 서버 대관료 (GET /api/venue-rental) ──
+   극장을 고르면 그 극장 공식 홈페이지의 대관 사용료 표를 서버가 읽어 준다.
+   · 홀이 2개 이상인 극장은 홀 목록(halls)을 함께 받아 화면에 칩으로 띄우고,
+     고른 홀의 대관료·부대설비 단가를 그대로 적용한다.
+   · 출처(공식 페이지 주소 · 확인일 · 기준 연도)를 저장해 카드에 작게 표시한다.
+   · 서버에 없거나 못 읽은 공연장은 조용히 기존 단가(내 저장본·참고 평균)로 둔다. */
+function findHallClient(halls, want) {
+  const norm = x => String(x || '').toLowerCase().replace(/[\s\-_.,·'"()\[\]{}（）]/g, '');
+  const w = norm(want);
+  if (!w || !halls || !halls.length) return null;
+  let hit = halls.find(h => norm(h.name) === w) || halls.find(h => h.alias && norm(h.alias) === w);
+  if (hit) return hit;
+  return halls.find(h => {
+    const n = norm(h.name), a = norm(h.alias || '');
+    return n.indexOf(w) >= 0 || w.indexOf(n) >= 0 || (a && (a.indexOf(w) >= 0 || w.indexOf(a) >= 0));
+  }) || null;
+}
+/* 표준 항목 이름 ↔ 서버가 읽은 부대설비 이름 */
+const EQ_RULES = [
+  [/음향 ?반사판/, /음향\s*반사판|acoustic\s*shell/i],
+  [/피아노 ?조율/, /조율|tuning/i],
+  [/그랜드 ?피아노/, /그랜드|스타인웨이|스타인|보스턴|피아노/i],
+  [/오케스트라 ?(?:피트|리프트)/, /오케스트라\s*(?:피트|리프트|라이프트)|orchestra\s*(?:pit|lift)/i],
+  [/덧마루/, /덧\s*마루|라이저|riser/i],
+  [/합창/, /합창|계단|choir|riser/i],
+  [/지휘자/, /지휘|podium/i],
+  [/보면대/, /보면대|music\s*stand/i],
+  [/의자/, /의자|chair/i],
+  [/댄스/, /댄스|dance\s*floor/i],
+  [/호리존|배경막/, /호리존|배경막|horizon/i],
+  [/바텐|칸막이/, /바텐|masking|border/i],
+  [/무선 ?마이크/, /무선\s*마이크|wireless/i],
+  [/유선 ?마이크/, /유선\s*마이크|wired/i],
+  [/DI/, /\bDI\b|디아이/i],
+  [/모니터/, /모니터|monitor|웨지|wedge/i],
+  [/인터컴/, /인터컴|intercom/i],
+  [/음원|녹음/, /녹음|재생|playback|recording/i],
+  [/객석|보조 ?스피커/, /객석|스피커|speaker/i],
+  [/무빙/, /무빙|moving/i],
+  [/팔로우/, /팔로우|follow/i],
+  [/포그|헤이저/, /포그|헤이저|fog|hazer/i],
+  [/빔프로젝터/, /빔\s*프로젝|프로젝터|projector/i],
+  [/스크린/, /스크린|screen/i],
+  [/냉|난방/, /냉\s*난방|난방|냉방/i]
+];
+function eqMapFor(s, list) {
+  const out = {};
+  if (!list || !list.length) return out;
+  const norm = t => String(t || '').toLowerCase().replace(/[\s\-_.,·'"()\[\]{}（）:]/g, '');
+  PARTS.forEach(p => (s.parts[p.id].checks || []).forEach(c => {
+    const nm = c.text;
+    if (!nm || out[nm] != null) return;
+    const rule = EQ_RULES.find(r => r[0].test(nm));
+    let hit = rule ? list.find(e => rule[1].test(e.name)) : null;
+    if (!hit) {
+      const n = norm(nm.replace(/[\(（].*?[\)）]/g, ''));
+      hit = list.find(e => { const en = norm(e.name); return en === n || (n.length >= 3 && (en.indexOf(n) >= 0 || n.indexOf(en) >= 0)); });
+    }
+    if (hit && hit.price != null && numOf(hit.price) > 0) out[nm] = numOf(hit.price);
+  }));
+  return out;
+}
+/* 사용자가 직접 고친 단가는 건드리지 않고, 표준 단가 그대로인 항목만 서버 단가로 바꾼다 */
+function applyEqPrices(s, map) {
+  let n = 0;
+  if (!map) return 0;
+  PARTS.forEach(p => (s.parts[p.id].checks || []).forEach(c => {
+    if (!c.text || map[c.text] == null) return;
+    const tpl = (tplFor(p.id) || []).find(x => (typeof x === 'string' ? x : x.ko) === c.text);
+    const base = tpl ? numOf(tpl.price) : null;
+    if (c.price == null || c.price === '' || (base != null && numOf(c.price) === base)) {
+      if (numOf(c.price) !== map[c.text]) n++;
+      c.price = map[c.text];
+    }
+  }));
+  return n;
+}
+function fetchVenueRates(s, force) {
+  if (!s || !String(s.venue || '').trim()) return;
   const k = venueKeyOf(s);
-  if (!k || !String(s.venue || '').trim()) return;
-  if (s.rental && (s.rental.venueKey === k || s.rental.noServer)) return;
+  if (!force && s.rental && (s.rental.venueKey === k || s.rental.noServer)) return;
   const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const tm = ctl ? setTimeout(() => ctl.abort(), 2500) : null;
-  fetch(API + '/api/venue-rental?venue=' + encodeURIComponent(s.venue || '') + '&hall=' + encodeURIComponent(s.hall || ''), {
+  const tm = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
+  const wantHall = String(s.hall || '').trim();
+  fetch(API + '/api/venue-rental?venue=' + encodeURIComponent(s.venue || '') + '&hall=' + encodeURIComponent(wantHall), {
     cache: 'no-store', signal: ctl ? ctl.signal : undefined
   }).then(r => (r.ok ? r.json() : null)).then(d => {
     if (tm) clearTimeout(tm);
-    if (!d || !d.rates) { s.rental = s.rental || {}; if (s.rental.venueKey !== k) s.rental.noServer = true; return; }
-    const r = d.rates;
+    const r = rentalOf(s);
+    const onShow = parseRoute().v === 'show' && parseRoute().id === s.id;
+    if (!d || !d.ok) {
+      /* 서버에 없거나 못 읽은 공연장 — 기존 단가를 그대로 두고, 다음에 다시 시도하지 않는다 */
+      r.noServer = true;
+      r.serverErr = (d && d.code) || 'offline';
+      if (Array.isArray(d && d.halls) && d.halls.length) r.halls = d.halls.map(h => ({ name: h.name, alias: h.alias || '' }));
+      save();
+      if (onShow) render();
+      return;
+    }
+    const halls = Array.isArray(d.halls) ? d.halls : [];
+    r.noServer = false;
+    r.serverErr = '';
+    r.halls = halls.map(h => ({ name: h.name, alias: h.alias || '' }));
+    let sel = null;
+    if (wantHall) sel = findHallClient(halls, wantHall);
+    if (!sel && halls.length) { sel = halls[0]; s.hall = sel.name; }
+    const rates = d.rates || {};
+    const bands = rates.bands || {};
+    if (!(numOf(bands.morning) || numOf(bands.afternoon) || numOf(bands.evening))) {
+      r.noServer = true; r.serverErr = 'empty';
+      save(); if (onShow) render();
+      return;
+    }
+    const eqList = Array.isArray(d.equipment) ? d.equipment : (sel && sel.equipmentFees) || [];
     const preset = {
-      bands: r.bands || { morning: r.morning, afternoon: r.afternoon, evening: r.evening },
-      over: r.over, holidayPct: r.holidayPct, prepPct: r.prepPct,
-      items: r.items || d.items || {}
+      bands: { morning: numOf(bands.morning), afternoon: numOf(bands.afternoon), evening: numOf(bands.evening) },
+      over: null,
+      holidayPct: rates.holidayPct == null ? null : numOf(rates.holidayPct),
+      prepPct: rates.prepPct == null ? null : numOf(rates.prepPct),
+      items: {}
     };
-    if (!preset.bands || (!preset.bands.morning && !preset.bands.afternoon && !preset.bands.evening)) return;
     applyVenueRates(s, preset, 'venue');
+    applyEqPrices(s, eqMapFor(s, eqList));
+    r.srcUrl = (d.source && d.source.url) || '';
+    r.srcAt = (d.source && d.source.at) || '';
+    r.srcBasis = (d.source && d.source.basisYear) || '';
+    r.srcTitle = (d.source && d.source.title) || '';
+    r.perSessionOnly = !!rates.perSessionOnly;
+    r.vatIncluded = (rates.vatIncluded === true || rates.vatIncluded === false) ? rates.vatIncluded : null;
+    r.venueKey = venueKeyOf(s);
     saveVenuePreset(s, 'venue');
-    save();
-    if (parseRoute().v === 'show' && parseRoute().id === s.id) render();
-  }).catch(() => { if (tm) clearTimeout(tm); try { s.rental = s.rental || {}; s.rental.noServer = true; } catch (e) {} });
+    touch(s); save();
+    if (onShow) render();
+  }).catch(() => {
+    if (tm) clearTimeout(tm);
+    try {
+      const r = rentalOf(s);
+      r.noServer = true; r.serverErr = 'offline';
+      if (parseRoute().v === 'show' && parseRoute().id === s.id) render();
+    } catch (e) {}
+  });
 }
 
 /* ── 공연의 대관 설정 (없으면 기본값으로 만든다) ── */
@@ -2718,7 +2835,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.7', build: 'wsm-v48', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.8', build: 'wsm-v50', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
@@ -3437,6 +3554,28 @@ function feeCard(s) {
   const hol = HOLIDAYS[s.date] || '';
   const srcTxt = r.src === 'venue' ? T('공연장 요금표 적용', 'Venue rate card') : (r.src === 'mine' ? T('내 저장 단가 적용', 'My saved rates') : T('참고 평균 단가 · 수정 가능', 'Reference rates · editable'));
   const srcBox = '<span class="auto-b on" data-feesrc="1">' + esc(srcTxt) + '</span>';
+  /* 홀이 2개 이상인 극장 — 서버가 받아 온 홀 목록을 칩으로 띄운다 (예: 대공연장 · 소공연장) */
+  const hallList = Array.isArray(r.halls) ? r.halls : [];
+  const curHall = findHallClient(hallList, s.hall) || null;
+  const hallRow = hallList.length > 1
+    ? '<div class="dtline" style="gap:6px;flex-wrap:wrap;padding-top:6px">' +
+        '<span class="lbl2" style="font-size:10px;font-weight:900;letter-spacing:.04em;color:var(--dim)">' + T('홀', 'HALL') + '</span>' +
+        hallList.map(h => '<button class="chip ' + (curHall && h.name === curHall.name ? 'on' : '') + '" data-act="hall-pick" data-id="' + s.id + '" data-v="' + esc(h.name) + '">' + esc(h.name) + '</button>').join('') +
+      '</div>'
+    : '';
+  /* 출처 — 공식 홈페이지 주소 · 확인일 · 1회 기준 여부 */
+  const srcHost = (function () { try { return new URL(r.srcUrl).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
+  const srcDate = (function () { try { return new Date(r.srcAt).toLocaleDateString(EN() ? 'en-US' : 'ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return ''; } })();
+  const srcRow = r.srcUrl
+    ? '<div class="fnote" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;line-height:1.5">' +
+        '<span style="font-weight:900;color:var(--muted)">' + T('출처', 'Source') + '</span>' +
+        '<a href="' + esc(r.srcUrl) + '" target="_blank" rel="noopener" style="color:var(--cyan2);text-decoration:underline">' + esc(srcHost || r.srcUrl) + '</a>' +
+        (srcDate ? '<span>· ' + esc(srcDate) + T(' 불러옴', ' fetched') + '</span>' : '') +
+        (r.srcBasis ? '<span>· ' + esc(r.srcBasis) + T('년 기준', ' rates') + '</span>' : '') +
+        (r.perSessionOnly ? '<span>· ' + T('회차 구분 없이 1회 기준', 'one fee per performance') + '</span>' : '') +
+        (r.vatIncluded === false ? '<span>· ' + T('부가세 별도', 'VAT extra') + '</span>' : '') +
+      '</div>'
+    : '';
   const bandRows = fi.rows.map(x => {
     const b = x.b;
     return '<div class="fband ' + (x.on ? 'on' : '') + '">' +
@@ -3469,6 +3608,7 @@ function feeCard(s) {
       '<div class="dtline" style="font-size:10.5px">' + T('공연장', 'Venue') + ': <b>' + esc(venueKeyOf(s) || T('아직 없음', 'not set')) + '</b>' +
         (hol ? ' · <span style="color:#FFC861;font-weight:900">' + esc(hol) + '</span>' : '') +
         (w ? ' · ' + T('사용 ', 'using ') + m2hm(w[0]) + '–' + m2hm(w[1]) + (r.useStart || r.useEnd ? '' : T(' (자동)', ' (auto)')) : '') + '</div>' +
+      hallRow + srcRow +
       '<div class="tbox">' +
         '<span class="lbl2" style="font-size:10px;font-weight:900;letter-spacing:.04em;color:var(--dim)">' + T('사용 시작 · 종료', 'IN · OUT') + '</span>' +
         '<input class="tm" data-fee="useStart" data-id="' + s.id + '" value="' + esc(r.useStart || (w ? m2hm(w[0]) : '')) + '" placeholder="09:00" aria-label="' + T('사용 시작', 'Start') + '" />' +
@@ -8968,6 +9108,20 @@ document.addEventListener('click', function (ev) {
       BANDS.forEach(b => { r.bands[b.k].on = null; r.bands[b.k].mode = null; });
       touch(show); render();
       toast(T('공연 시간과 회의 자료 시간표로 다시 계산했어요', 'Recalculated from the show time and the run of show'));
+      return;
+    }
+    case 'hall-pick': {
+      const s2 = getShow(el.dataset.id); if (!s2) return;
+      const v = el.dataset.v || '';
+      if (!v || v === s2.hall) return;
+      s2.hall = v;
+      const r = rentalOf(s2);
+      r.noServer = false; r.serverErr = '';
+      r.venueKey = '';
+      touch(s2); save();
+      render();
+      fetchVenueRates(s2, true);
+      toast(T('[' + v + '] 대관료로 바꾸는 중이에요', 'Loading the rates for ' + v));
       return;
     }
     case 'venue-save': {
