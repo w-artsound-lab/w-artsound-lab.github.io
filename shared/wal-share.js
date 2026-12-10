@@ -457,6 +457,9 @@
     + '@media (max-width:430px){.wal-pill{height:24px;padding:0 8px;font-size:10px;gap:0}'
     + '.wal-pill svg{display:none}'
     + '.wal-pill.wal-show{display:none !important}'
+    + '.wal-pill.wal-share-pill{padding:0 6px}'
+    + '.wal-pill.wal-share-pill svg{display:block;width:13px;height:13px}'
+    + '.wal-pill.wal-share-pill .wal-share-tx{display:none}'
     + '.wal-acct-row .wala-section{display:none}}'
     /* 공연 시트 */
     + '.wal-share-ov{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;'
