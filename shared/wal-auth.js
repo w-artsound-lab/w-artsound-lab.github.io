@@ -794,7 +794,7 @@
     metaSet(ns, { serverUpdatedAt: meta.updatedAt, version: meta.version });
   }
 
-  function push(ns, data, baseUpdatedAt) {
+  function push(ns, data, baseUpdatedAt, fromMerge) {
     if (!state.token) return Promise.resolve({ ok: false, code: 'login_required' });
     if (syncBusy[ns]) return Promise.resolve({ ok: false, code: 'busy' });
     syncBusy[ns] = true;
@@ -808,6 +808,11 @@
       if (d && d.ok) {
         metaSet(ns, { serverUpdatedAt: d.updatedAt, version: d.version });
         cacheSet(ns, { payload: data, updatedAt: d.updatedAt, version: d.version });
+        /* 두 기기 것을 합쳐 올린 경우에는 합친 결과를 화면에도 반영한다 */
+        if (fromMerge) {
+          var rg = syncReg[ns];
+          if (rg && typeof rg.apply === 'function') { try { rg.apply(data); } catch (e) {} }
+        }
         return d;
       }
       if (d && d.code === 'conflict' && d.server) {
@@ -818,7 +823,7 @@
         }
         if (merged !== null && merged !== undefined) {
           /* 합친 결과를 다시 올린다 (서버 최신 시각을 기준으로) */
-          return push(ns, merged, d.server.updatedAt);
+          return push(ns, merged, d.server.updatedAt, true);
         }
         applyRemote(ns, d.server.payload, d.server);
         return { ok: false, code: 'conflict', applied: 'server' };
@@ -934,6 +939,120 @@
     });
   });
 
+  /* ---------- 공연 단위 참가자 공유 ----------
+     한 앱에서 공연을 만들면 8자리 공연 코드가 생긴다. 다른 앱에서 같은 공연을 고르면
+     제목·날짜·공연장이 같을 때 같은 공연으로 묶이고, 참가자끼리는 앱마다 자기 namespace 만
+     읽고 쓰면서도 서로의 최신 자료(회의록·음향·무대·RF)를 볼 수 있다. */
+
+  function showPath(k, rest) { return '/api/shows/' + encodeURIComponent(k) + (rest || ''); }
+
+  function getMyShows() {
+    return api('/api/shows/my').then(function (d) { return (d && d.ok) ? (d.shows || []) : []; });
+  }
+
+  /* 공연 코드로 참가하거나, 같은 공연명·날짜·장소면 자동으로 같은 공연에 묶인다.
+     opts: {showKey} | {title, date, time?, venue?, hall?, role?, part?} */
+  function joinShow(opts) {
+    return api('/api/shows/join', { method: 'POST', body: opts || {} });
+  }
+
+  function getShow(showKey) { return api(showPath(showKey)); }
+
+  /* 그 공연의 참가자·자료 목록. namespace 를 주면 그 앱 자료만. */
+  function pullShowData(showKey, namespace) {
+    var q = namespace ? ('?namespace=' + encodeURIComponent(namespace)) : '';
+    return api(showPath(showKey, '/sync') + q).then(function (d) {
+      if (d && d.ok) {
+        d.byNamespace = {};
+        (d.payloads || []).forEach(function (p) { d.byNamespace[p.namespace] = p; });
+      }
+      return d;
+    });
+  }
+
+  function pushShowData(showKey, namespace, data, baseUpdatedAt) {
+    return api(showPath(showKey, '/sync/' + encodeURIComponent(namespace)), {
+      method: 'PUT',
+      body: { payload: data, baseUpdatedAt: baseUpdatedAt || undefined, deviceId: deviceId }
+    });
+  }
+
+  function leaveShow(showKey) { return api(showPath(showKey, '/leave'), { method: 'POST', body: {} }); }
+
+  /* 앱이 공연 하나 + 자기 namespace 를 붙여 두고 계속 쓰는 도우미.
+       var link = WALAuth.shows.attach(showKey, 'wsp_sound', {
+         apply: function (data, meta) { ... },        // 다른 사람/다른 앱이 저장한 최신 자료
+         merge: function (local, server) { ... },     // 둘 다 고쳤을 때
+         onMembers: function (members) { ... }        // 참가자 목록이 바뀔 때
+       });
+       link.pull();            // 지금 최신 자료 받기
+       link.save(data);        // 바뀔 때마다 (1.1초 모아서 올림)
+       link.push(data);        // 바로 올리기 */
+  function attachShow(showKey, namespace, handlers) {
+    handlers = handlers || {};
+    var base = null;
+    var timer = null;
+    var busy = false;
+
+    function pull() {
+      return pullShowData(showKey).then(function (d) {
+        if (!d || !d.ok) return d;
+        var mine = (d.byNamespace || {})[namespace];
+        if (mine) {
+          base = mine.updatedAt || base;
+          if (typeof handlers.apply === 'function') { try { handlers.apply(mine.payload, mine); } catch (e) {} }
+        }
+        if (typeof handlers.onMembers === 'function') { try { handlers.onMembers(d.members || []); } catch (e) {} }
+        return d;
+      });
+    }
+
+    function push(data) {
+      if (busy) return Promise.resolve({ ok: false, code: 'busy' });
+      busy = true;
+      return pushShowData(showKey, namespace, data, base).then(function (d) {
+        busy = false;
+        if (d && d.ok) { base = d.updatedAt; return d; }
+        if (d && d.code === 'conflict' && d.server) {
+          var merged = null;
+          if (typeof handlers.merge === 'function') { try { merged = handlers.merge(data, d.server.payload); } catch (e) { merged = null; } }
+          if (merged !== null && merged !== undefined) {
+            base = d.server.updatedAt;
+            return pushShowData(showKey, namespace, merged, base).then(function (r) {
+              if (r && r.ok) {
+                base = r.updatedAt;
+                if (typeof handlers.apply === 'function') { try { handlers.apply(merged, r); } catch (e) {} }
+              }
+              return r;
+            });
+          }
+          base = d.server.updatedAt;
+          if (typeof handlers.apply === 'function') { try { handlers.apply(d.server.payload, d.server); } catch (e) {} }
+          return { ok: false, code: 'conflict', applied: 'server' };
+        }
+        return d || { ok: false, code: 'network' };
+      });
+    }
+
+    function save(data) {
+      clearTimeout(timer);
+      timer = setTimeout(function () { push(data); }, 1100);
+    }
+
+    return { showKey: showKey, namespace: namespace, pull: pull, push: push, save: save, base: function () { return base; } };
+  }
+
+  /* 앱에 이미 있는 공연 정보로 공유에 연결 (없으면 이 사람이 만든 공연이 된다) */
+  function linkShow(show) {
+    show = show || {};
+    return joinShow({
+      showKey: show.showKey || show.key || '',
+      title: show.title || show.name || '',
+      date: show.date || '', time: show.time || '', venue: show.venue || '', hall: show.hall || '',
+      role: show.role || '', part: show.part || ''
+    });
+  }
+
   /* ---------- 공개 ---------- */
   window.WALAuth = {
     version: VERSION,
@@ -979,6 +1098,22 @@
     },
     toast: toast,
     deviceId: function () { return deviceId; },
+    getMyShows: getMyShows,
+    joinShow: joinShow,
+    getShow: getShow,
+    pullShowData: pullShowData,
+    pushShowData: pushShowData,
+    leaveShow: leaveShow,
+    shows: {
+      my: getMyShows,
+      join: joinShow,
+      get: getShow,
+      link: linkShow,
+      pull: pullShowData,
+      push: pushShowData,
+      attach: attachShow,
+      leave: leaveShow
+    },
     sync: {
       register: register,
       save: save,
