@@ -29,7 +29,7 @@
    v2: 주파수 지도 여백 정리 · 근접 채널 점 3단 배치 · 충돌 목록 제목
    v1: 최초 프로토타입 — 모니터(데모 신호) · 주파수 지도(470–698 · DTV 회피) ·
        IMD 검사 · 배정표(CSV/JSON) · 설명서 */
-const CACHE_VERSION = 'wrf-v29';   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
+const CACHE_VERSION = 'wrf-v30';   /* v30: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* v28: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wrf_state) · 공연 참가자 공유(wrf_live) */
 const CACHE_NAME = 'w-rf-plot-' + CACHE_VERSION;
 const PRECACHE = [
   './', './index.html', './app.js?v=16', './guide.html',

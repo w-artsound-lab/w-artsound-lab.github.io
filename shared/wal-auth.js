@@ -26,7 +26,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var API = (window.WAL_AUTH_API || 'https://wal-license-api.gumiartsound.workers.dev').replace(/\/+$/, '');
   var K = {
     token: 'wal_auth_token_v1',
@@ -960,6 +960,12 @@
 
   function getShow(showKey) { return api(showPath(showKey)); }
 
+  /* 공유 링크(?show=코드)로 로그인 없이 보는 읽기 전용 자료.
+     공연 코드가 열쇠이고, 서버는 이메일·계정 id 를 빼고 돌려준다. 저장은 되지 않는다. */
+  function getShowViewer(showKey) {
+    return api(showPath(showKey, '/viewer'), { auth: false });
+  }
+
   /* 그 공연의 참가자·자료 목록. namespace 를 주면 그 앱 자료만. */
   function pullShowData(showKey, namespace) {
     var q = namespace ? ('?namespace=' + encodeURIComponent(namespace)) : '';
@@ -1086,6 +1092,7 @@
     refresh: refresh,
     fetch: api,
     openLogin: openLogin,
+    openAuthModal: openLogin,
     openAccount: openAccount,
     close: closeModal,
     loginWithEmail: renderEmailStep,
@@ -1103,6 +1110,7 @@
     getMyShows: getMyShows,
     joinShow: joinShow,
     getShow: getShow,
+    showViewer: getShowViewer,
     pullShowData: pullShowData,
     pushShowData: pushShowData,
     leaveShow: leaveShow,
@@ -1110,6 +1118,7 @@
       my: getMyShows,
       join: joinShow,
       get: getShow,
+      viewer: getShowViewer,
       link: linkShow,
       pull: pullShowData,
       push: pushShowData,

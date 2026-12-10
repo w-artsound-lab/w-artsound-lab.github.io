@@ -24,7 +24,7 @@
    wsp-v13: 바텀시트 핸들을 위로 끌면 92vh까지 커지고(60px 이상이면 고정), 아래로 끌면 닫습니다 — 아래로만 되던 끌기를 위아래로
    (wsp-v12: 설명서 이용 조건 — Basic/Pro 괄호 표기를 BASIC/PRO 풍선 배지로 (W RF Plot과 동일)
 */
-const CACHE_VERSION = 'wsp-v21';   /* wsp-v21: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wstage_plot) · 공연 참가자 공유(wstage_plot) */
+const CACHE_VERSION = 'wsp-v22';   /* v22: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* wsp-v21: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wstage_plot) · 공연 참가자 공유(wstage_plot) */
 const CACHE_NAME = 'w-stage-plot-' + CACHE_VERSION;
 
 const PRECACHE = [

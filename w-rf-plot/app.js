@@ -2214,9 +2214,9 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
 
     document.getElementById('sheetAdd').addEventListener('click', function () { openRow(null); });
     document.getElementById('sheetSeed').addEventListener('click', sheetFromChannels);
-    document.getElementById('csvOut').addEventListener('click', exportCSV);
-    document.getElementById('jsonOut').addEventListener('click', exportJSON);
-    document.getElementById('fileIn').addEventListener('click', function () { document.getElementById('fileInput').click(); });
+    document.getElementById('csvOut').addEventListener('click', function () { if (!shareGate('export')) return; exportCSV(); });
+    document.getElementById('jsonOut').addEventListener('click', function () { if (!shareGate('export')) return; exportJSON(); });
+    document.getElementById('fileIn').addEventListener('click', function () { if (!shareGate('import')) return; document.getElementById('fileInput').click(); });
     document.getElementById('fileInput').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) importFile(e.target.files[0]);
       e.target.value = '';
@@ -2438,6 +2438,12 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     lsSet(K.sheet, JSON.stringify(S.sheet));
     if (S.tab === 'coord') renderSheet();
   }
+  /* 로그인 전에는 저장·공유 같은 '행동'에서만 로그인을 권한다 (실시간 모니터링은 그대로) */
+  function shareGate(reason) {
+    try { if (window.WALShare && WALShare.requireLogin) return WALShare.requireLogin(reason || 'save'); } catch (e) {}
+    return true;
+  }
+
   function setupShare() {
     if (!window.WALShare) return;
     WALShare.setup({

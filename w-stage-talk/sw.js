@@ -16,7 +16,7 @@
    - v21: 설명서(guide.html) 한·영 문체를 공식 매뉴얼 문체로 정리(구어체·홍보 표현 제거)
    - v28: 설명서 이용 조건 — Basic/Pro 괄호 표기를 BASIC/PRO 풍선 배지로 (W RF Plot과 동일)
 */
-const CACHE_VERSION = 'wst-v32';   /* v32: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wst_state) · 공연 참가자 공유(wst_talk) */
+const CACHE_VERSION = 'wst-v33';   /* v33: 공연 코드 [공유] 버튼 · ?show= 뷰어/자동참가 · 행동 시 로그인 유도 */   /* v32: 헤더 [로그인/내 계정]·[공연 코드] 알약 · 계정 동기화(wst_state) · 공연 참가자 공유(wst_talk) */
 /* v12: 공통 토글 스위치·설명서 알약·헤더 by W ArtSound Lab */
 const CACHE_NAME = 'w-stage-talk-' + CACHE_VERSION;
 const PRECACHE = [

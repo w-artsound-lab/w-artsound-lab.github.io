@@ -33,7 +33,7 @@
   'use strict';
   if (window.WALShare) return;
 
-  var SDK_URL = 'https://w-artsound-lab.github.io/shared/wal-auth.js?v=4';
+  var SDK_URL = 'https://w-artsound-lab.github.io/shared/wal-auth.js?v=6';
   var TICK_MS = 1500;
   var PULL_MS = 30000;
 
@@ -66,7 +66,16 @@
       errNet: '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
       errCode: '공연 코드를 찾지 못했습니다.', notMember: '이 공연의 참가자가 아닙니다.',
       joined: '공연에 참가했습니다.', left: '공연 연결을 해제했습니다.', leave: '이 공연에서 나가기',
-      offline: '로그인하면 이 공연의 자료가 다른 기기와 이어집니다.'
+      offline: '로그인하면 이 공연의 자료가 다른 기기와 이어집니다.',
+      share: '공유', shareTitle: '공연 공유', shareCopied: '공유 링크와 공연 코드를 복사했어요.',
+      shareHint: '스태프에게 공연 코드와 링크를 보내면, 로그인한 사람은 바로 참가하고 로그인 전에도 읽기 전용으로 열립니다.',
+      viewerBar: '읽기 전용 · 수정·저장하려면 로그인', viewerLogin: '로그인', viewerBadge: '읽기 전용',
+      viewerJoin: '로그인하면 이 공연에 자동으로 참가되어 함께 수정할 수 있습니다.',
+      gateTitle: '로그인이 필요합니다', gateBody: '로그인하면 기기·스태프와 바로 저장·공유됩니다.',
+      gateSave: '이 공연을 저장하려면 로그인하세요.', gateNew: '새 공연을 만들려면 로그인하세요.',
+      gateImport: '파일·라이더·도면을 불러오려면 로그인하세요.', gateExport: '내보내려면 로그인하세요.',
+      gateShare: '공연 코드를 공유하려면 로그인하세요.', gateSync: '서버와 동기화하려면 로그인하세요.',
+      cancel: '취소', later: '나중에', roleTitle: '이 공연에서 내 역할', roleHint: '로그인한 이름으로 참가자 목록에 표시됩니다.'
     },
     en: {
       login: 'Sign in', account: 'My Account', show: 'Show', link: 'Link show',
@@ -83,7 +92,16 @@
       errNet: 'Could not reach the server. Please try again.', errCode: 'Show code not found.',
       notMember: 'You are not a participant of this show.',
       joined: 'Joined the show.', left: 'Show link removed.', leave: 'Leave this show',
-      offline: 'Sign in to carry this show’s data across devices.'
+      offline: 'Sign in to carry this show’s data across devices.',
+      share: 'Share', shareTitle: 'Share show', shareCopied: 'Share link and show code copied.',
+      shareHint: 'Send the code and link to your crew — anyone signed in joins right away, and anyone else can open it read-only.',
+      viewerBar: 'Read-only · Sign in to edit and save', viewerLogin: 'Sign in', viewerBadge: 'Read-only',
+      viewerJoin: 'Sign in and you join this show automatically to edit it together.',
+      gateTitle: 'Sign in to continue', gateBody: 'Sign in to save and share with your devices and crew right away.',
+      gateSave: 'Sign in to save this show.', gateNew: 'Sign in to create a new show.',
+      gateImport: 'Sign in to import files, riders or drawings.', gateExport: 'Sign in to export.',
+      gateShare: 'Sign in to share the show code.', gateSync: 'Sign in to sync with the server.',
+      cancel: 'Cancel', later: 'Later', roleTitle: 'Your role in this show', roleHint: 'Your signed-in name appears in the participant list.'
     },
     ja: {
       login: 'ログイン', account: 'マイアカウント', show: '公演', link: '公演を連携',
@@ -100,7 +118,16 @@
       errNet: 'サーバーに接続できませんでした。', errCode: '公演コードが見つかりません。',
       notMember: 'この公演の参加者ではありません。',
       joined: '公演に参加しました。', left: '公演の連携を解除しました。', leave: 'この公演から退出',
-      offline: 'ログインすると、この公演の資料が端末間でつながります。'
+      offline: 'ログインすると、この公演の資料が端末間でつながります。',
+      share: '共有', shareTitle: '公演を共有', shareCopied: '共有リンクと公演コードをコピーしました。',
+      shareHint: '公演コードとリンクをスタッフに送ると、ログイン済みの人はすぐ参加でき、未ログインでも閲覧のみで開けます。',
+      viewerBar: '閲覧のみ · 編集・保存にはログイン', viewerLogin: 'ログイン', viewerBadge: '閲覧のみ',
+      viewerJoin: 'ログインするとこの公演に自動で参加し、一緒に編集できます。',
+      gateTitle: 'ログインが必要です', gateBody: 'ログインすると端末・スタッフとすぐ保存・共有できます。',
+      gateSave: 'この公演を保存するにはログインしてください。', gateNew: '新しい公演を作るにはログインしてください。',
+      gateImport: 'ファイル・ライダー・図面を読み込むにはログインしてください。', gateExport: '書き出すにはログインしてください。',
+      gateShare: '公演コードを共有するにはログインしてください。', gateSync: 'サーバーと同期するにはログインしてください。',
+      cancel: 'キャンセル', later: '後で', roleTitle: 'この公演での役割', roleHint: 'ログインした名前が参加者一覧に表示されます。'
     },
     zh: {
       login: '登录', account: '我的账户', show: '演出', link: '关联演出',
@@ -117,14 +144,24 @@
       errNet: '无法连接服务器，请稍后再试。', errCode: '找不到该演出代码。',
       notMember: '您不是该演出的参与者。',
       joined: '已加入演出。', left: '已解除演出关联。', leave: '退出该演出',
-      offline: '登录后，该演出的资料会在设备之间同步。'
+      offline: '登录后，该演出的资料会在设备之间同步。',
+      share: '分享', shareTitle: '分享演出', shareCopied: '已复制分享链接和演出代码。',
+      shareHint: '把演出代码和链接发给工作人员——已登录的人可直接加入，未登录也能以只读方式打开。',
+      viewerBar: '只读 · 登录后可编辑和保存', viewerLogin: '登录', viewerBadge: '只读',
+      viewerJoin: '登录后将自动加入该演出，可一起编辑。',
+      gateTitle: '需要登录', gateBody: '登录后可立即与设备、同事保存和分享。',
+      gateSave: '保存该演出需要登录。', gateNew: '创建新演出需要登录。',
+      gateImport: '导入文件、清单或图纸需要登录。', gateExport: '导出需要登录。',
+      gateShare: '分享演出代码需要登录。', gateSync: '与服务器同步需要登录。',
+      cancel: '取消', later: '以后', roleTitle: '你在这场演出中的角色', roleHint: '登录后的名字会显示在参与者列表中。'
     }
   };
 
   var cfg = null;
   var st = {
     logged: false, show: null, members: [], link: null, key: '', busy: false,
-    applying: false, err: '', lastSent: 0, lastPull: 0, sheet: null, data: null, myShows: null, ticking: false
+    applying: false, err: '', lastSent: 0, lastPull: 0, sheet: null, data: null, myShows: null, ticking: false,
+    viewer: false, pending: '', forceKey: '', viewerBar: null, gateOpen: false
   };
 
   function L() {
@@ -170,6 +207,222 @@
   function ready(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
     else fn();
+  }
+
+  /* ── 로그인 여부 (SDK 가 아직 안 떠도 저장된 토큰으로 바로 안다) ── */
+  function loggedIn() {
+    try { if (window.WALAuth && window.WALAuth.isLoggedIn()) return true; } catch (e) {}
+    try { return !!localStorage.getItem('wal_auth_token_v1'); } catch (e) { return false; }
+  }
+
+  /* ── 공유 링크 · 공유 시트 ────────────────────────── */
+  function shareBase() {
+    var u = String(location.origin + location.pathname);
+    return u.replace(/[?#].*$/, '');
+  }
+  function shareUrlFor(code) {
+    return shareBase() + '?show=' + encodeURIComponent(String(code || '').toUpperCase());
+  }
+  function shareTextFor(show, code) {
+    show = show || {};
+    var lines = [];
+    if (show.title) lines.push(show.title);
+    var meta = [show.date, show.time, show.venue, show.hall].filter(Boolean).join(' · ');
+    if (meta) lines.push(meta);
+    lines.push(t('code') + ' ' + String(code || '').toUpperCase());
+    lines.push(shareUrlFor(code));
+    return lines.join('\n');
+  }
+  function copyText(v) {
+    function legacy() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = v; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        ta.parentNode.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        var pr = navigator.clipboard.writeText(v);
+        if (pr && pr.catch) pr.catch(function () { legacy(); });
+        return true;
+      }
+    } catch (e) {}
+    return legacy();
+  }
+  /* 공연 코드 + 공유 링크를 보낸다 — 모바일은 기본 공유 시트(카카오톡 등), 데스크톱은 복사 + 안내 */
+  function doShare(code) {
+    code = String(code || (st.show && st.show.showKey) || '').toUpperCase();
+    if (!code) { openSheet(); return false; }
+    var show = st.show || {};
+    var url = shareUrlFor(code);
+    var text = shareTextFor(show, code);
+    var fallback = function () {
+      copyText(text);
+      toast(t('shareCopied'));
+    };
+    try {
+      if (navigator.share) {
+        navigator.share({ title: show.title || 'W ArtSound Lab', text: text, url: url }).catch(function (err) {
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+          fallback();
+        });
+        return true;
+      }
+    } catch (e) {}
+    fallback();
+    return true;
+  }
+
+  /* ── 로그인 유도 (구경은 자유롭게, 저장·공유 같은 행동에서만) ── */
+  function gateMessage(reason) {
+    var m = {
+      save: t('gateSave'), createshow: t('gateNew'), new: t('gateNew'), import: t('gateImport'),
+      export: t('gateExport'), share: t('gateShare'), sync: t('gateSync')
+    };
+    return m[reason] || '';
+  }
+  function openGate(reason) {
+    ensureCSS();
+    if (st.gateOpen) { try { window.WALAuth && window.WALAuth.openLogin(); } catch (e) {} return; }
+    st.gateOpen = true;
+    var ov = document.createElement('div');
+    ov.className = 'wal-share-ov';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeGate(); });
+    var sh = document.createElement('div');
+    sh.className = 'wal-share-sheet';
+    var line = gateMessage(reason);
+    sh.innerHTML = '<div class="wal-sh"><h3>' + esc(t('gateTitle')) + '</h3>'
+      + '<button class="x" type="button" data-x="1" aria-label="' + esc(t('close')) + '">✕</button></div>'
+      + '<div class="wal-sb"><p class="wal-note">' + esc(t('gateBody')) + '</p>'
+      + (line ? '<div class="wal-gate-note">' + esc(line) + '</div>' : '')
+      + '<button class="wal-btn2" type="button" data-act="login" style="margin-top:12px;background:#0F8FA8;color:#fff;border:0;height:46px;font-size:13.5px">' + esc(t('viewerLogin')) + '</button>'
+      + '<button class="wal-btn2" type="button" data-act="later">' + esc(t('later')) + '</button></div>';
+    ov.appendChild(sh);
+    document.body.appendChild(ov);
+    st.gateOpen = { ov: ov };
+    sh.querySelector('[data-x]').onclick = closeGate;
+    sh.querySelector('[data-act="later"]').onclick = closeGate;
+    sh.querySelector('[data-act="login"]').onclick = function () {
+      closeGate();
+      try { if (window.WALAuth) window.WALAuth.openLogin(); } catch (e) {}
+    };
+    function closeGate() {
+      try { ov.parentNode.removeChild(ov); } catch (e) {}
+      st.gateOpen = false;
+    }
+    st._closeGate = closeGate;
+  }
+  function closeGate() {
+    try { if (typeof st._closeGate === 'function') st._closeGate(); } catch (e) {}
+    st.gateOpen = false;
+  }
+  /* 앱이 저장·생성·불러오기·내보내기·공유를 누르는 순간 부른다.
+     로그인했으면 true(그대로 진행), 아니면 로그인 창을 띄우고 false. */
+  function requireLogin(reason) {
+    if (loggedIn()) return true;
+    openGate(reason || 'save');
+    return false;
+  }
+
+  /* ── 읽기 전용 안내 바 ──────────────────────────── */
+  function showViewerBar() {
+    ensureCSS();
+    if (st.viewerBar) return;
+    var bar = document.createElement('div');
+    bar.className = 'wal-viewbar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span class="vb-dot"></span><span class="vb-t">' + esc(t('viewerBar')) + '</span>'
+      + '<button type="button">' + esc(t('viewerLogin')) + '</button>';
+    bar.querySelector('button').onclick = function () {
+      try { if (window.WALAuth) window.WALAuth.openLogin(); } catch (e) {}
+    };
+    document.body.appendChild(bar);
+    try { document.body.classList.add('wal-viewer-on'); } catch (e) {}
+    st.viewerBar = bar;
+  }
+  function hideViewerBar() {
+    try { if (st.viewerBar && st.viewerBar.parentNode) st.viewerBar.parentNode.removeChild(st.viewerBar); } catch (e) {}
+    try { document.body.classList.remove('wal-viewer-on'); } catch (e) {}
+    st.viewerBar = null;
+  }
+
+  /* ── ?show=코드 공유 링크 ───────────────────────── */
+  function shareCodeFromUrl() {
+    try {
+      var m = /[?&]show=([A-Za-z0-9]{4,20})/.exec(location.search || '');
+      return m ? String(m[1]).toUpperCase() : '';
+    } catch (e) { return ''; }
+  }
+  function openSharedAsViewer(code) {
+    if (!window.WALAuth || !window.WALAuth.showViewer) return;
+    st.viewer = true;
+    window.WALAuth.showViewer(code).then(function (d) {
+      if (!d || !d.ok) { st.viewer = false; toast(t('errCode')); return; }
+      st.show = d.show || null;
+      st.members = d.members || [];
+      st.data = {};
+      (d.payloads || []).forEach(function (p) { st.data[p.namespace] = p; });
+      var mine = st.data[cfg.show.ns];
+      try {
+        /* 앱이 viewer 를 주면 그 공연을 읽기 전용으로 열어 준다.
+           없으면 이 앱의 자료는 시트 목록에만 보여 준다(내 공연 데이터를 덮어쓰지 않는다). */
+        if (cfg.show.viewer) cfg.show.viewer(mine ? mine.payload : null, mine || {}, d.show || null);
+      } catch (e) {}
+      showViewerBar();
+      paint();
+      if (st.sheet) renderSheet();
+    }).catch(function () { st.viewer = false; });
+  }
+  function openSharedAsMember(code) {
+    if (!window.WALAuth) return;
+    window.WALAuth.shows.join({ showKey: code, role: roleOf() }).then(function (r) {
+      if (!r || !r.ok) { openSharedAsViewer(code); return; }
+      st.forceKey = code;
+      st.show = r.show || st.show;
+      st.members = r.members || [];
+      var loc = localFor(r.show || {});
+      try {
+        if (loc) { if (cfg.show.open) cfg.show.open(loc.id); }
+        else {
+          var id = cfg.show.create ? cfg.show.create(r.show || {}) : null;
+          if (id && cfg.show.open) cfg.show.open(id);
+        }
+      } catch (e) {}
+      setTimeout(function () {
+        var d = desc();
+        if (d) linkNow(d, descKey(d));
+        else { attach(); paint(); }
+      }, 350);
+    }).catch(function () { openSharedAsViewer(code); });
+  }
+  /* 지금 공연에서 내 역할만 바꿔 다시 참가 — 참가자 목록에 새 역할이 바로 반영된다 */
+  function joinAsRole(role) {
+    var code = (st.show && st.show.showKey) || st.forceKey || '';
+    if (!code || !window.WALAuth) return Promise.resolve(null);
+    return window.WALAuth.shows.join({ showKey: code, role: String(role || '') }).then(function (r) {
+      if (r && r.ok) {
+        st.show = r.show || st.show;
+        st.members = r.members || st.members;
+        paint();
+        if (st.sheet) renderSheet();
+      }
+      return r;
+    }).catch(function () { return null; });
+  }
+
+  function bootstrapSharedLink(code) {
+    code = String(code || '').toUpperCase();
+    if (!code) return;
+    st.pending = code;
+    Promise.resolve(window.WALAuth ? window.WALAuth.ready : null).then(function () {
+      if (loggedIn()) openSharedAsMember(code);
+      else openSharedAsViewer(code);
+    });
   }
 
   /* ── SDK 불러오기 ─────────────────────────────────── */
@@ -256,6 +509,22 @@
     + 'html[data-theme="dark"] .wal-btn2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#EEF3FF}'
     + '.wal-note{font-size:11.5px;line-height:1.55;color:#5A6B8C;margin:2px 0 10px}'
     + 'html[data-theme="dark"] .wal-note{color:#9DAAC8}'
+    + '.wal-share-pill{background:rgba(19,198,214,.22);color:#EAFBFD;box-shadow:inset 0 0 0 1px rgba(19,198,214,.55)}'
+    + '.wal-share-pill:hover{background:rgba(19,198,214,.34)}'
+    + 'html[data-theme="light"] .wal-share-pill{background:rgba(11,124,150,.12);color:#0B7C96;box-shadow:inset 0 0 0 1px rgba(11,124,150,.4)}'
+    + '.wal-viewbar{position:fixed;left:0;right:0;top:0;z-index:2147482400;display:flex;align-items:center;gap:8px;'
+    + 'padding:0 12px;height:34px;box-sizing:border-box;background:rgba(10,20,50,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);'
+    + 'color:#EEF3FF;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Segoe UI",Roboto,sans-serif;'
+    + 'font-size:11.5px;font-weight:700;letter-spacing:-.01em;border-bottom:1px solid rgba(255,255,255,.12)}'
+    + 'html[data-theme="light"] .wal-viewbar{background:rgba(250,251,254,.94);color:#0A1432;border-bottom:1px solid rgba(10,20,50,.1)}'
+    + '.wal-viewbar .vb-dot{width:7px;height:7px;border-radius:50%;background:#F1B846;flex:none;box-shadow:0 0 0 3px rgba(241,184,70,.18)}'
+    + '.wal-viewbar .vb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.wal-viewbar button{height:23px;padding:0 11px;border:0;border-radius:999px;background:#13C6D6;color:#06132F;'
+    + 'font-size:11px;font-weight:900;cursor:pointer;flex:none;font-family:inherit}'
+    + 'body.wal-viewer-on{padding-top:34px !important}'
+    + 'body.wal-viewer-on header.head,body.wal-viewer-on .head,body.wal-viewer-on .top,body.wal-viewer-on .topbar{top:34px !important}'
+    + '.wal-gate-note{font-size:11.5px;line-height:1.6;color:#5A6B8C;background:#F6F8FC;border:1px solid #E6E9F0;border-radius:12px;padding:10px 12px;margin:10px 0 0}'
+    + 'html[data-theme="dark"] .wal-gate-note{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#9DAAC8}'
     + '#wal-share-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);z-index:2147483001;'
     + 'background:#0A1432;color:#fff;font-size:12.5px;font-weight:700;padding:11px 16px;border-radius:12px;opacity:0;'
     + 'pointer-events:none;transition:opacity .2s,transform .2s;max-width:86vw;text-align:center}'
@@ -272,6 +541,7 @@
   /* ── 헤더 알약 ─────────────────────────────────────── */
   var U_ICO = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10" cy="6.6" r="3.3"/><path d="M3.6 16.8c.6-3.3 3.2-5.2 6.4-5.2s5.8 1.9 6.4 5.2"/></svg>';
   var S_ICO = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.4" width="14" height="11.2" rx="2.4"/><path d="M3 8.4h14"/><path d="M6.6 11.6h4"/></svg>';
+  var SH_ICO = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="5" r="2.3"/><circle cx="5" cy="10" r="2.3"/><circle cx="15" cy="15" r="2.3"/><path d="M7.1 8.9 12.9 6.1M7.1 11.1 12.9 13.9"/></svg>';
 
   function mountSlots() {
     var slots = document.querySelectorAll('[data-wal-auth-slot]');
@@ -291,11 +561,16 @@
           loadSDK().then(function (W) { if (!W) return; if (W.isLoggedIn()) W.openAccount(); else W.openLogin(); });
         } catch (e) {}
       });
+      var share = document.createElement('button');
+      share.type = 'button'; share.className = 'wal-pill wal-share-pill'; share.setAttribute('data-wal-sharebtn', '1');
+      share.innerHTML = SH_ICO + '<span class="wal-tx wal-share-tx"></span>';
+      share.addEventListener('click', function (e) { e.preventDefault(); doShare(''); });
       var show = document.createElement('button');
       show.type = 'button'; show.className = 'wal-pill wal-show'; show.setAttribute('data-wal-show', '1');
       show.innerHTML = S_ICO + '<span class="wal-tx wal-show-tx"></span>';
       show.addEventListener('click', function () { openSheet(); });
       slot.appendChild(acct);
+      slot.appendChild(share);
       slot.appendChild(show);
     }
     paint();
@@ -328,6 +603,17 @@
       }
       var tx2 = b.querySelector('.wal-show-tx');
       if (tx2) tx2.innerHTML = label2;
+    }
+    var shares = document.querySelectorAll('[data-wal-sharebtn]');
+    var code = (st.show && st.show.showKey) || '';
+    for (var k = 0; k < shares.length; k++) {
+      var sb = shares[k];
+      var stx = sb.querySelector('.wal-share-tx');
+      if (stx) stx.textContent = t('share');
+      sb.setAttribute('aria-label', t('share'));
+      sb.setAttribute('title', t('shareTitle'));
+      /* 공연 코드가 있을 때만 — 없으면 공유할 것이 없다 */
+      sb.style.display = code ? '' : 'none';
     }
   }
 
@@ -385,8 +671,9 @@
     if (st.busy) return;
     if (!window.WALAuth) return;
     st.busy = true;
-    var opts = d.showKey
-      ? { showKey: d.showKey, role: roleOf() }
+    var forced = st.forceKey || d.showKey || '';
+    var opts = forced
+      ? { showKey: forced, role: roleOf() }
       : { title: d.title, date: d.date, time: d.time || '', venue: d.venue || '', hall: d.hall || '', role: roleOf() };
     Promise.resolve(window.WALAuth.ready)
       .then(function () { return window.WALAuth.shows.join(opts); })
@@ -458,11 +745,21 @@
       var logged = !!(window.WALAuth && window.WALAuth.isLoggedIn());
       if (logged !== st.logged) {
         st.logged = logged;
-        if (logged) { registerPersonal(); }
-        else { detach(); }
+        if (logged) {
+          registerPersonal();
+          if (st.viewer && st.pending) {
+            st.viewer = false;
+            hideViewerBar();
+            try { if (cfg.show.viewerExit) cfg.show.viewerExit(); } catch (e) {}
+            openSharedAsMember(st.pending);
+          }
+        } else { detach(); }
         paint();
       }
-      if (!logged) return;
+      if (!logged) {
+        if (st.viewer && !st.viewerBar) showViewerBar();
+        return;
+      }
       var d = desc();
       if (!d) { if (st.show) { st.show = null; st.link = null; st.members = []; paint(); } return; }
       var key = descKey(d);
@@ -558,16 +855,21 @@
         + (meta ? '<div class="m">' + esc(meta) + '</div>' : '');
       if (st.show && st.show.showKey) {
         html += '<div class="wal-code"><b>' + esc(st.show.showKey) + '</b>'
-          + '<button type="button" data-copy="' + esc(st.show.showKey) + '">' + esc(t('copy')) + '</button></div>';
+          + '<button type="button" data-copy="' + esc(st.show.showKey) + '">' + esc(t('copy')) + '</button>'
+          + '<button type="button" data-share="' + esc(st.show.showKey) + '">' + esc(t('share')) + '</button></div>';
+        if (!st.viewer) html += '<div class="wal-note" style="margin-top:8px">' + esc(t('shareHint')) + '</div>';
       }
       html += '</div>';
     } else {
       html += '<div class="wal-empty">' + esc(t('none')) + '</div>';
     }
-    if (!logged) html += '<div class="wal-note">' + esc(t('loginHint')) + '</div>';
+    if (st.viewer) {
+      html += '<div class="wal-note">' + esc(t('viewerJoin')) + '</div>'
+        + '<button class="wal-btn2" type="button" data-act="login" style="background:#0F8FA8;color:#fff;border:0">' + esc(t('viewerLogin')) + '</button>';
+    } else if (!logged) html += '<div class="wal-note">' + esc(t('loginHint')) + '</div>';
     html += '</div>';
 
-    if (logged && st.show) {
+    if ((logged || st.viewer) && st.show) {
       /* 참가자 */
       html += '<div class="wal-sec"><h4>' + esc(t('members')) + (st.members.length ? ' · ' + st.members.length : '') + '</h4>';
       if (st.members.length) {
@@ -596,7 +898,8 @@
             + (mine ? '<span class="k">' + esc(t('synced')) + '</span>' : '') + '</div>';
         });
       } else html += '<div class="wal-empty">' + esc(t('noData')) + '</div>';
-      html += '<button class="wal-btn2" type="button" data-act="sync">' + esc(t('syncNow')) + '</button></div>';
+      if (!st.viewer) html += '<button class="wal-btn2" type="button" data-act="sync">' + esc(t('syncNow')) + '</button>';
+      html += '</div>';
     }
 
     /* 참가 중인 공연 */
@@ -637,8 +940,14 @@
         toast(t('copied'));
       } catch (e) {}
     };
+    box.querySelectorAll('[data-share]').forEach(function (b) {
+      b.onclick = function () { doShare(b.getAttribute('data-share')); };
+    });
+    var lg = box.querySelector('[data-act="login"]');
+    if (lg) lg.onclick = function () { try { window.WALAuth && window.WALAuth.openLogin(); } catch (e) {} };
     var sy = box.querySelector('[data-act="sync"]');
     if (sy) sy.onclick = function () {
+      if (!requireLogin('sync')) return;
       sy.textContent = t('syncing');
       syncShow().then(function () { sy.textContent = t('syncNow'); renderSheet(); });
     };
@@ -790,7 +1099,13 @@
           mountSlots();
           try { hookAccount(); } catch (e) {}
           try { W.onChange(function () { setTimeout(tick, 30); }); } catch (e) {}
-          try { W.ready.then(function () { tick(); }); } catch (e) {}
+          try {
+            W.ready.then(function () {
+              tick();
+              var code = shareCodeFromUrl();
+              if (code) setTimeout(function () { bootstrapSharedLink(code); }, 300);
+            });
+          } catch (e) {}
           setInterval(tick, TICK_MS);
           document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') tick(); });
         });
@@ -810,6 +1125,19 @@
     open: function () { openSheet(); },
     close: function () { closeSheet(); },
     refresh: function () { tick(); },
-    myShows: function () { loadMyShows(); return st.myShows; }
+    myShows: function () { loadMyShows(); return st.myShows; },
+    /* 공유 · 로그인 유도 · 읽기 전용 */
+    share: function (code) { return doShare(code); },
+    shareUrl: function (code) { return shareUrlFor(code || (st.show && st.show.showKey) || ''); },
+    shareText: function (code) { return shareTextFor(st.show || {}, code || (st.show && st.show.showKey) || ''); },
+    requireLogin: requireLogin,
+    gate: requireLogin,
+    loggedIn: loggedIn,
+    isViewer: function () { return !!st.viewer; },
+    viewerShow: function () { return st.viewer ? st.show : null; },
+    pendingCode: function () { return st.pending; },
+    showCode: function () { return (st.show && st.show.showKey) || ''; },
+    openGate: openGate,
+    setRole: joinAsRole
   };
 })();

@@ -1880,7 +1880,7 @@ document.addEventListener('click', ev => {
   if (act === 'about') { closeSheet(); openAbout(); return; }
   if (act === 'install') { installApp(); return; }
   if (act === 'open-json') { closeSheet(); pickJson(); return; }
-  if (act === 'export-json') { closeSheet(); exportProject(); return; }
+  if (act === 'export-json') { if (!shareGate('export')) return; closeSheet(); exportProject(); return; }
   if (act === 'vpick') { const it = (V.vres || [])[+a.dataset.i]; if (it) { wacPushRecent(it.name); venuePickApply(it); } return; }
   if (act === 'vopen') {
     const p = P();
@@ -2006,6 +2006,12 @@ function projectJSON(p) {
     inventory: (p.stage.items || []).map(i => ({ ...i, house: false }))
   }, null, 2);
 }
+/* 로그인 전에는 저장·공유 같은 '행동'에서만 로그인을 권한다 (구경은 자유) */
+function shareGate(reason) {
+  try { if (window.WALShare && WALShare.requireLogin) return WALShare.requireLogin(reason || 'save'); } catch (e) {}
+  return true;
+}
+
 function exportProject() {
   const p = P(); if (!p) { toast(T('공연이 없습니다.', 'No show yet.')); return; }
   const name = (p.title || 'w-stage-plot').replace(/[\\/:*?"<>|]/g, '_');
@@ -4053,8 +4059,8 @@ document.addEventListener('click', function (ev) {
   if (act === 'scene-do') { sceneDo(); return; }
   if (act === 'scene-del') { stage().scenes.splice(+a.dataset.i, 1); save(); render(); return; }
   if (act === 'scene-trim') { sceneTrimSheet(+a.dataset.i); return; }
-  if (act === 'sched-csv') { exportSchedCsv(); return; }
-  if (act === 'scene-csv') { exportSceneCsv(); return; }
+  if (act === 'sched-csv') { if (!shareGate('export')) return; exportSchedCsv(); return; }
+  if (act === 'scene-csv') { if (!shareGate('export')) return; exportSceneCsv(); return; }
   if (act === 'print') { window.print(); return; }
   if (act === 'view') { V.view = a.dataset.v; V.sel = null; render(); return; }
   if (act === 'zoom') {
