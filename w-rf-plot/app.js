@@ -367,7 +367,7 @@
     /* 클라우드 중계 — 아이패드·폰 정식 앱은 이 코드 하나로 연결한다 */
     relay: lsJSON(K.relay, { code: '', showCode: '' }),
     relayState: 'off', relayWs: null, relayPoll: null, relayPing: null, relayWatch: null,
-    relayLastAt: 0, relaySeq: 0, relayTries: 0, relayRetryTimer: null,
+    relayLastAt: 0, relaySeq: 0, relayTries: 0, relayRetryTimer: null, relayAlt: '',
     /* W Sound Plot 연동 상태 */
     sp: null, spBase: null, spSig: '', liveSaved: 0,
     /* 브리지 수신 상태 — seq · 마지막 스냅샷 시각 · 수신기 순번 · 실시간 저장 타이머 */
@@ -1357,6 +1357,7 @@
       txt.textContent = t('connCloud') + (fresh ? '' : ' · ' + t('bridgeWait'));
     }
     else if (S.relayState === 'connecting') { dot.className = 'dot warn'; txt.textContent = t('bridgeTesting'); }
+    else if (S.relayState === 'wait') { dot.className = 'dot warn'; txt.textContent = t('bridgeWait') + ' · ' + t('bridgeCloud'); }
     else if (S.bridgeState === 'off') { dot.className = 'dot off'; txt.textContent = t('connOff'); }
     else { dot.className = 'dot demo'; txt.textContent = t('connDemo') + (S.demo ? ' · ' + clock(Date.now()) : ''); }
     var bd = document.getElementById('bridgeDot');
@@ -2037,6 +2038,30 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
   }
   function relaySave() { lsSet(K.relay, JSON.stringify({ code: (S.relay && S.relay.code) || '' })); }
 
+  /* 지금 연 공연의 공유 코드(W Sound Plot) — 감독이 브리지의 [공연 코드 연동]에 같은 코드를 넣으면
+     로그인 없이도 RF 아이콘을 눌러 들어온 기기가 자동으로 붙는다 */
+  function relayFromProject() {
+    try {
+      var p = spRead();
+      var raw = p && p.share ? (p.share.id || p.share.code) : (p && (p.showCode || p.showKey));
+      var c = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      if (c.length >= 4 && c.length <= 20) return c;
+    } catch (e) {}
+    return '';
+  }
+
+  /* 주소로 받은 코드에 값이 없으면 이전에 되던 코드로 되돌아간다 (한 번만) */
+  function relayFallback() {
+    var alt = String(S.relayAlt || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!alt || alt === relayCode()) return false;
+    S.relayAlt = '';
+    S.relay = { code: alt };
+    S.relaySeq = 0;
+    relaySave();
+    relayConnect(true);
+    return true;
+  }
+
   function relayPingStart() {
     if (S.relayPing) return;
     S.relayPing = setInterval(function () {
@@ -2063,7 +2088,10 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (!j || j.ok === false) {
-            if (j && j.code === 'relay_empty') { S.relayState = 'wait'; paintConn(); paintRelayMsg(); }
+            if (j && j.code === 'relay_empty') {
+              if (relayFallback()) return;
+              S.relayState = 'wait'; paintConn(); paintRelayMsg();
+            }
             return;
           }
           if (j.seq) S.relaySeq = j.seq;
@@ -2121,25 +2149,35 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       S.relayState = 'error'; S.relayTries++;
       paintConn(); paintRelayMsg();
       try { ws.close(); } catch (e) {}
+      if (!S.relayLastAt && relayFallback()) return;
       relayPollStart();
     }, RELAY_TRY_MS);
 
     ws.onopen = function () {
       opened = true; clearTimeout(timer);
       S.relayTries = 0;
-      S.relayState = 'live';
-      S.relayLastAt = 0;
-      S.bridgeState = 'cloud';
-      setBridge('cloud');
+      S.relayState = 'wait';          /* 값이 처음 올 때까지는 '연결됨'이라고 하지 않는다 */
       paintConn(); paintRelayMsg();
       relayPingStart(); relayPollStop(); relayWatchStart();
-      if (!silent) toast(t('bridgeCloudOn'));
+      /* 소켓은 열렸는데 3.5초 안에 값이 없으면 → 이전에 되던 코드로, 그것도 없으면 대기로 표시 */
+      var waitFirst = setTimeout(function () {
+        if (S.relayLastAt) return;
+        if (relayFallback()) return;
+        paintConn(); paintRelayMsg();
+      }, 3500);
+      ws._waitFirst = waitFirst;
     };
     ws.onmessage = function (ev) {
-      var before = S.relayLastAt;
+      var had = !!S.relayLastAt;
+      var d = null;
+      try { d = JSON.parse(ev.data); } catch (e) { d = null; }
+      if (ws._waitFirst) { clearTimeout(ws._waitFirst); ws._waitFirst = 0; }
+      if (!d || !Array.isArray(d.channels)) return;   /* relay-empty · pong 등 */
       S.relayLastAt = Date.now();
+      S.relayState = 'live';
+      if (S.bridgeState !== 'cloud') { S.bridgeState = 'cloud'; setBridge('cloud'); }
       handleFrame(ev.data);
-      if (!before) paintRelayMsg();
+      if (!had) { paintRelayMsg(); if (!silent) toast(t('bridgeCloudOn')); }
       paintConn();
     };
     ws.onerror = function () {};
@@ -2150,6 +2188,7 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
       S.relayState = S.relayLastAt ? 'wait' : 'error';
       if (S.bridgeState === 'cloud') S.bridgeState = S.demo ? 'demo' : 'off';
       paintConn(); paintRelayMsg();
+      if (!S.relayLastAt && relayFallback()) return;
       relayPollStart();
       relayRetryLater();
     };
@@ -3018,31 +3057,37 @@ function bindSheetGrip(sheetEl, gripEl, onClose) {
     try { qtab = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
     setTab(qtab === 'coord' ? 'coord' : 'mon');
     setSub('map');
-    /* 연결 코드 — ① 주소의 ?relay=코드 ② 저장해 둔 코드 ③ W Sound Plot 공연의 공연 코드 */
-    var fromUrl = '';
-    try { fromUrl = String(new URLSearchParams(location.search).get('relay') || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); } catch (e) {}
-    if (fromUrl.length >= 4 && fromUrl.length <= 20) { S.relay = { code: fromUrl }; relaySave(); }
-    if (!relayCode()) {
-      try {
-        var pj = spRead();
-        var pc = String((pj && (pj.showCode || pj.showKey || pj.show_code)) || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-        if (pc.length >= 6 && pc.length <= 20) { S.relay = { code: pc }; relaySave(); }
-      } catch (e) {}
-    }
-    if (!relayCode()) {
-      var sc = relayFromShowCode();
-      if (sc) { S.relay = { code: sc }; relaySave(); }
+    /* 연결 코드 — ① 주소의 ?relay=·?show=  ② 저장해 둔 코드  ③ 공연 코드(WALShare)  ④ 지금 연 공연의 공유 코드
+       · W Sound Plot에서 RF 아이콘을 눌러 들어오면 ?relay= 가 오고,
+         아니라도 저장해 둔 코드·공연 코드로 바로 연결을 시도한다. (버튼을 누를 필요 없음) */
+    var savedCode = relayCode();
+    var urlCode = '';
+    try {
+      var qs = new URLSearchParams(location.search);
+      urlCode = String(qs.get('relay') || qs.get('show') || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    } catch (e) {}
+    if (urlCode.length < 4 || urlCode.length > 20) urlCode = '';
+    if (urlCode && urlCode !== savedCode) {
+      S.relay = { code: urlCode };
+      S.relayAlt = savedCode;          /* 그 코드로 값이 없으면 이전에 되던 코드로 되돌아간다 */
+      relaySave();
+    } else if (!savedCode) {
+      var autoCode = relayFromShowCode() || relayFromProject();
+      if (autoCode) { S.relay = { code: autoCode }; relaySave(); }
     }
     paintConn();
     try { setupShare(); } catch (e) {}
-    /* 자동 연결 — 위에서 코드를 찾았으면 중계로 바로, 아니면 직결 후 중계 */
-    if (fromUrl) { relayPollStart(); relayConnect(true); } else { autoConnect(); }
-    /* 공연 코드는 로그인 정보를 받은 뒤에야 알 수 있다 — 늦게라도 생기면 그때 붙는다 */
-    setTimeout(function () {
-      if (isLive() || relayCode()) return;
-      var sc2 = relayFromShowCode();
-      if (sc2) { S.relay = { code: sc2 }; relaySave(); relayConnect(true); }
-    }, 3000);
+    /* 자동 연결 — 코드가 있으면 중계로 바로, 없으면 직결을 먼저 시도하고 실패하면 중계 */
+    if (relayCode()) { relayPollStart(); relayConnect(true); } else { autoConnect(); }
+    /* 공연 코드는 로그인 정보를 받은 뒤에야 알 수 있다 — 늦게라도 생기면 그때 바로 붙는다 */
+    var probe = 0;
+    var probeTimer = setInterval(function () {
+      probe++;
+      if (isLive() || probe > 6) { clearInterval(probeTimer); return; }
+      if (relayCode()) return;
+      var sc2 = relayFromShowCode() || relayFromProject();
+      if (sc2) { clearInterval(probeTimer); S.relay = { code: sc2 }; relaySave(); relayPollStart(); relayConnect(true); }
+    }, 5000);
     S.timer = setInterval(tick, 1000);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { clearInterval(S.timer); S.timer = null; }
