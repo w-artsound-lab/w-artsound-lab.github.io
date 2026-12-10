@@ -1315,7 +1315,11 @@ function tplRates() {
 /* ── 공연장별 요금표 ── */
 function venueKeyOf(s) {
   if (!s) return '';
-  return String(s.venue || '').trim() + (String(s.hall || '').trim() ? ' · ' + String(s.hall).trim() : '');
+  let v = String(s.venue || '').trim();
+  const h = String(s.hall || '').trim();
+  /* 공연장 칸에 이미 홀 이름이 들어 있으면(공연장 일정에서 가져온 '구미시문화예술회관 대공연장') 두 번 붙이지 않는다 */
+  if (h && v.replace(/\s+/g, ' ').endsWith(h)) v = v.slice(0, v.length - h.length).trim();
+  return v + (h ? ' · ' + h : '');
 }
 function venuePresets() {
   try {
@@ -1327,7 +1331,9 @@ function venuePresetOf(s) {
   const k = venueKeyOf(s);
   if (!k) return null;
   const all = venuePresets();
-  return all[k] || null;
+  if (all[k]) return all[k];
+  const legacy = String(s && s.venue || '').trim() + (String(s && s.hall || '').trim() ? ' · ' + String(s.hall).trim() : '');
+  return all[legacy] || null;
 }
 function saveVenuePreset(s, src) {
   const k = venueKeyOf(s);
@@ -1440,7 +1446,7 @@ function applyEqPrices(s, map) {
     if (!c.text || map[c.text] == null) return;
     const tpl = (tplFor(p.id) || []).find(x => (typeof x === 'string' ? x : x.ko) === c.text);
     const base = tpl ? numOf(tpl.price) : null;
-    if (c.price == null || c.price === '' || (base != null && numOf(c.price) === base)) {
+    if (c.price == null || c.price === '' || base == null || numOf(c.price) === base) {
       if (numOf(c.price) !== map[c.text]) n++;
       c.price = map[c.text];
     }
@@ -2836,7 +2842,7 @@ function openMenuSheet() {
 }
 /* ── 이 앱에 대해서 (About)
    아이콘 · 버전 · 최종 업데이트 · 마지막 업데이트 요약 · 제작사 (개인 실명 없음) */
-const ABOUT_VER = { ver: '3.8', build: 'wsm-v51', date: '2026-12-10' };
+const ABOUT_VER = { ver: '3.8', build: 'wsm-v52', date: '2026-12-10' };
 function openAboutSheet() {
   const ko = document.documentElement.lang !== 'en';
   const upd = ko ? [
