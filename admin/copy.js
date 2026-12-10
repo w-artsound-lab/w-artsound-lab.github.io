@@ -328,7 +328,7 @@ function cpRenderCards() {
       '<div class="inline" style="gap:10px;align-items:center;flex-wrap:wrap">' +
       '<b style="font-size:13px;min-width:120px">' + esc(cpAppName(id)) + '</b>' +
       '<label class="inline" style="gap:6px;font-size:12px;cursor:pointer"><input type="checkbox" data-ccard="' + id + '" data-cfield="hidden"' + (c.hidden ? ' checked' : '') + '> 숨김</label>' +
-      '<label class="inline" style="gap:6px;font-size:12px;flex:none;white-space:nowrap">순서 <input class="in" type="number" style="width:72px;min-width:72px;flex:none;text-align:center" data-ccard="' + id + '" data-cfield="order" value="' + esc(c.order == null ? '' : c.order) + '"></label>' +
+      '<label class="inline" style="gap:6px;font-size:12px;flex:none;white-space:nowrap;align-items:center">순서 <input class="in" type="number" style="width:66px;min-width:66px;flex:none;height:36px;padding:0 8px;text-align:center;align-self:center" data-ccard="' + id + '" data-cfield="order" value="' + esc(c.order == null ? '' : c.order) + '"></label>' +
       '<label class="inline" style="gap:6px;font-size:12px">배지 <select class="in" style="max-width:170px" data-ccard="' + id + '" data-cfield="badgeKind">' +
       CP_BADGES.map(function (b) { return '<option value="' + b.id + '"' + ((c.badgeKind || '') === b.id ? ' selected' : '') + '>' + b.name + '</option>'; }).join('') +
       '</select></label>' +
