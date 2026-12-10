@@ -566,6 +566,11 @@ const PROJECTS = [
   // sub:['공연 큐시트 · 스태프 콜 도구','Show cue sheet · staff call'], href:'https://w-artsound-lab.github.io/w-stage-cue/' }
 ];
 
+/* 카드 → 앱 id (관리자 [카드 · 배너] 의 원격 설정과 잇는 이름) */
+const CARD_APP_ID = { 'W Sound Plot':'wsp', 'W RF Plot':'wrf', 'W Stage Talk':'wstlk', 'W Com Log':'wcl',
+  'W Stage Meet':'wsm', 'W Stage Plot':'wstp', 'W Stage Master':'wstm', 'W Light Plot':'wlp' };
+function cardAppId(p){ const t = Array.isArray(p.title) ? p.title[0] : p.title; return CARD_APP_ID[t] || ''; }
+
 function pick(v, lang){ return Array.isArray(v) ? (v[langIndex(lang)] || v[0]) : v; }
 
 /* 언어 — 한국어 · English · 中文 · 日本語 (이 순서 고정) */
@@ -620,7 +625,7 @@ function renderLinks(lang){
  box.innerHTML = PROJECTS.map((p, i) => {
  const badge = stateBadge(p, lang);
  const cls = ['card', p.featured ? 'featured' : '', p.soon ? 'soon' : ''].filter(Boolean).join(' ');
- const style = `style="animation-delay:${80 + i * 70}ms"`;
+ const style = `data-app="${cardAppId(p)}" style="animation-delay:${80 + i * 70}ms"`;
  const inner = `
       <span class="ico" aria-hidden="true">${p.icon}</span> <span class="body"> <span class="row">${badge}<span class="t">${pick(p.title, lang)}</span></span> <span class="s">${pick(p.sub, lang)}</span> ${p.eco ? `<span class="note">${pick(p.eco, lang)}</span>` : ''}
         ${p.teaser ? `<button class="teaser-btn" type="button" data-teaser="${p.teaser}">▶ ${pick(['티저 영상', 'Teaser', '预告片', 'ティザー動画'], lang)}</button>` : ''}
@@ -1019,5 +1024,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   "sameAs": [ "https://www.instagram.com/w_artsound_lab/" ]
 }
 </script>
+<script src="https://w-artsound-lab.github.io/shared/wal-copy.js?v=1" defer></script>
 </body>
 </html>

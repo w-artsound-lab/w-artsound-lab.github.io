@@ -242,7 +242,9 @@ const PAGES = {
   overview: { title: '개요', sub: '앱 · 라이선스 · 서버 현황', nav: 'overview' },
   keys: { title: '시리얼 키', sub: '발급 · 목록 · 상태 관리', nav: 'keys' },
   licenses: { title: '라이선스 현황', sub: '사용자 · 기기 · 만료', nav: 'licenses' },
-  system: { title: '시스템 · 보안', sub: '서버 · D1 · 접속 기록', nav: 'system' }
+  system: { title: '시스템 · 보안', sub: '서버 · D1 · 접속 기록', nav: 'system' },
+  copy: { title: '문구 편집', sub: '앱 · 언어별 문구를 코드 배포 없이', nav: 'copy' },
+  config: { title: '카드 · 배너', sub: '대문 카드 상태 · 전역 공지', nav: 'config' }
 };
 function currentRoute() {
   const h = (location.hash || '#/overview').replace(/^#\/?/, '');
@@ -291,6 +293,12 @@ async function route(force) {
     view.innerHTML = skeletonPage();
     await loadSystem();
     renderSystem();
+  } else if (name === 'copy') {
+    setNav('copy');
+    await cpRenderPage();
+  } else if (name === 'config') {
+    setNav('config');
+    await cpRenderConfigPage();
   }
 }
 
