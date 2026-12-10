@@ -53,7 +53,7 @@
   var TXT = {
     ko: {
       login: '로그인', account: '내 계정', show: '공연', link: '공연 연결',
-      code: '공연 코드', copy: '복사', copied: '공연 코드를 복사했어요.',
+      code: '공연 코드', copy: '복사', copied: '공연 코드를 복사했어요.', ppl: '명',
       members: '참가자', noMembers: '아직 참가자가 없습니다.',
       data: '이 공연의 자료', noData: '아직 올라온 자료가 없습니다.',
       syncNow: '지금 동기화', synced: '동기화됨', syncing: '동기화 중…',
@@ -70,7 +70,7 @@
     },
     en: {
       login: 'Sign in', account: 'My Account', show: 'Show', link: 'Link show',
-      code: 'Show code', copy: 'Copy', copied: 'Show code copied.',
+      code: 'Show code', copy: 'Copy', copied: 'Show code copied.', ppl: '',
       members: 'Participants', noMembers: 'No participants yet.',
       data: 'Data for this show', noData: 'Nothing shared yet.',
       syncNow: 'Sync now', synced: 'Synced', syncing: 'Syncing…',
@@ -87,7 +87,7 @@
     },
     ja: {
       login: 'ログイン', account: 'マイアカウント', show: '公演', link: '公演を連携',
-      code: '公演コード', copy: 'コピー', copied: '公演コードをコピーしました。',
+      code: '公演コード', copy: 'コピー', copied: '公演コードをコピーしました。', ppl: '名',
       members: '参加者', noMembers: '参加者はまだいません。',
       data: 'この公演の資料', noData: 'まだ共有された資料はありません。',
       syncNow: '今すぐ同期', synced: '同期済み', syncing: '同期中…',
@@ -104,7 +104,7 @@
     },
     zh: {
       login: '登录', account: '我的账户', show: '演出', link: '关联演出',
-      code: '演出代码', copy: '复制', copied: '已复制演出代码。',
+      code: '演出代码', copy: '复制', copied: '已复制演出代码。', ppl: '人',
       members: '参与者', noMembers: '还没有参与者。',
       data: '该演出的资料', noData: '还没有共享资料。',
       syncNow: '立即同步', synced: '已同步', syncing: '同步中…',
@@ -605,7 +605,7 @@
           var line = [s.date, s.venue].filter(Boolean).join(' · ');
           var cnt = (s.memberCount || s.members || 0);
           html += '<div class="row wal-row"><div class="mm"><div class="t">' + esc(s.title || s.showKey) + '</div>'
-            + '<div class="s">' + esc(s.showKey) + (line ? ' · ' + esc(line) : '') + (cnt ? ' · ' + cnt + '👤' : '') + '</div></div>'
+            + '<div class="s">' + esc(s.showKey) + (line ? ' · ' + esc(line) : '') + (cnt ? ' · ' + cnt + t('ppl') : '') + '</div></div>'
             + '<button class="btn" type="button" data-open="' + esc(s.showKey) + '">' + esc(localFor(s) ? t('open') : t('create')) + '</button></div>';
         });
       }
