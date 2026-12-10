@@ -644,9 +644,13 @@
     if (!payload || !cfg.show || !cfg.show.apply) return;
     var srvAt = Date.parse(payload.savedAt || (meta && meta.updatedAt) || '') || 0;
     var locAt = localSavedAt();
-    if (locAt && srvAt && locAt > srvAt + 3000) {
-      /* 이 기기가 더 최근 — 서버 것으로 덮지 않고 이 기기 것을 올린다 */
-      pushLocal();
+    /* 이 기기 공연이 비어 있으면(공유 링크로 방금 만든 공연) 서버 자료를 그대로 받는다 */
+    var localEmpty = false;
+    try { localEmpty = cfg.show.isEmpty ? !!cfg.show.isEmpty(payloadNow()) : false; } catch (e) {}
+    if (locAt && srvAt && locAt > srvAt + 3000 && !localEmpty) {
+      /* 이 기기가 더 최근 — 서버 것으로 덮지 않고 이 기기 것을 올린다 (첫 pull 전이면 pull 뒤로 미룬다) */
+      if (st.pulled) pushLocal();
+      else st.pendingPush = true;
       return;
     }
     st.applying = true;
@@ -731,6 +735,7 @@
         paint();
         if (st.sheet) renderSheet();
         st.pulled = true;
+        if (st.pendingPush) { st.pendingPush = false; pushLocal(true); }
       })
       .catch(function () { st.pulled = true; });
   }
