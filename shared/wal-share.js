@@ -395,8 +395,11 @@
       } catch (e) {}
       setTimeout(function () {
         var d = desc();
-        if (d) linkNow(d, descKey(d));
-        else { attach(); paint(); }
+        if (!d) { st.forceKey = code; attach(); paint(); return; }
+        /* 앱이 아직 그 공연을 열지 않았으면 엉뚱한 공연을 이 코드에 붙이지 않는다 */
+        var want = String((r.show && r.show.title) || '').trim();
+        if (want && String(d.title || '').trim() !== want) { st.forceKey = code; return; }
+        linkNow(d, descKey(d));
       }, 350);
     }).catch(function () { openSharedAsViewer(code); });
   }
@@ -679,6 +682,7 @@
     if (!window.WALAuth) return;
     st.busy = true;
     var forced = st.forceKey || d.showKey || '';
+    st.forceKey = '';   /* 한 번만 — 그 뒤에는 지금 열려 있는 공연 기준으로 붙는다 */
     var opts = forced
       ? { showKey: forced, role: roleOf() }
       : { title: d.title, date: d.date, time: d.time || '', venue: d.venue || '', hall: d.hall || '', role: roleOf() };
@@ -742,6 +746,12 @@
   function pushLocal(force) {
     if (!st.link || !st.logged || st.applying) return;
     if (!st.pulled) return;   /* 아직 서버 자료를 받기 전 — 올리지 않는다 */
+    /* 지금 앱에 열려 있는 공연이 연결된 공연과 다르면 올리지 않는다
+       (다른 공연 자료가 이 공연 코드로 올라가는 사고 방지) */
+    try {
+      var dNow = desc();
+      if (st.key && (!dNow || descKey(dNow) !== st.key)) return;
+    } catch (e) {}
     var at = localSavedAt();
     if (!force && at && at === st.lastSent) return;
     var p = payloadNow();
